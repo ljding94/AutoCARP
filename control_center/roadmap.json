@@ -13,7 +13,12 @@
         "A fresh local install exposes the CLI and the control center.",
         "Contributors can identify dependencies, work areas, and handoff requirements."
       ],
-      "evidence": ["uv run --locked python -m unittest discover -s tests -v", "CONTRIBUTING.md", ".agents/skills/autocarp/SKILL.md", "Live and offline control center at control_center/index.html"]
+      "evidence": [
+        "uv run --locked python -m unittest discover -s tests -v",
+        "CONTRIBUTING.md",
+        ".agents/skills/autocarp/SKILL.md",
+        "Live and offline control center at control_center/index.html"
+      ]
     },
     {
       "id": "CA-02",
@@ -21,7 +26,9 @@
       "status": "verified",
       "area": "Reference fixtures and experiment notes",
       "summary": "An independent clean-checkout replay passed on openCARP v20.0. Both variants matched the committed voltage and calcium fixtures, and the saved-state run confirmed that it loaded INIT.sv.",
-      "depends_on": ["CA-01"],
+      "depends_on": [
+        "CA-01"
+      ],
       "acceptance": [
         "Record simulator, carputils and example revisions and exact commands.",
         "Record a replayable baseline for both variants and justified numerical tolerances."
@@ -41,37 +48,53 @@
     {
       "id": "CA-03",
       "title": "Run the first recipe",
-      "status": "in_progress",
+      "status": "verified",
       "area": "Python execution and CLI",
-      "summary": "The builder owns the Python runner and CLI on ca-03/runner. The next handoff is a runner-generated v1 manifest from a real comparison and a CLI replay into a fresh directory.",
-      "depends_on": ["CA-02"],
+      "summary": "From a clean checkout, the CLI ran both pinned variants and replayed the saved manifest into a fresh directory. All 46 original files retained their SHA-256 hashes.",
+      "depends_on": [
+        "CA-02"
+      ],
       "acceptance": [
         "Exercise failed, interrupted, and repeated runs using a subprocess fixture.",
         "Replay the reference experiment through the CLI using the saved manifest."
       ],
-      "evidence": ["docs/build-guide.md#contract-for-ca-03-and-ca-04"]
+      "evidence": [
+        "docs/reference/cell-to-tissue-runner.md",
+        "docs/reference/cell-to-tissue-integration.md",
+        "Original run reference-run and separate reference-replay in runs/ca-03-ca-04-integration/"
+      ]
     },
     {
       "id": "CA-04",
       "title": "Verify and explain results",
-      "status": "in_progress",
+      "status": "verified",
       "area": "Output parsing and scientific validation",
-      "summary": "The validator's preview matched the upstream measurements and confirmed the INIT.sv handoff. The preview used a hand-built manifest with a different shape. Integration requires an unmodified v1 manifest from CA-03.",
-      "depends_on": ["CA-02"],
+      "summary": "The validator consumed both real runner manifests unchanged and passed 48 scientific checks on each. Removing INIT.sv from a separate copy produced a failed verification.",
+      "depends_on": [
+        "CA-02"
+      ],
       "acceptance": [
         "Detect a missing or mismatched saved-state artifact.",
         "Match the reference outputs within specified tolerances and produce an artifact-backed summary.",
         "Read the runner-generated manifest and produce a passing result for a real CLI run and its replay."
       ],
-      "evidence": ["docs/build-guide.md#contract-for-ca-03-and-ca-04"]
+      "evidence": [
+        "docs/reference/analysis-contract.md",
+        "docs/reference/cell-to-tissue-integration.md",
+        "Local review page runs/ca-03-ca-04-integration/index.html",
+        "70 tests passed from a clean checkout with AUTOCARP_INTEGRATION=1"
+      ]
     },
     {
       "id": "CA-05",
       "title": "Expose the workflow to agents",
-      "status": "planned",
+      "status": "ready",
       "area": "MCP contracts and project skill",
       "summary": "Expose the same operations through a local MCP server and teach the skill to select, run, and interpret the recipe.",
-      "depends_on": ["CA-03", "CA-04"],
+      "depends_on": [
+        "CA-03",
+        "CA-04"
+      ],
       "acceptance": [
         "A run started through MCP is inspectable and replayable through the CLI.",
         "Tool results include run IDs, input validation feedback, and artifact paths."
@@ -84,7 +107,9 @@
       "status": "planned",
       "area": "Host setup and agent evaluation",
       "summary": "Verify that fresh sessions in both Codex and Pi can reproduce and explain the same workflow from a plain-English request.",
-      "depends_on": ["CA-05"],
+      "depends_on": [
+        "CA-05"
+      ],
       "acceptance": [
         "Both hosts produce independently replayable runs with the expected measurements.",
         "Both hosts accurately report missing dependencies, incomplete outputs, and unsupported requests."
@@ -97,7 +122,9 @@
       "status": "planned",
       "area": "Host packaging and compatibility",
       "summary": "Extend the shared skill and MCP workflow to Claude Code, Grok Build, OpenCode, Hermes Agent, and OpenClaw.",
-      "depends_on": ["CA-06"],
+      "depends_on": [
+        "CA-06"
+      ],
       "acceptance": [
         "Document a clean installation path and record the tested host version and execution environment for each host.",
         "Pass the shared cell-to-tissue evaluation, including independently replayable results and actionable failure reports, in each host."

@@ -49,9 +49,9 @@ globalThis.autocarpRoadmap = {
     {
       "id": "CA-03",
       "title": "Run the first recipe",
-      "status": "in_progress",
+      "status": "verified",
       "area": "Python execution and CLI",
-      "summary": "The builder owns the Python runner and CLI on ca-03/runner. The next handoff is a runner-generated v1 manifest from a real comparison and a CLI replay into a fresh directory.",
+      "summary": "From a clean checkout, the CLI ran both pinned variants and replayed the saved manifest into a fresh directory. All 46 original files retained their SHA-256 hashes.",
       "depends_on": [
         "CA-02"
       ],
@@ -60,15 +60,17 @@ globalThis.autocarpRoadmap = {
         "Replay the reference experiment through the CLI using the saved manifest."
       ],
       "evidence": [
-        "docs/build-guide.md#contract-for-ca-03-and-ca-04"
+        "docs/reference/cell-to-tissue-runner.md",
+        "docs/reference/cell-to-tissue-integration.md",
+        "Original run reference-run and separate reference-replay in runs/ca-03-ca-04-integration/"
       ]
     },
     {
       "id": "CA-04",
       "title": "Verify and explain results",
-      "status": "in_progress",
+      "status": "verified",
       "area": "Output parsing and scientific validation",
-      "summary": "The validator's preview matched the upstream measurements and confirmed the INIT.sv handoff. The preview used a hand-built manifest with a different shape. Integration requires an unmodified v1 manifest from CA-03.",
+      "summary": "The validator consumed both real runner manifests unchanged and passed 48 scientific checks on each. Removing INIT.sv from a separate copy produced a failed verification.",
       "depends_on": [
         "CA-02"
       ],
@@ -78,13 +80,16 @@ globalThis.autocarpRoadmap = {
         "Read the runner-generated manifest and produce a passing result for a real CLI run and its replay."
       ],
       "evidence": [
-        "docs/build-guide.md#contract-for-ca-03-and-ca-04"
+        "docs/reference/analysis-contract.md",
+        "docs/reference/cell-to-tissue-integration.md",
+        "Local review page runs/ca-03-ca-04-integration/index.html",
+        "70 tests passed from a clean checkout with AUTOCARP_INTEGRATION=1"
       ]
     },
     {
       "id": "CA-05",
       "title": "Expose the workflow to agents",
-      "status": "planned",
+      "status": "ready",
       "area": "MCP contracts and project skill",
       "summary": "Expose the same operations through a local MCP server and teach the skill to select, run, and interpret the recipe.",
       "depends_on": [
