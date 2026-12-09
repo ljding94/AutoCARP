@@ -25,6 +25,15 @@ handoff, the test log, and `review.json` with exact commands and original
 file hashes. The original run ID is `reference-run` and the replay ID is
 `reference-replay`. Raw output stays in the local `runs/` directory.
 
+The independent reviewer recorded a PASS on `b5901fe46b5f228914b7333e449eaa3836020d45`
+in `runs/ca-03-ca-04-reviewer/review-summary.json`. The independent clean checkout
+passed all 70 tests with openCARP enabled. `reviewer-run` and `reviewer-replay`
+each passed 48 scientific checks and confirmed the simulator loaded `INIT.sv`.
+Removing that file from a separate copy returned exit 1 on `sv_init.state.present`.
+The original 46 files retained their hashes through both checks. The reviewer
+recorded commands in `runs/ca-03-ca-04-reviewer/commands.txt` and the simulator
+versions in `runs/ca-03-ca-04-reviewer/environment.txt`.
+
 ## Reproduce on the reference machine
 
 From a clean checkout, source the [pinned environment](cell-to-tissue.md#pinned-environment).
