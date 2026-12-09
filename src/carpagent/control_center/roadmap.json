@@ -1,0 +1,84 @@
+{
+  "milestone": "Cell-to-tissue reproduction",
+  "goal": "From a plain-English request, reproduce the two initialization runs, verify the cell-state handoff, and explain the measurements with a replay command.",
+  "items": [
+    {
+      "id": "CA-01",
+      "title": "Project foundation",
+      "status": "verified",
+      "area": "Repository, CLI, and control center",
+      "summary": "Local environment discovery, a shared roadmap, and a review workflow for people and agents.",
+      "depends_on": [],
+      "acceptance": [
+        "A fresh local install exposes the CLI and the control center.",
+        "Contributors can identify dependencies, work areas, and handoff requirements."
+      ],
+      "evidence": ["uv run --locked python -m unittest discover -s tests -v", "CONTRIBUTING.md"]
+    },
+    {
+      "id": "CA-02",
+      "title": "Pin the reference experiment",
+      "status": "ready",
+      "area": "Reference fixtures and experiment notes",
+      "summary": "Run the default and saved-state variants directly with upstream carputils and record the expected outputs.",
+      "depends_on": ["CA-01"],
+      "acceptance": [
+        "Record simulator, carputils and example revisions and exact commands.",
+        "Record a replayable baseline for both variants and justified numerical tolerances."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CA-03",
+      "title": "Run the first recipe",
+      "status": "planned",
+      "area": "Python execution and CLI",
+      "summary": "Resolve a validated plan, run the upstream recipe, and preserve manifests, logs, and status in a run directory.",
+      "depends_on": ["CA-02"],
+      "acceptance": [
+        "Exercise failed, interrupted, and repeated runs using a subprocess fixture.",
+        "Replay the reference experiment through the CLI using the saved manifest."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CA-04",
+      "title": "Verify and explain results",
+      "status": "planned",
+      "area": "Output parsing and scientific validation",
+      "summary": "Trace the saved cell state into the tissue configuration and compare the resulting voltage and calcium measurements.",
+      "depends_on": ["CA-02"],
+      "acceptance": [
+        "Detect a missing or mismatched saved-state artifact.",
+        "Match the reference outputs within specified tolerances and produce an artifact-backed summary."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CA-05",
+      "title": "Expose the workflow to agents",
+      "status": "planned",
+      "area": "MCP contracts and project skill",
+      "summary": "Expose the same operations through a local MCP server and teach the skill to select, run, and interpret the recipe.",
+      "depends_on": ["CA-03", "CA-04"],
+      "acceptance": [
+        "A run started through MCP is inspectable and replayable through the CLI.",
+        "Tool results include run IDs, input validation feedback, and artifact paths."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CA-06",
+      "title": "Evaluate in two agent hosts",
+      "status": "planned",
+      "area": "Host setup and agent evaluation",
+      "summary": "Verify that a fresh Codex or Pi session can reproduce and explain the same workflow from a plain-English request.",
+      "depends_on": ["CA-05"],
+      "acceptance": [
+        "Both hosts produce independently replayable runs with the expected measurements.",
+        "Both hosts accurately report missing dependencies, incomplete outputs, and unsupported requests."
+      ],
+      "evidence": []
+    }
+  ]
+}

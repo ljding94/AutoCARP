@@ -1,0 +1,26 @@
+# Contributing
+
+## Pick up a work item
+
+1. Read the dashboard or [roadmap JSON](src/carpagent/control_center/roadmap.json). Pick an item whose dependencies are verified and coordinate the assignment in the team's discussion or issue tracker.
+2. Start a branch from the agreed base. For concurrent work, use a separate checkout, for example `git worktree add -b ca-02/reference ../CarpAgent-ca-02 main`.
+3. Use each item's **Work area** to avoid edits that overlap. For changes spanning multiple areas, agree on the input and output contract and merge order before implementation.
+4. Include the work item ID, changed interfaces, verification commands and outcomes, and any unresolved checks in the review or agent handoff. A later reviewer should be able to reproduce the result from a fresh checkout.
+
+The tracker belongs to the repo, so its status follows the branch you are viewing. Update the item you own and coordinate overlapping tracker edits through review. Progress on shared `main` reflects changes merged there.
+
+Once the reference is verified, the runner (CA-03) and analysis (CA-04) can move in parallel. Agree on the manifest and artifact paths first. The runner can use a subprocess fixture while analysis uses the pinned reference outputs.
+
+## Update the control center
+
+Edit [roadmap.json](src/carpagent/control_center/roadmap.json). Keep IDs stable and add acceptance checks and evidence alongside status changes.
+
+| Status | Meaning |
+| --- | --- |
+| `ready` | Work can start. Its listed dependencies are verified. |
+| `in_progress` | A contributor has picked up the item. |
+| `blocked` | Record the concrete blocker in `summary`. |
+| `planned` | Scheduled for a later milestone or waiting on a dependency. |
+| `verified` | The acceptance checks passed. List the supporting files or commands in `evidence`. |
+
+In a handoff, include the item ID and branch or commit, the files or interfaces affected, the checks you ran, and any outstanding work. Use the acceptance checks to distinguish finished code from verified behavior.

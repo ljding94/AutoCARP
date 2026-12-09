@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CarpAgent · Control center</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame bar-content">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">C</span> CarpAgent</div>
+      <span class="location">Project control center</span>
+    </div>
+  </header>
+
+  <main class="frame">
+    <p class="notice" id="notice" role="status">Loading project progress…</p>
+    <div id="dashboard" hidden>
+      <section class="overview" aria-labelledby="milestone">
+        <div>
+          <p class="eyebrow">Current milestone</p>
+          <h1 id="milestone"></h1>
+          <p class="goal" id="goal"></p>
+        </div>
+        <div class="progress-summary">
+          <span class="progress-title" id="progress-label">Milestone progress</span>
+          <p class="progress-count" id="progress-count"></p>
+          <progress aria-labelledby="progress-label" id="progress"></progress>
+        </div>
+      </section>
+
+      <section class="next" id="next" aria-labelledby="next-heading" hidden>
+        <div><p class="eyebrow" id="next-heading">Ready to start</p><p id="next-summary"></p></div>
+        <a id="next-link" href="#work-items"></a>
+      </section>
+
+      <section class="work" aria-labelledby="work-items">
+        <div class="section-head">
+          <h2 id="work-items">Work items</h2>
+          <div class="filter"><label for="status-filter">Status</label>
+            <select id="status-filter">
+              <option value="all">All work items</option>
+              <option value="ready">Ready</option>
+              <option value="in_progress">In progress</option>
+              <option value="blocked">Blocked</option>
+              <option value="planned">Planned</option>
+              <option value="verified">Verified</option>
+            </select>
+          </div>
+        </div>
+        <p class="muted" id="filter-count" aria-live="polite"></p>
+        <div class="work-list" id="work-list"></div>
+      </section>
+
+      <footer>Progress reflects this checkout. Update <code>roadmap.json</code> alongside implementation and verification evidence.</footer>
+    </div>
+  </main>
+</body>
+</html>
