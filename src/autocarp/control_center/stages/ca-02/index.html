@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CA-02 · AutoCARP</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../styles.css">
+  <script src="../../dashboard.js" defer></script>
+</head>
+<body>
+  <main class="frame stage-page" data-stage="CA-02">
+    <nav aria-label="Project navigation"><a class="stage-link" href="../../">← Project control center</a></nav>
+    <p class="notice" id="notice" role="status">Loading stage…</p>
+    <article id="stage" hidden>
+      <section aria-labelledby="demo-heading">
+        <h2 id="demo-heading">Reference simulation demo</h2>
+        <p>An independent replay of commit <code>107075c</code> with openCARP v20.0 matched the committed voltage and calcium outputs byte for byte. Frame-zero values were uniform across all 2,601 tissue nodes.</p>
+        <table aria-label="Initial voltage and calcium by tissue initialization">
+          <thead><tr><th scope="col">Initialization</th><th scope="col">Voltage (mV)</th><th scope="col">Calcium (µM)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Default</th><td>−86.926865</td><td>0.300000</td></tr>
+            <tr><th scope="row">Saved cell state</th><td>−85.710297</td><td>0.172033</td></tr>
+          </tbody>
+        </table>
+        <p>The saved-state run recorded this line in its simulation log.</p>
+        <pre><code>read_sv(): Initialization using file: INIT.sv</code></pre>
+      </section>
+      <section aria-labelledby="replay-heading">
+        <h2 id="replay-heading">Replay the upstream variants</h2>
+        <p>From the repository root on the reference machine, run both variants in fresh directories under <code>runs/</code>.</p>
+        <pre><code>source /Users/ldq/opencarp-v20.0/env.sh
+example="$OPENCARP_ROOT/share/examples/02_EP_tissue/03B_study_prep_init/run.py"
+mkdir -p runs
+demo_dir=$(mktemp -d "$PWD/runs/ca-02-demo.XXXXXX")
+mkdir "$demo_dir/default" "$demo_dir/sv_init"
+(cd "$demo_dir/default" &amp;&amp; python "$example" --ID ca-02-default)
+(cd "$demo_dir/sv_init" &amp;&amp; python "$example" --init-method sv_init --ID ca-02-sv-init)</code></pre>
+        <p>See <code>docs/reference/cell-to-tissue.md</code> for the pinned environment and the tissue-only output settings used to regenerate <code>Cai.igb</code>.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

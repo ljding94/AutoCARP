@@ -17,6 +17,8 @@ uv run --locked autocarp dashboard
 
 Open the [control center](http://127.0.0.1:8765). It shows the current milestone, dependencies, acceptance checks, and implementation evidence for this checkout. Refresh after pulling or editing the tracker.
 
+Expand a work item and select **Open stage page** for its demo and evidence. The [control center folder](control_center) at the repository root opens the dashboard source and the `stages/` folders.
+
 ```sh
 uv run --locked autocarp doctor --json
 uv run --locked python -m unittest discover -s tests -v

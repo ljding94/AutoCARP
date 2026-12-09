@@ -20,6 +20,8 @@ class RoadmapTests(unittest.TestCase):
         for item in items:
             with self.subTest(item=item["id"]):
                 self.assertRegex(item["id"], r"^CA-\d+$")
+                stage_page = CONTROL_CENTER / "stages" / item["id"].lower() / "index.html"
+                self.assertTrue(stage_page.is_file(), f"Missing stage page at {stage_page}")
                 for field in ("title", "area", "summary", "acceptance"):
                     self.assertTrue(item[field], field)
                 self.assertIn(item["status"], {"ready", "in_progress", "blocked", "planned", "verified"})

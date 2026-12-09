@@ -17,6 +17,8 @@ Once the reference is verified, the runner (CA-03) and analysis (CA-04) can move
 
 Edit [roadmap.json](src/autocarp/control_center/roadmap.json). Keep IDs stable and add acceptance checks and evidence alongside status changes.
 
+Keep each stage's demo and related assets under `control_center/stages/<work-item-id>/`, using lowercase IDs. The overview and stage pages both use the roadmap for status, acceptance checks, and verification evidence.
+
 | Status | Meaning |
 | --- | --- |
 | `ready` | Work can start. Its listed dependencies are verified. |

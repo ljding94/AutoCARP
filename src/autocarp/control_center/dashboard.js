@@ -15,30 +15,43 @@ function element(tag, content, className) {
   return node;
 }
 
-function detailList(title, values) {
+function detailList(title, values, heading) {
   const section = document.createElement("section");
-  section.append(element("h3", title));
+  section.append(element(heading, title));
   const list = document.createElement("ul");
   for (const value of values) list.append(element("li", value));
   section.append(list);
   return section;
 }
 
+function verificationDetails(item, heading) {
+  const details = [detailList("Acceptance checks", item.acceptance, heading)];
+  if (item.evidence.length) details.push(detailList("Verification evidence", item.evidence, heading));
+  return details;
+}
+
+function statusBadge(item) {
+  const badge = element("span", statusLabels[item.status], "badge");
+  badge.dataset.status = item.status;
+  return badge;
+}
+
 function workItem(item) {
   const task = element("details", "", "task");
   task.id = item.id;
   const header = document.createElement("summary");
-  const badge = element("span", statusLabels[item.status], "badge");
-  badge.dataset.status = item.status;
-  header.append(element("span", item.id, "task-id"), element("span", item.title, "task-title"), badge);
+  header.append(element("span", item.id, "task-id"), element("span", item.title, "task-title"), statusBadge(item));
+  const stageLink = element("a", "Open stage page", "stage-link");
+  stageLink.href = `stages/${item.id.toLowerCase()}/`;
+  stageLink.setAttribute("aria-label", `Open ${item.id} stage page`);
   const body = element("div", "", "task-body");
   body.append(
     element("p", item.summary),
     element("p", "Work area · " + item.area, "muted"),
     element("p", "Depends on · " + (item.depends_on.join(", ") || "None"), "muted"),
-    detailList("Acceptance checks", item.acceptance),
+    stageLink,
+    ...verificationDetails(item, "h3"),
   );
-  if (item.evidence.length) body.append(detailList("Verification evidence", item.evidence));
   task.append(header, body);
   return task;
 }
@@ -92,12 +105,41 @@ function showRoadmap(roadmap) {
   document.getElementById("dashboard").hidden = false;
 }
 
-fetch("roadmap.json", { cache: "no-store" })
+function showStage(item) {
+  const header = element("header", "", "stage-heading");
+  const status = element("p", "", "stage-status");
+  status.append(element("span", item.id, "task-id"), statusBadge(item));
+  header.append(
+    status,
+    element("h1", item.title),
+    element("p", item.summary, "goal"),
+    element("p", "Work area · " + item.area, "muted"),
+    element("p", "Depends on · " + (item.depends_on.join(", ") || "None"), "muted"),
+  );
+  const content = document.getElementById("stage");
+  content.prepend(header);
+  content.append(...verificationDetails(item, "h2"));
+  document.getElementById("notice").hidden = true;
+  content.hidden = false;
+}
+
+const stagePage = document.querySelector("main[data-stage]");
+const roadmapUrl = new URL("roadmap.json", document.currentScript.src);
+
+fetch(roadmapUrl, { cache: "no-store" })
   .then(response => {
     if (!response.ok) throw new Error("Could not load the roadmap.");
     return response.json();
   })
-  .then(showRoadmap)
+  .then(roadmap => {
+    if (!stagePage) {
+      showRoadmap(roadmap);
+      return;
+    }
+    const item = roadmap.items.find(item => item.id === stagePage.dataset.stage);
+    if (!item) throw new Error("Work item was not found.");
+    showStage(item);
+  })
   .catch(() => {
     document.getElementById("notice").textContent =
       "Could not load the roadmap. Start the local server with uv run --locked autocarp dashboard.";
