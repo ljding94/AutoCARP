@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import sys
 
+from autocarp.analysis import add_analyze_parser, run_analyze_command
 from autocarp.recipes.cell_to_tissue import (
     BCL_MS,
     MODEL,
@@ -207,7 +208,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     replay_parser.add_argument("--json", action="store_true", help="Print machine-readable results")
 
+    add_analyze_parser(commands)
     args = parser.parse_args(argv)
+
+    if args.command == "analyze":
+        return run_analyze_command(args)
 
     if args.command == "dashboard":
         if not 0 <= args.port <= 65535:
