@@ -2,6 +2,8 @@
 
 ## Pick up a work item
 
+Use the [build guide](docs/build-guide.md) for step-by-step instructions and acceptance checks for each work item.
+
 1. Read the dashboard or [roadmap JSON](src/autocarp/control_center/roadmap.json). Pick an item whose dependencies are verified and coordinate the assignment in the team's discussion or issue tracker.
 2. Start a branch from the agreed base. For concurrent work, use a separate checkout, for example `git worktree add -b ca-02/reference ../AutoCARP-ca-02 main`.
 3. Use each item's **Work area** to avoid edits that overlap. For changes spanning multiple areas, agree on the input and output contract and merge order before implementation.

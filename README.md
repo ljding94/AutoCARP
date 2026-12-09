@@ -2,7 +2,9 @@
 
 Skills, MCP, and CLI for reproducible openCARP simulations.
 
-AutoCARP is a local workflow layer for cardiac electrophysiology research with [openCARP](https://opencarp.org/) and [carputils](https://opencarp.org/about/opencarp-ecosystem). The first milestone is a reproducible comparison of default and saved-state tissue initialization using the [upstream cell-to-tissue tutorial](https://opencarp.org/documentation/examples/02_ep_tissue/03b_study_prep_init).
+AutoCARP aims to give Claude Code, Codex, Grok Build, Pi, OpenCode, Hermes Agent, and OpenClaw the ability to run, verify, and explain reproducible cardiac electrophysiology experiments with [openCARP](https://opencarp.org/) and [carputils](https://opencarp.org/about/opencarp-ecosystem). One workflow core serves the CLI, MCP server, and host integrations.
+
+The first milestone uses the [upstream cell-to-tissue tutorial](https://opencarp.org/documentation/examples/02_ep_tissue/03b_study_prep_init) to compare default and saved-state tissue initialization. Codex and Pi are the pilot hosts. See the [compatibility plan](docs/implementation.md#agent-host-compatibility) for the integration paths and verification criteria for all seven hosts.
 
 ## Run locally
 
@@ -24,6 +26,7 @@ uv run --locked python -m unittest discover -s tests -v
 
 ## Work on the project
 
+- [Build guide](docs/build-guide.md) for work item instructions, session handoffs, and acceptance checks.
 - [Contributor guide](CONTRIBUTING.md) for taking a work item, using a worktree, and handing work off.
 - [Project instructions for agents](AGENTS.md) and a [project-local skill](.agents/skills/autocarp/SKILL.md).
 - [Architecture and test plan](docs/implementation.md) for the first workflow and release gates.
