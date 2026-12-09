@@ -44,17 +44,43 @@ A starter prompt for the first session:
 
 ## Contract for CA-03 and CA-04
 
-Use a versioned manifest and a single documented directory layout under `runs/<run-id>/`. Agree on logical artifact names before naming physical files in code. Each version of the contract should define:
+One `cell-to-tissue` comparison run contains `default` and `sv_init`. Its root is
+`runs/<run-id>/`, with a CA-03-owned `manifest.json` and a CA-04-owned `result.json`.
+Use `schema_version: 1`, `recipe_id: "cell-to-tissue"`, and the same `run_id` in both.
 
-| Part | Minimum contents |
-| --- | --- |
-| Identity | Run ID, schema version, recipe ID and revision, simulator and carputils versions |
-| Inputs | Resolved parameters and units, input fingerprints, and state file identity when applicable |
-| Execution | Stage statuses, logs, resolved commands and working directories, expected and observed artifacts |
-| Analysis | Measurements with units and source artifacts, comparison tolerances, verification outcome |
-| Replay | CLI command and pinned prerequisites needed to reproduce the run |
+The manifest records the pinned example revision, simulator and carputils versions, resolved
+inputs with units and fingerprints, stage outcomes and their command arguments and working
+directories, plus the replay command and pinned prerequisites. CA-04 reads the manifest's
+`execution_status` (`running`, `succeeded`, `failed`, or `interrupted`) and
+`variants.<variant>.artifacts`, a map from the keys below to observed paths relative to the
+run root. For example, `variants.sv_init.artifacts.state` points to `sv_init/INIT.sv`.
+Resolve `im_sv_init` from the variant working directory. Keep paths within the run root.
 
-Execution completion means the subprocesses finished and required artifacts exist. Scientific verification means the analysis read the intended outputs and passed the reference checks. Track both outcomes so a successful command cannot stand in for scientific evidence. CA-03 owns the manifest and execution records. CA-04 owns the analysis result written or referenced through the shared contract.
+| Artifact key | Path under each variant directory | Required for |
+| --- | --- | --- |
+| `parameters` | `tissue/parameters.par` | Both |
+| `electrics_log` | `tissue/electrics.log` | Both |
+| `stdout` | `stdout.log` | Both |
+| `stderr` | `stderr.log` | Both |
+| `vm` | `tissue/vm.igb` | Both |
+| `cai` | `tissue/Cai.igb` | Both |
+| `state` | `INIT.sv` | `sv_init` |
+| `cell_trace` | `Trace_0.dat` | `sv_init` |
+| `cell_trace_header` | `DrouhardRoberge_trace_header.txt` | `sv_init` |
+| `cell_fout` | `tissue/DrouhardRoberge_bcl_500ms.txt` | `sv_init` |
+
+Each variant runs with its own directory as the working directory and `tissue` as the
+simulator output ID. Enable the pinned reference's tissue-only Cai output for both variants.
+Record the `state` SHA-256 as `variants.sv_init.state_sha256`. Confirm the configuration
+points to that artifact, compare initial tissue measurements against the state, and use the
+run log to confirm openCARP loaded it.
+
+`result.json` records `verification_status` (`passed`, `failed`, or `incomplete`), measurements
+with `value`, `unit`, and run-relative `source` path, comparison tolerances, handoff evidence,
+and a summary suitable for the CLI and MCP. Only a successful execution can earn verification
+`passed`. Use the [CA-02 reference](reference/cell-to-tissue.md) for the model, frame-zero
+measurements, units, and tolerances. Use the runner's manifest as input to analysis and publish
+the result separately so that verification can be repeated from the same run directory.
 
 ## CA-04 · Verify and explain results
 

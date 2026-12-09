@@ -194,6 +194,15 @@ reference on another supported platform, use:
 Do not apply these tolerances to full-trace equality on this host; use the fixture hashes for
 that check.
 
+An independent clean-checkout replay of `107075c` on the same macOS arm64 installation
+matched the committed SHA-256 hashes for both baseline voltage files, `INIT.sv`, and the
+three single-cell trace files. Repeating both variants with the documented tissue-only Cai
+change separately regenerated both calcium fixtures and preserved the voltage hashes.
+`parameters.par` named `INIT.sv` for `sv_init`, and the replay log recorded
+`read_sv(): Initialization using file: INIT.sv`. Neither run of the default variant used a
+saved state. Both variants passed the frame-zero reference checks and the saved-state run
+matched the initial voltage and calcium in `INIT.sv` within the listed tolerances.
+
 ## Fixture inventory
 
 `tests/fixtures/cell_to_tissue/` contains:
