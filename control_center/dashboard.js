@@ -42,7 +42,7 @@ function workItem(item) {
   const header = document.createElement("summary");
   header.append(element("span", item.id, "task-id"), element("span", item.title, "task-title"), statusBadge(item));
   const stageLink = element("a", "Open stage page", "stage-link");
-  stageLink.href = `stages/${item.id.toLowerCase()}/`;
+  stageLink.href = `stages/${item.id.toLowerCase()}/index.html`;
   stageLink.setAttribute("aria-label", `Open ${item.id} stage page`);
   const body = element("div", "", "task-body");
   body.append(
@@ -123,14 +123,24 @@ function showStage(item) {
   content.hidden = false;
 }
 
-const stagePage = document.querySelector("main[data-stage]");
-const roadmapUrl = new URL("roadmap.json", document.currentScript.src);
-
-fetch(roadmapUrl, { cache: "no-store" })
-  .then(response => {
+function loadRoadmap(scriptUrl) {
+  if (location.protocol === "file:") {
+    return new Promise((resolve, reject) => {
+      const dataScript = document.createElement("script");
+      dataScript.src = new URL("roadmap-data.js", scriptUrl);
+      dataScript.onload = () => resolve(globalThis.autocarpRoadmap);
+      dataScript.onerror = reject;
+      document.head.append(dataScript);
+    });
+  }
+  return fetch(new URL("roadmap.json", scriptUrl), { cache: "no-store" }).then(response => {
     if (!response.ok) throw new Error("Could not load the roadmap.");
     return response.json();
-  })
+  });
+}
+
+const stagePage = document.querySelector("main[data-stage]");
+loadRoadmap(document.currentScript.src)
   .then(roadmap => {
     if (!stagePage) {
       showRoadmap(roadmap);
@@ -142,5 +152,5 @@ fetch(roadmapUrl, { cache: "no-store" })
   })
   .catch(() => {
     document.getElementById("notice").textContent =
-      "Could not load the roadmap. Start the local server with uv run --locked autocarp dashboard.";
+      "Could not load the roadmap. Open the page from the complete control_center folder.";
   });

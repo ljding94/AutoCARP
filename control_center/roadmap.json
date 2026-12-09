@@ -1,0 +1,108 @@
+{
+  "milestone": "Cell-to-tissue reproduction",
+  "goal": "From a plain-English request, reproduce the two initialization runs, verify the cell-state handoff, and explain the measurements with a replay command.",
+  "items": [
+    {
+      "id": "CA-01",
+      "title": "Project foundation",
+      "status": "verified",
+      "area": "Repository, CLI, and control center",
+      "summary": "Local environment discovery, a shared roadmap, and a review workflow for people and agents.",
+      "depends_on": [],
+      "acceptance": [
+        "A fresh local install exposes the CLI and the control center.",
+        "Contributors can identify dependencies, work areas, and handoff requirements."
+      ],
+      "evidence": ["uv run --locked python -m unittest discover -s tests -v", "CONTRIBUTING.md", ".agents/skills/autocarp/SKILL.md", "Live and offline control center at control_center/index.html"]
+    },
+    {
+      "id": "CA-02",
+      "title": "Pin the reference experiment",
+      "status": "verified",
+      "area": "Reference fixtures and experiment notes",
+      "summary": "An independent clean-checkout replay passed on openCARP v20.0. Both variants matched the committed voltage and calcium fixtures, and the saved-state run confirmed that it loaded INIT.sv.",
+      "depends_on": ["CA-01"],
+      "acceptance": [
+        "Record simulator, carputils and example revisions and exact commands.",
+        "Record a replayable baseline for both variants and justified numerical tolerances."
+      ],
+      "evidence": [
+        "docs/reference/cell-to-tissue.md",
+        "Independent replay of 107075c matched the fixture hashes. Initial Vm and Cai were -86.926865 mV and 0.300000 uM (default), and -85.7103 mV and 0.172033 uM (saved state).",
+        "tests/fixtures/cell_to_tissue/provenance.json",
+        "tests/fixtures/cell_to_tissue/measurements.json",
+        "tests/test_reference_fixtures.py",
+        "uv run --locked python -m unittest discover -s tests -v",
+        "openCARP v20.0 ffce19513ca90235192fff261160f53167921877; carputils 49bc2a4eabc5efc019aab174142ddf89fda18812; experiments 885ef12eda22afe5545d4181e3b189923b54b76f",
+        "default: source /Users/ldq/opencarp-v20.0/env.sh && python $OPENCARP_ROOT/share/examples/02_EP_tissue/03B_study_prep_init/run.py --ID ca-02-default (cwd runs/ca-02/default)",
+        "sv_init: source /Users/ldq/opencarp-v20.0/env.sh && python $OPENCARP_ROOT/share/examples/02_EP_tissue/03B_study_prep_init/run.py --init-method sv_init --ID ca-02-sv-init (cwd runs/ca-02/sv_init)"
+      ]
+    },
+    {
+      "id": "CA-03",
+      "title": "Run the first recipe",
+      "status": "in_progress",
+      "area": "Python execution and CLI",
+      "summary": "The builder owns the Python runner and CLI on ca-03/runner. The next handoff is a runner-generated v1 manifest from a real comparison and a CLI replay into a fresh directory.",
+      "depends_on": ["CA-02"],
+      "acceptance": [
+        "Exercise failed, interrupted, and repeated runs using a subprocess fixture.",
+        "Replay the reference experiment through the CLI using the saved manifest."
+      ],
+      "evidence": ["docs/build-guide.md#contract-for-ca-03-and-ca-04"]
+    },
+    {
+      "id": "CA-04",
+      "title": "Verify and explain results",
+      "status": "in_progress",
+      "area": "Output parsing and scientific validation",
+      "summary": "The validator's preview matched the upstream measurements and confirmed the INIT.sv handoff. The preview used a hand-built manifest with a different shape. Integration requires an unmodified v1 manifest from CA-03.",
+      "depends_on": ["CA-02"],
+      "acceptance": [
+        "Detect a missing or mismatched saved-state artifact.",
+        "Match the reference outputs within specified tolerances and produce an artifact-backed summary.",
+        "Read the runner-generated manifest and produce a passing result for a real CLI run and its replay."
+      ],
+      "evidence": ["docs/build-guide.md#contract-for-ca-03-and-ca-04"]
+    },
+    {
+      "id": "CA-05",
+      "title": "Expose the workflow to agents",
+      "status": "planned",
+      "area": "MCP contracts and project skill",
+      "summary": "Expose the same operations through a local MCP server and teach the skill to select, run, and interpret the recipe.",
+      "depends_on": ["CA-03", "CA-04"],
+      "acceptance": [
+        "A run started through MCP is inspectable and replayable through the CLI.",
+        "Tool results include run IDs, input validation feedback, and artifact paths."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CA-06",
+      "title": "Pilot in Codex and Pi",
+      "status": "planned",
+      "area": "Host setup and agent evaluation",
+      "summary": "Verify that fresh sessions in both Codex and Pi can reproduce and explain the same workflow from a plain-English request.",
+      "depends_on": ["CA-05"],
+      "acceptance": [
+        "Both hosts produce independently replayable runs with the expected measurements.",
+        "Both hosts accurately report missing dependencies, incomplete outputs, and unsupported requests."
+      ],
+      "evidence": []
+    },
+    {
+      "id": "CA-07",
+      "title": "Verify the remaining agent hosts",
+      "status": "planned",
+      "area": "Host packaging and compatibility",
+      "summary": "Extend the shared skill and MCP workflow to Claude Code, Grok Build, OpenCode, Hermes Agent, and OpenClaw.",
+      "depends_on": ["CA-06"],
+      "acceptance": [
+        "Document a clean installation path and record the tested host version and execution environment for each host.",
+        "Pass the shared cell-to-tissue evaluation, including independently replayable results and actionable failure reports, in each host."
+      ],
+      "evidence": []
+    }
+  ]
+}

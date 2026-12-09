@@ -17,7 +17,7 @@ uv run --locked autocarp dashboard
 
 Open the [control center](http://127.0.0.1:8765). It shows the current milestone, dependencies, acceptance checks, and implementation evidence for this checkout. Refresh after pulling or editing the tracker.
 
-Expand a work item and select **Open stage page** for its demo and evidence. The [control center folder](control_center) at the repository root opens the dashboard source and the `stages/` folders.
+Expand a work item and select **Open stage page** for its demo and evidence. You can also double-click [control_center/index.html](control_center/index.html) to open this checkout's roadmap snapshot directly from Finder.
 
 ```sh
 uv run --locked autocarp doctor --json
@@ -32,6 +32,6 @@ uv run --locked python -m unittest discover -s tests -v
 - [Contributor guide](CONTRIBUTING.md) for taking a work item, using a worktree, and handing work off.
 - [Project instructions for agents](AGENTS.md) and a [project-local skill](.agents/skills/autocarp/SKILL.md).
 - [Architecture and test plan](docs/implementation.md) for the first workflow and release gates.
-- [Roadmap data](src/autocarp/control_center/roadmap.json) for the dashboard. This is the shared source of progress for the checkout.
+- [Roadmap data](control_center/roadmap.json) for the dashboard. This is the shared source of progress for the checkout.
 
 The CLI currently provides discovery and the control center. Both variants of the [pinned reference experiment](docs/reference/cell-to-tissue.md) have passed independent replay. The runner, scientific validation, and MCP server are tracked in the control center. OpenCARP is installed separately under its [upstream terms](https://opencarp.org/download/license).

@@ -10,6 +10,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 CONTROL_CENTER = Path(__file__).with_name("control_center")
+if not CONTROL_CENTER.is_dir():
+    # Editable installs serve the dashboard from the checkout.
+    CONTROL_CENTER = Path(__file__).resolve().parents[2] / "control_center"
 
 
 def doctor() -> dict[str, str | None]:

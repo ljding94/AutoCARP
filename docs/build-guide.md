@@ -1,6 +1,6 @@
 # Build guide
 
-Use this guide to assign one AutoCARP work item to a fresh Codex session. The [product spec](implementation.md) defines the workflow and host targets. The [roadmap](../src/autocarp/control_center/roadmap.json) is the source of truth for current dependencies and status.
+Use this guide to assign one AutoCARP work item to a fresh Codex session. The [product spec](implementation.md) defines the workflow and host targets. The [roadmap](../control_center/roadmap.json) is the source of truth for current dependencies and status.
 
 ## Assign work
 
