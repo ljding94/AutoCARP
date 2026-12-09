@@ -52,8 +52,9 @@ The manifest records the pinned example revision, simulator and carputils versio
 inputs with units and fingerprints, stage outcomes and their command arguments and working
 directories, plus the replay command and pinned prerequisites. CA-04 reads the manifest's
 `execution_status` (`running`, `succeeded`, `failed`, or `interrupted`) and
-`variants.<variant>.artifacts`, a map from the keys below to observed paths relative to the
-run root. For example, `variants.sv_init.artifacts.state` points to `sv_init/INIT.sv`.
+`variants.<variant>.artifacts`, a map from the keys below to declared paths relative to the
+run root. The status command reports whether each artifact exists. For example,
+`variants.sv_init.artifacts.state` points to `sv_init/INIT.sv`.
 Resolve `im_sv_init` from the variant working directory. Keep paths within the run root.
 
 | Artifact key | Path under each variant directory | Required for |

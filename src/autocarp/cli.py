@@ -115,9 +115,7 @@ def _summary(manifest: dict, runs_dir: str | Path) -> dict:
         "run_id": manifest["run_id"],
         "execution_status": manifest["execution_status"],
         "manifest": str(manifest_path(runs_dir, manifest["run_id"])),
-        "replay_command": (
-            f"autocarp replay {manifest['run_id']} --runs-dir {runs_dir}"
-        ),
+        "replay_command": manifest["replay"]["command"],
         "replay_of": manifest.get("replay_of"),
         "failure": manifest.get("failure"),
         "variants": {

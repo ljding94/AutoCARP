@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import shutil
@@ -18,7 +19,6 @@ from autocarp.analysis import (
 from autocarp.cli import main
 
 FIXTURES = Path(__file__).parent / "fixtures" / "cell_to_tissue"
-REPLAY = Path("/tmp/autocarp-ca02-review.2rQShd/checkout/runs/ca-02")
 STATE_SHA256 = "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
 
 DEFAULT_PARAMETERS = """\
@@ -68,8 +68,8 @@ class AnalysisTestCase(unittest.TestCase):
         manifest = {
             "schema_version": 1,
             "run_id": "test-run",
-            "recipe": {"id": "cell-to-tissue", "revision": "test", "reference": "CA-02"},
-            "execution": {"status": "succeeded"},
+            "recipe_id": "cell-to-tissue",
+            "execution_status": "succeeded",
             "variants": {},
         }
         if "default" in variants:
@@ -82,11 +82,15 @@ class AnalysisTestCase(unittest.TestCase):
             (default / "electrics.log").write_text("", encoding="utf-8")
             manifest["variants"]["default"] = {
                 "init_method": None,
-                "cwd": "default",
-                "parameters": "default/parameters.par",
-                "vm": "default/vm.igb",
-                "cai": "default/Cai.igb",
-                "logs": ["default/replay.log", "default/electrics.log"],
+                "working_directory": "default",
+                "stages": [{"name": "tissue", "status": "succeeded"}],
+                "artifacts": {
+                    "parameters": "default/parameters.par",
+                    "vm": "default/vm.igb",
+                    "cai": "default/Cai.igb",
+                    "stdout": "default/replay.log",
+                    "electrics_log": "default/electrics.log",
+                },
             }
         if "sv_init" in variants:
             sv_init = run_dir / "sv_init"
@@ -108,21 +112,29 @@ class AnalysisTestCase(unittest.TestCase):
             (sv_init / "electrics.log").write_text("", encoding="utf-8")
             manifest["variants"]["sv_init"] = {
                 "init_method": "sv_init",
-                "cwd": "sv_init",
-                "parameters": "sv_init/parameters.par",
-                "vm": "sv_init/vm.igb",
-                "cai": "sv_init/Cai.igb",
-                "logs": ["sv_init/replay.log", "sv_init/electrics.log"],
-                "state": {
-                    "path": "sv_init/INIT.sv",
-                    "configured_path": "INIT.sv",
-                    "sha256": STATE_SHA256,
-                    "model": "DrouhardRoberge",
-                },
-                "traces": {
-                    "trace": "sv_init/Trace_0.dat",
-                    "header": "sv_init/DrouhardRoberge_trace_header.txt",
-                    "fout": "sv_init/DrouhardRoberge_bcl_500ms.txt",
+                "working_directory": "sv_init",
+                "state_sha256": STATE_SHA256,
+                "stages": [
+                    {
+                        "name": "cell",
+                        "status": "succeeded",
+                        "command": [
+                            "bench", "--imp", "DrouhardRoberge", "--bcl", "500", "--numstim", "10",
+                            "--duration", "5000", "--save-ini-file", "INIT.sv", "--save-ini-time", "5000",
+                        ],
+                    },
+                    {"name": "tissue", "status": "succeeded"},
+                ],
+                "artifacts": {
+                    "parameters": "sv_init/parameters.par",
+                    "vm": "sv_init/vm.igb",
+                    "cai": "sv_init/Cai.igb",
+                    "stdout": "sv_init/replay.log",
+                    "electrics_log": "sv_init/electrics.log",
+                    "state": "sv_init/INIT.sv",
+                    "cell_trace": "sv_init/Trace_0.dat",
+                    "cell_trace_header": "sv_init/DrouhardRoberge_trace_header.txt",
+                    "cell_fout": "sv_init/DrouhardRoberge_bcl_500ms.txt",
                 },
             }
         self.write_manifest(run_dir, manifest)
@@ -158,7 +170,7 @@ class AnalysisTestCase(unittest.TestCase):
     # -- valid run -------------------------------------------------------
     def test_valid_fixture_run_verifies_both_variants(self):
         result = self.analyze()
-        self.assertEqual(result["verification"]["status"], "verified", result["verification"]["summary"])
+        self.assertEqual(result["verification_status"], "passed", result["verification"]["summary"])
         self.assertEqual(result["execution_status"], "succeeded")
         self.assertEqual(result["verification"]["counts"]["failed"], 0)
         self.assertEqual(result["verification"]["counts"]["warnings"], 0)
@@ -217,20 +229,21 @@ class AnalysisTestCase(unittest.TestCase):
             self.assertIn("required", check)
             self.assertIn("message", check)
 
-    def test_execution_failure_is_independent_of_verification(self):
-        self.manifest["execution"]["status"] = "failed"
-        self.write_manifest(self.run_dir, self.manifest)
-        result = self.analyze()
-        self.assertEqual(result["execution_status"], "failed")
-        self.assertEqual(result["verification"]["status"], "verified")
+    def test_unfinished_execution_cannot_pass_with_complete_artifacts(self):
+        for status in ("running", "interrupted", "failed"):
+            with self.subTest(status=status):
+                self.manifest["execution_status"] = status
+                self.write_manifest(self.run_dir, self.manifest)
+                result = self.analyze()
+                self.assertEqual(result["execution_status"], status)
+                self.assertEqual(result["verification_status"], "incomplete")
 
-    def test_missing_state_fingerprint_warns_but_does_not_fail(self):
-        del self.manifest["variants"]["sv_init"]["state"]["sha256"]
+    def test_missing_state_fingerprint_fails(self):
+        del self.manifest["variants"]["sv_init"]["state_sha256"]
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
-        self.assertEqual(result["verification"]["status"], "verified")
-        self.assertEqual(check_by_id(result, "sv_init.state.hash")["status"], "warn")
-        self.assertGreaterEqual(result["verification"]["counts"]["warnings"], 1)
+        self.assertEqual(result["verification_status"], "failed")
+        self.assertIn("sv_init.state.hash", failed_ids(result))
 
     def test_state_entries_are_read_by_annotation_not_line_number(self):
         state = self.run_dir / "sv_init" / "INIT.sv"
@@ -241,16 +254,16 @@ class AnalysisTestCase(unittest.TestCase):
             "0.122811 # X\n",
             encoding="utf-8",
         )
-        self.manifest["variants"]["sv_init"]["state"]["sha256"] = ""
+        self.manifest["variants"]["sv_init"]["state_sha256"] = hashlib.sha256(state.read_bytes()).hexdigest()
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
-        self.assertEqual(result["verification"]["status"], "verified", failed_ids(result))
+        self.assertEqual(result["verification_status"], "passed", failed_ids(result))
 
     # -- state handoff failures -----------------------------------------
     def test_missing_state_artifact_fails_handoff(self):
         (self.run_dir / "sv_init" / "INIT.sv").unlink()
         result = self.analyze()
-        self.assertEqual(result["verification"]["status"], "failed")
+        self.assertEqual(result["verification_status"], "failed")
         self.assertEqual(result["execution_status"], "succeeded")
         self.assertIn("sv_init.state.present", failed_ids(result))
         self.assertEqual(result["variants"]["default"]["status"], "verified")
@@ -258,7 +271,7 @@ class AnalysisTestCase(unittest.TestCase):
         self.assertIn("missing", check_by_id(result, "sv_init.state.present")["message"])
 
     def test_state_hash_mismatch_fails(self):
-        self.manifest["variants"]["sv_init"]["state"]["sha256"] = "0" * 64
+        self.manifest["variants"]["sv_init"]["state_sha256"] = "0" * 64
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
         self.assertIn("sv_init.state.hash", failed_ids(result))
@@ -270,7 +283,7 @@ class AnalysisTestCase(unittest.TestCase):
             state.read_text(encoding="utf-8").replace("DrouhardRoberge", "tenTusscher"),
             encoding="utf-8",
         )
-        self.manifest["variants"]["sv_init"]["state"]["sha256"] = ""
+        self.manifest["variants"]["sv_init"]["state_sha256"] = ""
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
         self.assertIn("sv_init.state.model", failed_ids(result))
@@ -278,9 +291,7 @@ class AnalysisTestCase(unittest.TestCase):
 
     def test_parameters_state_path_mismatch_fails(self):
         shutil.copy(self.run_dir / "sv_init" / "INIT.sv", self.run_dir / "sv_init" / "OTHER.sv")
-        params = self.run_dir / "sv_init" / "parameters.par"
-        params.write_text(SV_PARAMETERS.replace("INIT.sv", "OTHER.sv"), encoding="utf-8")
-        self.manifest["variants"]["sv_init"]["state"]["configured_path"] = "OTHER.sv"
+        self.manifest["variants"]["sv_init"]["artifacts"]["state"] = "sv_init/OTHER.sv"
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
         self.assertIn("sv_init.state.path", failed_ids(result))
@@ -312,7 +323,8 @@ class AnalysisTestCase(unittest.TestCase):
         self.assertIn("sv_init.state.load_evidence", failed_ids(result))
 
     def test_missing_logs_fail_load_evidence(self):
-        self.manifest["variants"]["sv_init"]["logs"] = []
+        artifacts = self.manifest["variants"]["sv_init"]["artifacts"]
+        del artifacts["stdout"], artifacts["electrics_log"]
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
         self.assertIn("sv_init.state.load_evidence", failed_ids(result))
@@ -326,7 +338,7 @@ class AnalysisTestCase(unittest.TestCase):
 
     def test_malformed_state_fails(self):
         (self.run_dir / "sv_init" / "INIT.sv").write_text("not a state vector\n", encoding="utf-8")
-        self.manifest["variants"]["sv_init"]["state"]["sha256"] = ""
+        self.manifest["variants"]["sv_init"]["state_sha256"] = ""
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
         self.assertIn("sv_init.state.Vm.present", failed_ids(result))
@@ -337,7 +349,7 @@ class AnalysisTestCase(unittest.TestCase):
         state.write_text(
             state.read_text(encoding="utf-8") + "-85.0 # Vm\n", encoding="utf-8"
         )
-        self.manifest["variants"]["sv_init"]["state"]["sha256"] = ""
+        self.manifest["variants"]["sv_init"]["state_sha256"] = ""
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
         self.assertIn("sv_init.state.parse", failed_ids(result))
@@ -348,7 +360,7 @@ class AnalysisTestCase(unittest.TestCase):
             state.read_text(encoding="utf-8").replace("-85.7103            # Vm", "-85.0               # Vm"),
             encoding="utf-8",
         )
-        self.manifest["variants"]["sv_init"]["state"]["sha256"] = ""
+        self.manifest["variants"]["sv_init"]["state_sha256"] = ""
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
         self.assertIn("sv_init.state.tissue_Vm", failed_ids(result))
@@ -375,12 +387,19 @@ class AnalysisTestCase(unittest.TestCase):
         result = self.analyze()
         self.assertIn("sv_init.state.trace", failed_ids(result))
 
-    def test_missing_trace_declaration_warns(self):
-        del self.manifest["variants"]["sv_init"]["traces"]
+    def test_missing_trace_declaration_fails(self):
+        del self.manifest["variants"]["sv_init"]["artifacts"]["cell_trace"]
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
-        self.assertEqual(result["verification"]["status"], "verified")
-        self.assertEqual(check_by_id(result, "sv_init.state.traces.declared")["status"], "warn")
+        self.assertEqual(result["verification_status"], "failed")
+        self.assertIn("sv_init.trace.path", failed_ids(result))
+
+    def test_changed_pacing_with_same_duration_fails(self):
+        command = self.manifest["variants"]["sv_init"]["stages"][0]["command"]
+        command[command.index("--bcl") + 1] = "1000"
+        command[command.index("--numstim") + 1] = "5"
+        self.write_manifest(self.run_dir, self.manifest)
+        self.assertIn("sv_init.state.protocol", failed_ids(self.analyze()))
 
     # -- malformed / mismatched output ----------------------------------
     def test_truncated_vm_igb_fails(self):
@@ -456,30 +475,44 @@ class AnalysisTestCase(unittest.TestCase):
     def test_missing_manifest_returns_error_result(self):
         with tempfile.TemporaryDirectory() as empty:
             result = analyze_run(empty)
-        self.assertEqual(result["verification"]["status"], "error")
+        self.assertEqual(result["verification_status"], "incomplete")
         self.assertIn("manifest not found", result["error"])
         self.assertEqual(result["variants"], {})
 
     def test_malformed_manifest_returns_error_result(self):
         (self.run_dir / "manifest.json").write_text("{not json", encoding="utf-8")
         result = self.analyze()
-        self.assertEqual(result["verification"]["status"], "error")
+        self.assertEqual(result["verification_status"], "incomplete")
         self.assertIn("cannot read manifest", result["error"])
 
     def test_unsupported_schema_version_returns_error_result(self):
         self.manifest["schema_version"] = 2
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
-        self.assertEqual(result["verification"]["status"], "error")
+        self.assertEqual(result["verification_status"], "incomplete")
         self.assertIn("schema_version", result["error"])
 
     def test_artifact_path_escape_is_rejected(self):
-        self.manifest["variants"]["default"]["vm"] = "../outside.igb"
+        self.manifest["variants"]["default"]["artifacts"]["vm"] = "../outside.igb"
         self.write_manifest(self.run_dir, self.manifest)
         result = self.analyze()
-        self.assertEqual(result["verification"]["status"], "failed")
+        self.assertEqual(result["verification_status"], "failed")
         self.assertIn("default.vm.path", failed_ids(result))
         self.assertIn("escapes", check_by_id(result, "default.vm.path")["message"])
+
+    def test_missing_variant_cannot_pass(self):
+        del self.manifest["variants"]["default"]
+        self.write_manifest(self.run_dir, self.manifest)
+        result = self.analyze()
+        self.assertEqual(result["verification_status"], "incomplete")
+        self.assertIn("both default and sv_init", result["error"])
+
+    def test_failed_stage_cannot_pass_even_when_run_claims_success(self):
+        self.manifest["variants"]["sv_init"]["stages"][0]["status"] = "failed"
+        self.write_manifest(self.run_dir, self.manifest)
+        result = self.analyze()
+        self.assertEqual(result["verification_status"], "incomplete")
+        self.assertIn("unsuccessful stage", result["error"])
 
     # -- CLI -------------------------------------------------------------
     def test_cli_analyze_writes_result_and_returns_zero(self):
@@ -489,7 +522,7 @@ class AnalysisTestCase(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertTrue((self.run_dir / "result.json").is_file())
         text = output.getvalue()
-        self.assertIn("Scientific verification: VERIFIED", text)
+        self.assertIn("Scientific verification: PASSED", text)
         self.assertIn("default: Vm(t=0)", text)
         self.assertIn("sv_init: Vm(t=0)", text)
         self.assertIn("read_sv()", text)
@@ -504,7 +537,7 @@ class AnalysisTestCase(unittest.TestCase):
         self.assertIn("Scientific verification: FAILED", text)
         self.assertIn("FAIL sv_init.state.present", text)
         result = json.loads((self.run_dir / "result.json").read_text(encoding="utf-8"))
-        self.assertEqual(result["verification"]["status"], "failed")
+        self.assertEqual(result["verification_status"], "failed")
 
     def test_cli_analyze_json_and_no_write(self):
         output = io.StringIO()
@@ -513,7 +546,7 @@ class AnalysisTestCase(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertFalse((self.run_dir / "result.json").exists())
         result = json.loads(output.getvalue())
-        self.assertEqual(result["verification"]["status"], "verified")
+        self.assertEqual(result["verification_status"], "passed")
 
     def test_cli_analyze_missing_manifest_returns_one(self):
         with tempfile.TemporaryDirectory() as empty:
@@ -522,7 +555,7 @@ class AnalysisTestCase(unittest.TestCase):
                 status = main(["analyze", empty])
             self.assertEqual(status, 1)
             result = json.loads((Path(empty) / "result.json").read_text(encoding="utf-8"))
-            self.assertEqual(result["verification"]["status"], "error")
+            self.assertEqual(result["verification_status"], "incomplete")
             self.assertIn("Analysis error", output.getvalue())
 
     def test_format_summary_lists_failures(self):
@@ -530,36 +563,6 @@ class AnalysisTestCase(unittest.TestCase):
         result = self.analyze()
         text = format_summary(result)
         self.assertIn("FAIL sv_init.state.present", text)
-
-    # -- independent real replay ----------------------------------------
-    @unittest.skipUnless(REPLAY.is_dir(), "independent CA-02 replay artifacts not available")
-    def test_independent_replay_artifacts_verify(self):
-        """Analyze the independent clean-checkout replay of CA-02."""
-        run_dir = self.run_dir / "replay"
-        manifest = self.build_run(run_dir)
-        default = run_dir / "default"
-        sv_init = run_dir / "sv_init"
-        # Overwrite the synthetic fixture copies with the independent replay
-        # artifacts, including the real parameters.par and logs.
-        for name in ("parameters.par", "vm.igb", "Cai.igb", "electrics.log"):
-            shutil.copy(REPLAY / "review-cai-default" / "review-cai-default" / name, default / name)
-        shutil.copy(REPLAY / "review-cai-default" / "replay.log", default / "replay.log")
-        for name in ("parameters.par", "vm.igb", "Cai.igb", "electrics.log", "DrouhardRoberge_bcl_500ms.txt"):
-            shutil.copy(REPLAY / "review-cai-sv-init" / "review-cai-sv-init" / name, sv_init / name)
-        for name in ("INIT.sv", "Trace_0.dat", "DrouhardRoberge_trace_header.txt", "replay.log"):
-            shutil.copy(REPLAY / "review-cai-sv-init" / name, sv_init / name)
-        manifest["run_id"] = "independent-replay"
-        self.write_manifest(run_dir, manifest)
-
-        result = analyze_run(run_dir)
-        self.assertEqual(result["verification"]["status"], "verified", result["verification"]["summary"])
-        self.assertEqual(result["variants"]["default"]["measurements"]["Vm"]["value"], -86.92686462402344)
-        self.assertEqual(result["variants"]["sv_init"]["measurements"]["Cai"]["value"], 0.17203299701213837)
-        state = result["variants"]["sv_init"]["state"]
-        self.assertTrue(state["hash_matches"])
-        self.assertEqual(state["sha256"], STATE_SHA256)
-        self.assertEqual(state["load_evidence"]["line"], "read_sv(): Initialization using file: INIT.sv")
-        self.assertIn("sv_init", state["load_evidence"]["log"])
 
 
 if __name__ == "__main__":

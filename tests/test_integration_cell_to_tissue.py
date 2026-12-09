@@ -8,9 +8,11 @@ AUTOCARP_CARPUTILS_SETTINGS (or CARPUTILS_SETTINGS).
 import hashlib
 import os
 from pathlib import Path
+import shlex
 import tempfile
 import unittest
 
+from autocarp.analysis import analyze_run
 from autocarp.recipes.cell_to_tissue import build_plan
 from autocarp.runner import execute_plan, replay
 
@@ -35,7 +37,7 @@ def sha256(path: Path) -> str:
     "set AUTOCARP_INTEGRATION=1 to run the real openCARP replay",
 )
 class RealReplayTests(unittest.TestCase):
-    def test_cli_plan_run_and_replay_match_pinned_fixtures(self):
+    def test_run_and_replay_pass_verification_with_runner_manifests(self):
         root = os.environ.get("AUTOCARP_OPENCARP_ROOT")
         python = os.environ.get("AUTOCARP_CARPUTILS_PYTHON")
         settings = os.environ.get("AUTOCARP_CARPUTILS_SETTINGS") or os.environ.get(
@@ -45,7 +47,7 @@ class RealReplayTests(unittest.TestCase):
             self.skipTest("pinned simulator environment is not configured")
 
         with tempfile.TemporaryDirectory() as temporary:
-            runs_dir = Path(temporary) / "runs"
+            runs_dir = Path(temporary) / "runs with spaces"
             plan = build_plan(
                 run_id="integration",
                 opencarp_root=root,
@@ -55,20 +57,33 @@ class RealReplayTests(unittest.TestCase):
             )
             manifest = execute_plan(plan, runs_dir)
             self.assertEqual(manifest["execution_status"], "succeeded")
-            self._assert_fixtures(runs_dir / "integration")
+            self.assertEqual(
+                shlex.split(manifest["replay"]["command"]),
+                ["autocarp", "replay", "--runs-dir", str(runs_dir.resolve()), "--", "integration"],
+            )
+            original = runs_dir / "integration"
+            original_manifest_sha256 = sha256(original / "manifest.json")
+            self._assert_fixtures_and_analysis(original)
 
             replayed = replay(runs_dir, "integration", new_run_id="integration-replay")
             self.assertEqual(replayed["execution_status"], "succeeded")
             self.assertEqual(replayed["replay_of"], "integration")
-            self._assert_fixtures(runs_dir / "integration-replay")
+            self._assert_fixtures_and_analysis(runs_dir / "integration-replay")
+            self.assertEqual(sha256(original / "manifest.json"), original_manifest_sha256)
+            self._assert_fixtures_and_analysis(original)
 
-    def _assert_fixtures(self, run_root: Path) -> None:
+    def _assert_fixtures_and_analysis(self, run_root: Path) -> None:
         for relative, fixture in EXPECTED.items():
             self.assertEqual(
                 sha256(run_root / relative),
                 sha256(FIXTURES / fixture),
                 relative,
             )
+        manifest_sha256 = sha256(run_root / "manifest.json")
+        result = analyze_run(run_root)
+        self.assertEqual(result["verification_status"], "passed", result["verification"]["summary"])
+        self.assertEqual(result["manifest"]["sha256"], manifest_sha256)
+        self.assertEqual(sha256(run_root / "manifest.json"), manifest_sha256)
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 
 from autocarp.recipes.cell_to_tissue import (
@@ -88,7 +89,7 @@ def _validate_plan_paths(plan: dict) -> None:
                 raise RunError(f"Unsafe artifact path: {relative!r}")
 
 
-def _initial_manifest(plan: dict) -> dict:
+def _initial_manifest(plan: dict, runs_dir: Path) -> dict:
     now = utc_now()
     variants = {}
     for name in VARIANTS:
@@ -134,7 +135,7 @@ def _initial_manifest(plan: dict) -> dict:
         "plan": plan["variants"],
         "variants": variants,
         "replay": {
-            "command": f"autocarp replay {plan['run_id']}",
+            "command": shlex.join(["autocarp", "replay", "--runs-dir", str(runs_dir.resolve()), "--", plan["run_id"]]),
             "prerequisites": {
                 "openCARP": plan["software"]["openCARP"]["git_hash"],
                 "example_run_py": plan["recipe"]["run_py_sha256"],
@@ -443,7 +444,7 @@ def execute_plan(
         (variant_dir / "stdout.log").write_bytes(b"")
         (variant_dir / "stderr.log").write_bytes(b"")
 
-    manifest = _initial_manifest(plan)
+    manifest = _initial_manifest(plan, runs_dir)
     write_manifest(run_root, manifest)
     environment = {**os.environ, **plan.get("environment", {})}
 

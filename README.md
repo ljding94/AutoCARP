@@ -34,4 +34,4 @@ uv run --locked python -m unittest discover -s tests -v
 - [Architecture and test plan](docs/implementation.md) for the first workflow and release gates.
 - [Roadmap data](control_center/roadmap.json) for the dashboard. This is the shared source of progress for the checkout.
 
-The CLI currently provides discovery and the control center. Both variants of the [pinned reference experiment](docs/reference/cell-to-tissue.md) have passed independent replay. The runner, scientific validation, and MCP server are tracked in the control center. OpenCARP is installed separately under its [upstream terms](https://opencarp.org/download/license).
+The CLI can plan, run, inspect, replay, and analyze the [pinned cell-to-tissue workflow](docs/reference/cell-to-tissue-runner.md). Scientific verification writes a separate result for each run. OpenCARP is installed separately under its [upstream terms](https://opencarp.org/download/license).

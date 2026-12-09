@@ -5,10 +5,8 @@ reads that manifest, verifies the scientific artifacts, and writes
 ``result.json`` next to it.  Execution completion and scientific verification
 are reported independently: a successful subprocess is not scientific evidence.
 
-The concrete v1 manifest fields consumed here are documented in
-``docs/reference/analysis-contract.md``.  They implement the shared contract in
-``docs/build-guide.md``; CA-03 should confirm the field names before relying on
-them.
+The runner manifest is consumed unchanged. The fields read by analysis are
+documented in ``docs/reference/analysis-contract.md``.
 """
 
 from __future__ import annotations
@@ -20,6 +18,7 @@ import json
 import math
 import re
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -199,6 +198,10 @@ def _display_path(run_dir: Path, path: Path) -> str:
         return str(path)
 
 
+def _variant_logs(artifacts: dict[str, Any]) -> list[str]:
+    return [artifacts[key] for key in ("stdout", "stderr", "electrics_log") if key in artifacts]
+
+
 class RunAnalysis:
     """Verify one run directory against the pinned reference."""
 
@@ -261,19 +264,30 @@ class RunAnalysis:
             )
         if not isinstance(manifest.get("run_id"), str) or not manifest["run_id"].strip():
             raise AnalysisError("manifest run_id must be a non-empty string")
-        recipe = manifest.get("recipe")
-        if not isinstance(recipe, dict) or not isinstance(recipe.get("id"), str) or not recipe["id"]:
-            raise AnalysisError("manifest recipe.id must be a non-empty string")
+        if manifest.get("recipe_id") != self.reference["recipe"]:
+            raise AnalysisError(f"manifest recipe_id must be {self.reference['recipe']!r}")
+        execution_status = manifest.get("execution_status")
+        if execution_status not in ("running", "succeeded", "failed", "interrupted"):
+            raise AnalysisError("manifest execution_status is missing or invalid")
         variants = manifest.get("variants")
-        if not isinstance(variants, dict) or not variants:
-            raise AnalysisError("manifest variants must be a non-empty object")
+        if not isinstance(variants, dict) or variants.keys() != self.reference["variants"].keys():
+            raise AnalysisError("manifest must declare both default and sv_init variants")
         for name, spec in variants.items():
             if not isinstance(spec, dict):
                 raise AnalysisError(f"manifest variant '{name}' must be an object")
+            if not isinstance(spec.get("artifacts"), dict):
+                raise AnalysisError(f"manifest variant '{name}' must declare an artifact map")
+            if spec.get("working_directory") != name:
+                raise AnalysisError(f"manifest variant '{name}' must use its own working directory")
+            stages = spec.get("stages")
+            if not isinstance(stages, list) or not stages or any(not isinstance(stage, dict) for stage in stages):
+                raise AnalysisError(f"manifest variant '{name}' must declare its execution stages")
+            if execution_status == "succeeded" and any(stage.get("status") != "succeeded" for stage in stages):
+                raise AnalysisError(f"manifest variant '{name}' has an unfinished or unsuccessful stage")
         self.pass_(
             "manifest.valid",
             f"manifest schema_version {SCHEMA_VERSION} for run {manifest['run_id']}",
-            evidence={"recipe": recipe.get("id"), "variants": sorted(variants)},
+            evidence={"recipe": manifest["recipe_id"], "variants": sorted(variants)},
         )
 
     # -- artifacts -------------------------------------------------------
@@ -471,11 +485,8 @@ class RunAnalysis:
     def check_state(self, spec: dict[str, Any], parameters: dict[str, str] | None) -> dict[str, Any] | None:
         variant = self.current_variant
         expected_model = self.reference["model"]
-        state_spec = spec.get("state")
-        if not isinstance(state_spec, dict):
-            self.fail(f"{variant}.state.declared", "sv_init manifest does not declare its state artifact")
-            return None
-        configured_expected = state_spec.get("configured_path") or "INIT.sv"
+        artifacts = spec["artifacts"]
+        configured_expected = "INIT.sv"
         configured = parameters.get("imp_region[0].im_sv_init") if parameters else None
         if configured is None:
             self.fail(
@@ -498,12 +509,12 @@ class RunAnalysis:
             self.fail(f"{variant}.state.path", "im_sv_init must be relative to the variant working directory")
             configured = None
 
-        state_path = self.resolve(state_spec.get("path"), "state")
+        state_path = self.resolve(artifacts.get("state"), "state")
         if state_path is None:
             return None
         state_source = _display_path(self.run_dir, state_path)
         if configured is not None:
-            cwd = spec.get("cwd", ".")
+            cwd = spec["working_directory"]
             try:
                 resolved_configured = _safe_artifact(
                     self.run_dir, str(Path(cwd) / configured), "configured state"
@@ -533,13 +544,12 @@ class RunAnalysis:
         self.pass_(f"{variant}.state.present", "saved-state artifact is present", evidence={"path": state_source})
 
         actual_hash = sha256_file(state_path)
-        expected_hash = state_spec.get("sha256")
+        expected_hash = spec.get("state_sha256")
         hash_matches: bool | None = None
         if not isinstance(expected_hash, str) or not expected_hash:
-            self.warn(
+            self.fail(
                 f"{variant}.state.hash",
                 "manifest does not record the state SHA-256; hash cannot be verified",
-                required=False,
                 evidence={"actual_sha256": actual_hash},
             )
         elif actual_hash != expected_hash.lower():
@@ -573,13 +583,6 @@ class RunAnalysis:
                 f"{variant}.state.model",
                 f"saved-state ionic model is {expected_model}",
                 evidence={"model": model},
-            )
-        declared_model = state_spec.get("model")
-        if declared_model is not None and declared_model != expected_model:
-            self.fail(
-                f"{variant}.state.declared_model",
-                f"manifest declares state model {declared_model!r}, expected {expected_model!r}",
-                evidence={"declared": declared_model, "expected": expected_model},
             )
         state_values: dict[str, float] = {}
         for name in ("Vm", "Cai"):
@@ -636,19 +639,19 @@ class RunAnalysis:
             "Vm": {"value": state_values["Vm"], "unit": "mV", "source": f"{state_source}#Vm"},
             "Cai": {"value": state_values["Cai"], "unit": "uM", "source": f"{state_source}#Cai"},
         }
-        self.check_load_evidence(spec, configured, state_result)
+        self.check_load_evidence(artifacts, configured, state_result)
         self.check_protocol_evidence(spec, state_values)
         return state_result
 
     def check_load_evidence(
         self,
-        spec: dict[str, Any],
+        artifacts: dict[str, Any],
         configured: str | None,
         state_result: dict[str, Any],
     ) -> None:
         variant = self.current_variant
-        logs = spec.get("logs")
-        if not isinstance(logs, list) or not logs:
+        logs = _variant_logs(artifacts)
+        if not logs:
             self.fail(
                 f"{variant}.state.load_evidence",
                 "manifest declares no execution logs; cannot prove openCARP loaded the saved state",
@@ -708,20 +711,33 @@ class RunAnalysis:
 
     def check_protocol_evidence(self, spec: dict[str, Any], state_values: dict[str, float]) -> None:
         variant = self.current_variant
-        traces = spec.get("traces")
-        if not isinstance(traces, dict):
-            self.warn(
-                f"{variant}.state.traces.declared",
-                "manifest does not declare the single-cell protocol traces; "
-                "the saved state cannot be tied to the 10-pulse, 500 ms protocol",
-                required=False,
-            )
-            return
+        artifacts = spec["artifacts"]
         protocol = self.reference["protocol"]
         duration = protocol["duration_ms"]
         vm_tolerance = self.reference["tolerances"]["vm_abs_mV"]
+        command = next((stage.get("command") for stage in spec["stages"] if stage.get("name") == "cell"), None)
+        expected = {
+            "--imp": self.reference["model"],
+            "--bcl": str(protocol["bcl_ms"]),
+            "--numstim": str(protocol["pulses"]),
+            "--duration": f"{duration:g}",
+            "--save-ini-file": "INIT.sv",
+            "--save-ini-time": f"{duration:g}",
+        }
+        options = {}
+        if isinstance(command, list) and all(isinstance(arg, str) for arg in command):
+            options = dict(zip(command, command[1:]))
+        observed = {flag: options.get(flag) for flag in expected}
+        if observed == expected:
+            self.pass_(f"{variant}.state.protocol", "cell command matches the pinned pacing protocol", evidence=observed)
+        else:
+            self.fail(
+                f"{variant}.state.protocol",
+                "cell command differs from the pinned pacing protocol",
+                evidence={"expected": expected, "observed": observed},
+            )
 
-        header_path = self.resolve(traces.get("header"), "trace_header")
+        header_path = self.resolve(artifacts.get("cell_trace_header"), "trace_header")
         if header_path is not None:
             if not header_path.is_file():
                 self.fail(f"{variant}.state.trace_header", "trace header is missing")
@@ -740,7 +756,7 @@ class RunAnalysis:
                         evidence={"columns": columns},
                     )
 
-        trace_path = self.resolve(traces.get("trace"), "trace")
+        trace_path = self.resolve(artifacts.get("cell_trace"), "trace")
         if trace_path is not None:
             if not trace_path.is_file():
                 self.fail(f"{variant}.state.trace", "single-cell Trace_0.dat is missing")
@@ -752,6 +768,8 @@ class RunAnalysis:
                     first_time = float(rows[0][0])
                     last_time = float(rows[-1][0])
                     last_voltage = float(rows[-1][-1])
+                    if not all(math.isfinite(value) for value in (first_time, last_time, last_voltage)):
+                        raise ValueError("non-finite trace time or voltage")
                 except ValueError as error:
                     self.fail(f"{variant}.state.trace", f"malformed Trace_0.dat: {error}")
                 else:
@@ -777,7 +795,7 @@ class RunAnalysis:
                             evidence={"last_ms": last_time, "last_V_mV": last_voltage},
                         )
 
-        fout_path = self.resolve(traces.get("fout"), "fout_trace")
+        fout_path = self.resolve(artifacts.get("cell_fout"), "fout_trace")
         if fout_path is not None:
             if not fout_path.is_file():
                 self.fail(f"{variant}.state.fout_trace", "single-cell --fout trace is missing")
@@ -788,6 +806,8 @@ class RunAnalysis:
                         raise ValueError("fewer than two samples")
                     last_time = float(rows[-1][0])
                     last_voltage = float(rows[-1][1])
+                    if not all(math.isfinite(value) for value in (last_time, last_voltage)):
+                        raise ValueError("non-finite trace time or voltage")
                 except (ValueError, IndexError) as error:
                     self.fail(f"{variant}.state.fout_trace", f"malformed --fout trace: {error}")
                 else:
@@ -812,26 +832,25 @@ class RunAnalysis:
                             evidence={"last_ms": last_time, "last_Vm_mV": last_voltage},
                         )
 
-    def check_default_has_no_state(self, spec: dict[str, Any], parameters: dict[str, str] | None) -> None:
+    def check_default_has_no_state(self, artifacts: dict[str, Any], parameters: dict[str, str] | None) -> None:
         variant = self.current_variant
         configured = parameters.get("imp_region[0].im_sv_init") if parameters else None
-        if configured is not None or isinstance(spec.get("state"), dict):
+        if configured is not None or "state" in artifacts:
             self.fail(
                 f"{variant}.state.absent",
                 "default initialization must not use a saved state "
-                f"(im_sv_init={configured!r}, manifest state={spec.get('state')!r})",
+                f"(im_sv_init={configured!r}, manifest state={artifacts.get('state')!r})",
             )
         else:
             self.pass_(
                 f"{variant}.state.absent",
                 "default initialization has no im_sv_init and no manifest state artifact",
             )
-        logs = spec.get("logs")
-        if not isinstance(logs, list) or not logs:
-            self.warn(
+        logs = _variant_logs(artifacts)
+        if not logs:
+            self.fail(
                 f"{variant}.state.load_evidence",
                 "manifest declares no logs; absence of read_sv() was not independently checked",
-                required=False,
             )
             return
         found = []
@@ -851,10 +870,9 @@ class RunAnalysis:
                 evidence={"matches": found},
             )
         elif readable_logs == 0:
-            self.warn(
+            self.fail(
                 f"{variant}.state.load_evidence",
                 "declared default logs are missing; absence of read_sv() was not independently checked",
-                required=False,
                 evidence={"logs": logs},
             )
         else:
@@ -866,15 +884,9 @@ class RunAnalysis:
     # -- variant / result ------------------------------------------------
     def analyze_variant(self, name: str, spec: dict[str, Any]) -> None:
         self.current_variant = name
-        reference_variants = self.reference["variants"]
-        if name not in reference_variants:
-            self.fail(
-                f"{name}.supported",
-                f"variant {name!r} is not part of the pinned {self.reference['recipe']} reference",
-            )
-            self.variant_results[name] = {"status": "failed", "measurements": {}, "state": None}
-            return
-        expected_init = reference_variants[name]["init_method"]
+        artifacts = spec["artifacts"]
+        reference_variant = self.reference["variants"][name]
+        expected_init = reference_variant["init_method"]
         if spec.get("init_method") != expected_init:
             self.fail(
                 f"{name}.init_method",
@@ -887,13 +899,12 @@ class RunAnalysis:
                 evidence={"init_method": expected_init},
             )
 
-        parameters = self.read_parameters(spec)
+        parameters = self.read_parameters(artifacts)
         self.check_model(parameters)
-        reference_variant = reference_variants[name]
         tolerances = self.reference["tolerances"]
         measurements: dict[str, Any] = {}
         vm = self.measure_igb(
-            spec,
+            artifacts,
             key="vm",
             quantity="Vm",
             expected_unit=self.reference["units"]["Vm"],
@@ -904,7 +915,7 @@ class RunAnalysis:
         if vm is not None:
             measurements["Vm"] = vm
         cai = self.measure_igb(
-            spec,
+            artifacts,
             key="cai",
             quantity="Cai",
             expected_unit=self.reference["units"]["Cai"],
@@ -943,7 +954,7 @@ class RunAnalysis:
                             evidence={"tissue": tissue_value, "state": state_value, "delta": delta},
                         )
         else:
-            self.check_default_has_no_state(spec, parameters)
+            self.check_default_has_no_state(artifacts, parameters)
 
         variant_checks = [check for check in self.checks if check["variant"] == name]
         failed = [check for check in variant_checks if check["status"] == "fail" and check["required"]]
@@ -957,25 +968,31 @@ class RunAnalysis:
     def run(self) -> dict[str, Any]:
         try:
             self.validate_manifest()
+            execution_status = self.manifest["execution_status"]
+            if execution_status != "succeeded":
+                return self.error_result(f"run execution is {execution_status}; science requires a completed run")
+            for name, spec in self.manifest["variants"].items():
+                self.analyze_variant(name, spec)
         except AnalysisError as error:
             return self.error_result(str(error))
-        for name, spec in self.manifest["variants"].items():
-            self.analyze_variant(name, spec)
+        except OSError as error:
+            return self.error_result(f"could not read evidence: {error}")
         return self.build_result()
 
     def error_result(self, message: str) -> dict[str, Any]:
         return {
             "schema_version": SCHEMA_VERSION,
             "kind": RESULT_KIND,
-            "run_id": self.manifest.get("run_id") if isinstance(self.manifest, dict) else None,
+            "run_id": self.manifest.get("run_id"),
+            "recipe_id": self.manifest.get("recipe_id"),
             "manifest": {
                 "path": _display_path(self.run_dir, self.manifest_path),
                 "sha256": self.manifest_sha256,
             },
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "execution_status": "unknown",
+            "execution_status": self.manifest.get("execution_status", "unknown"),
+            "verification_status": "incomplete",
             "verification": {
-                "status": "error",
                 "summary": f"Analysis error: {message}",
                 "counts": {"passed": 0, "failed": 0, "warnings": 0, "total": 0},
             },
@@ -1002,11 +1019,8 @@ class RunAnalysis:
             "total": len(self.checks),
         }
         failed_checks = [check for check in self.checks if check["status"] == "fail" and check["required"]]
-        status = "failed" if failed_checks else "verified"
-        execution = self.manifest.get("execution") if isinstance(self.manifest.get("execution"), dict) else {}
-        execution_status = execution.get("status", "unknown")
-        variants = self.manifest["variants"]
-        if status == "verified":
+        status = "failed" if failed_checks else "passed"
+        if status == "passed":
             pieces = []
             for name, variant in self.variant_results.items():
                 measurements = variant["measurements"]
@@ -1019,8 +1033,6 @@ class RunAnalysis:
                 "Verified against the pinned CA-02 reference; "
                 + "; ".join(pieces)
                 + ". Saved-state handoff and load evidence passed."
-                if "sv_init" in variants
-                else "Verified against the pinned CA-02 reference; " + "; ".join(pieces) + "."
             )
         else:
             summary = "Scientific verification failed: " + "; ".join(
@@ -1032,15 +1044,16 @@ class RunAnalysis:
             "schema_version": SCHEMA_VERSION,
             "kind": RESULT_KIND,
             "run_id": self.manifest["run_id"],
+            "recipe_id": self.manifest["recipe_id"],
             "manifest": {
                 "path": _display_path(self.run_dir, self.manifest_path),
                 "sha256": self.manifest_sha256,
             },
             "recipe": self.manifest.get("recipe"),
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "execution_status": execution_status,
+            "execution_status": self.manifest["execution_status"],
+            "verification_status": status,
             "verification": {
-                "status": status,
                 "summary": summary,
                 "counts": counts,
             },
@@ -1059,7 +1072,7 @@ def analyze_run(
 ) -> dict[str, Any]:
     """Analyze a run directory and return the result dictionary.
 
-    A missing or malformed manifest produces an ``error`` result rather than
+    A missing or malformed manifest produces an ``incomplete`` result rather than
     an exception so the caller can still write an actionable result.json.
     """
     run_dir = Path(run_dir)
@@ -1075,7 +1088,7 @@ def analyze_run(
     try:
         raw = manifest_path.read_bytes()
         manifest = json.loads(raw)
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         return RunAnalysis(
             run_dir,
             {},
@@ -1102,7 +1115,15 @@ def analyze_run(
 
 def write_result(result: dict[str, Any], path: str | Path) -> Path:
     path = Path(path)
-    path.write_text(json.dumps(result, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+    file = tempfile.NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", delete=False)
+    temporary = Path(file.name)
+    try:
+        with file:
+            json.dump(result, file, indent=2)
+            file.write("\n")
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
     return path
 
 
@@ -1111,7 +1132,7 @@ def format_summary(result: dict[str, Any], result_path: Path | None = None) -> s
     lines = [
         f"AutoCARP analysis for run {result.get('run_id') or '<unknown>'}",
         f"Execution status: {result.get('execution_status', 'unknown')}",
-        f"Scientific verification: {result['verification']['status'].upper()}",
+        f"Scientific verification: {result['verification_status'].upper()}",
     ]
     for name, variant in result.get("variants", {}).items():
         measurements = variant.get("measurements", {})
@@ -1140,7 +1161,7 @@ def format_summary(result: dict[str, Any], result_path: Path | None = None) -> s
         f"Checks: {counts['passed']} passed, {counts['failed']} failed, "
         f"{counts['warnings']} warnings ({counts['total']} total)"
     )
-    if result["verification"]["status"] != "verified":
+    if result["verification_status"] != "passed":
         for check in result.get("checks", []):
             if check["status"] == "fail" and check["required"]:
                 lines.append(f"  FAIL {check['id']}: {check['message']}")
@@ -1172,10 +1193,13 @@ def add_analyze_parser(commands: argparse._SubParsersAction) -> None:
 
 def run_analyze_command(args: argparse.Namespace) -> int:
     run_dir = Path(args.run_dir)
-    result = analyze_run(run_dir, manifest_path=args.manifest)
+    manifest = Path(args.manifest) if args.manifest else run_dir / MANIFEST_NAME
+    result = analyze_run(run_dir, manifest_path=manifest)
     output = Path(args.output) if args.output else run_dir / RESULT_NAME
     if not args.no_write:
         try:
+            if output.resolve() == manifest.resolve():
+                raise OSError("result path must differ from the manifest path")
             write_result(result, output)
         except OSError as error:
             print(f"Could not write result: {error}", file=sys.stderr)
@@ -1184,4 +1208,4 @@ def run_analyze_command(args: argparse.Namespace) -> int:
         print(json.dumps(result, indent=2))
     else:
         print(format_summary(result, None if args.no_write else output))
-    return 0 if result["verification"]["status"] == "verified" else 1
+    return 0 if result["verification_status"] == "passed" else 1
