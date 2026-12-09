@@ -43,7 +43,7 @@
       "title": "Run the first recipe",
       "status": "in_progress",
       "area": "Python execution and CLI",
-      "summary": "The builder owns the Python runner and CLI on ca-03/runner. The demo will show both real openCARP variants, their run artifacts, and a CLI replay into a fresh directory.",
+      "summary": "The builder owns the Python runner and CLI on ca-03/runner. The next handoff is a runner-generated v1 manifest from a real comparison and a CLI replay into a fresh directory.",
       "depends_on": ["CA-02"],
       "acceptance": [
         "Exercise failed, interrupted, and repeated runs using a subprocess fixture.",
@@ -56,11 +56,12 @@
       "title": "Verify and explain results",
       "status": "in_progress",
       "area": "Output parsing and scientific validation",
-      "summary": "The validator owns scientific checks on ca-04/validation. The demo will show voltage and calcium from both real variants, proof of the INIT.sv handoff, and a failed handoff check.",
+      "summary": "The validator's preview matched the upstream measurements and confirmed the INIT.sv handoff. The preview used a hand-built manifest with a different shape. Integration requires an unmodified v1 manifest from CA-03.",
       "depends_on": ["CA-02"],
       "acceptance": [
         "Detect a missing or mismatched saved-state artifact.",
-        "Match the reference outputs within specified tolerances and produce an artifact-backed summary."
+        "Match the reference outputs within specified tolerances and produce an artifact-backed summary.",
+        "Read the runner-generated manifest and produce a passing result for a real CLI run and its replay."
       ],
       "evidence": ["docs/build-guide.md#contract-for-ca-03-and-ca-04"]
     },

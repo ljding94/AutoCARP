@@ -24,7 +24,7 @@ uv run --locked autocarp doctor --json
 uv run --locked python -m unittest discover -s tests -v
 ```
 
-`doctor` detects `openCARP` and `bench` on PATH and checks for `carputils` in the Python environment that launched it. It returns exit code 1 if a dependency is missing. Discovery leaves binary identity and version verification to the forthcoming reference workflow. See the [official upstream installation instructions](https://opencarp.org/download/installation).
+`doctor` detects `openCARP` and `bench` on PATH and checks for `carputils` in the Python environment that launched it. It returns exit code 1 if a dependency is missing. The [verified reference environment](docs/reference/cell-to-tissue.md#pinned-environment) records the simulator and carputils versions used for the baseline. See the [official upstream installation instructions](https://opencarp.org/download/installation) for installation help.
 
 ## Work on the project
 
@@ -34,4 +34,4 @@ uv run --locked python -m unittest discover -s tests -v
 - [Architecture and test plan](docs/implementation.md) for the first workflow and release gates.
 - [Roadmap data](src/autocarp/control_center/roadmap.json) for the dashboard. This is the shared source of progress for the checkout.
 
-The CLI currently provides discovery and the control center. The pinned reference run, simulation runner, result validation, and MCP server are tracked as upcoming work. OpenCARP is installed separately under its [upstream terms](https://opencarp.org/download/license).
+The CLI currently provides discovery and the control center. Both variants of the [pinned reference experiment](docs/reference/cell-to-tissue.md) have passed independent replay. The runner, scientific validation, and MCP server are tracked in the control center. OpenCARP is installed separately under its [upstream terms](https://opencarp.org/download/license).

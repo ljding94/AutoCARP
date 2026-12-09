@@ -9,7 +9,7 @@ Use the [build guide](docs/build-guide.md) for step-by-step instructions and acc
 3. Use each item's **Work area** to avoid edits that overlap. For changes spanning multiple areas, agree on the input and output contract and merge order before implementation.
 4. Include the work item ID, changed interfaces, verification commands and outcomes, and any unresolved checks in the review or agent handoff. A later reviewer should be able to reproduce the result from a fresh checkout.
 
-The tracker belongs to the repo, so its status follows the branch you are viewing. Update the item you own and coordinate overlapping tracker edits through review. Progress on shared `main` reflects changes merged there.
+The tracker follows the branch you are viewing. Contributors record evidence for their assigned item with the implementation. The manager maintains the live control center, reconciles tracker updates at integration, and records independent review and demo results on the shared branch.
 
 Once the reference is verified, the runner (CA-03) and analysis (CA-04) can move in parallel. Agree on the manifest and artifact paths first. The runner can use a subprocess fixture while analysis uses the pinned reference outputs.
 
