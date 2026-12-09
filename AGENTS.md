@@ -1,6 +1,6 @@
-# CarpAgent project instructions
+# AutoCARP project instructions
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](src/carpagent/control_center/roadmap.json). Use the work item ID in your branch and handoff.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](src/autocarp/control_center/roadmap.json). Use the work item ID in your branch and handoff.
 
 - Keep scientific and execution rules in the Python core so the CLI and future MCP server share them.
 - Work in a separate branch or worktree for each active assignment. Coordinate overlapping paths and shared interfaces before editing them.

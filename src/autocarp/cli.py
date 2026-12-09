@@ -24,7 +24,7 @@ def doctor() -> dict[str, str | None]:
 def serve_dashboard(port: int) -> None:
     handler = partial(SimpleHTTPRequestHandler, directory=str(CONTROL_CENTER))
     with ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
-        print(f"CarpAgent control center at http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"AutoCARP control center at http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
@@ -32,7 +32,7 @@ def serve_dashboard(port: int) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="carpagent", description=__doc__)
+    parser = argparse.ArgumentParser(prog="autocarp", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     doctor_parser = commands.add_parser("doctor", help="Detect local simulator dependencies")
     doctor_parser.add_argument("--json", action="store_true", help="Print machine-readable results")

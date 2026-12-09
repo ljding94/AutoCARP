@@ -1,1 +1,0 @@
-"""CarpAgent project scaffold."""

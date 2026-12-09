@@ -1,0 +1,1 @@
+"""AutoCARP project scaffold."""

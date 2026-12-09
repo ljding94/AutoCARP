@@ -2,7 +2,7 @@ import json
 import unittest
 from graphlib import TopologicalSorter
 
-from carpagent.cli import CONTROL_CENTER
+from autocarp.cli import CONTROL_CENTER
 
 
 class RoadmapTests(unittest.TestCase):

@@ -100,5 +100,5 @@ fetch("roadmap.json", { cache: "no-store" })
   .then(showRoadmap)
   .catch(() => {
     document.getElementById("notice").textContent =
-      "Could not load the roadmap. Start the local server with uv run --locked carpagent dashboard.";
+      "Could not load the roadmap. Start the local server with uv run --locked autocarp dashboard.";
   });
