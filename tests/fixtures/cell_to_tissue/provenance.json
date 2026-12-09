@@ -1,0 +1,92 @@
+{
+  "work_item": "CA-02",
+  "recorded": "2026-12-09",
+  "host": {
+    "os": "macOS 26.7.3 (25G342)",
+    "architecture": "arm64",
+    "cpu": "Apple M2",
+    "memory_gb": 16,
+    "python": "3.14.5"
+  },
+  "software": {
+    "openCARP": {
+      "release": "v20.0",
+      "commit": "ffce19513ca90235192fff261160f53167921877",
+      "package": "opencarp-v20.0-arm64.pkg",
+      "package_url": "https://git.opencarp.org/api/v4/projects/16/packages/generic/opencarp-macos/v20.0/opencarp-v20.0-arm64.pkg",
+      "package_sha256": "b85a16b229170b719fffdcf4317ed9c1e382e6a85dc6c0a5de06118fcd5338d9"
+    },
+    "carputils": {
+      "commit": "49bc2a4eabc5efc019aab174142ddf89fda18812",
+      "source": "bundled openCARP v20.0 submodule external/carputils",
+      "package_version_metadata": "0.0.0 (carputils has no tagged releases)",
+      "install": "python3 -m venv venv_carputils && venv_carputils/bin/pip install /usr/local/lib/opencarp/share/carputils"
+    },
+    "experiments": {
+      "repository": "https://git.opencarp.org/openCARP/experiments",
+      "commit": "885ef12eda22afe5545d4181e3b189923b54b76f",
+      "example_path": "examples/02_EP_tissue/03B_study_prep_init/run.py",
+      "run_py_sha256": "06c342d8d370de960a55d11ec0a1d71b8032f68f000cab4e576f8c0c87623e42",
+      "note": "run.py blob is identical at 206bf50fc2d20a91d6b5836ca8e171334fc95513"
+    }
+  },
+  "tutorial": "https://opencarp.org/documentation/examples/02_ep_tissue/03b_study_prep_init",
+  "replay": {
+    "environment": [
+      "export OPENCARP_ROOT=/Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp",
+      "export PATH=\"$OPENCARP_ROOT/bin:/Users/ldq/opencarp-v20.0/venv_carputils/bin:$PATH\"",
+      "export DYLD_LIBRARY_PATH=\"$OPENCARP_ROOT/lib/petsc/lib:$OPENCARP_ROOT/lib/sundials/lib\""
+    ],
+    "default": {
+      "cwd": "runs/ca-02/default",
+      "command": "python $OPENCARP_ROOT/share/examples/02_EP_tissue/03B_study_prep_init/run.py --ID ca-02-default"
+    },
+    "sv_init": {
+      "cwd": "runs/ca-02/sv_init",
+      "command": "python $OPENCARP_ROOT/share/examples/02_EP_tissue/03B_study_prep_init/run.py --init-method sv_init --ID ca-02-sv-init"
+    },
+    "cai_verification": "Copy run.py and add '-num_gvecs 1 -gvec[0].name Cai -gvec[0].ID[0] Cai -gvec[0].units uM' to the tissue command only (do not pass it to bench via --CARP-opts). See docs/reference/cell-to-tissue.md."
+  },
+  "fixtures": {
+    "default/vm.igb": {
+      "sha256": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+      "bytes": 531628,
+      "source": "runs/ca-02/default/ca-02-default/vm.igb"
+    },
+    "sv_init/vm.igb": {
+      "sha256": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+      "bytes": 531628,
+      "source": "runs/ca-02/sv_init/ca-02-sv-init/vm.igb"
+    },
+    "sv_init/INIT.sv": {
+      "sha256": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e",
+      "bytes": 451,
+      "source": "runs/ca-02/sv_init/INIT.sv"
+    },
+    "sv_init/Trace_0.dat": {
+      "sha256": "e93ab95ae4996af178d51500b281bddda88ebd792e584e1b6121bfa63b36310b",
+      "bytes": 191,
+      "source": "runs/ca-02/sv_init/Trace_0.dat"
+    },
+    "sv_init/DrouhardRoberge_trace_header.txt": {
+      "sha256": "4e1d093a016a8770557b0c94d1eeff2356d8bb1f5b79e23448ec93d2c8181f2c",
+      "bytes": 16,
+      "source": "runs/ca-02/sv_init/DrouhardRoberge_trace_header.txt"
+    },
+    "sv_init/DrouhardRoberge_bcl_500ms.txt": {
+      "sha256": "234a2e1b554fffdeb1562fec7fa5ee17a581631593430cfc70034dbf26002e6a",
+      "bytes": 88,
+      "source": "runs/ca-02/sv_init/ca-02-sv-init/DrouhardRoberge_bcl_500ms.txt"
+    },
+    "cai/default/Cai.igb": {
+      "sha256": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+      "bytes": 531628,
+      "source": "runs/ca-02/verify-default/ca-02-verify-default/Cai.igb"
+    },
+    "cai/sv_init/Cai.igb": {
+      "sha256": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+      "bytes": 531628,
+      "source": "runs/ca-02/verify-sv-init/ca-02-verify-sv-init/Cai.igb"
+    }
+  }
+}

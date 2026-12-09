@@ -1,0 +1,52 @@
+{
+  "work_item": "CA-02",
+  "model": "DrouhardRoberge",
+  "tutorial": "https://opencarp.org/documentation/examples/02_ep_tissue/03b_study_prep_init",
+  "measurement": "initial (t = 0) state of the 2D tissue sheet, all 2601 nodes",
+  "variants": {
+    "default": {
+      "init_method": null,
+      "vm_t0_mV": -86.926865,
+      "vm_t0_mV_float32": -86.92686462402344,
+      "cai_t0_uM": 0.3,
+      "cai_t0_uM_float32": 0.30000001192092896,
+      "vm_source": "default/vm.igb frame 0",
+      "cai_source": "cai/default/Cai.igb frame 0",
+      "tutorial_vm_mV": -86.9269,
+      "tutorial_cai": 0.3
+    },
+    "sv_init": {
+      "init_method": "sv_init",
+      "vm_t0_mV": -85.7103,
+      "vm_t0_mV_float32": -85.71029663085938,
+      "cai_t0_uM": 0.172033,
+      "cai_t0_uM_float32": 0.17203299701213837,
+      "vm_source": "sv_init/vm.igb frame 0",
+      "cai_source": "cai/sv_init/Cai.igb frame 0",
+      "state_source": "sv_init/INIT.sv (Vm and Cai entries)",
+      "tutorial_vm_mV": -85.7103,
+      "tutorial_cai": 0.172033
+    }
+  },
+  "units": {
+    "Vm": "mV",
+    "Cai": "uM (DrouhardRoberge.model declares .units(uM) for Cai)",
+    "time": "ms"
+  },
+  "extraction": {
+    "igb_header_bytes": 1024,
+    "igb_dtype": "little-endian float32",
+    "igb_shape": [
+      51,
+      2601
+    ],
+    "frame_axis": "frame 0 is t = 0 ms; frames are spacedt = 1 ms apart",
+    "note": "All 2601 nodes have the same value at t = 0 for both variants."
+  },
+  "tolerances": {
+    "vm_abs_mV": 0.001,
+    "cai_abs_uM": 0.0001,
+    "same_platform_replay": "bitwise identical (SHA-256) for vm.igb, INIT.sv and single-cell traces",
+    "rationale": "On this host clean-directory repeats are bit-identical. The absolute tolerances cover float32 IGB storage (about 7.6e-6 mV ulp near 87 mV and 3e-8 uM near 0.3 uM), the 6-significant-digit state values written to INIT.sv, and the tutorial's rounded reporting (Vm to 4 decimal places, Cai to 2-6). The Vm tolerance is about 28x the largest observed tutorial deviation (3.5e-5 mV); the Cai tolerance is 100x the 1e-6 uM rounding step of INIT.sv at 0.172033 uM."
+  }
+}

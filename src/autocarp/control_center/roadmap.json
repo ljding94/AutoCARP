@@ -18,15 +18,24 @@
     {
       "id": "CA-02",
       "title": "Pin the reference experiment",
-      "status": "ready",
+      "status": "verified",
       "area": "Reference fixtures and experiment notes",
-      "summary": "Run the default and saved-state variants directly with upstream carputils and record the expected outputs.",
+      "summary": "Pinned and reproduced both initialization variants with upstream carputils on macOS arm64 (openCARP v20.0). Default and saved-state runs are bit-identical across clean-directory repeats; initial Vm and Cai are verified from the output files.",
       "depends_on": ["CA-01"],
       "acceptance": [
         "Record simulator, carputils and example revisions and exact commands.",
         "Record a replayable baseline for both variants and justified numerical tolerances."
       ],
-      "evidence": []
+      "evidence": [
+        "docs/reference/cell-to-tissue.md",
+        "tests/fixtures/cell_to_tissue/provenance.json",
+        "tests/fixtures/cell_to_tissue/measurements.json",
+        "tests/test_reference_fixtures.py",
+        "uv run --locked python -m unittest discover -s tests -v",
+        "openCARP v20.0 ffce19513ca90235192fff261160f53167921877; carputils 49bc2a4eabc5efc019aab174142ddf89fda18812; experiments 885ef12eda22afe5545d4181e3b189923b54b76f",
+        "default: source /Users/ldq/opencarp-v20.0/env.sh && python $OPENCARP_ROOT/share/examples/02_EP_tissue/03B_study_prep_init/run.py --ID ca-02-default (cwd runs/ca-02/default)",
+        "sv_init: source /Users/ldq/opencarp-v20.0/env.sh && python $OPENCARP_ROOT/share/examples/02_EP_tissue/03B_study_prep_init/run.py --init-method sv_init --ID ca-02-sv-init (cwd runs/ca-02/sv_init)"
+      ]
     },
     {
       "id": "CA-03",
