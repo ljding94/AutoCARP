@@ -89,9 +89,9 @@ globalThis.autocarpRoadmap = {
     {
       "id": "CA-05",
       "title": "Expose the workflow to agents",
-      "status": "ready",
+      "status": "in_progress",
       "area": "MCP contracts and project skill",
-      "summary": "Expose the same operations through a local MCP server and teach the skill to select, run, and interpret the recipe.",
+      "summary": "The builder owns the local Python MCP adapter and researcher-facing skill. The validator owns scientific acceptance tests. The reviewer is finishing the independent CLI replay before reviewing the MCP candidate.",
       "depends_on": [
         "CA-03",
         "CA-04"
@@ -100,7 +100,9 @@ globalThis.autocarpRoadmap = {
         "A run started through MCP is inspectable and replayable through the CLI.",
         "Tool results include run IDs, input validation feedback, and artifact paths."
       ],
-      "evidence": []
+      "evidence": [
+        "docs/build-guide.md#ca-05--expose-the-workflow-to-agents"
+      ]
     },
     {
       "id": "CA-06",
