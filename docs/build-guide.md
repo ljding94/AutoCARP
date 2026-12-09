@@ -128,3 +128,19 @@ Run CA-06's evaluation unchanged for each host. For a gateway or isolated runtim
 ## Close out a session
 
 Run `uv run --locked python -m unittest discover -s tests -v` plus the checks for the assigned work item. Update the roadmap with the evidence and any blocker. Hand off the work item ID, branch or commit, changed interfaces, exact commands and outcomes, and the first remaining action. Keep raw simulator output and detailed agent traces local. Commit compact fixtures and summary evidence with their provenance.
+
+## Show a demo at each stage
+
+Give the user a runnable command or a prompt they can repeat, the tested commit and environment,
+and the observed outcome. For a simulator run, include the run ID and paths to its manifest, logs,
+measurements, and saved-state evidence where available. Use the real simulator for the success
+demo and show any failure cases required by the work item. List checks still pending.
+
+| Stage | Demo to show |
+| --- | --- |
+| CA-01 | CLI and control center from a fresh install, including the environment check output. |
+| CA-02 | Both pinned upstream runs, with frame-zero voltage and calcium, the `INIT.sv` load line, and independent replay evidence. |
+| CA-03 | A real comparison through the AutoCARP CLI and a replay into a new run directory. Show both run IDs, statuses, and artifact paths. |
+| CA-04 | The validation result for both real variants, including measurements and state-load evidence. Show a failed state-handoff check too. |
+| CA-05 | One comparison started through the installed skill and local MCP server, then inspected and replayed through the CLI. |
+| CA-06, CA-07 | The shared plain-English evaluation on each supported host, with the host version, output evidence, and CLI replay. |
