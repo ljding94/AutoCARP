@@ -20,7 +20,7 @@
       "title": "Pin the reference experiment",
       "status": "verified",
       "area": "Reference fixtures and experiment notes",
-      "summary": "Pinned and reproduced both initialization variants with upstream carputils on macOS arm64 (openCARP v20.0). Default and saved-state runs are bit-identical across clean-directory repeats; initial Vm and Cai are verified from the output files.",
+      "summary": "An independent clean-checkout replay passed on openCARP v20.0. Both variants matched the committed voltage and calcium fixtures, and the saved-state run confirmed that it loaded INIT.sv.",
       "depends_on": ["CA-01"],
       "acceptance": [
         "Record simulator, carputils and example revisions and exact commands.",
@@ -28,6 +28,7 @@
       ],
       "evidence": [
         "docs/reference/cell-to-tissue.md",
+        "Independent replay of 107075c matched the fixture hashes. Initial Vm and Cai were -86.926865 mV and 0.300000 uM (default), and -85.7103 mV and 0.172033 uM (saved state).",
         "tests/fixtures/cell_to_tissue/provenance.json",
         "tests/fixtures/cell_to_tissue/measurements.json",
         "tests/test_reference_fixtures.py",
@@ -40,9 +41,9 @@
     {
       "id": "CA-03",
       "title": "Run the first recipe",
-      "status": "ready",
+      "status": "in_progress",
       "area": "Python execution and CLI",
-      "summary": "Resolve a validated plan, run the upstream recipe, and preserve manifests, logs, and status in a run directory.",
+      "summary": "The builder owns the Python runner and CLI on ca-03/runner. The demo will show both real openCARP variants, their run artifacts, and a CLI replay into a fresh directory.",
       "depends_on": ["CA-02"],
       "acceptance": [
         "Exercise failed, interrupted, and repeated runs using a subprocess fixture.",
@@ -53,9 +54,9 @@
     {
       "id": "CA-04",
       "title": "Verify and explain results",
-      "status": "ready",
+      "status": "in_progress",
       "area": "Output parsing and scientific validation",
-      "summary": "Trace the saved cell state into the tissue configuration and compare the resulting voltage and calcium measurements.",
+      "summary": "The validator owns scientific checks on ca-04/validation. The demo will show voltage and calcium from both real variants, proof of the INIT.sv handoff, and a failed handoff check.",
       "depends_on": ["CA-02"],
       "acceptance": [
         "Detect a missing or mismatched saved-state artifact.",
