@@ -1,11 +1,23 @@
 import json
 import unittest
+from contextlib import redirect_stdout
 from graphlib import TopologicalSorter
+from io import StringIO
+from unittest.mock import patch
 
-from autocarp.cli import CONTROL_CENTER
+from autocarp.cli import CONTROL_CENTER, main
 
 
 class RoadmapTests(unittest.TestCase):
+    def test_dashboard_starts_on_loopback(self):
+        output = StringIO()
+        with patch("autocarp.cli.ThreadingHTTPServer.serve_forever") as serve:
+            with redirect_stdout(output):
+                self.assertEqual(main(["dashboard", "--port", "0"]), 0)
+
+        serve.assert_called_once_with()
+        self.assertRegex(output.getvalue(), r"http://127\.0\.0\.1:[1-9]\d*")
+
     def test_offline_roadmap_matches_source(self):
         roadmap = json.loads((CONTROL_CENTER / "roadmap.json").read_text(encoding="utf-8"))
         script = (CONTROL_CENTER / "roadmap-data.js").read_text(encoding="utf-8")

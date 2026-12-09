@@ -36,7 +36,7 @@ def doctor() -> dict[str, str | None]:
 
 def serve_dashboard(port: int) -> None:
     handler = partial(SimpleHTTPRequestHandler, directory=str(CONTROL_CENTER))
-    with ThreadingHTTPServer(("127.0.0.1", port), server) as httpd:
+    with ThreadingHTTPServer(("127.0.0.1", port), handler) as httpd:
         print(f"AutoCARP control center at http://127.0.0.1:{httpd.server_port}", flush=True)
         try:
             httpd.serve_forever()
