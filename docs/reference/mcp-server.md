@@ -77,12 +77,23 @@ or verification failures. Use `execution_status` for the run lifecycle and
 | `plan_recipe` | Resolve and validate a plan without creating a run directory. | None |
 | `run_recipe` | Run both variants, write `manifest.json` and `result.json`, and return measurements and replay instructions. | Creates `runs/<run-id>/` |
 | `get_run_status` | Read stage outcomes, artifact presence, and handoff evidence by run ID. | None |
-| `get_run_result` | Read the canonical result, refreshing it with the Python analyzer when a manifest is present so stale evidence cannot pass. | Writes/refreshes `result.json` |
+| `get_run_result` | Read the canonical result, refreshing it with the Python analyzer when a manifest is present so stale evidence cannot pass. A missing manifest returns `ok: false` and `verification_status: incomplete` without using or overwriting an existing `result.json`. | Writes/refreshes `result.json` only when the manifest identity matches the requested run |
 
 `plan_recipe` and `run_recipe` accept an optional `run_id`; one is generated when
 omitted. `get_run_status` and `get_run_result` require `run_id`. Only
 `recipe_id: "cell-to-tissue"` is supported. Invalid inputs produce a structured
 error with `ok: false`, `error.type`, and `error.message`.
+
+### Call shape
+
+Every tool except `list_recipes` takes one top-level `params` object:
+
+```json
+{"params": {"run_id": "ca-05-reviewer-stdio"}}
+```
+
+Do not pass flat arguments. `check_environment` reports setup problems in
+`errors` and, when not ready, an `error` object of type `EnvironmentNotReady`.
 
 ### Result fields
 
@@ -157,7 +168,10 @@ the original run's files were unchanged by the replay.
 - `run_recipe` refuses to overwrite an existing run ID. Use a new ID for a
   repeat, or `replay` for a saved-plan repeat.
 - `get_run_result` writes or refreshes `result.json` from the current
-  artifacts. Use the CLI `autocarp analyze --no-write` if a read-only
-  inspection is required.
+  artifacts only when `manifest.json` exists and its `run_id` matches the
+  requested run. A missing or mismatched manifest returns an actionable
+  `incomplete` result and never uses or overwrites an orphaned `result.json`.
+  Use the CLI `autocarp analyze --no-write` if a read-only inspection is
+  required.
 - The server is local and unauthenticated. Do not expose it as a network
   service.

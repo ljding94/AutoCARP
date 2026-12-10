@@ -225,10 +225,10 @@ def _variant_summary(variant: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _replay_info(result: dict[str, Any], runs_dir: Path) -> dict[str, Any]:
+def _replay_info(result: dict[str, Any], runs_dir: Path, run_id: str) -> dict[str, Any]:
     replay = result.get("replay") or {}
     command = replay.get("command")
-    if not command and result.get("run_id"):
+    if not command:
         command = shlex.join(
             [
                 "autocarp",
@@ -236,7 +236,7 @@ def _replay_info(result: dict[str, Any], runs_dir: Path) -> dict[str, Any]:
                 "--runs-dir",
                 str(runs_dir.resolve()),
                 "--",
-                result["run_id"],
+                run_id,
             ]
         )
     return {
@@ -250,10 +250,9 @@ def _result_summary(
     runs_dir: Path,
     result_path: Path,
     *,
+    run_id: str,
     generated_result: bool,
-    run_id_override: str | None = None,
 ) -> dict[str, Any]:
-    run_id = result.get("run_id") or run_id_override
     failed_checks = [
         check
         for check in result.get("checks", [])
@@ -273,12 +272,45 @@ def _result_summary(
         "failed_checks": failed_checks,
         "manifest_path": str((runs_dir / str(run_id) / "manifest.json").resolve()),
         "result_path": str(result_path.resolve()),
-        "replay": _replay_info(result, runs_dir),
+        "replay": _replay_info(result, runs_dir, run_id),
         "generated_result": generated_result,
     }
     if result.get("error"):
         summary["error"] = result["error"]
     return summary
+
+
+def _incomplete_result(
+    run_id: str,
+    runs_dir: Path,
+    result_path: Path,
+    message: str,
+    *,
+    error_type: str = "AnalysisIncomplete",
+    generated_result: bool = False,
+    refreshed_result: bool = False,
+) -> dict[str, Any]:
+    """Return an actionable non-passing result without trusting stale files."""
+    return {
+        "ok": False,
+        "run_id": run_id,
+        "recipe_id": None,
+        "execution_status": "unknown",
+        "verification_status": "incomplete",
+        "verification": {
+            "summary": message,
+            "counts": {"passed": 0, "failed": 0, "warnings": 0, "total": 0},
+        },
+        "references": None,
+        "variants": {},
+        "failed_checks": [],
+        "manifest_path": str((runs_dir / run_id / "manifest.json").resolve()),
+        "result_path": str(result_path.resolve()),
+        "replay": {"command": None, "prerequisites": {}},
+        "generated_result": generated_result,
+        "refreshed_result": refreshed_result,
+        "error": {"type": error_type, "message": message},
+    }
 
 
 def _list_recipes() -> dict[str, Any]:
@@ -319,7 +351,7 @@ def _check_environment(recipe_id: str) -> dict[str, Any]:
         errors.append(str(error))
         resolved.setdefault("runs_dir", str(_runs_dir().resolve()))
 
-    return {
+    response = {
         "ok": not errors,
         "recipe_id": recipe_id,
         "ready": not errors,
@@ -332,6 +364,12 @@ def _check_environment(recipe_id: str) -> dict[str, Any]:
             "MCP server's own Python can import carputils."
         ),
     }
+    if errors:
+        response["error"] = {
+            "type": "EnvironmentNotReady",
+            "message": "; ".join(errors),
+        }
+    return response
 
 
 def _plan_recipe(params: PlanRecipeInput) -> dict[str, Any]:
@@ -379,6 +417,15 @@ def _run_recipe(params: PlanRecipeInput) -> dict[str, Any]:
         run_dir = runs_dir / run_id
         result = analyze_run(run_dir)
         result_path = run_dir / "result.json"
+        if result.get("run_id") != run_id:
+            return _incomplete_result(
+                run_id,
+                runs_dir,
+                result_path,
+                f"Analyzed run_id {result.get('run_id')!r} does not match "
+                f"requested run_id {run_id!r}; result.json was not written.",
+                error_type="RunIdentityMismatch",
+            )
         try:
             write_result(result, result_path)
         except OSError as error:
@@ -398,6 +445,7 @@ def _run_recipe(params: PlanRecipeInput) -> dict[str, Any]:
                 result,
                 runs_dir,
                 result_path,
+                run_id=run_id,
                 generated_result=True,
             ),
         }
@@ -454,30 +502,63 @@ def _get_run_result(run_id: str) -> dict[str, Any]:
 
     result_path = run_dir / "result.json"
     manifest_file = run_dir / "manifest.json"
-    generated = False
-    refreshed = False
-    if manifest_file.is_file():
-        # Re-analyze real runs so a deleted or replaced artifact cannot leave a
-        # stale passing result. The analyzer is the canonical source of truth.
-        generated = not result_path.is_file()
-        refreshed = result_path.is_file()
-        result = analyze_run(run_dir)
-        try:
-            write_result(result, result_path)
-        except OSError as error:
-            return _error("get_run_result", error, run_id=run_id)
-    elif result_path.is_file():
-        try:
-            result = json.loads(result_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as error:
-            return _error("get_run_result", error, run_id=run_id)
-    else:
-        result = analyze_run(run_dir)
-        try:
-            write_result(result, result_path)
-            generated = True
-        except OSError as error:
-            return _error("get_run_result", error, run_id=run_id)
+    if not manifest_file.is_file():
+        # A result without its manifest is not scientific evidence. Do not read
+        # it, do not let its embedded run_id redirect paths, and do not
+        # overwrite it while reporting the problem.
+        detail = f"Manifest not found for run {run_id!r}: {manifest_file}."
+        if result_path.is_file():
+            detail += " The existing result.json was not used or overwritten."
+        return _incomplete_result(run_id, runs_dir, result_path, detail)
+
+    try:
+        manifest_data = json.loads(manifest_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        return _incomplete_result(
+            run_id,
+            runs_dir,
+            result_path,
+            f"Cannot read manifest for run {run_id!r}: {error}. "
+            "The existing result.json was not used or overwritten.",
+        )
+    if not isinstance(manifest_data, dict):
+        return _incomplete_result(
+            run_id,
+            runs_dir,
+            result_path,
+            f"Manifest for run {run_id!r} is not a JSON object. "
+            "The existing result.json was not used or overwritten.",
+        )
+    if manifest_data.get("run_id") != run_id:
+        return _incomplete_result(
+            run_id,
+            runs_dir,
+            result_path,
+            f"Manifest run_id {manifest_data.get('run_id')!r} does not match "
+            f"requested run_id {run_id!r}. The existing result.json was not "
+            "used or overwritten.",
+            error_type="RunIdentityMismatch",
+        )
+
+    # Re-analyze real runs so a deleted or replaced artifact cannot leave a
+    # stale passing result. The analyzer is the canonical source of truth.
+    generated = not result_path.is_file()
+    refreshed = result_path.is_file()
+    result = analyze_run(run_dir)
+    if result.get("run_id") != run_id:
+        return _incomplete_result(
+            run_id,
+            runs_dir,
+            result_path,
+            f"Analyzed run_id {result.get('run_id')!r} does not match "
+            f"requested run_id {run_id!r}. The existing result.json was not "
+            "used or overwritten.",
+            error_type="RunIdentityMismatch",
+        )
+    try:
+        write_result(result, result_path)
+    except OSError as error:
+        return _error("get_run_result", error, run_id=run_id)
 
     verification_status = result.get("verification_status")
     response = {
@@ -486,8 +567,8 @@ def _get_run_result(run_id: str) -> dict[str, Any]:
             result,
             runs_dir,
             result_path,
+            run_id=run_id,
             generated_result=generated,
-            run_id_override=run_id,
         ),
         "refreshed_result": refreshed,
     }

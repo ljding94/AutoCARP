@@ -177,6 +177,7 @@ class McpToolTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertFalse(result["ready"])
         self.assertIn("openCARP is not on PATH", result["errors"])
+        self.assertEqual(result["error"]["type"], "EnvironmentNotReady")
 
     def test_check_environment_reports_pinned_versions(self):
         environment = {
@@ -297,28 +298,108 @@ class McpToolTests(unittest.TestCase):
             self.assertTrue(output["variants"]["sv_init"]["artifacts"]["state"]["exists"])
             self.assertEqual(output["variants"]["sv_init"]["handoff"]["status"], "verified")
 
-    def test_get_run_result_reads_canonical_result(self):
+    def test_result_only_directory_is_incomplete_and_preserved(self):
         with tempfile.TemporaryDirectory() as temporary:
             run_dir = Path(temporary) / "result-run"
             run_dir.mkdir()
-            result = synthetic_result("result-run", status="failed")
-            result["checks"] = [
-                {
-                    "id": "state_present",
-                    "variant": "sv_init",
-                    "status": "fail",
-                    "required": True,
-                    "message": "INIT.sv is missing",
-                    "evidence": {},
-                }
-            ]
-            (run_dir / "result.json").write_text(json.dumps(result), encoding="utf-8")
+            result = synthetic_result("result-run", status="passed")
+            result_path = run_dir / "result.json"
+            result_path.write_text(json.dumps(result), encoding="utf-8")
+            original = result_path.read_bytes()
             with patch.dict(os.environ, {"AUTOCARP_RUNS_DIR": temporary}):
                 output = call_tool("get_run_result", {"params": {"run_id": "result-run"}})
             self.assertFalse(output["ok"])
+            self.assertEqual(output["run_id"], "result-run")
+            self.assertEqual(output["execution_status"], "unknown")
+            self.assertEqual(output["verification_status"], "incomplete")
             self.assertFalse(output["generated_result"])
-            self.assertEqual(output["verification_status"], "failed")
-            self.assertEqual(output["failed_checks"][0]["id"], "state_present")
+            self.assertFalse(output["refreshed_result"])
+            self.assertEqual(output["error"]["type"], "AnalysisIncomplete")
+            self.assertIn("Manifest not found", output["error"]["message"])
+            self.assertIn("not used or overwritten", output["error"]["message"])
+            self.assertEqual(
+                output["manifest_path"],
+                str((run_dir / "manifest.json").resolve()),
+            )
+            self.assertEqual(
+                output["result_path"],
+                str(result_path.resolve()),
+            )
+            self.assertEqual(result_path.read_bytes(), original)
+
+    def test_result_only_foreign_run_id_does_not_leak_identity_or_paths(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            run_dir = Path(temporary) / "requested-run"
+            run_dir.mkdir()
+            result_path = run_dir / "result.json"
+            result_path.write_text(
+                json.dumps(synthetic_result("other-run", status="passed")),
+                encoding="utf-8",
+            )
+            original = result_path.read_bytes()
+            with patch.dict(os.environ, {"AUTOCARP_RUNS_DIR": temporary}):
+                output = call_tool(
+                    "get_run_result", {"params": {"run_id": "requested-run"}}
+                )
+            self.assertFalse(output["ok"])
+            self.assertEqual(output["run_id"], "requested-run")
+            self.assertEqual(output["verification_status"], "incomplete")
+            self.assertEqual(
+                output["manifest_path"],
+                str((run_dir / "manifest.json").resolve()),
+            )
+            self.assertEqual(output["result_path"], str(result_path.resolve()))
+            self.assertEqual(result_path.read_bytes(), original)
+
+    def test_manifest_run_id_mismatch_does_not_overwrite_result(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            run_dir = Path(temporary) / "requested-run"
+            run_dir.mkdir()
+            (run_dir / "manifest.json").write_text(
+                json.dumps({"run_id": "other-run", "schema_version": 1}),
+                encoding="utf-8",
+            )
+            result_path = run_dir / "result.json"
+            result_path.write_text(
+                json.dumps(synthetic_result("other-run", status="passed")),
+                encoding="utf-8",
+            )
+            original = result_path.read_bytes()
+            with patch.dict(os.environ, {"AUTOCARP_RUNS_DIR": temporary}):
+                output = call_tool(
+                    "get_run_result", {"params": {"run_id": "requested-run"}}
+                )
+            self.assertFalse(output["ok"])
+            self.assertEqual(output["run_id"], "requested-run")
+            self.assertEqual(output["verification_status"], "incomplete")
+            self.assertEqual(output["error"]["type"], "RunIdentityMismatch")
+            self.assertEqual(
+                output["manifest_path"],
+                str((run_dir / "manifest.json").resolve()),
+            )
+            self.assertEqual(result_path.read_bytes(), original)
+
+    def test_analyzed_run_id_mismatch_does_not_write_result(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            run_dir = Path(temporary) / "requested-run"
+            run_dir.mkdir()
+            (run_dir / "manifest.json").write_text(
+                json.dumps({"run_id": "requested-run", "schema_version": 1}),
+                encoding="utf-8",
+            )
+            with patch.dict(os.environ, {"AUTOCARP_RUNS_DIR": temporary}):
+                with patch(
+                    "autocarp.mcp_server.analyze_run",
+                    return_value=synthetic_result("other-run", status="passed"),
+                ):
+                    output = call_tool(
+                        "get_run_result", {"params": {"run_id": "requested-run"}}
+                    )
+            self.assertFalse(output["ok"])
+            self.assertEqual(output["run_id"], "requested-run")
+            self.assertEqual(output["verification_status"], "incomplete")
+            self.assertEqual(output["error"]["type"], "RunIdentityMismatch")
+            self.assertFalse((run_dir / "result.json").exists())
 
     def test_get_run_result_refreshes_stale_result(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -355,17 +436,18 @@ class McpToolTests(unittest.TestCase):
                 "failed",
             )
 
-    def test_get_run_result_generates_missing_result(self):
+    def test_missing_manifest_does_not_create_or_overwrite_result(self):
         with tempfile.TemporaryDirectory() as temporary:
             run_dir = Path(temporary) / "generate-run"
             run_dir.mkdir()
-            result = synthetic_result("generate-run")
             with patch.dict(os.environ, {"AUTOCARP_RUNS_DIR": temporary}):
-                with patch("autocarp.mcp_server.analyze_run", return_value=result):
-                    output = call_tool("get_run_result", {"params": {"run_id": "generate-run"}})
-            self.assertTrue(output["ok"])
-            self.assertTrue(output["generated_result"])
-            self.assertTrue((run_dir / "result.json").is_file())
+                output = call_tool("get_run_result", {"params": {"run_id": "generate-run"}})
+            self.assertFalse(output["ok"])
+            self.assertEqual(output["run_id"], "generate-run")
+            self.assertEqual(output["verification_status"], "incomplete")
+            self.assertFalse(output["generated_result"])
+            self.assertFalse(output["refreshed_result"])
+            self.assertFalse((run_dir / "result.json").exists())
 
     def test_missing_run_is_actionable(self):
         with tempfile.TemporaryDirectory() as temporary:

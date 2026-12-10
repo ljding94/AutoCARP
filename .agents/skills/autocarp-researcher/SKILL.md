@@ -77,6 +77,10 @@ Replay: <replay.command>
   log paths from `get_run_status`.
 - Scientific failure: report `failed_checks` and the analyzer summary. A
   successful subprocess is not scientific evidence.
+- Missing or mismatched manifest: `get_run_result` returns `ok: false` and
+  `verification_status: incomplete`. It does not use or overwrite an existing
+  `result.json`; ask for the run to be restored or rerun rather than treating
+  the cached file as evidence.
 
 See [the MCP server guide](../../../docs/reference/mcp-server.md) for
 installation, client configuration, and the real stdio smoke test.
