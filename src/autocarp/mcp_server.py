@@ -513,7 +513,7 @@ def _get_run_result(run_id: str) -> dict[str, Any]:
 
     try:
         manifest_data = json.loads(manifest_file.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         return _incomplete_result(
             run_id,
             runs_dir,
