@@ -474,6 +474,9 @@ class PinnedFixtureTests(unittest.TestCase):
         self.assertEqual(float(entries["Cai"]), 0.172033)
 
 
+NON_PASSING_STATUSES = {"failed", "incomplete", "unverified", "error"}
+
+
 def unwrap_result(payload):
     """Accept either a bare analysis result or a wrapper containing it."""
     if isinstance(payload, dict):
@@ -1112,6 +1115,154 @@ class RealMCPAcceptanceTests(unittest.TestCase):
         self.assertFalse((missing_runs / "ca05-missing").exists())
         self.observed["missing_prerequisites"] = evidence
         self.save_json("missing-prerequisites.json", evidence)
+
+    def assert_result_only_response(
+        self,
+        raw,
+        requested_id,
+        run_dir,
+        forbidden_run_id=None,
+        *,
+        manifest_should_exist=False,
+    ):
+        """A result-only directory must not yield a passing or misattributed result."""
+        data = tool_data(raw)
+        blob = tool_error_blob(raw)
+        self.assertTrue(
+            is_tool_error(raw) or (isinstance(data, dict) and data.get("ok") is False),
+            blob,
+        )
+        payload = unwrap_result(data)
+        self.assertIsInstance(payload, dict, blob)
+        status = payload.get("verification_status")
+        if status is not None:
+            self.assertNotEqual(status, "passed", blob)
+            self.assertIn(status, NON_PASSING_STATUSES, blob)
+        self.assertEqual(payload.get("run_id"), requested_id, blob)
+        self.assertIn(requested_id, blob)
+        self.assertTrue(
+            any(word in blob.lower() for word in ("manifest", "missing", "incomplete", "unverified")),
+            blob,
+        )
+        manifest_path = payload.get("manifest_path")
+        if manifest_path:
+            self.assertEqual(Path(manifest_path).parent.name, requested_id, blob)
+            self.assertEqual(Path(manifest_path).exists(), manifest_should_exist, manifest_path)
+        result_path = payload.get("result_path")
+        if result_path:
+            self.assertEqual(Path(result_path).parent.name, requested_id, blob)
+        if forbidden_run_id:
+            forbidden_manifest = run_dir.parent / forbidden_run_id / "manifest.json"
+            self.assertNotIn(str(forbidden_manifest), blob)
+            for match in re.findall(r"[^\s\"']*manifest\.json", blob):
+                self.assertNotIn(forbidden_run_id, match, blob)
+        return payload
+
+    def test_10_result_only_same_id_is_non_passing_and_preserves_artifacts(self):
+        self.require_run()
+        root = self.root / "result-only-same-id-runs"
+        run_dir = root / self.run_id
+        run_dir.mkdir(parents=True)
+        shutil.copy(self.run_dir / "result.json", run_dir / "result.json")
+        cached = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
+        self.assertEqual(cached["run_id"], self.run_id)
+        self.assertEqual(cached["verification_status"], "passed")
+        self.assertFalse((run_dir / "manifest.json").exists())
+        before = tree_hashes(root)
+        cached_bytes = (run_dir / "result.json").read_bytes()
+
+        with self.launch(root) as client:
+            raw = client.contract.call(client, "get_run_result", {"run_id": self.run_id})
+            status_raw = client.contract.call(client, "get_run_status", {"run_id": self.run_id})
+        payload = self.assert_result_only_response(raw, self.run_id, run_dir)
+        self.assertTrue(is_tool_error(status_raw), tool_error_blob(status_raw))
+        self.assertIn(self.run_id, tool_error_blob(status_raw))
+        self.assertEqual(tree_hashes(root), before)
+        self.assertEqual((run_dir / "result.json").read_bytes(), cached_bytes)
+        evidence = {
+            "requested_run_id": self.run_id,
+            "cached_run_id": cached["run_id"],
+            "response": payload,
+            "status_response": tool_data(status_raw),
+            "artifacts_unchanged": True,
+        }
+        self.observed["result_only_same_id"] = evidence
+        self.save_json("result-only-same-id.json", evidence)
+
+    def test_11_result_only_different_id_is_non_passing_and_preserves_artifacts(self):
+        self.require_run()
+        requested_id = "result-only-stale"
+        root = self.root / "result-only-different-id-runs"
+        run_dir = root / requested_id
+        run_dir.mkdir(parents=True)
+        shutil.copy(self.run_dir / "result.json", run_dir / "result.json")
+        cached = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
+        self.assertNotEqual(cached["run_id"], requested_id)
+        self.assertEqual(cached["verification_status"], "passed")
+        self.assertFalse((run_dir / "manifest.json").exists())
+        before = tree_hashes(root)
+        cached_bytes = (run_dir / "result.json").read_bytes()
+
+        with self.launch(root) as client:
+            raw = client.contract.call(client, "get_run_result", {"run_id": requested_id})
+            status_raw = client.contract.call(client, "get_run_status", {"run_id": requested_id})
+        payload = self.assert_result_only_response(
+            raw, requested_id, run_dir, forbidden_run_id=cached["run_id"]
+        )
+        self.assertNotEqual(payload.get("run_id"), cached["run_id"])
+        self.assertTrue(is_tool_error(status_raw), tool_error_blob(status_raw))
+        self.assertIn(requested_id, tool_error_blob(status_raw))
+        self.assertEqual(tree_hashes(root), before)
+        self.assertEqual((run_dir / "result.json").read_bytes(), cached_bytes)
+        evidence = {
+            "requested_run_id": requested_id,
+            "cached_run_id": cached["run_id"],
+            "response": payload,
+            "status_response": tool_data(status_raw),
+            "artifacts_unchanged": True,
+        }
+        self.observed["result_only_different_id"] = evidence
+        self.save_json("result-only-different-id.json", evidence)
+
+    def test_12_malformed_manifest_is_actionable_and_preserves_cached_result(self):
+        self.require_run()
+        cases = {
+            "malformed-json": b"{not json",
+            "non-object-json": b"[]",
+            "non-utf8": b"\xff\xfe\x00",
+        }
+        evidence = {}
+        for label, manifest_bytes in cases.items():
+            with self.subTest(case=label):
+                root = self.root / f"malformed-manifest-{label}"
+                run_dir = root / self.run_id
+                run_dir.mkdir(parents=True)
+                shutil.copy(self.run_dir / "result.json", run_dir / "result.json")
+                (run_dir / "manifest.json").write_bytes(manifest_bytes)
+                cached = json.loads((run_dir / "result.json").read_text(encoding="utf-8"))
+                before = tree_hashes(root)
+                cached_bytes = (run_dir / "result.json").read_bytes()
+                with self.launch(root) as client:
+                    raw = client.contract.call(
+                        client, "get_run_result", {"run_id": self.run_id}
+                    )
+                payload = self.assert_result_only_response(
+                    raw,
+                    self.run_id,
+                    run_dir,
+                    forbidden_run_id=None,
+                    manifest_should_exist=True,
+                )
+                self.assertIn("manifest", tool_error_blob(raw).lower())
+                self.assertEqual(tree_hashes(root), before)
+                self.assertEqual((run_dir / "result.json").read_bytes(), cached_bytes)
+                evidence[label] = {
+                    "cached_run_id": cached["run_id"],
+                    "response": payload,
+                    "artifacts_unchanged": True,
+                }
+        self.observed["malformed_manifest"] = evidence
+        self.save_json("malformed-manifest.json", evidence)
 
     def test_09_stdout_is_protocol_only(self):
         self.assertEqual(self.client.protocol_errors, [])
