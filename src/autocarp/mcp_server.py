@@ -1,0 +1,611 @@
+"""Local stdio MCP adapter for AutoCARP (CA-05).
+
+The adapter is intentionally thin: every operation calls the same Python core
+functions as the CLI. stdout is reserved for MCP protocol traffic; diagnostics
+are written to stderr.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+from pathlib import Path
+import shlex
+import sys
+from typing import Any
+
+from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from autocarp.analysis import analyze_run, write_result
+from autocarp.cli import doctor
+from autocarp.recipes.cell_to_tissue import (
+    BCL_MS,
+    CARPUTILS_COMMIT,
+    EXAMPLE_REVISION,
+    EXAMPLE_RUN_PY_SHA256,
+    MODEL,
+    NPLS,
+    NP,
+    OPENCARP_GIT_HASH,
+    OPENCARP_RELEASE,
+    RECIPE_ID,
+    PlanError,
+    build_plan,
+    resolve_environment,
+)
+from autocarp.runner import RunError, execute_plan, manifest_path, replay, run_status
+
+SERVER_NAME = "autocarp_mcp"
+RUN_ID_PATTERN = r"^[A-Za-z0-9._-]+$"
+
+mcp = FastMCP(
+    SERVER_NAME,
+    instructions=(
+        "Run and verify the pinned AutoCARP cell-to-tissue comparison. "
+        "Use list_recipes and check_environment first, then plan_recipe and "
+        "run_recipe. Read results with get_run_result and execution state with "
+        "get_run_status. Only recipe_id 'cell-to-tissue' is supported."
+    ),
+)
+
+
+class RecipeInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    recipe_id: str = Field(
+        default=RECIPE_ID,
+        description="Recipe identifier. Only 'cell-to-tissue' is supported.",
+    )
+
+
+class PlanRecipeInput(RecipeInput):
+    run_id: str | None = Field(
+        default=None,
+        description="Optional run ID. A unique ID is generated when omitted.",
+        min_length=1,
+        max_length=128,
+        pattern=RUN_ID_PATTERN,
+    )
+    model: str | None = Field(
+        default=None,
+        description="Ionic model. Only 'DrouhardRoberge' is pinned.",
+    )
+    bcl_ms: int | None = Field(
+        default=None,
+        gt=0,
+        description="Basic cycle length in ms. The pinned reference uses 500.",
+    )
+    npls: int | None = Field(
+        default=None,
+        gt=0,
+        description="Number of single-cell pacing pulses. The pinned reference uses 10.",
+    )
+    stage_timeout_s: float | None = Field(
+        default=None,
+        gt=0,
+        description="Per-stage timeout in seconds. Default: 300.",
+    )
+
+    @field_validator("run_id")
+    @classmethod
+    def _reject_dot_segments(cls, value: str | None) -> str | None:
+        if value in {".", ".."}:
+            raise ValueError("run_id must not be '.' or '..'")
+        return value
+
+
+class RunIdInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    run_id: str = Field(
+        description="Run ID returned by plan_recipe, run_recipe, or the CLI.",
+        min_length=1,
+        max_length=128,
+        pattern=RUN_ID_PATTERN,
+    )
+
+    @field_validator("run_id")
+    @classmethod
+    def _reject_dot_segments(cls, value: str) -> str:
+        if value in {".", ".."}:
+            raise ValueError("run_id must not be '.' or '..'")
+        return value
+
+
+def _runs_dir() -> Path:
+    return Path(os.environ.get("AUTOCARP_RUNS_DIR", "runs"))
+
+
+def _error(operation: str, error: Exception | str, **context: Any) -> dict[str, Any]:
+    if isinstance(error, Exception):
+        detail = {"type": type(error).__name__, "message": str(error)}
+    else:
+        detail = {"type": "Error", "message": str(error)}
+    return {"ok": False, "operation": operation, "error": detail, **context}
+
+
+def _require_recipe(recipe_id: str) -> None:
+    if recipe_id != RECIPE_ID:
+        raise PlanError(
+            f"Unsupported recipe_id {recipe_id!r}. Supported recipes: {RECIPE_ID}."
+        )
+
+
+def _recipe_summary() -> dict[str, Any]:
+    return {
+        "recipe_id": RECIPE_ID,
+        "title": "Cell-to-tissue initialization comparison",
+        "description": (
+            "Compare default tissue initialization with tissue initialized "
+            "from a paced cell's saved state, then verify frame-zero Vm and Cai."
+        ),
+        "variants": [
+            {"id": "default", "init_method": None},
+            {"id": "sv_init", "init_method": "sv_init"},
+        ],
+        "model": MODEL,
+        "defaults": {"bcl_ms": BCL_MS, "npls": NPLS, "np": NP},
+        "reference": {
+            "example_revision": EXAMPLE_REVISION,
+            "example_run_py_sha256": EXAMPLE_RUN_PY_SHA256,
+            "openCARP_release": OPENCARP_RELEASE,
+            "openCARP_git_hash": OPENCARP_GIT_HASH,
+            "carputils_commit": CARPUTILS_COMMIT,
+        },
+        "measurements": [
+            {"name": "Vm", "unit": "mV"},
+            {"name": "Cai", "unit": "uM"},
+        ],
+        "verification_status_values": ["passed", "failed", "incomplete"],
+    }
+
+
+def _plan_summary(plan: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "run_id": plan["run_id"],
+        "recipe_id": plan["recipe_id"],
+        "recipe": plan["recipe"],
+        "inputs": plan["inputs"],
+        "software": {
+            "openCARP": {
+                "release": plan["software"]["openCARP"].get("release"),
+                "git_hash": plan["software"]["openCARP"].get("git_hash"),
+                "path": plan["software"]["openCARP"].get("path"),
+            },
+            "carputils": {
+                "commit": plan["software"]["carputils"].get("commit"),
+                "package_version": plan["software"]["carputils"].get("package_version"),
+                "python": plan["software"]["carputils"].get("python"),
+            },
+        },
+        "variants": {
+            name: {
+                "init_method": variant.get("init_method"),
+                "working_directory": variant.get("working_directory"),
+                "stages": [
+                    {
+                        "name": stage["name"],
+                        "cwd": stage["cwd"],
+                        "timeout_s": stage["timeout_s"],
+                    }
+                    for stage in variant["stages"]
+                ],
+                "artifacts": variant["artifacts"],
+            }
+            for name, variant in plan["variants"].items()
+        },
+    }
+
+
+def _measurement_summary(measurement: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "value": measurement.get("value"),
+        "unit": measurement.get("unit"),
+        "source": measurement.get("source"),
+        "frame": measurement.get("frame"),
+        "time": measurement.get("time"),
+        "time_unit": measurement.get("time_unit"),
+        "nodes": measurement.get("nodes"),
+        "uniform": measurement.get("uniform"),
+        "reference": measurement.get("reference"),
+    }
+
+
+def _variant_summary(variant: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "status": variant.get("status"),
+        "measurements": {
+            name: _measurement_summary(measurement)
+            for name, measurement in variant.get("measurements", {}).items()
+        },
+        "state": variant.get("state"),
+    }
+
+
+def _replay_info(result: dict[str, Any], runs_dir: Path) -> dict[str, Any]:
+    replay = result.get("replay") or {}
+    command = replay.get("command")
+    if not command and result.get("run_id"):
+        command = shlex.join(
+            [
+                "autocarp",
+                "replay",
+                "--runs-dir",
+                str(runs_dir.resolve()),
+                "--",
+                result["run_id"],
+            ]
+        )
+    return {
+        "command": command,
+        "prerequisites": replay.get("prerequisites", {}),
+    }
+
+
+def _result_summary(
+    result: dict[str, Any],
+    runs_dir: Path,
+    result_path: Path,
+    *,
+    generated_result: bool,
+    run_id_override: str | None = None,
+) -> dict[str, Any]:
+    run_id = result.get("run_id") or run_id_override
+    failed_checks = [
+        check
+        for check in result.get("checks", [])
+        if check.get("status") == "fail" and check.get("required")
+    ]
+    summary = {
+        "run_id": run_id,
+        "recipe_id": result.get("recipe_id"),
+        "execution_status": result.get("execution_status"),
+        "verification_status": result.get("verification_status"),
+        "verification": result.get("verification"),
+        "references": result.get("references"),
+        "variants": {
+            name: _variant_summary(variant)
+            for name, variant in result.get("variants", {}).items()
+        },
+        "failed_checks": failed_checks,
+        "manifest_path": str((runs_dir / str(run_id) / "manifest.json").resolve()),
+        "result_path": str(result_path.resolve()),
+        "replay": _replay_info(result, runs_dir),
+        "generated_result": generated_result,
+    }
+    if result.get("error"):
+        summary["error"] = result["error"]
+    return summary
+
+
+def _list_recipes() -> dict[str, Any]:
+    return {"ok": True, "recipes": [_recipe_summary()]}
+
+
+def _check_environment(recipe_id: str) -> dict[str, Any]:
+    try:
+        _require_recipe(recipe_id)
+    except Exception as error:
+        return _error("check_environment", error, recipe_id=recipe_id)
+
+    checks = doctor()
+    resolved: dict[str, Any] = {}
+    versions: dict[str, Any] = {}
+    errors: list[str] = []
+    try:
+        environment = resolve_environment()
+        resolved = {
+            "opencarp_root": str(environment["root"]),
+            "opencarp": str(environment["opencarp"]),
+            "bench": str(environment["bench"]),
+            "mesher": str(environment["mesher"]),
+            "carputils_python": str(environment["carputils_python"]),
+            "carputils_settings": str(environment["carputils_settings"]),
+            "example": str(environment["example"]),
+            "runs_dir": str(_runs_dir().resolve()),
+        }
+        try:
+            plan = build_plan(run_id="environment-check")
+            versions = {
+                "openCARP": plan["software"]["openCARP"],
+                "carputils": plan["software"]["carputils"],
+            }
+        except Exception as error:
+            errors.append(str(error))
+    except Exception as error:
+        errors.append(str(error))
+        resolved.setdefault("runs_dir", str(_runs_dir().resolve()))
+
+    return {
+        "ok": not errors,
+        "recipe_id": recipe_id,
+        "ready": not errors,
+        "checks": checks,
+        "resolved": resolved,
+        "versions": versions,
+        "errors": errors,
+        "note": (
+            "ready reflects the pinned simulator environment, not whether the "
+            "MCP server's own Python can import carputils."
+        ),
+    }
+
+
+def _plan_recipe(params: PlanRecipeInput) -> dict[str, Any]:
+    try:
+        _require_recipe(params.recipe_id)
+        plan = build_plan(
+            run_id=params.run_id,
+            model=params.model if params.model is not None else MODEL,
+            bcl_ms=params.bcl_ms if params.bcl_ms is not None else BCL_MS,
+            npls=params.npls if params.npls is not None else NPLS,
+            stage_timeout_s=(
+                params.stage_timeout_s if params.stage_timeout_s is not None else 300.0
+            ),
+        )
+    except Exception as error:
+        return _error(
+            "plan_recipe",
+            error,
+            recipe_id=params.recipe_id,
+            run_id=params.run_id,
+        )
+    return {
+        "ok": True,
+        **_plan_summary(plan),
+        "note": "No run directory was created. Use run_recipe with this run_id to execute.",
+    }
+
+
+def _run_recipe(params: PlanRecipeInput) -> dict[str, Any]:
+    run_id = params.run_id
+    try:
+        _require_recipe(params.recipe_id)
+        plan = build_plan(
+            run_id=run_id,
+            model=params.model if params.model is not None else MODEL,
+            bcl_ms=params.bcl_ms if params.bcl_ms is not None else BCL_MS,
+            npls=params.npls if params.npls is not None else NPLS,
+            stage_timeout_s=(
+                params.stage_timeout_s if params.stage_timeout_s is not None else 300.0
+            ),
+        )
+        run_id = plan["run_id"]
+        runs_dir = _runs_dir()
+        manifest = execute_plan(plan, runs_dir)
+        run_dir = runs_dir / run_id
+        result = analyze_run(run_dir)
+        result_path = run_dir / "result.json"
+        try:
+            write_result(result, result_path)
+        except OSError as error:
+            return _error(
+                "run_recipe",
+                error,
+                run_id=run_id,
+                execution_status=manifest.get("execution_status"),
+                verification_status=result.get("verification_status"),
+                manifest_path=str(manifest_path(runs_dir, run_id).resolve()),
+            )
+        execution_ok = manifest.get("execution_status") == "succeeded"
+        verification_ok = result.get("verification_status") == "passed"
+        response = {
+            "ok": execution_ok and verification_ok,
+            **_result_summary(
+                result,
+                runs_dir,
+                result_path,
+                generated_result=True,
+            ),
+        }
+        if not execution_ok:
+            failure = manifest.get("failure") or {}
+            response["failure"] = failure
+            response["error"] = {
+                "type": "RunFailed",
+                "message": (
+                    f"Run {run_id} finished with execution_status="
+                    f"{manifest.get('execution_status')}: "
+                    f"{failure.get('reason', 'unknown failure')}"
+                ),
+            }
+        elif not verification_ok:
+            response["error"] = {
+                "type": "VerificationFailed",
+                "message": result.get("verification", {}).get(
+                    "summary", "Scientific verification did not pass."
+                ),
+            }
+        return response
+    except Exception as error:
+        return _error(
+            "run_recipe",
+            error,
+            recipe_id=params.recipe_id,
+            run_id=run_id,
+        )
+
+
+def _get_run_status(run_id: str) -> dict[str, Any]:
+    runs_dir = _runs_dir()
+    try:
+        status = run_status(runs_dir, run_id)
+    except Exception as error:
+        return _error("get_run_status", error, run_id=run_id)
+    return {
+        "ok": True,
+        **status,
+        "manifest_path": str(manifest_path(runs_dir, run_id).resolve()),
+    }
+
+
+def _get_run_result(run_id: str) -> dict[str, Any]:
+    runs_dir = _runs_dir()
+    run_dir = runs_dir / run_id
+    if not run_dir.is_dir():
+        return _error(
+            "get_run_result",
+            RunError(f"Run directory not found: {run_dir}"),
+            run_id=run_id,
+        )
+
+    result_path = run_dir / "result.json"
+    manifest_file = run_dir / "manifest.json"
+    generated = False
+    refreshed = False
+    if manifest_file.is_file():
+        # Re-analyze real runs so a deleted or replaced artifact cannot leave a
+        # stale passing result. The analyzer is the canonical source of truth.
+        generated = not result_path.is_file()
+        refreshed = result_path.is_file()
+        result = analyze_run(run_dir)
+        try:
+            write_result(result, result_path)
+        except OSError as error:
+            return _error("get_run_result", error, run_id=run_id)
+    elif result_path.is_file():
+        try:
+            result = json.loads(result_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            return _error("get_run_result", error, run_id=run_id)
+    else:
+        result = analyze_run(run_dir)
+        try:
+            write_result(result, result_path)
+            generated = True
+        except OSError as error:
+            return _error("get_run_result", error, run_id=run_id)
+
+    verification_status = result.get("verification_status")
+    response = {
+        "ok": verification_status == "passed" and not result.get("error"),
+        **_result_summary(
+            result,
+            runs_dir,
+            result_path,
+            generated_result=generated,
+            run_id_override=run_id,
+        ),
+        "refreshed_result": refreshed,
+    }
+    if not response["ok"]:
+        response["error"] = {
+            "type": (
+                "VerificationFailed"
+                if verification_status == "failed"
+                else "AnalysisIncomplete"
+            ),
+            "message": result.get("error")
+            or result.get("verification", {}).get(
+                "summary",
+                "Scientific verification did not pass.",
+            ),
+        }
+    return response
+
+
+@mcp.tool(
+    name="list_recipes",
+    annotations=ToolAnnotations(
+        title="List supported AutoCARP recipes",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+)
+def list_recipes() -> dict[str, Any]:
+    """List the recipes this AutoCARP server can plan and run."""
+    return _list_recipes()
+
+
+@mcp.tool(
+    name="check_environment",
+    annotations=ToolAnnotations(
+        title="Check the pinned simulator environment",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+)
+def check_environment(params: RecipeInput) -> dict[str, Any]:
+    """Check simulator paths, pinned versions, and the run directory."""
+    return _check_environment(params.recipe_id)
+
+
+@mcp.tool(
+    name="plan_recipe",
+    annotations=ToolAnnotations(
+        title="Plan the cell-to-tissue comparison",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+)
+def plan_recipe(params: PlanRecipeInput) -> dict[str, Any]:
+    """Resolve and validate a run plan without creating a run directory."""
+    return _plan_recipe(params)
+
+
+@mcp.tool(
+    name="run_recipe",
+    annotations=ToolAnnotations(
+        title="Run and verify the cell-to-tissue comparison",
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=False,
+    ),
+)
+def run_recipe(params: PlanRecipeInput) -> dict[str, Any]:
+    """Run both variants, write manifest.json and result.json, and return evidence."""
+    return _run_recipe(params)
+
+
+@mcp.tool(
+    name="get_run_status",
+    annotations=ToolAnnotations(
+        title="Inspect a run's execution status",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+)
+def get_run_status(params: RunIdInput) -> dict[str, Any]:
+    """Read a run's manifest, stage outcomes, and artifact presence by run ID."""
+    return _get_run_status(params.run_id)
+
+
+@mcp.tool(
+    name="get_run_result",
+    annotations=ToolAnnotations(
+        title="Read a run's scientific verification result",
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    ),
+)
+def get_run_result(params: RunIdInput) -> dict[str, Any]:
+    """Read result.json, generating it with the Python analyzer if needed."""
+    return _get_run_result(params.run_id)
+
+
+def main() -> None:
+    """Run the AutoCARP MCP server over stdio."""
+    logging.basicConfig(
+        level=os.environ.get("AUTOCARP_MCP_LOG_LEVEL", "WARNING"),
+        stream=sys.stderr,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

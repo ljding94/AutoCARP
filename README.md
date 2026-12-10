@@ -35,3 +35,20 @@ uv run --locked python -m unittest discover -s tests -v
 - [Roadmap data](control_center/roadmap.json) for the dashboard. This is the shared source of progress for the checkout.
 
 The CLI can plan, run, inspect, replay, and analyze the [pinned cell-to-tissue workflow](docs/reference/cell-to-tissue-runner.md). Scientific verification writes a separate result for each run. OpenCARP is installed separately under its [upstream terms](https://opencarp.org/download/license).
+
+## MCP server and researcher skill
+
+The local stdio MCP server exposes the same pinned workflow as the CLI:
+
+```sh
+uv sync --locked
+uv run --locked autocarp-mcp
+```
+
+Configure `AUTOCARP_OPENCARP_ROOT`, `AUTOCARP_CARPUTILS_PYTHON`,
+`AUTOCARP_CARPUTILS_SETTINGS`, and optionally `AUTOCARP_RUNS_DIR` in the MCP
+client. See the [MCP server guide](docs/reference/mcp-server.md) for client
+configuration, tool schemas, and the real stdio smoke test. The
+[researcher skill](.agents/skills/autocarp-researcher/SKILL.md) teaches an
+agent to check the environment, run the comparison, interpret Vm/Cai with
+units and sources, and replay through the CLI.

@@ -1,0 +1,163 @@
+# AutoCARP MCP server (CA-05)
+
+AutoCARP exposes the pinned cell-to-tissue workflow through a local stdio
+[Model Context Protocol](https://modelcontextprotocol.io/) server. The server is
+a thin adapter: planning, execution, replay, and scientific verification all run
+through the same Python functions as the CLI.
+
+## Install and launch
+
+From an AutoCARP checkout with Python 3.11+ and `uv`:
+
+```bash
+uv sync --locked
+uv run --locked autocarp-mcp
+```
+
+`autocarp-mcp` is the console script for `autocarp.mcp_server:main`. The
+equivalent module invocation is `uv run --locked python -m autocarp.mcp_server`.
+The process speaks MCP on stdin/stdout. Do not write to its stdout; server
+diagnostics go to stderr. Set `AUTOCARP_MCP_LOG_LEVEL=INFO` (or `DEBUG`) when
+troubleshooting.
+
+The only runtime dependency added for CA-05 is the official Python MCP SDK,
+pinned to `mcp>=1.0,<2` in `pyproject.toml` and `uv.lock`.
+
+## Configuration
+
+The server uses the same environment settings as the CLI. Set these in the MCP
+client configuration or the launching shell:
+
+| Variable | Purpose |
+| --- | --- |
+| `AUTOCARP_RUNS_DIR` | Run root, default `runs` |
+| `AUTOCARP_OPENCARP_ROOT` | openCARP installation prefix |
+| `AUTOCARP_CARPUTILS_PYTHON` | Python interpreter that imports carputils |
+| `AUTOCARP_CARPUTILS_SETTINGS` or `CARPUTILS_SETTINGS` | carputils `settings.yaml` |
+| `AUTOCARP_EXAMPLE` | Optional pinned `03B_study_prep_init/run.py` override |
+
+The simulator Python is separate from the MCP server's Python. The server does
+not need to import carputils itself; the core invokes the configured carputils
+interpreter for plan capture.
+
+### Example stdio client configuration
+
+Use absolute paths and the checkout as `cwd`:
+
+```json
+{
+  "mcpServers": {
+    "autocarp": {
+      "command": "uv",
+      "args": ["run", "--locked", "autocarp-mcp"],
+      "cwd": "/Users/ldq/Work/AutoCARP",
+      "env": {
+        "AUTOCARP_RUNS_DIR": "/Users/ldq/Work/AutoCARP/runs",
+        "AUTOCARP_OPENCARP_ROOT": "/Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp",
+        "AUTOCARP_CARPUTILS_PYTHON": "/Users/ldq/opencarp-v20.0/venv_carputils/bin/python",
+        "AUTOCARP_CARPUTILS_SETTINGS": "/Users/ldq/.config/carputils/settings.yaml"
+      }
+    }
+  }
+}
+```
+
+## Tools
+
+All tools return a JSON object with `ok`. `ok` is true when the requested goal
+succeeded: the environment is ready, a plan is valid, a run executed and
+verified, or a status/result read completed. It is false for setup, execution,
+or verification failures. Use `execution_status` for the run lifecycle and
+`verification_status` for the CA-04 result.
+
+| Tool | Purpose | Side effects |
+| --- | --- | --- |
+| `list_recipes` | Describe `cell-to-tissue`, its variants, defaults, and pinned reference. | None |
+| `check_environment` | Resolve simulator paths, validate pinned versions, and report actionable setup errors. | None |
+| `plan_recipe` | Resolve and validate a plan without creating a run directory. | None |
+| `run_recipe` | Run both variants, write `manifest.json` and `result.json`, and return measurements and replay instructions. | Creates `runs/<run-id>/` |
+| `get_run_status` | Read stage outcomes, artifact presence, and handoff evidence by run ID. | None |
+| `get_run_result` | Read the canonical result, refreshing it with the Python analyzer when a manifest is present so stale evidence cannot pass. | Writes/refreshes `result.json` |
+
+`plan_recipe` and `run_recipe` accept an optional `run_id`; one is generated when
+omitted. `get_run_status` and `get_run_result` require `run_id`. Only
+`recipe_id: "cell-to-tissue"` is supported. Invalid inputs produce a structured
+error with `ok: false`, `error.type`, and `error.message`.
+
+### Result fields
+
+`run_recipe` and `get_run_result` include:
+
+- `run_id`, `execution_status`, and canonical `verification_status`
+  (`passed`, `failed`, or `incomplete`).
+- `manifest_path` and `result_path`.
+- `verification.summary` and check counts.
+- Per-variant `measurements` with `value`, `unit`, run-relative `source`, frame,
+  and reference tolerance details. Vm is in mV; Cai is in µM.
+- `sv_init.state` with the `INIT.sv` hash, model, and `read_sv()` load evidence.
+- `replay.command` and `replay.prerequisites`. The command is the CLI replay
+  string recorded in the manifest.
+- `failed_checks` for actionable scientific failures.
+
+`run_recipe` is synchronous. The measured local runtime is a few seconds, so the
+first tool call can wait for completion. If a future recipe outlives the client
+session, the run directory remains the source of truth and `get_run_status` /
+`get_run_result` can retrieve it by run ID in a new session.
+
+## Replay a tool-started run through the CLI
+
+Use the `replay.command` returned by `run_recipe` or `get_run_result`, then run
+the analyzer on the new run:
+
+```bash
+uv run --locked autocarp replay --runs-dir /Users/ldq/Work/AutoCARP/runs/ca-05 \
+  --run-id ca-05-stdio-003-replay -- ca-05-stdio-003
+uv run --locked autocarp analyze /Users/ldq/Work/AutoCARP/runs/ca-05/ca-05-stdio-003-replay
+```
+
+The replay gets a fresh run ID and leaves the original run untouched. The
+analyzer writes `result.json` in the replay directory.
+
+## Real stdio smoke test
+
+The CA-05 smoke test starts `autocarp-mcp` as a real stdio subprocess, lists
+tools, calls all six operations, runs both variants, replays through the CLI,
+and checks that the original run's file hashes are unchanged.
+
+```bash
+AUTOCARP_INTEGRATION=1 \
+AUTOCARP_OPENCARP_ROOT=/Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp \
+AUTOCARP_CARPUTILS_PYTHON=/Users/ldq/opencarp-v20.0/venv_carputils/bin/python \
+AUTOCARP_CARPUTILS_SETTINGS=$HOME/.config/carputils/settings.yaml \
+AUTOCARP_RUNS_DIR=/Users/ldq/Work/AutoCARP/runs/ca-05 \
+AUTOCARP_MCP_EVIDENCE_DIR=/Users/ldq/Work/AutoCARP/runs/ca-05/evidence \
+AUTOCARP_MCP_RUN_ID=ca-05-stdio-003 \
+uv run --locked python -m unittest tests.test_mcp_stdio_integration -v
+```
+
+Evidence from the reference run:
+
+- `runs/ca-05/evidence/commands.txt` — server and CLI replay commands.
+- `runs/ca-05/evidence/stdio-server.log` — server stderr (protocol stayed on
+  stdout).
+- `runs/ca-05/evidence/tool-outputs.json` — structured outputs from all six
+  tools plus the CLI replay.
+- `runs/ca-05/ca-05-stdio-003/` — MCP-started run, `manifest.json`, and
+  `result.json`.
+- `runs/ca-05/ca-05-stdio-003-replay/` — CLI replay and its `result.json`.
+
+Both runs passed 48 scientific checks with `verification_status: passed`, and
+the original run's files were unchanged by the replay.
+
+## Limits
+
+- Only the pinned `cell-to-tissue` recipe, `DrouhardRoberge` model, default and
+  `sv_init` variants, and single-rank macOS arm64 reference environment are
+  covered. Other models, `prepace`, MPI ranks, GPU, and Linux are not verified.
+- `run_recipe` refuses to overwrite an existing run ID. Use a new ID for a
+  repeat, or `replay` for a saved-plan repeat.
+- `get_run_result` writes or refreshes `result.json` from the current
+  artifacts. Use the CLI `autocarp analyze --no-write` if a read-only
+  inspection is required.
+- The server is local and unauthenticated. Do not expose it as a network
+  service.
