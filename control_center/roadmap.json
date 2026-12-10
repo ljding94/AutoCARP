@@ -91,9 +91,9 @@
     {
       "id": "CA-05",
       "title": "Expose the workflow to agents",
-      "status": "in_progress",
+      "status": "verified",
       "area": "MCP contracts and project skill",
-      "summary": "The combined candidate reports missing, mismatched, or unreadable run manifests as incomplete while preserving the existing result. The independent reviewer is checking the corrected candidate before CA-05 closes.",
+      "summary": "The independent reviewer passed the corrected MCP adapter. A real MCP simulation and its CLI replay each passed all 48 scientific checks. Missing, mismatched, and unreadable manifests return incomplete results without overwriting cached evidence.",
       "depends_on": [
         "CA-03",
         "CA-04"
@@ -106,17 +106,17 @@
       "evidence": [
         "docs/build-guide.md#ca-05--expose-the-workflow-to-agents",
         "docs/reference/mcp-server.md",
-        "Combined candidate 4a71244 passed 102 tests including the real MCP simulation and CLI replay. See the local simulation demo at runs/ca-05-integration.nJq0ds/index.html.",
-        "The independent reviewer requested changes for stale result provenance on 4a71244. See runs/coordination/ca-05-reviewer.txt for the failing check and the successful simulation evidence.",
-        "The validator recorded the failing baseline and the independent stdio regression cases in runs/coordination/ca-05-result-validator.txt. The combined rerun covers both stale-result cases and invalid UTF-8, malformed JSON, and non-object manifests."
+        "Candidate 1acd2ff passed all 108 tests with both integration suites enabled. Local log: runs/ca-05-result-rerun.yIyno2/tests.log.",
+        "Independent PASS on 1acd2ff. All 20 review tests passed, including stale-result and malformed-manifest regressions. See runs/ca-05-result-recheck/review-summary.json.",
+        "The reviewed CLI replay preserved the original run's 46 file hashes. Measurements, simulator provenance, and replay commands appear in the stage demo."
       ]
     },
     {
       "id": "CA-06",
       "title": "Pilot in Codex and Pi",
-      "status": "planned",
+      "status": "ready",
       "area": "Host setup and agent evaluation",
-      "summary": "Fresh Codex and Pi sessions on local Ergo each started the pinned simulation through MCP. Both simulations and their independent CLI replays passed all 48 scientific checks. The full pilot still requires the reviewed CA-05 build, repeated runs, and failure cases.",
+      "summary": "The reviewed CA-05 build is ready for fresh Codex and Pi sessions. Preflight simulations and independent replays passed. The full pilot will repeat the runs, exercise failure cases, and test the exact replay commands supplied by each host.",
       "depends_on": [
         "CA-05"
       ],

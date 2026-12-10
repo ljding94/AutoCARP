@@ -14,6 +14,31 @@
     <nav aria-label="Project navigation"><a class="stage-link" href="../../index.html">← Project control center</a></nav>
     <p class="notice" id="notice" role="status">Loading stage…</p>
     <article id="stage" hidden>
+      <section aria-labelledby="demo-heading">
+        <h2 id="demo-heading">Reviewed MCP simulation and CLI replay</h2>
+        <p>Candidate <code>1acd2ff2356105dd5240b9f4e9962a901690cf3a</code> passed 108 tests and the independent re-review passed its 20 tests. The simulation and replay each passed 48 scientific checks. All 46 original files retained their hashes after replay.</p>
+        <table aria-label="Frame-zero tissue measurements">
+          <thead><tr><th scope="col">Initialization</th><th scope="col">Voltage (mV)</th><th scope="col">Calcium (µM)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Default</th><td>−86.926865</td><td>0.300000</td></tr>
+            <tr><th scope="row">Saved cell state</th><td>−85.710297</td><td>0.172033</td></tr>
+          </tbody>
+        </table>
+        <p>Both runs used the pinned Drouhard–Roberge recipe on openCARP v20.0, with 10 pulses at a basic cycle length of 500 ms. The frame-zero values were uniform across 2,601 nodes. The simulator log confirmed <code>read_sv(): Initialization using file: INIT.sv</code>.</p>
+        <p>The reviewer confirmed that missing or unreadable manifests produce an incomplete result for the requested run and preserve the cached result. The local <code>runs/ca-05-result-recheck/</code> directory contains the verdict, measurements, tool results, and replay evidence.</p>
+        <details>
+          <summary>Replay and artifact locations</summary>
+          <p>From the AutoCARP integration checkout, use the original MCP run and a fresh replay ID.</p>
+          <pre><code>cd /Users/ldq/Work/AutoCARP/.worktrees/ca-05-integration
+source /Users/ldq/opencarp-v20.0/env.sh
+runs_dir=/Users/ldq/Work/AutoCARP/runs/ca-05-result-recheck/stdio-runs
+replay_id="ca05-stage-replay-$(date +%s)"
+uv run --locked autocarp replay --runs-dir "$runs_dir" \
+  --run-id "$replay_id" -- ca-05-result-recheck-stdio
+uv run --locked autocarp analyze "$runs_dir/$replay_id"</code></pre>
+          <p>The original run's <code>manifest.json</code> records the resolved configuration, simulator and carputils revisions, and example hash. See <code>review-summary.json</code> and <code>acceptance-tests.log</code> for the independent checks.</p>
+        </details>
+      </section>
     </article>
   </main>
 </body>
