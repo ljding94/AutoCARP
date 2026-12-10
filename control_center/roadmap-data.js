@@ -130,6 +130,8 @@ globalThis.autocarpRoadmap = {
         "Local simulation preflight on 98b4972: runs/ca-06-preflight.6R2Y61/index.html links both agent traces, the measured outputs, and verified CLI replays. Each replay preserved its 46 original files.",
         "A clean wheel install from d10eb08 ran the recipe through its installed MCP entry point and replayed it through its installed CLI. Both passed 48 scientific checks and the replay preserved all 46 original files. See runs/ca-06-wheel-check.1dpWjJ/.",
         "A fresh Codex session using the installed wheel completed the comparison. Its exact reported replay command worked from the isolated workspace and passed 48 scientific checks. See runs/ca-06-installed-hosts.4v9zgW/codex-positive/reported-replay.log.",
+        "Pi discovered all six tools from the installed wheel. The first model run timed out, and a fresh trial is recorded in runs/ca-06-pi-retry.WX7FIc/.",
+        "The installed MCP server returned actionable errors for an unavailable simulator, an unsupported ionic model, and a cached result without its manifest. See runs/ca-06-host-failures.qzXYAw/installed-mcp-negative-results.json.",
         "The CA-06 worktrees use reviewed baseline 09cea0d. The local runs/coordination/ca-06-handoff.txt records the shared prompt, required failure cases, and team assignments."
       ]
     },
