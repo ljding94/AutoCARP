@@ -93,19 +93,21 @@
       "title": "Expose the workflow to agents",
       "status": "in_progress",
       "area": "MCP contracts and project skill",
-      "summary": "The combined candidate ran the pinned simulation through MCP and replayed it through the CLI. Both runs passed all 48 scientific checks, and the full integration suite passed 102 tests. The reviewer is checking the combined candidate independently.",
+      "summary": "The MCP simulation and CLI replay each passed all 48 scientific checks. Independent review found that get_run_result could accept a stale result without its run manifest. The builder is correcting result provenance and the validator is adding an independent regression check.",
       "depends_on": [
         "CA-03",
         "CA-04"
       ],
       "acceptance": [
         "A run started through MCP is inspectable and replayable through the CLI.",
-        "Tool results include run IDs, input validation feedback, and artifact paths."
+        "Tool results include run IDs, input validation feedback, and artifact paths.",
+        "A result without its run manifest is reported as unverified and attributed to the requested run."
       ],
       "evidence": [
         "docs/build-guide.md#ca-05--expose-the-workflow-to-agents",
         "docs/reference/mcp-server.md",
-        "Combined candidate 4a71244 passed the real stdio and independent acceptance suites. See the local simulation demo at runs/ca-05-integration.nJq0ds/index.html for measured results, commands, and run artifacts."
+        "Combined candidate 4a71244 passed 102 tests including the real MCP simulation and CLI replay. See the local simulation demo at runs/ca-05-integration.nJq0ds/index.html.",
+        "The independent reviewer requested changes for stale result provenance on 4a71244. See runs/coordination/ca-05-reviewer.txt for the failing check and the successful simulation evidence."
       ]
     },
     {
