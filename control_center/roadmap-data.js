@@ -116,7 +116,7 @@ globalThis.autocarpRoadmap = {
       "title": "Pilot in Codex and Pi",
       "status": "planned",
       "area": "Host setup and agent evaluation",
-      "summary": "Verify that fresh sessions in both Codex and Pi can reproduce and explain the same workflow from a plain-English request.",
+      "summary": "Fresh Codex and Pi sessions both discovered the cell-to-tissue recipe over local MCP on Ergo. The full pilot evaluates the same simulation request and failure cases on the reviewed CA-05 build.",
       "depends_on": [
         "CA-05"
       ],
@@ -124,7 +124,9 @@ globalThis.autocarpRoadmap = {
         "Both hosts produce independently replayable runs with the expected measurements.",
         "Both hosts accurately report missing dependencies, incomplete outputs, and unsupported requests."
       ],
-      "evidence": []
+      "evidence": [
+        "Local discovery preflight on 98b4972: Codex 0.175.0 and Pi 1.5.0 each called list_recipes and returned cell-to-tissue. See codex-discovery.jsonl and pi-discovery.jsonl in runs/ca-06-preflight.6R2Y61/."
+      ]
     },
     {
       "id": "CA-07",
