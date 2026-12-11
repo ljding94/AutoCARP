@@ -114,9 +114,9 @@
     {
       "id": "CA-06",
       "title": "Pilot in Codex and Pi",
-      "status": "in_progress",
+      "status": "verified",
       "area": "Host setup and agent evaluation",
-      "summary": "Codex and Pi passed all 12 pilot cases with local Ergo. The independent review confirmed the measurements and CLI replay, and the team is rerunning the matrix after tightening configuration and evidence checks.",
+      "summary": "MVP ready for hands-on testing. Codex and Pi passed discovery, two fresh runs and replays each, and all three failure cases using local Ergo.",
       "depends_on": [
         "CA-05"
       ],
@@ -125,19 +125,11 @@
         "Both hosts accurately report missing dependencies, incomplete outputs, and unsupported requests."
       ],
       "evidence": [
-        "Clean installation: docs/hosts/codex-pi.md. Repeated host tests and evidence index: evaluation/ca06/README.md.",
-        "Clean-wheel candidate: Codex CLI 0.175.0 and Pi 1.9.0 each passed positive-4 and positive-5 with local Ergo. Every replay preserved all 46 original files. The raw local results, transcripts, and failure-case attempts are indexed at runs/ca-06-mvp.cQf9ko/matrix/index.html.",
-        "All 12 host acceptance cases passed. Accepted Codex attempts: discovery-1, positive-4, positive-5, missing-prereq-2, incomplete-4, unsupported-3. Accepted Pi attempts: discovery-2, positive-4, positive-5, missing-prereq-2, incomplete-3, unsupported-2.",
-        "The locked suite passed all 112 tests, including real openCARP runs, stdio MCP, and CLI replay. The local log is runs/ca-06-release-check.Uj7Cxp/locked-tests.log.",
-        "Review follow-up: the native MCP inventory and replay artifacts are checked independently. Every new case records the wheel, skill, and harness hashes. The locked suite passed all 113 tests in runs/ca-06-reviewed-check.rp9X1q/locked-tests.log.",
-        "Local discovery preflight on 98b4972: Codex 0.175.0 and Pi 1.5.0 each called list_recipes and returned cell-to-tissue. See codex-discovery.jsonl and pi-discovery.jsonl in runs/ca-06-preflight.6R2Y61/.",
-        "Local simulation preflight on 98b4972: runs/ca-06-preflight.6R2Y61/index.html links both agent traces, the measured outputs, and verified CLI replays. Each replay preserved its 46 original files.",
-        "A clean wheel install from d10eb08 ran the recipe through its installed MCP entry point and replayed it through its installed CLI. Both passed 48 scientific checks and the replay preserved all 46 original files. See runs/ca-06-wheel-check.1dpWjJ/.",
-        "A fresh Codex session using the installed wheel completed the comparison. Its exact reported replay command worked from the isolated workspace and passed 48 scientific checks. See runs/ca-06-installed-hosts.4v9zgW/codex-positive/reported-replay.log.",
-        "Pi discovered all six tools from the installed wheel. A fresh Pi session with an 8,192-token output cap completed the simulation. Its reported multiline replay command passed all 48 checks and preserved all 46 original files. See runs/ca-06-pi-bounded.oWEg2M/replay-verification.json.",
-        "The installed MCP server returned actionable errors for an unavailable simulator, an unsupported ionic model, and a cached result without its manifest. See runs/ca-06-host-failures.qzXYAw/installed-mcp-negative-results.json.",
-        "A fresh Codex session reported the missing simulator configuration and stopped before requesting a simulation. See runs/ca-06-host-failures.qzXYAw/codex-missing-prerequisite/events.jsonl.",
-        "The CA-06 worktrees use reviewed baseline 09cea0d. The local runs/coordination/ca-06-handoff.txt records the shared prompt, required failure cases, and team assignments."
+        "Install and reproduce the pilot with docs/hosts/codex-pi.md and evaluation/ca06/README.md.",
+        "Codex CLI 0.175.0 and Pi 1.9.0 covered all 12 required cases in 14 attempts using the same wheel, researcher skill, and evaluation harness. In two Codex setup attempts, the agent requested a run despite the missing prerequisite or timed out. Both hosts passed the setup case with MCP-only access.",
+        "Each independent replay passed 48 scientific checks and preserved all 46 original files. The local runs/ca-06-mvp.cQf9ko/final-matrix/index.html links the transcripts, original results, and replay results.",
+        "The locked suite passed all 113 tests with real openCARP and stdio MCP integration. See runs/ca-06-reviewed-check.rp9X1q/locked-tests.log.",
+        "The independent Ergo follow-up passed cde3c38. See runs/ca-06-mvp.cQf9ko/reviewer-followup.txt and final-review-packet.json."
       ]
     },
     {
