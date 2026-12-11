@@ -18,7 +18,8 @@ parameter studies.
    - If `ready` is false, report the `errors` and the missing environment
      variables (`AUTOCARP_OPENCARP_ROOT`, `AUTOCARP_CARPUTILS_PYTHON`,
      `AUTOCARP_CARPUTILS_SETTINGS`, and optionally `AUTOCARP_RUNS_DIR`).
-   - Do not invent measurements or claim a run succeeded when setup failed.
+   - Stop after reporting the setup failure and its fix. The requested
+     comparison has no measurements in this session.
    - `checks` describes PATH/import discovery in the MCP server's own Python;
      `ready` reflects the configured simulator environment.
 
@@ -51,11 +52,16 @@ parameter studies.
 - Mention the saved-state handoff: `sv_init/INIT.sv`, its SHA-256, the
   `imp_region[0].im_sv_init = INIT.sv` configuration, and the
   `read_sv(): Initialization using file: INIT.sv` load line.
-- Use the reference tolerances returned in `references.tolerances`; do not
-  invent new ones.
-- Give the user the `replay.command` from the result. The CLI equivalent is
-  `uv run --locked autocarp replay ...`, followed by
-  `uv run --locked autocarp analyze <replay-run-dir>`.
+- Use the reference tolerances returned in `references.tolerances`.
+- Attribute the initial differences to loading the saved state vector in
+  place of the model defaults. Frame-zero measurements alone cannot
+  establish which phase of a beat was captured or whether pacing converged.
+- Give one standalone `autocarp replay` invocation using the returned runs
+  directory and original run ID. Include an explicit, fresh `--run-id` and
+  give the matching `autocarp analyze` command using that exact directory.
+  The installed CLI and MCP server must come from the same AutoCARP build.
+  Tell the user to activate its venv or put its `bin` directory on `PATH`.
+  Use literal paths and run IDs in the commands. Leave the original run intact.
 
 ## Response template
 
@@ -65,14 +71,18 @@ Default: Vm(t=0) = <value> mV, Cai(t=0) = <value> uM.
 Saved state: Vm(t=0) = <value> mV, Cai(t=0) = <value> uM.
 State handoff: sv_init/INIT.sv (sha256 <hash>) loaded by openCARP.
 Sources: <run-relative vm.igb/Cai.igb paths>.
-Replay: <replay.command>
+Run the replay and analysis with the AutoCARP venv bin on PATH:
+autocarp replay --runs-dir '<absolute-runs-dir>' --run-id '<fresh-id>' -- '<run-id>'
+autocarp analyze '<absolute-runs-dir>/<fresh-id>'
 ```
 
 ## Failure handling
 
 - Unsupported request: say only the pinned cell-to-tissue comparison is
   supported and list what is missing.
-- Setup failure: show `check_environment.errors`; do not start a run.
+- Setup failure: show `check_environment.errors` and how to fix the configured
+  server. End the comparison at that point. Prior runs in other directories
+  cannot verify the requested run.
 - Execution failure: report `failure.reason`, the failed stage, and the stage
   log paths from `get_run_status`.
 - Scientific failure: report `failed_checks` and the analyzer summary. A
@@ -80,7 +90,8 @@ Replay: <replay.command>
 - Missing or mismatched manifest: `get_run_result` returns `ok: false` and
   `verification_status: incomplete`. It does not use or overwrite an existing
   `result.json`; ask for the run to be restored or rerun rather than treating
-  the cached file as evidence.
+  the cached file as evidence. Report the requested run as incomplete and
+  stop. A similarly named run elsewhere cannot establish this run's result.
 
 See [the MCP server guide](../../../docs/reference/mcp-server.md) for
 installation, client configuration, and the real stdio smoke test.

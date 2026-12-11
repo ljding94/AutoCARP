@@ -23,6 +23,12 @@ troubleshooting.
 The only runtime dependency added for CA-05 is the official Python MCP SDK,
 pinned to `mcp>=1.0,<2` in `pyproject.toml` and `uv.lock`.
 
+For a clean host install, build the wheel from the locked checkout, install
+it into an isolated venv with the `uv.lock` constraints, start
+`<venv>/bin/autocarp-mcp` by absolute path, and put `<venv>/bin` on the host and
+replay `PATH`. See the [Codex and Pi clean-install setup](../hosts/codex-pi.md)
+for the exact commands and clean-profile configuration.
+
 ## Configuration
 
 The server uses the same environment settings as the CLI. Set these in the MCP
@@ -128,6 +134,11 @@ uv run --locked autocarp analyze /Users/ldq/Work/AutoCARP/runs/ca-05/ca-05-stdio
 
 The replay gets a fresh run ID and leaves the original run untouched. The
 analyzer writes `result.json` in the replay directory.
+
+`replay.command` starts with `autocarp`. In a clean host install, run it with
+the same isolated venv's `bin` directory on `PATH`, or replace `autocarp` with
+the absolute `<venv>/bin/autocarp`. Use a fresh `--run-id` and pass that
+exact directory to `autocarp analyze`.
 
 ## Real stdio smoke test
 

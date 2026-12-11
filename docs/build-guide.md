@@ -114,7 +114,7 @@ execution and that failed, interrupted, or partial runs cannot yield passing ver
 
 ## CA-06 · Pilot in Codex and Pi
 
-**Own** clean-install instructions and the shared evaluation cases. Record the host, model, transport, and simulator environment for each result.
+**Own** clean-install instructions and the shared evaluation cases. Use local Ergo for host tests when the host supports it. Record the actual host, model, transport, and simulator environment for each result.
 
 Use the same prompt in fresh sessions on both hosts:
 
