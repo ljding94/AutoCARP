@@ -850,7 +850,21 @@ def verify_failure(case_dir, case, run_root, transcript):
     }
 
 
-def run_case(args):
+def discover_host(case_dir, host_info, workspace, env):
+    if host_info["host"] == "codex":
+        asyncio.run(codex_discovery(case_dir, host_info, workspace, env))
+    else:
+        run_process(
+            [host_info["binary"], "mcp", "list", "--json"],
+            cwd=workspace,
+            env=env,
+            stdout_path=case_dir / "mcp-list.json",
+            stderr_path=case_dir / "mcp-list-stderr.log",
+            timeout=60,
+        )
+
+
+def run_case(args, *, build=build_invocation, parse=parse_transcript, discover=discover_host):
     spec = load_json(args.spec)
     case_dir = Path(args.evidence_root).resolve() / args.host / f"{args.case}-{args.run_index}"
     if case_dir.exists():
@@ -881,21 +895,12 @@ def run_case(args):
     else:
         raise SystemExit(f"unknown case {args.case}")
     (case_dir / "prompt.txt").write_text(prompt + "\n", encoding="utf-8")
-    command, env, workspace, run_root, host_info = build_invocation(
+    command, env, workspace, run_root, host_info = build(
         spec, args.host, args.case, case_dir, prompt
     )
     write_json(case_dir / "host.json", host_info)
-    if args.host == "codex" and args.case == "discovery":
-        asyncio.run(codex_discovery(case_dir, host_info, workspace, env))
-    elif args.case == "discovery":
-        run_process(
-            [host_info["binary"], "mcp", "list", "--json"],
-            cwd=workspace,
-            env=env,
-            stdout_path=case_dir / "mcp-list.json",
-            stderr_path=case_dir / "mcp-list-stderr.log",
-            timeout=60,
-        )
+    if args.case == "discovery":
+        discover(case_dir, host_info, workspace, env)
     try:
         exit_code = run_process(
             command,
@@ -908,7 +913,7 @@ def run_case(args):
     except subprocess.TimeoutExpired:
         exit_code = 124
     (case_dir / "exit.txt").write_text(f"{exit_code}\n", encoding="utf-8")
-    transcript = parse_transcript(args.host, case_dir / "events.jsonl")
+    transcript = parse(args.host, case_dir / "events.jsonl")
     write_json(case_dir / "transcript-summary.json", transcript)
     if exit_code != 0 or not transcript["completed"]:
         verification = {"status": "failed", "host_error": "Host did not finish a successful response"}
@@ -944,7 +949,7 @@ def run_case(args):
     return 0 if verification["status"] == "passed" and exit_code == 0 else 1
 
 
-def summarize(args):
+def summarize(args, *, title="CA-06 host acceptance"):
     root = Path(args.evidence_root).resolve()
     cases = []
     for verification_path in sorted(root.glob("*/*/verification.json")):
@@ -987,10 +992,10 @@ def summarize(args):
         cells.append(" · ".join(links))
         rows.append("<tr>" + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>")
     document = (
-        "<!doctype html><meta charset='utf-8'><title>CA-06 host acceptance</title>"
+        f"<!doctype html><meta charset='utf-8'><title>{html.escape(title)}</title>"
         "<style>body{font:16px/1.5 system-ui;margin:2rem;max-width:80rem}"
         "table{border-collapse:collapse;width:100%}td,th{padding:.5rem;border-bottom:1px solid #ccc;text-align:left}"
-        "</style><h1>CA-06 host acceptance</h1>"
+        f"</style><h1>{html.escape(title)}</h1>"
         f"<p>Generated {summary['generated_at']}</p>"
         "<table><tr><th>Host</th><th>Case</th><th>Attempt</th><th>Status</th><th>Run ID</th><th>Evidence</th></tr>"
         + "".join(rows)
@@ -1001,12 +1006,12 @@ def summarize(args):
     return 0
 
 
-def main(argv=None):
+def main(argv=None, *, hosts=("codex", "pi"), runner=run_case, report=summarize):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run-case", help="Run one fresh host case")
-    run.add_argument("--host", required=True, choices=("codex", "pi"))
+    run.add_argument("--host", required=True, choices=hosts)
     run.add_argument(
         "--case",
         required=True,
@@ -1017,11 +1022,11 @@ def main(argv=None):
     run.add_argument("--evidence-root", required=True)
     run.add_argument("--source-run", help="Real run directory to copy for incomplete cases")
     run.add_argument("--timeout", type=int, default=900)
-    run.set_defaults(func=run_case)
+    run.set_defaults(func=runner)
 
     summary = sub.add_parser("summarize", help="Summarize an evidence root")
     summary.add_argument("--evidence-root", required=True)
-    summary.set_defaults(func=summarize)
+    summary.set_defaults(func=report)
 
     args = parser.parse_args(argv)
     return args.func(args)
