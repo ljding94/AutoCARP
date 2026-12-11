@@ -19,9 +19,10 @@ class ReplayArgumentsTests(unittest.TestCase):
     def test_multiline_replay_and_matching_analysis(self):
         replay = self.command + " " + chr(92) + "\n  --run-id fresh -- source-run"
         analyze = f"autocarp analyze {shlex.quote(str(self.runs / 'fresh'))}"
-        arguments, run_id = replay_arguments(replay + "\n" + analyze, self.cli, self.run)
+        arguments, run_id, analysis = replay_arguments(replay + "\n" + analyze, self.cli, self.run)
 
         self.assertEqual(run_id, "fresh")
+        self.assertEqual(analysis, ["analyze", str(self.runs / "fresh")])
         self.assertEqual(
             arguments, ["replay", "--runs-dir", str(self.runs), "--run-id", "fresh", "--", "source-run"]
         )
@@ -29,10 +30,22 @@ class ReplayArgumentsTests(unittest.TestCase):
     def test_optional_installed_path_setup(self):
         command = f'export PATH="{self.cli.parent}:$PATH"\n{self.command} -- source-run'
 
-        arguments, run_id = replay_arguments(command, self.cli, self.run)
+        arguments, run_id, analysis = replay_arguments(command, self.cli, self.run)
 
         self.assertEqual(arguments[0], "replay")
         self.assertIsNone(run_id)
+
+    def test_known_activation_with_json_analysis(self):
+        activate = f"source {shlex.quote(str(self.cli.parent / 'activate'))}"
+        assignment = shlex.quote(f"PATH={self.cli.parent}:$PATH")
+        replay = self.command + " --run-id fresh -- source-run"
+        analysis = f"autocarp analyze {shlex.quote(str(self.runs / 'fresh'))} --json"
+
+        for block in (f"{activate}\n{replay}\n{analysis}", f"{assignment} {replay}\n{assignment} {analysis}"):
+            with self.subTest(block=block):
+                _, run_id, analysis_args = replay_arguments(block, self.cli, self.run)
+                self.assertEqual(run_id, "fresh")
+                self.assertEqual(analysis_args, ["analyze", str(self.runs / "fresh"), "--json"])
 
     def test_rejects_mismatched_scope(self):
         cases = {

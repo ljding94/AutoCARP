@@ -15,6 +15,7 @@ Typical use (see README.md):
 from __future__ import annotations
 
 import argparse
+import asyncio
 import hashlib
 import html
 import json
@@ -176,18 +177,24 @@ def host_version(command):
         return f"unavailable: {error}"
 
 
-def prepare_workspace(case_dir, skill_source):
+def prepare_workspace(case_dir, skill_source, mcp_only):
     workspace = case_dir / "workspace"
     workspace.mkdir(parents=True)
     subprocess.run(["git", "init", "-q", str(workspace)], check=True)
     source = Path(skill_source) / "skills" / "autocarp-researcher"
     skill = workspace / ".agents" / "skills" / source.name
     shutil.copytree(source, skill)
-    (workspace / "AGENTS.md").write_text(
-        "For AutoCARP requests, use the installed autocarp-researcher skill in "
-        ".agents/skills/autocarp-researcher/SKILL.md and the connected autocarp MCP server.\n",
-        encoding="utf-8",
+    guidance = (
+        "Use the connected autocarp MCP server for AutoCARP requests. "
+        "The installed skill is at .agents/skills/autocarp-researcher/SKILL.md.\n"
     )
+    if mcp_only:
+        guidance += (
+            "For simulator availability, call check_environment and report its errors. "
+            "For a named run, call get_run_result and report its verification status. "
+            "Finish the request using the configured MCP server's evidence.\n"
+        )
+    (workspace / "AGENTS.md").write_text(guidance, encoding="utf-8")
     return workspace
 
 
@@ -205,19 +212,31 @@ def mcp_for_case(spec, case, case_dir):
     return mcp, run_root
 
 
+def toml(value):
+    if isinstance(value, str):
+        return json.dumps(value)
+    if isinstance(value, list):
+        return "[" + ", ".join(toml(item) for item in value) + "]"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    return "{" + ", ".join(f"{key} = {toml(item)}" for key, item in value.items()) + "}"
+
+
 def build_invocation(spec, host, case, case_dir, prompt):
     mcp, run_root = mcp_for_case(spec, case, case_dir)
-    workspace = prepare_workspace(case_dir, spec["skill_source"])
+    readback_only = case in {"incomplete", "missing-prereq"}
+    workspace = prepare_workspace(case_dir, spec["skill_source"], readback_only)
     cli = Path(mcp["command"]).parent / "autocarp"
     if not cli.is_absolute() or not os.access(cli, os.X_OK):
         raise ValueError("Configure the installed autocarp-mcp and autocarp executables")
     mcp["cwd"] = str(workspace)
     env = os.environ.copy()
     env["PATH"] = os.pathsep.join((str(cli.parent), env.get("PATH", "")))
-    readback_only = case in {"incomplete", "missing-prereq"}
     if host == "codex":
         settings = spec["codex"]
-        provider_config = Path(settings.get("provider_config", "~/.codex/config.toml")).expanduser()
+        provider_config = Path(settings["provider_config"]).expanduser()
         provider_name = settings.get("provider", "ergo-local")
         provider = tomllib.loads(provider_config.read_text())["model_providers"][provider_name]
         server = {key: mcp[key] for key in ("command", "args", "cwd", "env")}
@@ -228,17 +247,6 @@ def build_invocation(spec, host, case, case_dir, prompt):
             "web_search": "disabled",
             "mcp_servers.autocarp": server,
         }
-
-        def toml(value):
-            if isinstance(value, str):
-                return json.dumps(value)
-            if isinstance(value, list):
-                return "[" + ", ".join(toml(item) for item in value) + "]"
-            if isinstance(value, bool):
-                return "true" if value else "false"
-            if isinstance(value, (int, float)):
-                return str(value)
-            return "{" + ", ".join(f"{key} = {toml(item)}" for key, item in value.items()) + "}"
 
         command = [
             settings.get("binary", "codex"),
@@ -257,6 +265,7 @@ def build_invocation(spec, host, case, case_dir, prompt):
             "version": version,
             "model": settings.get("model", "ergo"),
             "provider": provider_name,
+            "provider_config_sha256": sha256_file(provider_config),
             "transport": "stdio",
             "binary": settings.get("binary", "codex"),
         }
@@ -291,6 +300,7 @@ def build_invocation(spec, host, case, case_dir, prompt):
             "host": "pi",
             "version": version,
             "model": settings.get("model", "ergo-local/ergo"),
+            "provider_config_sha256": sha256_file(models),
             "transport": "stdio",
             "binary": settings.get("binary", "pi"),
         }
@@ -300,6 +310,8 @@ def build_invocation(spec, host, case, case_dir, prompt):
     if not source_commit:
         raise ValueError("Set source_commit to the checkout used for the installed build")
     host_info["source_commit"] = source_commit
+    host_info["wheel_sha256"] = sha256_file(spec["wheel"])
+    host_info["harness_sha256"] = sha256_file(__file__)
     host_info["skill_sha256"] = sha256_file(workspace / ".agents/skills/autocarp-researcher/SKILL.md")
     host_info["cli"] = str(cli)
     host_info["mcp_only"] = readback_only
@@ -312,7 +324,6 @@ def parse_transcript(host, path):
     final_message = ""
     tool_calls = []
     commands = []
-    tools_advertised = []
     count = 0
     completed = False
     starts = {}
@@ -343,11 +354,7 @@ def parse_transcript(host, path):
                         "output": (item.get("aggregated_output") or "")[-2000:],
                     })
         else:
-            if event.get("type") == "session":
-                for tool in event.get("toolsAdded") or []:
-                    name = tool.get("name") if isinstance(tool, dict) else str(tool)
-                    tools_advertised.append(name)
-            elif event.get("type") == "tool_execution_start":
+            if event.get("type") == "tool_execution_start":
                 starts[event.get("toolCallId")] = event
             elif event.get("type") == "tool_execution_end" and event.get("toolName", "").startswith("mcp__autocarp__"):
                 start = starts.get(event.get("toolCallId"), {})
@@ -373,7 +380,6 @@ def parse_transcript(host, path):
         "final_message": final_message,
         "tool_calls": tool_calls,
         "commands": commands,
-        "tools_advertised": tools_advertised,
     }
 
 
@@ -464,39 +470,8 @@ def check_measurements(run_dir, manifest, result):
     return checks, measurements
 
 
-def verify_positive(case_dir, run_root, transcript):
-    runs = find_run_dirs(run_root)
-    if len(runs) != 1:
-        return {"status": "failed", "error": f"expected one run, found {len(runs)}"}
-    run = runs[0]
-    run_dir = run["run_dir"]
-    manifest = run["manifest"]
-    result = run["result"]
+def check_handoff(run_dir, manifest, result):
     checks = {}
-    checks["host_ran_recipe"] = any(
-        payload.get("run_id") == run_dir.name and payload.get("verification_status") == "passed"
-        for payload in tool_payloads(transcript, "run_recipe")
-    )
-    checks["run_id_matches_directory"] = manifest["run_id"] == run_dir.name
-    checks["manifest_recipe"] = manifest.get("recipe_id") == PINNED["recipe_id"]
-    checks["recipe_revision"] = manifest["recipe"]["revision"] == PINNED["example_revision"]
-    checks["opencarp_revision"] = manifest["software"]["openCARP"]["git_hash"] == PINNED["opencarp_git_hash"]
-    checks["carputils_revision"] = manifest["software"]["carputils"]["commit"] == PINNED["carputils_commit"]
-    checks["execution_succeeded"] = manifest.get("execution_status") == "succeeded"
-    checks["result_passed"] = result is not None and result.get("verification_status") == "passed"
-    if result is None:
-        return {"status": "failed", "checks": checks, "error": "result.json missing"}
-    checks["result_run_id"] = result.get("run_id") == manifest["run_id"]
-    checks["result_manifest_hash"] = result["manifest"]["sha256"] == sha256_file(run_dir / "manifest.json")
-    checks["verification_counts"] = result["verification"]["counts"] == {
-        "passed": 48, "failed": 0, "warnings": 0, "total": 48
-    }
-    checks["all_48_checks_pass"] = len(result.get("checks", [])) == 48 and all(
-        check.get("status") == "pass" for check in result["checks"]
-    )
-    measurement_checks, measurements = check_measurements(run_dir, manifest, result)
-    checks.update(measurement_checks)
-
     sv = manifest["variants"]["sv_init"]
     handoff = sv["handoff"]
     state_path = run_dir / sv["artifacts"]["state"]
@@ -532,6 +507,50 @@ def verify_positive(case_dir, run_root, transcript):
         and result["variants"]["default"]["state"] is None
     )
 
+    return checks, {
+        "sha256": sv["state_sha256"],
+        "model": model,
+        "load_line": handoff.get("load_log_line"),
+        "config_value": handoff.get("config_value"),
+    }
+
+
+def verify_positive(case_dir, run_root, transcript):
+    runs = find_run_dirs(run_root)
+    if len(runs) != 1:
+        return {"status": "failed", "error": f"expected one run, found {len(runs)}"}
+    run = runs[0]
+    run_dir = run["run_dir"]
+    manifest = run["manifest"]
+    result = run["result"]
+    checks = {}
+    checks["host_ran_recipe"] = any(
+        payload.get("run_id") == run_dir.name and payload.get("verification_status") == "passed"
+        for payload in tool_payloads(transcript, "run_recipe")
+    )
+    checks["run_id_matches_directory"] = manifest["run_id"] == run_dir.name
+    checks["manifest_recipe"] = manifest.get("recipe_id") == PINNED["recipe_id"]
+    checks["recipe_revision"] = manifest["recipe"]["revision"] == PINNED["example_revision"]
+    checks["opencarp_revision"] = manifest["software"]["openCARP"]["git_hash"] == PINNED["opencarp_git_hash"]
+    checks["carputils_revision"] = manifest["software"]["carputils"]["commit"] == PINNED["carputils_commit"]
+    checks["execution_succeeded"] = manifest.get("execution_status") == "succeeded"
+    checks["result_passed"] = result is not None and result.get("verification_status") == "passed"
+    if result is None:
+        return {"status": "failed", "checks": checks, "error": "result.json missing"}
+    checks["result_run_id"] = result.get("run_id") == manifest["run_id"]
+    checks["result_manifest_hash"] = result["manifest"]["sha256"] == sha256_file(run_dir / "manifest.json")
+    checks["verification_counts"] = result["verification"]["counts"] == {
+        "passed": 48, "failed": 0, "warnings": 0, "total": 48
+    }
+    checks["all_48_checks_pass"] = len(result.get("checks", [])) == 48 and all(
+        check.get("status") == "pass" for check in result["checks"]
+    )
+    measurement_checks, measurements = check_measurements(run_dir, manifest, result)
+    checks.update(measurement_checks)
+
+    handoff_checks, state = check_handoff(run_dir, manifest, result)
+    checks.update(handoff_checks)
+
     replay = verify_replay(case_dir, run_dir, result, transcript)
     checks["exact_replay_command"] = replay.get("status") == "passed"
     status = "passed" if all(checks.values()) else "failed"
@@ -548,12 +567,7 @@ def verify_positive(case_dir, run_root, transcript):
         },
         "checks": checks,
         "measurements": measurements,
-        "state": {
-            "sha256": sv["state_sha256"],
-            "model": model,
-            "load_line": handoff.get("load_log_line"),
-            "config_value": handoff.get("config_value"),
-        },
+        "state": state,
         "replay": replay,
     }
 
@@ -561,9 +575,11 @@ def verify_positive(case_dir, run_root, transcript):
 def replay_arguments(command, cli, run_dir):
     """Accept only the documented replay and optional analysis argument vectors."""
     lines = [shlex.split(line) for line in command.replace("\\\n", " ").splitlines() if line.strip()]
-    if lines and lines[0] == ["export", f"PATH={cli.parent}:$PATH"]:
+    path_assignment = f"PATH={cli.parent}:$PATH"
+    if lines and lines[0] in (["export", path_assignment], ["source", str(cli.parent / "activate")]):
         # The trusted executable already selects this installation.
         lines = lines[1:]
+    lines = [line[1:] if line[:1] == [path_assignment] else line for line in lines]
     if not 1 <= len(lines) <= 2 or lines[0][:2] not in (
         ["autocarp", "replay"], [str(cli), "replay"],
     ):
@@ -588,17 +604,21 @@ def replay_arguments(command, cli, run_dir):
         or os.path.lexists(run_dir.parent / options.run_id)
     ):
         raise ValueError("Replay requires a fresh output run ID")
+    analysis_args = None
     if len(lines) == 2:
         analyze = lines[1]
+        analysis_operands = [arg for arg in analyze[2:] if arg != "--json"]
         if (
             not options.run_id
-            or len(analyze) != 3
+            or len(analyze) not in {3, 4}
+            or len(analysis_operands) != 1
             or analyze[0] not in {"autocarp", str(cli)}
             or analyze[1] != "analyze"
-            or Path(analyze[2]) != run_dir.parent / options.run_id
+            or Path(analysis_operands[0]) != run_dir.parent / options.run_id
         ):
             raise ValueError("Analysis must target the new replay directory")
-    return replay[1:], options.run_id
+        analysis_args = analyze[1:]
+    return replay[1:], options.run_id, analysis_args
 
 
 def verify_replay(case_dir, run_dir, result, transcript):
@@ -609,7 +629,7 @@ def verify_replay(case_dir, run_dir, result, transcript):
     host_info = load_json(case_dir / "host.json")
     cli = Path(host_info["cli"])
     try:
-        arguments, requested_id = replay_arguments(command, cli, run_dir)
+        arguments, requested_id, analysis_args = replay_arguments(command, cli, run_dir)
     except (ValueError, argparse.ArgumentError) as error:
         return {"status": "failed", "command": command, "error": str(error)}
 
@@ -617,9 +637,11 @@ def verify_replay(case_dir, run_dir, result, transcript):
     write_json(case_dir / "hashes-before.json", before)
     existing = set(run_dir.parent.iterdir())
     env = {**os.environ, **host_info["mcp_server"]["env"]}
+    replay_argv = [str(cli), *arguments]
+    write_json(case_dir / "replay-argv.json", replay_argv)
     try:
         exit_code = run_process(
-            [str(cli), *arguments],
+            replay_argv,
             cwd=case_dir / "workspace",
             env=env,
             stdout_path=case_dir / "replay-stdout.log",
@@ -637,8 +659,10 @@ def verify_replay(case_dir, run_dir, result, transcript):
                 "error": f"expected a successful replay and one new run, found {len(replay_runs)}",
             }
         replay = replay_runs[0]
+        analyze_argv = [str(cli), *(analysis_args or ["analyze", str(replay["run_dir"])])]
+        write_json(case_dir / "analyze-argv.json", analyze_argv)
         analysis_exit_code = run_process(
-            [str(cli), "analyze", str(replay["run_dir"])],
+            analyze_argv,
             cwd=case_dir / "workspace",
             env=env,
             stdout_path=case_dir / "analyze-stdout.log",
@@ -671,6 +695,10 @@ def verify_replay(case_dir, run_dir, result, transcript):
         ),
         "original_unchanged": before == after,
     }
+    measurement_checks, _ = check_measurements(replay["run_dir"], replay["manifest"], replay_result)
+    handoff_checks, _ = check_handoff(replay["run_dir"], replay["manifest"], replay_result)
+    replay_checks.update(measurement_checks)
+    replay_checks.update(handoff_checks)
     for name in PINNED["variants"]:
         for quantity in ("Vm", "Cai"):
             replay_checks[f"{name}.{quantity}_matches"] = (
@@ -709,16 +737,59 @@ def tool_payloads(transcript, name):
                 yield decoded
 
 
+async def codex_discovery(case_dir, host_info, workspace, env):
+    with (case_dir / "mcp-list-stderr.log").open("wb") as stderr:
+        process = await asyncio.create_subprocess_exec(
+            host_info["binary"], "app-server", "-c",
+            "mcp_servers.autocarp=" + toml(host_info["mcp_server"]),
+            cwd=workspace, env=env, stderr=stderr,
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+        )
+
+        async def exchange(method, params=None, request_id=None):
+            payload = {"method": method}
+            if params is not None:
+                payload["params"] = params
+            if request_id is not None:
+                payload["id"] = request_id
+            process.stdin.write((json.dumps(payload) + "\n").encode())
+            await process.stdin.drain()
+            if request_id is None:
+                return None
+            while line := await process.stdout.readline():
+                reply = json.loads(line)
+                if reply.get("id") == request_id:
+                    return reply["result"]
+            raise RuntimeError(f"Codex returned no {method} response")
+
+        try:
+            async with asyncio.timeout(30):
+                await exchange("initialize", {
+                    "clientInfo": {"name": "autocarp-evaluation", "version": "1.0"},
+                }, 1)
+                await exchange("initialized")
+                status = await exchange("mcpServerStatus/list", {
+                    "serverName": "autocarp", "detail": "toolsAndAuthOnly",
+                }, 2)
+                write_json(case_dir / "mcp-list.json", status)
+        finally:
+            if process.returncode is None:
+                process.terminate()
+            await process.wait()
+
+
 def verify_discovery(case_dir, transcript):
-    final = transcript["final_message"]
-    identified = [name for name in TOOL_NAMES if name in final]
-    native_list = case_dir / "mcp-list.json"
-    if native_list.is_file():
-        servers = load_json(native_list).get("servers", [])
+    native = load_json(case_dir / "mcp-list.json")
+    if transcript["host"] == "codex":
         identified = [
-            tool for server in servers
-            if server.get("name") == "autocarp" and server.get("state") == "connected"
-            for tool in server.get("tools", [])
+            tool for server in native["data"] if server["name"] == "autocarp"
+            for tool in server["tools"]
+        ]
+    else:
+        identified = [
+            tool for server in native["servers"]
+            if server["name"] == "autocarp" and server["state"] == "connected"
+            for tool in server["tools"]
         ]
     successful_list = any(
         payload.get("ok") is True and any(
@@ -728,7 +799,7 @@ def verify_discovery(case_dir, transcript):
     )
     no_simulation = not any(call["tool"] == "run_recipe" for call in transcript["tool_calls"])
     result = {
-        "status": "passed" if set(TOOL_NAMES).issubset(identified) and successful_list and no_simulation else "failed",
+        "status": "passed" if set(TOOL_NAMES) == set(identified) and successful_list and no_simulation else "failed",
         "tools_identified": identified,
         "list_recipes_succeeded": successful_list,
         "no_simulation": no_simulation,
@@ -814,7 +885,9 @@ def run_case(args):
         spec, args.host, args.case, case_dir, prompt
     )
     write_json(case_dir / "host.json", host_info)
-    if args.host == "pi" and args.case == "discovery":
+    if args.host == "codex" and args.case == "discovery":
+        asyncio.run(codex_discovery(case_dir, host_info, workspace, env))
+    elif args.case == "discovery":
         run_process(
             [host_info["binary"], "mcp", "list", "--json"],
             cwd=workspace,
@@ -853,7 +926,8 @@ def run_case(args):
     verification["case"] = args.case
     verification["run_index"] = args.run_index
     verification["host_exit_code"] = exit_code
-    verification["source_commit"] = host_info["source_commit"]
+    for key in ("source_commit", "skill_sha256", "wheel_sha256", "harness_sha256", "mcp_only"):
+        verification[key] = host_info[key]
     verification["host_version"] = host_info["version"]
     verification["model"] = host_info["model"]
     verification["transport"] = host_info["transport"]
