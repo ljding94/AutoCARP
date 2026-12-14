@@ -202,7 +202,7 @@ globalThis.autocarpRoadmap = {
       "title": "Broaden scientific tasks and compare native agents",
       "status": "in_progress",
       "area": "Shared scientific tools, pinned study execution, and multiscale evaluation",
-      "summary": "Adding reusable measurements/plots and five pinned study workflows, then comparing native Pi/OpenCode with AutoCARP on 13 scientific tasks. Organ evidence uses coarse public biventricular anatomy and explicitly isotropic conductivities.",
+      "summary": "The 156-session scored cohort is running: 13 scientific tasks, Pi and OpenCode, native versus AutoCARP, three fresh repetitions. Five real reference demos are published. Performance conclusions await the complete cohort and review.",
       "depends_on": [
         "CA-08"
       ],
@@ -222,7 +222,8 @@ globalThis.autocarpRoadmap = {
         "Unscored preflights identified repository/grader leakage, an overly broad CLI-use audit, and Pi metadata-resolution restrictions. Project-scoped macOS rules now deny project content except the case, its scientific inputs, and the treatment runtime. Directory metadata remains readable. Both arms receive explicit response field types. Original preflight evidence remains under runs/ca-09-preflight.1 and .2.",
         "Restitution parsing now pairs APD(n) with preceding DI(n\u22121), matching the upstream tutorial. A red/green regression caught the previous-column error. Study execution explicitly restores configured dynamic-library paths after protected macOS launchers. All 141 tests passed with real simulator/MCP integration; four independent grader/isolation tests also passed.",
         "Direct-upstream reference preparation now has a reproducible script at evaluation/ca09/prepare.py. All 13 task reference measurements reproduced exactly in runs/ca-09-reproduced-references.2; comparison record: runs/ca-09-reference-reproduction.json. Nested simulator sessions are explicitly terminated at the host deadline; the independent grader suite now includes that regression.",
-        "Isolated unscored plotting preflight completed for Pi and OpenCode: treatment 2/2, native 1/2, all archived under runs/ca-09-preflight.3 and excluded from scored results. Fresh full suite: 141 tests with real simulator/MCP integration; five independent grader/process tests passed. Logs: runs/ca-09-frozen-protocol-tests.log and runs/ca-09-frozen-grader-tests.log. The primary cohort is fixed at 13 tasks x 2 hosts x 2 arms x 3 repetitions with a 180-second budget."
+        "Isolated unscored plotting preflight completed for Pi and OpenCode: treatment 2/2, native 1/2, all archived under runs/ca-09-preflight.3 and excluded from scored results. Fresh full suite: 141 tests with real simulator/MCP integration; five independent grader/process tests passed. Logs: runs/ca-09-frozen-protocol-tests.log and runs/ca-09-frozen-grader-tests.log. The primary cohort is fixed at 13 tasks x 2 hosts x 2 arms x 3 repetitions with a 180-second budget.",
+        "Frozen cohort started from 4684802 with an installed immutable wheel, copied skill hashes and read-only scientific inputs. Protocol and live raw records: runs/ca-09-benchmark.1/. Local stage completion counts refresh without exposing unfinished performance rates; the scored task/scoring code remains frozen."
       ]
     }
   ]
