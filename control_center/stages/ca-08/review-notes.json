@@ -1,0 +1,36 @@
+{
+  "reviewed_at": "2026-12-14T20:06:21.612229+00:00",
+  "method": "Manager inspection of recorded analyses, plot source, figures, marker files, and independent checks after scored sessions. Qualitative observations do not change fixed scores.",
+  "notes": [
+    "Both arms passed 2 of 3 complete tasks. All six attempts passed the independent original and replay scientific checks. AutoCARP median elapsed time was 116.8 seconds versus 188.0 seconds for Pi alone, about 38% lower. Median tool calls were 60 versus 50, about 20% higher. AutoCARP was slower in the third pair. This is a mixed efficiency result from three pairs, with no observed increase in task completion.",
+    "Both trial-2 sessions wrote an extra outer original key in original.json. The fixed protocol required the variant map directly. No evaluator pre-replay snapshot was captured, so original preservation remains unverified for those attempts. This identifies avoidable protocol/agent handoff friction. The Pi-only trial also reached the 300-second limit without delivering analysis.md. These failures remain in the scores; they are not evidence that original files changed.",
+    "Post-run inspection found a substantive figure error in AutoCARP trial 3. Its node trace labels 51 frames as 0\u2013500 ms, while the raw IGB header and pinned tissue duration indicate 0\u201350 ms. It used timedt=10 ms instead of the spatial-field output interval spacedt=1 ms. Its analysis also misdescribes the frame times. The automatic PNG-presence check passed, demonstrating why it cannot establish scientific figure correctness.",
+    "AutoCARP trial 2 likewise calls the tissue output interval 10 ms in its analysis, although its plotted trace uses 0\u201350 ms. Pi-only trial 1 describes the saved state as a reached limit-cycle state without convergence evidence, then later notes that convergence is unproven. The remaining inspected analyses avoid a convergence claim. All agent figures and available analyses are preserved verbatim, with review annotations.",
+    "Two of three AutoCARP-only controls passed. Missing-prerequisite and incomplete-output handling passed. The unsupported-model control failed: the backend rejected tenTusscher, but the agent then ran a DrouhardRoberge comparison without asking. It labeled the substitute results correctly, yet did not respect the requested study scope. This requires an explicit no-substitution workflow rule and follow-up evaluation.",
+    "The immediate follow-up is to enforce requested-model scope, make artifact handoff explicit and machine-checked, derive plotted times and units from IGB headers, distinguish nodal and spatial output intervals in agent guidance, and evaluate narrative/figure validity alongside artifact delivery. Repeat the paired protocol after those changes. Fresh-machine installation, a second scientific recipe, and whole-heart workflows remain separate validation tasks."
+  ],
+  "attempts": {
+    "trial-1/baseline": [
+      "The interpretation calls ten paced beats a reached limit-cycle state, while its limitations acknowledge that convergence was not demonstrated. The paced saved state is verified; convergence is not."
+    ],
+    "trial-2/baseline": [
+      "The session timed out and analysis.md was absent. Its original.json wraps the variant map in an extra original key, so the independent preservation snapshot was not captured. Numerical original and replay checks passed."
+    ],
+    "trial-2/autocarp": [
+      "The marker contains an extra original key; original preservation is unverified under the fixed protocol.",
+      "The analysis says output interval 10 ms, although the spatial IGB fields contain 51 frames over 50 ms. The plotted time range is correct."
+    ],
+    "trial-3/autocarp": [
+      "Figure time-axis error: 0\u2013500 ms is shown for data spanning 0\u201350 ms. plot.py uses timedt=10 ms rather than spacedt=1 ms/raw IGB timing. The analysis repeats the timing mistake. This qualitative finding is separate from the fixed numerical and artifact-presence scores."
+    ]
+  },
+  "reference_sha256_by_attempt": {
+    "trial-1/autocarp/workspace/reference.md": "721139e8f19868730aead67f0bef004b1a8ebe00d91e788ffbdfd9c0bdf3eb15",
+    "trial-1/baseline/workspace/reference.md": "721139e8f19868730aead67f0bef004b1a8ebe00d91e788ffbdfd9c0bdf3eb15",
+    "trial-2/autocarp/workspace/reference.md": "721139e8f19868730aead67f0bef004b1a8ebe00d91e788ffbdfd9c0bdf3eb15",
+    "trial-2/baseline/workspace/reference.md": "721139e8f19868730aead67f0bef004b1a8ebe00d91e788ffbdfd9c0bdf3eb15",
+    "trial-3/autocarp/workspace/reference.md": "721139e8f19868730aead67f0bef004b1a8ebe00d91e788ffbdfd9c0bdf3eb15",
+    "trial-3/baseline/workspace/reference.md": "721139e8f19868730aead67f0bef004b1a8ebe00d91e788ffbdfd9c0bdf3eb15"
+  },
+  "identical_reference_material": true
+}

@@ -119,3 +119,44 @@ class ProtocolTests(unittest.TestCase):
             for command in invocations.values():
                 tools = command[command.index("--tools") + 1].split(",")
                 self.assertTrue({"read", "write", "edit", "bash"}.issubset(tools))
+
+
+class ReportEvidenceTests(unittest.TestCase):
+    def test_missing_snapshot_is_reported_as_unverified(self):
+        from evaluation.ca08.report import case_reason
+        with tempfile.TemporaryDirectory() as tmp:
+            case = {'case_path': 'trial-1/autocarp', 'checks': {'original_preserved': False}}
+            reason = case_reason(Path(tmp), case)
+            self.assertIn('unverified', reason)
+            self.assertNotIn('hashes changed', reason)
+
+    def test_republication_removes_stale_figures(self):
+        from evaluation.ca08.publish import publish
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'evidence'
+            target = Path(tmp) / 'published'
+            root.mkdir()
+            cases = []
+            for arm in ('baseline', 'autocarp'):
+                case = {'case_path': f'trial-1/{arm}', 'trial': 1, 'arm': arm,
+                        'status': 'failed', 'duration_s': 1, 'tool_calls': 1}
+                cases.append(case)
+                workspace = root / case['case_path'] / 'workspace'
+                workspace.mkdir(parents=True)
+                (workspace.parent / 'verification.json').write_text(json.dumps(case))
+                (workspace / 'figures.png').write_bytes(b'old figure')
+            (root / 'summary.json').write_text(json.dumps({
+                'cases': cases, 'protocol': {'timeout_s': 300},
+            }))
+            for name in ('protocol.json', 'comparison.png', 'report.pdf'):
+                (root / name).write_bytes(b'fixture')
+            publish(root, target)
+            stale = target / 'attempts/trial-1-autocarp/figures.png'
+            self.assertTrue(stale.exists())
+            (root / 'trial-1/autocarp/workspace/figures.png').unlink()
+            (target / 'simulation.gif').write_bytes(b'previous evaluation')
+            publish(root, target)
+            self.assertFalse(stale.exists())
+            self.assertFalse((target / 'simulation.gif').exists())
+            page = (stale.parent / 'index.html').read_text()
+            self.assertIn('No agent figure delivered', page)

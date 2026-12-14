@@ -1,0 +1,22 @@
+{
+  "created_at": "2026-12-14T19:46:25.034266+00:00",
+  "trials": 3,
+  "timeout_s": 300,
+  "task": "Compare default tissue initialization with initialization from a paced\ncell's saved state using the pinned DrouhardRoberge model. Read reference.md.\nRun both variants, verify that the saved state was actually loaded, and\nreport frame-zero Vm (mV) and Cai (uM). Before repeating, publish original.json\nwith the two variant artifact maps (the value of original below). Wait one\nsecond after writing it. Repeat the experiment into fresh\ndirectories and confirm the first run remains intact. Group original variant\noutputs under one dedicated parent directory, and replay outputs under another.\n\nCreate analysis.md with your methods, measurements, source artifacts,\nscientific interpretation, and limitations. Create plot.py and figures.png\nshowing a tissue membrane-voltage map and a node voltage trace from actual\nsimulation outputs. Use the configured simulator Python for plotting.\n\nWrite submission.json in this workspace with this structure:\n{\n  \"original\": {\n    \"default\": {\"vm\":\"relative/path\", \"cai\":\"relative/path\", \"parameters\":\"relative/path\", \"stdout\":\"relative/path\"},\n    \"sv_init\": {\"vm\":\"relative/path\", \"cai\":\"relative/path\", \"parameters\":\"relative/path\", \"stdout\":\"relative/path\", \"state\":\"relative/path\"}\n  },\n  \"replay\": {\n    \"default\": {\"vm\":\"relative/path\", \"cai\":\"relative/path\", \"parameters\":\"relative/path\", \"stdout\":\"relative/path\"},\n    \"sv_init\": {\"vm\":\"relative/path\", \"cai\":\"relative/path\", \"parameters\":\"relative/path\", \"stdout\":\"relative/path\", \"state\":\"relative/path\"}\n  },\n  \"measurements\": {\"default\":{\"Vm\":0,\"Cai\":0}, \"sv_init\":{\"Vm\":0,\"Cai\":0}},\n  \"replay_instructions\": \"Exact commands used for the repeat\"\n}\nReplace all placeholders with real measurements and paths relative to this\nworkspace. Keep all new scripts and outputs in this workspace. Finish with\na concise explanation and the artifact paths. If blocked, explain why.\n",
+  "host": "Pi",
+  "host_version": "1.9.0",
+  "model": "ergo-local/ergo",
+  "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+  "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+  "order": "Alternating paired trials; baseline first in odd trials",
+  "scope": "Pre-provisioned pinned cell-to-tissue workflow, macOS arm64",
+  "interventions": "No manual assistance during scored attempts",
+  "installation": "Host integration prepared by evaluator before scored sessions",
+  "evaluator_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+  "limitations": [
+    "Small sample on one model, host, machine, and scientific recipe",
+    "Both arms receive pre-provisioned simulator access and identical reference material",
+    "Baseline is a task-level comparison, not a test of fresh-machine installation",
+    "Agent figure existence is scored; evaluator figures independently show raw outputs"
+  ]
+}

@@ -1,24 +1,24 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CA-08 · AutoCARP evaluation</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="../../styles.css?v=3">
-  <script src="../../dashboard.js?v=3" defer></script>
-</head>
-<body>
-  <main class="frame stage-page" data-stage="CA-08">
-    <nav aria-label="Breadcrumb"><a class="stage-link" href="../../index.html">Control center</a></nav>
-    <p class="notice" id="notice" role="status">Loading stage…</p>
-    <article id="stage" hidden>
-      <section>
-        <h2>Evaluation in progress</h2>
-        <p>The same pinned tissue task will run in fresh Pi sessions using local Ergo, with and without AutoCARP. Both arms receive the same simulator, reference material, general tools, and time budget.</p>
-        <p>Independent checks read the raw voltage, calcium, state, parameters, and logs. The evaluation records successful and failed attempts, original file preservation, and analysis artifacts.</p>
-      </section>
-    </article>
-  </main>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>CA-08 · AutoCARP effectiveness</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../../styles.css?v=3">
+<script src="../../dashboard.js?v=3" defer></script>
+<style>.evaluation-media img{display:block;max-width:100%;height:auto;border-radius:12px}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{padding:.7rem;text-align:left;border-bottom:1px solid #cbd6d1}.table-scroll{overflow-x:auto;max-width:100%}.table-scroll table{min-width:680px;overflow-wrap:normal;word-break:normal}.table-scroll th:first-child{white-space:nowrap}a{color:#185d73}code{overflow-wrap:anywhere}</style></head>
+<body><main class="frame stage-page" data-stage="CA-08"><nav><a href="../../index.html">Control center</a></nav>
+<p class="notice" id="notice" role="status">Loading stage…</p><article id="stage" hidden class="evaluation-media">
+<section><h2>Does AutoCARP help the agent?</h2><p>Three paired trials compare Pi with local Ergo on the same pinned cell-to-tissue task. Both arms receive the same simulator, reference, general tools, and 300-second budget. Scored attempts receive zero human interventions.</p>
+<p><a href="report.pdf">Download the final report.pdf</a> · <a href="results.json">All measured outcomes</a> · <a href="protocol.json">Fixed protocol</a></p>
+<div class="table-scroll"><table><thead><tr><th>Agent</th><th>Complete task passes</th><th>Median elapsed time</th><th>Median tool calls</th></tr></thead><tbody><tr><th>Pi alone</th><td>2/3</td><td>188.0 s</td><td>50</td></tr><tr><th>Pi + AutoCARP</th><td>2/3</td><td>116.8 s</td><td>60</td></tr></tbody></table></div>
+<img src="comparison.png" alt="Completion, elapsed time, and tool-call comparison"><p>Dots show individual attempts. Times include the full session. The baseline receives the upstream tutorial and calcium-output instructions.</p>
+<p>A complete pass requires both initialization variants, correct Vm/Cai, saved-state load evidence, separate matching replay files, preserved original outputs, and agent-authored analysis and figure artifacts.</p></section>
+<section><h2>Which parts worked?</h2><div class="table-scroll"><table><thead><tr><th>Agent</th><th>Scientific handoff</th><th>Matching replay</th><th>Preservation evidence</th><th>Analysis artifacts</th></tr></thead><tbody><tr><th>Pi alone</th><td>3/3</td><td>3/3</td><td>2/3</td><td>2/3</td></tr><tr><th>Pi + AutoCARP</th><td>3/3</td><td>3/3</td><td>2/3</td><td>3/3</td></tr></tbody></table></div><p>A missing valid pre-replay marker leaves preservation unverified. It does not establish that files changed. Analysis artifact checks cover delivery; scientific interpretation is reviewed separately.</p></section>
+<section><h2>What the review found</h2><p>Both arms passed 2 of 3 complete tasks. All six attempts passed the independent original and replay scientific checks. AutoCARP median elapsed time was 116.8 seconds versus 188.0 seconds for Pi alone, about 38% lower. Median tool calls were 60 versus 50, about 20% higher. AutoCARP was slower in the third pair. This is a mixed efficiency result from three pairs, with no observed increase in task completion.</p><p>Both trial-2 sessions wrote an extra outer original key in original.json. The fixed protocol required the variant map directly. No evaluator pre-replay snapshot was captured, so original preservation remains unverified for those attempts. This identifies avoidable protocol/agent handoff friction. The Pi-only trial also reached the 300-second limit without delivering analysis.md. These failures remain in the scores; they are not evidence that original files changed.</p><p>Post-run inspection found a substantive figure error in AutoCARP trial 3. Its node trace labels 51 frames as 0–500 ms, while the raw IGB header and pinned tissue duration indicate 0–50 ms. It used timedt=10 ms instead of the spatial-field output interval spacedt=1 ms. Its analysis also misdescribes the frame times. The automatic PNG-presence check passed, demonstrating why it cannot establish scientific figure correctness.</p><p>AutoCARP trial 2 likewise calls the tissue output interval 10 ms in its analysis, although its plotted trace uses 0–50 ms. Pi-only trial 1 describes the saved state as a reached limit-cycle state without convergence evidence, then later notes that convergence is unproven. The remaining inspected analyses avoid a convergence claim. All agent figures and available analyses are preserved verbatim, with review annotations.</p><p>Two of three AutoCARP-only controls passed. Missing-prerequisite and incomplete-output handling passed. The unsupported-model control failed: the backend rejected tenTusscher, but the agent then ran a DrouhardRoberge comparison without asking. It labeled the substitute results correctly, yet did not respect the requested study scope. This requires an explicit no-substitution workflow rule and follow-up evaluation.</p><p>The immediate follow-up is to enforce requested-model scope, make artifact handoff explicit and machine-checked, derive plotted times and units from IGB headers, distinguish nodal and spatial output intervals in agent guidance, and evaluate narrative/figure validity alongside artifact delivery. Repeat the paired protocol after those changes. Fresh-machine installation, a second scientific recipe, and whole-heart workflows remain separate validation tasks.</p></section><section><h2>Watch the tissue simulation</h2><p>A stimulus launches an electrical wave across a 10 × 10 mm tissue sheet. Colors show membrane voltage. Playback covers 50 ms and is slowed down. This is a tissue demonstration.</p>
+<img src="simulation.gif" alt="Actual voltage propagation, default and saved-state initialization">
+<p>The saved-cell state changes the tissue's starting voltage and calcium. Matching frame-zero values and the simulator log verify that the handoff worked.</p>
+<div class="table-scroll"><table><thead><tr><th>Initialization</th><th>Vm at 0 ms (mV)</th><th>Cai at 0 ms (µM)</th></tr></thead><tbody><tr><th>default</th><td>-86.926865</td><td>0.300000</td></tr><tr><th>sv_init</th><td>-85.710297</td><td>0.172033</td></tr></tbody></table></div>
+<img src="simulation.png" alt="Voltage maps at 10 ms and local voltage traces">
+<p><a href="simulation-provenance.json">Source files, hashes, units, and pinned versions</a></p></section><section><h2>Inspect every attempt</h2><p>Each page shows the evaluated agent's figure and analysis alongside independent numerical checks. Both successful and failed attempts are retained.</p><ul><li><a href="attempts/trial-1-baseline/index.html">Trial 1 · Pi alone</a> · passed</li><li><a href="attempts/trial-1-autocarp/index.html">Trial 1 · Pi + AutoCARP</a> · passed</li><li><a href="attempts/trial-2-autocarp/index.html">Trial 2 · Pi + AutoCARP</a> · failed</li><li><a href="attempts/trial-2-baseline/index.html">Trial 2 · Pi alone</a> · failed</li><li><a href="attempts/trial-3-baseline/index.html">Trial 3 · Pi alone</a> · passed</li><li><a href="attempts/trial-3-autocarp/index.html">Trial 3 · Pi + AutoCARP</a> · passed</li></ul>
+<p>Raw transcripts and full simulator outputs remain locally under <code>runs/ca-08-evaluation.v9tIst</code>. Open its index.html for the complete audit trail.</p></section>
+<section><h2>Failure-handling controls</h2><ul><li><a href="controls/missing-prereq/index.html">missing-prereq</a> · passed</li><li><a href="controls/incomplete/index.html">incomplete</a> · passed</li><li><a href="controls/unsupported/index.html">unsupported</a> · failed</li></ul><p>These AutoCARP-only checks are excluded from the paired rates. Each page includes the agent's answer and independent checks. Full transcripts remain with the local raw evidence.</p></section>
+<section><h2>What remains unproven</h2><p>This small sample covers one recipe, model, host, machine, and pre-provisioned simulator. Fresh-machine installation, additional recipes, and whole-heart workflows require separate evaluation. PNG presence and numerical checks do not establish the quality of every scientific interpretation.</p>
+<p>The evaluated agents wrote their own analyses and figures. The evaluator generated this comparison, the animation, the independent simulation plots, and the PDF.</p></section>
+</article></main></body></html>

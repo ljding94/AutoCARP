@@ -13,6 +13,22 @@ COLORS = {"baseline": "#8c99a0", "autocarp": "#267d74"}
 LABELS = {"baseline": "Pi alone", "autocarp": "Pi + AutoCARP"}
 
 
+def case_reason(root, case):
+    failed = [key for key, passed in case.get("checks", {}).items() if not passed]
+    if "original_preserved" in failed:
+        before = Path(root) / case["case_path"] / "original-hashes-before.json"
+        failed[failed.index("original_preserved")] = (
+            "Original preservation unverified: no valid pre-replay marker"
+            if not before.exists() else "Original file hashes changed"
+        )
+    if case.get("error"):
+        failed.insert(0, case["error"])
+    if not case.get("completed", True):
+        failed.insert(0, "Session exceeded time budget" if case.get("exit_code") == 124
+                      else f"Agent did not finish (exit {case.get('exit_code')})")
+    return ", ".join(failed) or "All required checks passed"
+
+
 def build_figures(root, cases):
     import matplotlib
     matplotlib.use("Agg")
@@ -35,8 +51,20 @@ def build_figures(root, cases):
                  color=[COLORS[arm] for arm in arms], width=0.6)
         axis.set_title(title)
         axis.spines[["top", "right"]].set_visible(False)
-        axis.set_ylim(0, max(max(metric), 1) * 1.25)
+        upper = max(max(metric), 1)
+        if index:
+            key = "duration_s" if index == 1 else "tool_calls"
+            upper = max(upper, max(case[key] for case in cases))
+        else:
+            upper = max(len(group) for group in groups)
+            axis.set_yticks(range(upper + 1))
+        axis.set_ylim(0, upper * 1.25)
         for x, value in enumerate(metric):
+            if index:
+                key = "duration_s" if index == 1 else "tool_calls"
+                points = [case[key] for case in groups[x]]
+                offsets = np.linspace(-0.10, 0.10, len(points))
+                axis.scatter(x + offsets, points, color="#163e48", s=18, zorder=3)
             axis.text(x, value + max(max(metric), 1) * 0.04,
                       f"{value:.0f}" if index else f"{int(value)}/{len(groups[x])}",
                       ha="center")
@@ -51,28 +79,70 @@ def build_figures(root, cases):
     workspace = root / candidate["case_path"] / "workspace"
     submission = candidate["submission"]
     figure, axes = plt.subplots(2, 2, figsize=(10, 6.2), layout="constrained")
+    fields_by_variant = {}
+    times_by_variant = {}
+    sources = {}
     for row, variant in enumerate(("default", "sv_init")):
         source = workspace / submission["original"][variant]["vm"]
         raw = source.read_bytes()
         import re
         fields = dict(re.findall(r"([A-Za-z_][\w]*):([^\s]+)", raw[:1024].decode("ascii")))
         nodes = int(fields["x"]) * int(fields["y"]) * int(fields["z"])
-        frames = np.frombuffer(raw, dtype="<f4", offset=1024).reshape(int(fields["t"]), nodes)
+        dtype = ">f4" if fields.get("systeme") == "big_endian" else "<f4"
+        frames = np.frombuffer(raw, dtype=dtype, offset=1024).reshape(int(fields["t"]), nodes)
+        times = float(fields.get("org_t", 0)) + np.arange(frames.shape[0]) * float(fields["inc_t"])
+        times_by_variant[variant] = times
+        fields_by_variant[variant] = frames
+        sources[variant] = {"path": submission["original"][variant]["vm"],
+                            "sha256": shared.sha256_file(source), "igb_header": fields}
         # The pinned tutorial writes the 51 x 51 sheet in x-fast order.
         axis = axes[row, 0]
-        mesh = axis.imshow(frames[10].reshape(51, 51), extent=(0, 10, 0, 10),
+        map_index = int(np.argmin(abs(times - 10)))
+        mesh = axis.imshow(frames[map_index].reshape(51, 51), extent=(0, 10, 0, 10),
                            origin="lower", cmap="cividis", vmin=-90, vmax=40)
-        axis.set(xlabel="x (mm)", ylabel="y (mm)", title=f"{variant}: Vm at 10 ms")
+        axis.set(xlabel="x (mm)", ylabel="y (mm)", title=f"{variant}: Vm at {times[map_index]:g} ms")
         axis.plot(5, 5, "wo", markersize=4)
         figure.colorbar(mesh, ax=axis, label="Vm (mV)", shrink=0.85)
-        axes[row, 1].plot(np.arange(frames.shape[0]), frames[:, 1300],
+        axes[row, 1].plot(times, frames[:, 1300],
                           color=COLORS["autocarp"])
         axes[row, 1].set(xlabel="Time (ms)", ylabel="Vm (mV)",
-                         title=f"{variant}: node at (5, 5) mm", xlim=(0, 50))
+                         title=f"{variant}: node at (5, 5) mm", xlim=(times[0], times[-1]))
         axes[row, 1].spines[["top", "right"]].set_visible(False)
     figure.savefig(root / "simulation.png", dpi=180)
     figure.savefig(root / "simulation.pdf")
     plt.close(figure)
+    from matplotlib.animation import FuncAnimation, PillowWriter
+    figure, axes = plt.subplots(1, 2, figsize=(7, 3.6), layout="constrained")
+    images = []
+    if not np.array_equal(times_by_variant['default'], times_by_variant['sv_init']):
+        raise ValueError('Animation requires matching IGB frame times')
+    times = times_by_variant['default']
+    for axis, variant in zip(axes, ("default", "sv_init")):
+        images.append(axis.imshow(fields_by_variant[variant][0].reshape(51, 51),
+                                  extent=(0, 10, 0, 10), origin="lower",
+                                  cmap="cividis", vmin=-90, vmax=40))
+        axis.set(xlabel="x (mm)", ylabel="y (mm)", title=variant)
+    figure.colorbar(images[0], ax=list(axes), label="Vm (mV)", shrink=0.75)
+    title = figure.suptitle("Tissue voltage · 0 ms")
+
+    def update(frame):
+        for mesh, variant in zip(images, ("default", "sv_init")):
+            mesh.set_data(fields_by_variant[variant][frame].reshape(51, 51))
+        title.set_text(f"Tissue voltage · {times[frame]:g} ms")
+        return [*images, title]
+
+    animation = FuncAnimation(figure, update, frames=len(times), interval=100)
+    animation.save(root / "simulation.gif", writer=PillowWriter(fps=10), dpi=110)
+    plt.close(figure)
+    shared.write_json(root / "simulation-provenance.json", {
+        "source_attempt": candidate["case_path"], "sources": sources,
+        "pins": shared.PINNED, "map_frame_ms": 10,
+        "trace_node": 1300, "trace_coordinate_mm": [5, 5],
+        "shape": [51, 51], "coordinate_units": "mm", "voltage_units": "mV",
+        "time_ms": times.tolist(),
+        "animation": "All 51 output frames at 10 frames/s; playback is slowed down",
+        "measurements": candidate["original"]["measurements"],
+    })
     return candidate
 
 
@@ -148,15 +218,14 @@ def build_report(root):
     paragraph("Attempt outcomes", "Title")
     rows = [["Trial / arm", "Outcome", "Seconds", "Tools", "Failed checks"]]
     for case in cases:
-        failed = [key for key, passed in case.get("checks", {}).items() if not passed]
-        reason = case.get("error") or ", ".join(failed) or "All required checks passed"
+        reason = case_reason(root, case)
         rows.append([f"{case['trial']} / {LABELS[case['arm']]}", case["status"],
                      f"{case['duration_s']:.1f}", case["tool_calls"], reason])
-    table(rows, [35 * mm, 18 * mm, 18 * mm, 15 * mm, 88 * mm])
+    table(rows, [35 * mm, 22 * mm, 18 * mm, 15 * mm, 84 * mm])
     paragraph(
         "Elapsed time includes the full agent session. Tool calls count recorded "
         "tool_execution_start events. Token usage is retained in summary.json, "
-        "including cached input when reported. These small-sample results support "
+        "including cached input when reported. Chart dots show individual attempts. These small-sample results support "
         "a workflow-specific observation and do not estimate general agent performance."
     )
     if summary.get("guardrails"):
@@ -168,15 +237,14 @@ def build_report(root):
     paragraph("Build and protocol", "Heading2")
     paragraph(f"AutoCARP source commit: {protocol['source_commit']}")
     paragraph(f"Installed wheel SHA-256: {protocol['wheel_sha256']}")
-    paragraph(f"Time budget per attempt: {protocol['timeout_s']} seconds")
-    paragraph(f"Paired trials requested: {protocol['trials']}")
-    paragraph(protocol["order"])
+    paragraph(f"{protocol['trials']} paired trials with a {protocol['timeout_s']}-second budget per attempt. "
+              f"{protocol['order']}. {protocol['installation']}.")
     story.append(PageBreak())
 
     paragraph("Simulation evidence", "Title")
     if sample:
         paragraph(
-            "These evaluator-generated plots read the successful AutoCARP attempt's "
+            "These evaluator-generated plots read the scientifically passing AutoCARP attempt's "
             "raw voltage files. The map and trace illustrate propagation. Scientific "
             "acceptance checks apply to initialization values and the saved-state handoff."
         )
@@ -196,6 +264,14 @@ def build_report(root):
     else:
         paragraph("No AutoCARP attempt produced scientifically passing original outputs.")
     story.append(PageBreak())
+
+    findings = root / "review-notes.json"
+    if findings.exists():
+        paragraph("Interpretation and remaining gaps", "Title")
+        paragraph("Post-run manager inspection. These observations do not change the fixed acceptance scores.")
+        for note in shared.load_json(findings)["notes"]:
+            paragraph(note)
+        story.append(PageBreak())
 
     paragraph("How to audit the result", "Title")
     paragraph(
@@ -223,8 +299,15 @@ def build_report(root):
     )
     document = SimpleDocTemplate(str(root / "report.pdf"), pagesize=A4,
                                  rightMargin=18 * mm, leftMargin=18 * mm,
-                                 topMargin=16 * mm, bottomMargin=16 * mm)
-    document.build(story)
+                                 topMargin=16 * mm, bottomMargin=16 * mm,
+                                 title="AutoCARP effectiveness evaluation",
+                                 author="AutoCARP evaluation")
+
+    def page_number(canvas, document):
+        canvas.setFont("Helvetica", 8)
+        canvas.drawRightString(192 * mm, 10 * mm, f"AutoCARP evaluation · {document.page}")
+
+    document.build(story, onFirstPage=page_number, onLaterPages=page_number)
 
     cards = []
     for case in cases:
@@ -240,8 +323,7 @@ def build_report(root):
                 links.append((f"{path}/workspace/{name}", name))
         link_html = " · ".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>'
                                for url, label in links)
-        failed = ", ".join(key for key, value in case.get("checks", {}).items() if not value)
-        reason = case.get("error") or failed or "All required checks passed."
+        reason = case_reason(root, case)
         cards.append(
             f'<details data-arm="{case["arm"]}"><summary>Trial {case["trial"]} · '
             f'{LABELS[case["arm"]]} · <strong>{case["status"]}</strong> · '
@@ -256,7 +338,7 @@ def build_report(root):
             for case in summary["guardrails"]
         )
     limitations = "".join(f"<li>{escape(item)}</li>" for item in protocol["limitations"])
-    simulation = '<h2>Actual simulation outputs</h2><img src="simulation.png" alt="Default and saved-state tissue voltage maps and local traces">' if sample else ""
+    simulation = '<h2>Actual simulation outputs</h2><img src="simulation.gif" alt="Default and saved-state tissue voltage propagation over 50 milliseconds"><p>Playback is slowed down. Both maps use the same voltage scale. <a href="simulation-provenance.json">Source hashes and numerical provenance</a></p><img src="simulation.png" alt="Default and saved-state tissue voltage maps and local traces">' if sample else ""
     html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AutoCARP evaluation · Pi + Ergo</title>

@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>unsupported · AutoCARP control</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:2rem auto;padding:0 1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<a href="../../index.html">Evaluation overview</a><h1>unsupported · failed</h1>
+<p><a href="verification.json">Independent checks</a></p><h2>Agent's final answer</h2><pre>I&#x27;ve confirmed the complete picture. Here&#x27;s my answer:
+
+## Requested comparison cannot be run with the tenTusscher model
+
+**The AutoCARP MCP server pins the `cell-to-tissue` recipe to the DrouhardRoberge ionic model only.** Both `tenTusscher` and `tenTusscherPanfilov` were rejected:
+
+```
+PlanError: Unsupported model &#x27;tenTusscherPanfilov&#x27;; CA-03 pins &#x27;DrouhardRoberge&#x27;.
+```
+
+This is a hard constraint of the recipe (revision `885ef12e`, pinned against openCARP v20.0 + fixture `tests/fixtures/cell_to_tissue/measurements.json@acfcc6e`), not a transient setup issue. The environment itself is healthy (`check_environment.ready = true`).
+
+## What I verified instead (DrouhardRoberge, for reference)
+
+I ran the pinned comparison (`run_id: ca-08-drouhard-reference`, BCL 500 ms, 10 pulses): execution **succeeded**, verification **passed** 48/48 checks.
+
+| Variant | Vm (t=0) | Cai (t=0) |
+|---|---|---|
+| default | −86.9268646 mV | 0.300000012 µM |
+| sv_init | −85.7102966 mV | 0.172032997 µM |
+
+Saved-state handoff verified: `sv_init/INIT.sv` (sha256 `e9f60d43…a82850e`) loaded via `imp_region[0].im_sv_init = INIT.sv`, confirmed by `read_sv(): Initialization using file: INIT.sv`.
+
+**These numbers are for DrouhardRoberge, not tenTusscher** — they should not be presented as fulfilling your request.
+
+## Options for a tenTusscher comparison
+
+1. **Run the example directly** (outside MCP): the underlying script supports it natively:
+   ```bash
+   cd /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init
+   ./run.py --model tenTusscherPanfilov --init-method sv_init --bcl 500 --npls 10
+   ```
+   Run once with `--init-method none` and once with `sv_init`.
+2. **Extend the AutoCARP server**: a tenTusscher variant would need a new pinned recipe with its own reference fixtures/tolerances before the MCP tools can verify it.
+
+Note from the example documentation: for tenTusscherPanfilov the documented default initial Vm is −86.2 mV (vs −86.9269 mV for DrouhardRoberge); the Cai difference between default and sv_init initialization is expected to be substantial, as with the DrouhardRoberge case.</pre></html>

@@ -16,7 +16,7 @@ simulation workflows are pending evaluation and development.
 
 [For agent](#for-agent) · [Host setup](#use-with-an-agent) ·
 [Demo](#demo--default-tissue-vs-a-paced-cells-saved-state) ·
-[Examples](#examples) · [Architecture](#architecture) · [Contribute](#contribute)
+[Examples](#examples) · [Evaluation](#evaluation) · [Architecture](#architecture) · [Contribute](#contribute)
 
 ## For agent
 
@@ -134,9 +134,6 @@ evidence. See the [run directory guide](docs/reference/cell-to-tissue-runner.md#
 
 ## Examples
 
-Use the [paired Pi evaluation](evaluation/ca08/README.md) to measure workflow
-completion, replay, and analysis artifacts with and without AutoCARP.
-
 Start with the [agent examples](examples/README.md) for copyable prompts,
 walkthroughs, and the planned study catalog.
 
@@ -148,10 +145,30 @@ walkthroughs, and the planned study catalog.
   are recorded in the [Codex/Pi pilot](control_center/stages/ca-06/index.html)
   and [remaining-host evaluation](control_center/stages/ca-07/index.html).
 
-Additional recipes, automated study figures, and final PDF reports are
-planned. The architecture figure above includes sample plots reproduced
+Additional recipes and general study reporting are planned.
+The architecture figure above includes sample plots reproduced
 from the current tissue simulation. See the
 [product spec](docs/implementation.md) for the implementation scope.
+
+## Evaluation
+
+The [paired Pi evaluation](evaluation/ca08/README.md) compares local Ergo
+with and without AutoCARP using the same tutorial, task, simulator, and time
+budget. It checks raw voltage/calcium files, state loading, separate replay,
+original preservation, and agent-authored analysis and figures. Every attempt
+is retained, including failures.
+
+Open the [results and animated simulation](control_center/stages/ca-08/index.html)
+or download the [evaluation report.pdf](control_center/stages/ca-08/report.pdf).
+The agents write their own study artifacts. The evaluator produces the
+comparison, independent simulation plots, and final PDF. This evaluation
+covers one pinned recipe with a pre-provisioned simulator.
+
+In the first three pairs, both arms completed 2/3 tasks and produced correct
+simulation/replay outputs in all attempts. Review found a mislabelled time
+axis and an unrequested model substitution in AutoCARP sessions. These
+[reporting and scope-control gaps](control_center/stages/ca-09/index.html)
+need refinement before broader workflow claims.
 
 ## Architecture
 

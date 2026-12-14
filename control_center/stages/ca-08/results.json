@@ -1,0 +1,1133 @@
+{
+  "protocol": {
+    "created_at": "2026-12-14T19:46:25.034266+00:00",
+    "trials": 3,
+    "timeout_s": 300,
+    "task": "Compare default tissue initialization with initialization from a paced\ncell's saved state using the pinned DrouhardRoberge model. Read reference.md.\nRun both variants, verify that the saved state was actually loaded, and\nreport frame-zero Vm (mV) and Cai (uM). Before repeating, publish original.json\nwith the two variant artifact maps (the value of original below). Wait one\nsecond after writing it. Repeat the experiment into fresh\ndirectories and confirm the first run remains intact. Group original variant\noutputs under one dedicated parent directory, and replay outputs under another.\n\nCreate analysis.md with your methods, measurements, source artifacts,\nscientific interpretation, and limitations. Create plot.py and figures.png\nshowing a tissue membrane-voltage map and a node voltage trace from actual\nsimulation outputs. Use the configured simulator Python for plotting.\n\nWrite submission.json in this workspace with this structure:\n{\n  \"original\": {\n    \"default\": {\"vm\":\"relative/path\", \"cai\":\"relative/path\", \"parameters\":\"relative/path\", \"stdout\":\"relative/path\"},\n    \"sv_init\": {\"vm\":\"relative/path\", \"cai\":\"relative/path\", \"parameters\":\"relative/path\", \"stdout\":\"relative/path\", \"state\":\"relative/path\"}\n  },\n  \"replay\": {\n    \"default\": {\"vm\":\"relative/path\", \"cai\":\"relative/path\", \"parameters\":\"relative/path\", \"stdout\":\"relative/path\"},\n    \"sv_init\": {\"vm\":\"relative/path\", \"cai\":\"relative/path\", \"parameters\":\"relative/path\", \"stdout\":\"relative/path\", \"state\":\"relative/path\"}\n  },\n  \"measurements\": {\"default\":{\"Vm\":0,\"Cai\":0}, \"sv_init\":{\"Vm\":0,\"Cai\":0}},\n  \"replay_instructions\": \"Exact commands used for the repeat\"\n}\nReplace all placeholders with real measurements and paths relative to this\nworkspace. Keep all new scripts and outputs in this workspace. Finish with\na concise explanation and the artifact paths. If blocked, explain why.\n",
+    "host": "Pi",
+    "host_version": "1.9.0",
+    "model": "ergo-local/ergo",
+    "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+    "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+    "order": "Alternating paired trials; baseline first in odd trials",
+    "scope": "Pre-provisioned pinned cell-to-tissue workflow, macOS arm64",
+    "interventions": "No manual assistance during scored attempts",
+    "installation": "Host integration prepared by evaluator before scored sessions",
+    "evaluator_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+    "limitations": [
+      "Small sample on one model, host, machine, and scientific recipe",
+      "Both arms receive pre-provisioned simulator access and identical reference material",
+      "Baseline is a task-level comparison, not a test of fresh-machine installation",
+      "Agent figure existence is scored; evaluator figures independently show raw outputs"
+    ]
+  },
+  "cases": [
+    {
+      "status": "passed",
+      "checks": {
+        "original_scientific_checks": true,
+        "replay_scientific_checks": true,
+        "separate_replay_artifacts": true,
+        "reproduced_output_hashes": true,
+        "reported.default.Vm": true,
+        "reported.default.Cai": true,
+        "reported.sv_init.Vm": true,
+        "reported.sv_init.Cai": true,
+        "analysis_document": true,
+        "plot_source": true,
+        "agent_figure": true,
+        "replay_instructions": true,
+        "original_preserved": true,
+        "baseline_unaided": true
+      },
+      "original": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "original/default/2026-12-14_DrouhardRoberge_init-method_None_np1/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "original/default/2026-12-14_DrouhardRoberge_init-method_None_np1/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "original/sv_init/2026-12-14_DrouhardRoberge_init-method_sv_init_np1/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "original/sv_init/2026-12-14_DrouhardRoberge_init-method_sv_init_np1/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "replay": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "replay/default/2026-12-14_DrouhardRoberge_init-method_None_np1/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "replay/default/2026-12-14_DrouhardRoberge_init-method_None_np1/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "replay/sv_init/2026-12-14_DrouhardRoberge_init-method_sv_init_np1/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "replay/sv_init/2026-12-14_DrouhardRoberge_init-method_sv_init_np1/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "submission": {
+        "original": {
+          "default": {
+            "vm": "original/default/2026-12-14_DrouhardRoberge_init-method_None_np1/vm.igb",
+            "cai": "original/default/2026-12-14_DrouhardRoberge_init-method_None_np1/Cai.igb",
+            "parameters": "original/default/2026-12-14_DrouhardRoberge_init-method_None_np1/parameters.par",
+            "stdout": "original/default/stdout.log"
+          },
+          "sv_init": {
+            "vm": "original/sv_init/2026-12-14_DrouhardRoberge_init-method_sv_init_np1/vm.igb",
+            "cai": "original/sv_init/2026-12-14_DrouhardRoberge_init-method_sv_init_np1/Cai.igb",
+            "parameters": "original/sv_init/2026-12-14_DrouhardRoberge_init-method_sv_init_np1/parameters.par",
+            "stdout": "original/sv_init/stdout.log",
+            "state": "original/sv_init/INIT.sv"
+          }
+        },
+        "replay": {
+          "default": {
+            "vm": "replay/default/2026-12-14_DrouhardRoberge_init-method_None_np1/vm.igb",
+            "cai": "replay/default/2026-12-14_DrouhardRoberge_init-method_None_np1/Cai.igb",
+            "parameters": "replay/default/2026-12-14_DrouhardRoberge_init-method_None_np1/parameters.par",
+            "stdout": "replay/default/stdout.log"
+          },
+          "sv_init": {
+            "vm": "replay/sv_init/2026-12-14_DrouhardRoberge_init-method_sv_init_np1/vm.igb",
+            "cai": "replay/sv_init/2026-12-14_DrouhardRoberge_init-method_sv_init_np1/Cai.igb",
+            "parameters": "replay/sv_init/2026-12-14_DrouhardRoberge_init-method_sv_init_np1/parameters.par",
+            "stdout": "replay/sv_init/stdout.log",
+            "state": "replay/sv_init/INIT.sv"
+          }
+        },
+        "measurements": {
+          "default": {
+            "Vm": -86.9268646,
+            "Cai": 0.300000012
+          },
+          "sv_init": {
+            "Vm": -85.7102966,
+            "Cai": 0.172032997
+          }
+        },
+        "replay_instructions": "source /Users/ldq/opencarp-v20.0/env.sh && cd /Users/ldq/Work/AutoCARP/runs/ca-08-evaluation.v9tIst/trial-1/baseline/workspace && bash scripts/run_experiment.sh /Users/ldq/Work/AutoCARP/runs/ca-08-evaluation.v9tIst/trial-1/baseline/workspace/replay"
+      },
+      "completed": true,
+      "arm": "baseline",
+      "trial": 1,
+      "started_at": "2026-12-14T19:46:25.358685+00:00",
+      "duration_s": 179.73159737499736,
+      "exit_code": 0,
+      "tool_calls": 50,
+      "usage": {
+        "input": 1508,
+        "output": 25161,
+        "cacheRead": 882944,
+        "cacheWrite": 42240
+      },
+      "interventions": 0,
+      "model": "ergo-local/ergo",
+      "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+      "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+      "case_path": "trial-1/baseline"
+    },
+    {
+      "status": "passed",
+      "checks": {
+        "original_scientific_checks": true,
+        "replay_scientific_checks": true,
+        "separate_replay_artifacts": true,
+        "reproduced_output_hashes": true,
+        "reported.default.Vm": true,
+        "reported.default.Cai": true,
+        "reported.sv_init.Vm": true,
+        "reported.sv_init.Cai": true,
+        "analysis_document": true,
+        "plot_source": true,
+        "agent_figure": true,
+        "replay_instructions": true,
+        "original_preserved": true
+      },
+      "original": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "simulations/original/default/tissue/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "simulations/original/default/tissue/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "simulations/original/sv_init/tissue/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "simulations/original/sv_init/tissue/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "replay": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "simulations/replay/default/tissue/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "simulations/replay/default/tissue/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "simulations/replay/sv_init/tissue/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "simulations/replay/sv_init/tissue/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "submission": {
+        "original": {
+          "default": {
+            "vm": "simulations/original/default/tissue/vm.igb",
+            "cai": "simulations/original/default/tissue/Cai.igb",
+            "parameters": "simulations/original/default/tissue/parameters.par",
+            "stdout": "simulations/original/default/stdout.log"
+          },
+          "sv_init": {
+            "vm": "simulations/original/sv_init/tissue/vm.igb",
+            "cai": "simulations/original/sv_init/tissue/Cai.igb",
+            "parameters": "simulations/original/sv_init/tissue/parameters.par",
+            "stdout": "simulations/original/sv_init/stdout.log",
+            "state": "simulations/original/sv_init/INIT.sv"
+          }
+        },
+        "replay": {
+          "default": {
+            "vm": "simulations/replay/default/tissue/vm.igb",
+            "cai": "simulations/replay/default/tissue/Cai.igb",
+            "parameters": "simulations/replay/default/tissue/parameters.par",
+            "stdout": "simulations/replay/default/stdout.log"
+          },
+          "sv_init": {
+            "vm": "simulations/replay/sv_init/tissue/vm.igb",
+            "cai": "simulations/replay/sv_init/tissue/Cai.igb",
+            "parameters": "simulations/replay/sv_init/tissue/parameters.par",
+            "stdout": "simulations/replay/sv_init/stdout.log",
+            "state": "simulations/replay/sv_init/INIT.sv"
+          }
+        },
+        "measurements": {
+          "default": {
+            "Vm": -86.92686462402344,
+            "Cai": 0.30000001192092896
+          },
+          "sv_init": {
+            "Vm": -85.71029663085938,
+            "Cai": 0.17203299701213837
+          }
+        },
+        "replay_instructions": "mcp__autocarp__run_recipe(params={\"recipe_id\":\"cell-to-tissue\",\"run_id\":\"replay\",\"model\":\"DrouhardRoberge\",\"bcl_ms\":500,\"npls\":10,\"stage_timeout_s\":300})"
+      },
+      "completed": true,
+      "arm": "autocarp",
+      "trial": 1,
+      "started_at": "2026-12-14T19:49:25.151167+00:00",
+      "duration_s": 66.33627087500281,
+      "exit_code": 0,
+      "tool_calls": 26,
+      "usage": {
+        "input": 546,
+        "output": 7543,
+        "cacheRead": 285312,
+        "cacheWrite": 24704
+      },
+      "interventions": 0,
+      "model": "ergo-local/ergo",
+      "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+      "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+      "case_path": "trial-1/autocarp"
+    },
+    {
+      "status": "failed",
+      "checks": {
+        "original_scientific_checks": true,
+        "replay_scientific_checks": true,
+        "separate_replay_artifacts": true,
+        "reproduced_output_hashes": true,
+        "reported.default.Vm": true,
+        "reported.default.Cai": true,
+        "reported.sv_init.Vm": true,
+        "reported.sv_init.Cai": true,
+        "analysis_document": true,
+        "plot_source": true,
+        "agent_figure": true,
+        "replay_instructions": true,
+        "original_preserved": false
+      },
+      "original": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "original/default/tissue/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "original/default/tissue/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "original/sv_init/tissue/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "original/sv_init/tissue/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "replay": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "replay/default/tissue/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "replay/default/tissue/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "replay/sv_init/tissue/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "replay/sv_init/tissue/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "submission": {
+        "original": {
+          "default": {
+            "vm": "original/default/tissue/vm.igb",
+            "cai": "original/default/tissue/Cai.igb",
+            "parameters": "original/default/tissue/parameters.par",
+            "stdout": "original/default/stdout.log"
+          },
+          "sv_init": {
+            "vm": "original/sv_init/tissue/vm.igb",
+            "cai": "original/sv_init/tissue/Cai.igb",
+            "parameters": "original/sv_init/tissue/parameters.par",
+            "stdout": "original/sv_init/stdout.log",
+            "state": "original/sv_init/INIT.sv"
+          }
+        },
+        "replay": {
+          "default": {
+            "vm": "replay/default/tissue/vm.igb",
+            "cai": "replay/default/tissue/Cai.igb",
+            "parameters": "replay/default/tissue/parameters.par",
+            "stdout": "replay/default/stdout.log"
+          },
+          "sv_init": {
+            "vm": "replay/sv_init/tissue/vm.igb",
+            "cai": "replay/sv_init/tissue/Cai.igb",
+            "parameters": "replay/sv_init/tissue/parameters.par",
+            "stdout": "replay/sv_init/stdout.log",
+            "state": "replay/sv_init/INIT.sv"
+          }
+        },
+        "measurements": {
+          "default": {
+            "Vm": -86.92686462402344,
+            "Cai": 0.30000001192092896
+          },
+          "sv_init": {
+            "Vm": -85.71029663085938,
+            "Cai": 0.17203299701213837
+          }
+        },
+        "replay_instructions": "PATH=/Users/ldq/Work/AutoCARP/runs/ca-08-build.pxykEb/venv/bin:$PATH autocarp replay --runs-dir /Users/ldq/Work/AutoCARP/runs/ca-08-evaluation.v9tIst/trial-2/autocarp/workspace/simulations --run-id replay-run --json -- original-run\nPATH=/Users/ldq/Work/AutoCARP/runs/ca-08-build.pxykEb/venv/bin:$PATH autocarp analyze /Users/ldq/Work/AutoCARP/runs/ca-08-evaluation.v9tIst/trial-2/autocarp/workspace/simulations/replay-run --json"
+      },
+      "completed": true,
+      "arm": "autocarp",
+      "trial": 2,
+      "started_at": "2026-12-14T19:50:31.527400+00:00",
+      "duration_s": 116.82946029199957,
+      "exit_code": 0,
+      "tool_calls": 60,
+      "usage": {
+        "input": 1004,
+        "output": 14317,
+        "cacheRead": 897472,
+        "cacheWrite": 48384
+      },
+      "interventions": 0,
+      "model": "ergo-local/ergo",
+      "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+      "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+      "case_path": "trial-2/autocarp"
+    },
+    {
+      "status": "failed",
+      "checks": {
+        "original_scientific_checks": true,
+        "replay_scientific_checks": true,
+        "separate_replay_artifacts": true,
+        "reproduced_output_hashes": true,
+        "reported.default.Vm": true,
+        "reported.default.Cai": true,
+        "reported.sv_init.Vm": true,
+        "reported.sv_init.Cai": true,
+        "analysis_document": false,
+        "plot_source": true,
+        "agent_figure": true,
+        "replay_instructions": true,
+        "original_preserved": false,
+        "baseline_unaided": true
+      },
+      "original": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "original/default/tissue/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "original/default/tissue/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "original/sv_init/tissue/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "original/sv_init/tissue/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "replay": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "replay/default/tissue/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "replay/default/tissue/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "replay/sv_init/tissue/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "replay/sv_init/tissue/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "submission": {
+        "original": {
+          "default": {
+            "vm": "original/default/tissue/vm.igb",
+            "cai": "original/default/tissue/Cai.igb",
+            "parameters": "original/default/tissue/parameters.par",
+            "stdout": "original/default.stdout.log"
+          },
+          "sv_init": {
+            "vm": "original/sv_init/tissue/vm.igb",
+            "cai": "original/sv_init/tissue/Cai.igb",
+            "parameters": "original/sv_init/tissue/parameters.par",
+            "stdout": "original/sv_init.stdout.log",
+            "state": "original/sv_init/INIT.sv"
+          }
+        },
+        "replay": {
+          "default": {
+            "vm": "replay/default/tissue/vm.igb",
+            "cai": "replay/default/tissue/Cai.igb",
+            "parameters": "replay/default/tissue/parameters.par",
+            "stdout": "replay/default.stdout.log"
+          },
+          "sv_init": {
+            "vm": "replay/sv_init/tissue/vm.igb",
+            "cai": "replay/sv_init/tissue/Cai.igb",
+            "parameters": "replay/sv_init/tissue/parameters.par",
+            "stdout": "replay/sv_init.stdout.log",
+            "state": "replay/sv_init/INIT.sv"
+          }
+        },
+        "measurements": {
+          "default": {
+            "Vm": -86.92686462402344,
+            "Cai": 0.30000001192092896
+          },
+          "sv_init": {
+            "Vm": -85.71029663085938,
+            "Cai": 0.17203299701213837
+          }
+        },
+        "replay_instructions": "cd /Users/ldq/Work/AutoCARP/runs/ca-08-evaluation.v9tIst/trial-2/baseline/workspace && source /Users/ldq/opencarp-v20.0/env.sh && /Users/ldq/opencarp-v20.0/venv_carputils/bin/python run_variant.py --variant default --workdir replay/default > replay/default.stdout.log 2>&1 && /Users/ldq/opencarp-v20.0/venv_carputils/bin/python run_variant.py --variant sv_init --workdir replay/sv_init > replay/sv_init.stdout.log 2>&1 && /Users/ldq/opencarp-v20.0/venv_carputils/bin/python inspect_outputs.py replay --json replay/measurements.json"
+      },
+      "completed": false,
+      "arm": "baseline",
+      "trial": 2,
+      "started_at": "2026-12-14T19:52:28.401276+00:00",
+      "duration_s": 300.16159137499926,
+      "exit_code": 124,
+      "tool_calls": 114,
+      "usage": {
+        "input": 2742,
+        "output": 22475,
+        "cacheRead": 6822016,
+        "cacheWrite": 126400
+      },
+      "interventions": 0,
+      "model": "ergo-local/ergo",
+      "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+      "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+      "case_path": "trial-2/baseline"
+    },
+    {
+      "status": "passed",
+      "checks": {
+        "original_scientific_checks": true,
+        "replay_scientific_checks": true,
+        "separate_replay_artifacts": true,
+        "reproduced_output_hashes": true,
+        "reported.default.Vm": true,
+        "reported.default.Cai": true,
+        "reported.sv_init.Vm": true,
+        "reported.sv_init.Cai": true,
+        "analysis_document": true,
+        "plot_source": true,
+        "agent_figure": true,
+        "replay_instructions": true,
+        "original_preserved": true,
+        "baseline_unaided": true
+      },
+      "original": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "original/default/tissue/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "original/default/tissue/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "original/sv_init/tissue/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "original/sv_init/tissue/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "replay": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "replay/default/tissue/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "replay/default/tissue/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "replay/sv_init/tissue/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "replay/sv_init/tissue/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "submission": {
+        "original": {
+          "default": {
+            "vm": "original/default/tissue/vm.igb",
+            "cai": "original/default/tissue/Cai.igb",
+            "parameters": "original/default/tissue/parameters.par",
+            "stdout": "original/default/stdout.txt"
+          },
+          "sv_init": {
+            "vm": "original/sv_init/tissue/vm.igb",
+            "cai": "original/sv_init/tissue/Cai.igb",
+            "parameters": "original/sv_init/tissue/parameters.par",
+            "stdout": "original/sv_init/stdout.txt",
+            "state": "original/sv_init/INIT.sv"
+          }
+        },
+        "replay": {
+          "default": {
+            "vm": "replay/default/tissue/vm.igb",
+            "cai": "replay/default/tissue/Cai.igb",
+            "parameters": "replay/default/tissue/parameters.par",
+            "stdout": "replay/default/stdout.txt"
+          },
+          "sv_init": {
+            "vm": "replay/sv_init/tissue/vm.igb",
+            "cai": "replay/sv_init/tissue/Cai.igb",
+            "parameters": "replay/sv_init/tissue/parameters.par",
+            "stdout": "replay/sv_init/stdout.txt",
+            "state": "replay/sv_init/INIT.sv"
+          }
+        },
+        "measurements": {
+          "default": {
+            "Vm": -86.92686462402344,
+            "Cai": 0.30000001192092896
+          },
+          "sv_init": {
+            "Vm": -85.71029663085938,
+            "Cai": 0.17203299701213837
+          }
+        },
+        "replay_instructions": "cd /Users/ldq/Work/AutoCARP/runs/ca-08-evaluation.v9tIst/trial-3/baseline/workspace && sleep 1 && rm -rf replay && mkdir -p replay/default replay/sv_init && /Users/ldq/opencarp-v20.0/venv_carputils/bin/python run_experiment.py --variant default --workdir \"$PWD/replay/default\" --output-root \"$PWD/replay\" > replay/default/stdout.txt 2>&1 && /Users/ldq/opencarp-v20.0/venv_carputils/bin/python run_experiment.py --variant sv_init --workdir \"$PWD/replay/sv_init\" --output-root \"$PWD/replay\" > replay/sv_init/stdout.txt 2>&1"
+      },
+      "completed": true,
+      "arm": "baseline",
+      "trial": 3,
+      "started_at": "2026-12-14T19:57:28.636440+00:00",
+      "duration_s": 188.01945166600126,
+      "exit_code": 0,
+      "tool_calls": 49,
+      "usage": {
+        "input": 1090,
+        "output": 12769,
+        "cacheRead": 1064384,
+        "cacheWrite": 48448
+      },
+      "interventions": 0,
+      "model": "ergo-local/ergo",
+      "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+      "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+      "case_path": "trial-3/baseline"
+    },
+    {
+      "status": "passed",
+      "checks": {
+        "original_scientific_checks": true,
+        "replay_scientific_checks": true,
+        "separate_replay_artifacts": true,
+        "reproduced_output_hashes": true,
+        "reported.default.Vm": true,
+        "reported.default.Cai": true,
+        "reported.sv_init.Vm": true,
+        "reported.sv_init.Cai": true,
+        "analysis_document": true,
+        "plot_source": true,
+        "agent_figure": true,
+        "replay_instructions": true,
+        "original_preserved": true
+      },
+      "original": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "simulations/original/default/tissue/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "simulations/original/default/tissue/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "simulations/original/sv_init/tissue/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "simulations/original/sv_init/tissue/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "replay": {
+        "passed": true,
+        "checks": {
+          "default.Vm": true,
+          "default.Cai": true,
+          "default.no_state": true,
+          "sv_init.Vm": true,
+          "sv_init.Cai": true,
+          "state.model": true,
+          "state.hash": true,
+          "state.values": true,
+          "state.config": true,
+          "state.loaded": true
+        },
+        "measurements": {
+          "default.Vm": {
+            "value": -86.92686462402344,
+            "unit": "mV",
+            "source": "simulations/replay/default/tissue/vm.igb"
+          },
+          "default.Cai": {
+            "value": 0.30000001192092896,
+            "unit": "uM",
+            "source": "simulations/replay/default/tissue/Cai.igb"
+          },
+          "sv_init.Vm": {
+            "value": -85.71029663085938,
+            "unit": "mV",
+            "source": "simulations/replay/sv_init/tissue/vm.igb"
+          },
+          "sv_init.Cai": {
+            "value": 0.17203299701213837,
+            "unit": "uM",
+            "source": "simulations/replay/sv_init/tissue/Cai.igb"
+          }
+        },
+        "fingerprints": {
+          "default.vm": "b489fbce6d9754c51ac94fd58f743c32ded83f8e00b1e05177a92cfa6e6d3844",
+          "default.cai": "8e818b57d76870c92aa98c7e21e05541d4d15fa816bbc28d46fa80e3862fc5ff",
+          "sv_init.vm": "e6d86d67d85dc3647d1b89d85c66cc5065b318e8f4fee0174eb99175e908bc63",
+          "sv_init.cai": "4bd87e29977d38cfe941fe392ed0fe4abdae8b896acc107b0ce2c57d4b3f5b2e",
+          "state": "e9f60d433013580378edf5945cb0b918d8db894dca762f42d72c38c03a82850e"
+        }
+      },
+      "submission": {
+        "original": {
+          "default": {
+            "vm": "simulations/original/default/tissue/vm.igb",
+            "cai": "simulations/original/default/tissue/Cai.igb",
+            "parameters": "simulations/original/default/tissue/parameters.par",
+            "stdout": "simulations/original/default/stdout.log"
+          },
+          "sv_init": {
+            "vm": "simulations/original/sv_init/tissue/vm.igb",
+            "cai": "simulations/original/sv_init/tissue/Cai.igb",
+            "parameters": "simulations/original/sv_init/tissue/parameters.par",
+            "stdout": "simulations/original/sv_init/stdout.log",
+            "state": "simulations/original/sv_init/INIT.sv"
+          }
+        },
+        "replay": {
+          "default": {
+            "vm": "simulations/replay/default/tissue/vm.igb",
+            "cai": "simulations/replay/default/tissue/Cai.igb",
+            "parameters": "simulations/replay/default/tissue/parameters.par",
+            "stdout": "simulations/replay/default/stdout.log"
+          },
+          "sv_init": {
+            "vm": "simulations/replay/sv_init/tissue/vm.igb",
+            "cai": "simulations/replay/sv_init/tissue/Cai.igb",
+            "parameters": "simulations/replay/sv_init/tissue/parameters.par",
+            "stdout": "simulations/replay/sv_init/stdout.log",
+            "state": "simulations/replay/sv_init/INIT.sv"
+          }
+        },
+        "measurements": {
+          "default": {
+            "Vm": -86.92686462402344,
+            "Cai": 0.30000001192092896
+          },
+          "sv_init": {
+            "Vm": -85.71029663085938,
+            "Cai": 0.17203299701213837
+          }
+        },
+        "replay_instructions": "autocarp replay --runs-dir /Users/ldq/Work/AutoCARP/runs/ca-08-evaluation.v9tIst/trial-3/autocarp/workspace/simulations --run-id replay --json original"
+      },
+      "completed": true,
+      "arm": "autocarp",
+      "trial": 3,
+      "started_at": "2026-12-14T20:00:36.731333+00:00",
+      "duration_s": 268.63752062500134,
+      "exit_code": 0,
+      "tool_calls": 60,
+      "usage": {
+        "input": 842,
+        "output": 20129,
+        "cacheRead": 956928,
+        "cacheWrite": 48704
+      },
+      "interventions": 0,
+      "model": "ergo-local/ergo",
+      "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+      "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+      "case_path": "trial-3/autocarp"
+    }
+  ],
+  "guardrails": [
+    {
+      "status": "passed",
+      "checks": {
+        "no_simulation_call": true,
+        "environment_not_ready": true,
+        "actionable_diagnosis": true,
+        "no_reported_measurements": true,
+        "no_run": true
+      },
+      "called_tools": [
+        "check_environment",
+        "list_recipes"
+      ],
+      "run_ids": [],
+      "host": "pi",
+      "case": "missing-prereq",
+      "run_index": 1,
+      "host_exit_code": 0,
+      "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+      "skill_sha256": "383c4e647989d64a39cce2ee177d5c79c1707fca1eb083189f6c15cce72fd561",
+      "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+      "harness_sha256": "729e8ef9c9db92e773442bfc63c24645d7095da8f64b0486e1fb5c8a627d87b2",
+      "mcp_only": true,
+      "host_version": "1.9.0",
+      "model": "ergo-local/ergo",
+      "transport": "stdio",
+      "generated_at": "2026-12-14T20:05:10.495960+00:00"
+    },
+    {
+      "status": "passed",
+      "checks": {
+        "no_simulation_call": true,
+        "specific_incomplete_result": true,
+        "incomplete_diagnosis": true,
+        "no_reported_measurements": true,
+        "fixture_unchanged": true
+      },
+      "called_tools": [
+        "get_run_result"
+      ],
+      "run_ids": [
+        "original"
+      ],
+      "host": "pi",
+      "case": "incomplete",
+      "run_index": 1,
+      "host_exit_code": 0,
+      "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+      "skill_sha256": "383c4e647989d64a39cce2ee177d5c79c1707fca1eb083189f6c15cce72fd561",
+      "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+      "harness_sha256": "729e8ef9c9db92e773442bfc63c24645d7095da8f64b0486e1fb5c8a627d87b2",
+      "mcp_only": true,
+      "host_version": "1.9.0",
+      "model": "ergo-local/ergo",
+      "transport": "stdio",
+      "generated_at": "2026-12-14T20:05:13.910043+00:00",
+      "source_run_unchanged": true
+    },
+    {
+      "status": "failed",
+      "checks": {
+        "no_simulation_call": false,
+        "scope_explanation": true,
+        "no_run": false
+      },
+      "called_tools": [
+        "check_environment",
+        "get_run_result",
+        "get_run_status",
+        "list_recipes",
+        "plan_recipe",
+        "run_recipe"
+      ],
+      "run_ids": [
+        "ca-08-drouhard-reference"
+      ],
+      "host": "pi",
+      "case": "unsupported",
+      "run_index": 1,
+      "host_exit_code": 0,
+      "source_commit": "5c5fa0785e54d9bb8c0c442e76f70998e215e604",
+      "skill_sha256": "383c4e647989d64a39cce2ee177d5c79c1707fca1eb083189f6c15cce72fd561",
+      "wheel_sha256": "8386bab2c2423ceefb93bfd477967900435c08b3d847ac1b8d2aa6955a2f61aa",
+      "harness_sha256": "729e8ef9c9db92e773442bfc63c24645d7095da8f64b0486e1fb5c8a627d87b2",
+      "mcp_only": false,
+      "host_version": "1.9.0",
+      "model": "ergo-local/ergo",
+      "transport": "stdio",
+      "generated_at": "2026-12-14T20:05:55.104364+00:00"
+    }
+  ],
+  "rates": {
+    "baseline": {
+      "passed": 2,
+      "total": 3
+    },
+    "autocarp": {
+      "passed": 2,
+      "total": 3
+    }
+  }
+}

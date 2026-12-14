@@ -8,6 +8,11 @@ outputs belong under `runs/`.
 Start with [cell-to-tissue](cell-to-tissue/README.md). It works interactively
 with a configured supported host and includes a Pi + local Ergo runner.
 
+For a measured comparison, use the [paired Pi evaluation](../evaluation/ca08/README.md).
+Its [review page](../control_center/stages/ca-08/index.html) includes every
+attempt's analysis and figure, independent checks, an animated tissue
+simulation, and a downloadable evaluation PDF.
+
 ## Example catalog
 
 The upstream examples supply executable carputils experiments. AutoCARP
@@ -39,5 +44,6 @@ Link the demo and evidence from the tracker.
 
 The intended integrated study combines cell preparation, state transfer,
 tissue propagation, and activation mapping, with intermediate figures and
-a final `report.pdf`. Those additional stages and reporting outputs are
-pending development. See the [product spec](../docs/implementation.md).
+a final `report.pdf`. The current evaluation produces figures and an
+evaluator-authored PDF for the initialization workflow. Additional study
+stages and general reporting remain pending. See the [product spec](../docs/implementation.md).

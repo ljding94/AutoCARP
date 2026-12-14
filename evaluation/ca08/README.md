@@ -12,6 +12,11 @@ edit, and bash tools. AutoCARP adds its researcher skill, MCP server, and CLI.
 The baseline has skill discovery and MCP disabled. Each case uses a fresh
 Pi profile, workspace, and run directory.
 
+The evaluator prepares host integration before timing. It installs the
+researcher skill explicitly, enables Pi's built-in MCP extension, and supplies
+the repository MCP guide referenced by the skill. These trials measure use
+after setup. They do not measure installability from a fresh machine.
+
 The requested workflow compares default and saved-cell-state tissue
 initialization, repeats it into fresh directories, and produces an analysis
 document, plot source, figure, and a machine-readable artifact submission.
@@ -81,6 +86,8 @@ Open index.html or report.pdf in the output directory.
 - summary.json includes every paired attempt, measured outcomes, and controls.
 - comparison.png/pdf show task completion, elapsed time, and tool calls.
 - simulation.png/pdf show real tissue voltage maps and node traces.
+- simulation.gif animates the 51 raw voltage frames, with deliberately slow
+  playback. simulation-provenance.json records the source hashes and pins.
 - Each trial directory links its transcript, independent checks, agent
   analysis and figures, before/after hashes, and original/replay outputs.
 
@@ -88,6 +95,18 @@ The agent writes the study analysis and its figure. The evaluator writes
 the comparison, independent scientific preview, HTML index, and final PDF.
 All evidence remains under runs/. Compact summary results can be published
 on the CA-08 control-center stage after review.
+
+To publish the compact PDF, images, numerical checks, and agent-authored
+analyses to the stage page:
+
+```bash
+uv run --locked python -m evaluation.ca08.publish \
+  /absolute/path/to/evidence-root control_center/stages/ca-08
+```
+
+Review generated files before committing. Raw conversations, local profiles,
+and full simulation directories stay under runs/. Update the roadmap with
+the observed outcomes and run python3 control_center/sync_roadmap.py.
 
 ## Interpretation
 

@@ -83,6 +83,12 @@ For each host, require a plan with resolved inputs, a successful comparison with
 
 ## Next evaluation
 
+The [CA-08 paired evaluation](../evaluation/ca08/README.md) measures routine
+use of the existing recipe in Pi with local Ergo, with and without AutoCARP.
+Its [review page and report](../control_center/stages/ca-08/index.html) retain
+all attempts, numerical checks, replay evidence, and agent-authored artifacts.
+The simulator and host integration are prepared before those sessions.
+
 Use the existing recipe as the baseline and exercise the full researcher journey from installation to replay. Report these outcomes independently for each evaluated host and platform:
 
 | Check | Evidence |
