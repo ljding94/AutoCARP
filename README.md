@@ -134,6 +134,9 @@ evidence. See the [run directory guide](docs/reference/cell-to-tissue-runner.md#
 
 ## Examples
 
+Use the [paired Pi evaluation](evaluation/ca08/README.md) to measure workflow
+completion, replay, and analysis artifacts with and without AutoCARP.
+
 Start with the [agent examples](examples/README.md) for copyable prompts,
 walkthroughs, and the planned study catalog.
 
