@@ -116,7 +116,10 @@ Download the [vector PDF](control_center/assets/architecture.pdf),
 [600 dpi PNG](control_center/assets/architecture.png). The
 [figure source](control_center/assets/architecture.py) and
 [draft caption](control_center/assets/architecture-caption.md) are included.
-The figure uses a 180 mm manuscript width and 7–10 pt text.
+The figure uses a 180 mm manuscript width and 7–10 pt text. Its voltage map
+and trace come from a fresh run of the pinned cardiac tissue example.
+The [artwork and sample data record](control_center/assets/artwork-sources.md)
+documents the official openCARP logo and numerical provenance.
 
 ## Demo · Default tissue vs. a paced cell’s saved state
 
