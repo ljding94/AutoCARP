@@ -2,9 +2,9 @@
 // dot -Tpng -Gdpi=150 control_center/assets/architecture.dot -o control_center/assets/architecture.png
 digraph AutoCARP {
   graph [
-    rankdir=TB, bgcolor="#fffefa", pad=0.35, nodesep=0.40, ranksep=0.55,
+    rankdir=TB, bgcolor="#fffefa", pad=0.35, nodesep=0.45, ranksep=0.55,
     fontname="Helvetica", fontsize=18, color="#c9d9cf",
-    labelloc=t, label="AutoCARP component architecture", fontcolor="#172e2a"
+    labelloc=t, label="AutoCARP — agent-led simulation workflow", fontcolor="#172e2a"
   ];
   node [
     shape=box, style="rounded,filled", fillcolor="#f1f5ef", color="#94ac9e",
@@ -16,45 +16,44 @@ digraph AutoCARP {
     fontsize=12, fontcolor="#405a4d"
   ];
 
-  researcher [label="Researcher\nPlain-language simulation request", fillcolor="#18382f", fontcolor="#ffffff"];
-  host [label="Coding agent + model\nPi + Ergo, Codex,\nClaude Code, OpenCode, …"];
-  cli [label="AutoCARP CLI\nPlan · run · inspect · analyze · replay"];
-  {rank=same; host; cli}
-  researcher -> host;
-  researcher -> cli [label="terminal"];
+  researcher [label="Researcher\nDescribes the study · reviews results", fillcolor="#18382f", fontcolor="#ffffff"];
+  agent [label="Coding agent + model\nPi + Ergo · Codex · Claude Code · OpenCode\nPlans the work · invokes tools · explains results"];
+  researcher:se -> agent:ne [label="request"];
+  agent:nw -> researcher:sw [label="findings and artifacts", constraint=false];
 
   subgraph cluster_plugin {
-    label="AutoCARP plugin"; style="rounded"; bgcolor="#f7f9f4"; margin=20;
+    label="AutoCARP plugin — skill suite + workflow scripts";
+    style="rounded"; bgcolor="#f7f9f4"; margin=20;
 
-    setup [label="Host setup\nInstall · register skill\nConfigure MCP"];
-    skill [label="Researcher skill\nRecipe selection\nTool use · interpretation"];
-    mcp [label="Local MCP server\nDiscover · check environment · plan\nRun · status · results", fillcolor="#dcebdc"];
-
-    core [
-      label="Shared Python core\n\nRecipe planner — pinned inputs, units, environment\nRunner — stages, logs, manifests, replay\nScientific analyzer — handoff checks, measurements",
+    skills [
+      label="Workflow guidance\nCurrent entry skill: autocarp-researcher\nSetup guidance · recipe selection\nExecution steps · scientific interpretation"
+    ];
+    tools [
+      label="Agent execution interfaces\nMCP tools or CLI commands\nInvoked by the coding agent",
+      fillcolor="#dcebdc"
+    ];
+    scripts [
+      label="Reusable Python workflow scripts\n\nResolve environment and pinned recipe\nExecute stages · capture provenance · replay\nVerify handoff · extract measurements",
       fillcolor="#dcebdc", penwidth=1.6
     ];
-    {rank=same; setup; skill; mcp}
-    setup -> mcp [label="configures", style=dashed];
-    mcp -> core [label="calls"];
+
+    {rank=same; skills; tools}
+    tools -> scripts [label="invoke shared functions"];
   }
 
-  host -> mcp [label="stdio tool calls"];
-  skill -> host [label="guides", style=dashed, constraint=false];
-  cli -> core [label="calls"];
+  skills:nw -> agent:w [label="guides", style=dashed, constraint=false];
+  agent -> tools [label="executes the workflow"];
 
-  simulator [label="External simulation environment\ncarputils + openCARP\nmesher · bench · openCARP", fillcolor="#e6edf4", color="#94a8ba"];
-  artifacts [label="Local run artifacts\nruns/<run-id>/\nmanifest.json · result.json\nLogs · state · Vm/Cai outputs", fillcolor="#f4ecda", color="#b9ab89"];
-  {rank=same; simulator; artifacts}
-  core -> simulator [label="plans and executes"];
+  simulator [
+    label="Simulation environment\ncarputils + openCARP\nmesher · bench · openCARP",
+    fillcolor="#e6edf4", color="#94a8ba"
+  ];
+  artifacts [
+    label="Study artifacts\nruns/<run-id>/\nManifest · logs · state · Vm/Cai\nVerified measurements · replay instructions",
+    fillcolor="#f4ecda", color="#b9ab89"
+  ];
+  scripts -> simulator [label="runs"];
   simulator -> artifacts [label="simulation outputs"];
-  core -> artifacts [label="records and verifies"];
-
-  subgraph cluster_center {
-    label="Project control center"; style="rounded"; bgcolor="#f7f9f4"; margin=18;
-    roadmap [label="Roadmap + stage demo pages\nStatus · acceptance · evidence links"];
-    dashboard [label="control_center/index.html\nMilestones and review evidence"];
-    roadmap -> dashboard [label="displays"];
-  }
-  artifacts -> roadmap [label="evidence paths recorded\nin the roadmap", style=dashed];
+  scripts -> artifacts [label="records and verifies"];
+  artifacts -> agent [label="reads evidence", constraint=false];
 }

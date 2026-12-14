@@ -12,7 +12,7 @@ seven agent hosts with a configured openCARP v20.0 and carputils installation.
 Fresh-machine simulator setup and additional recipes are pending. See the
 [product spec](docs/implementation.md) for the scope and evaluation plan.
 
-[For agent](#for-agent) · [Use with an agent](#use-with-an-agent) · [Run the CLI demo](#run-the-cli-demo) ·
+[For agent](#for-agent) · [Use with an agent](#use-with-an-agent) · [Agent command reference](#agent-command-reference) ·
 [Agent examples](examples/README.md) · [Architecture](#architecture) · [Contribute](#contribute)
 
 ## For agent
@@ -78,7 +78,7 @@ Start a fresh agent session and send this prompt.
   available recipe and ask before substituting a model or experiment.
 - **Plan and run.** Use `plan_recipe` to inspect the resolved inputs and units.
   Call `run_recipe` for the requested supported recipe. If MCP is unavailable
-  and shell access is available, use the [CLI workflow](#run-the-cli-demo).
+  and shell access is available, use the [command reference](#agent-command-reference).
 - **Report and replay.** Return the run ID, execution and verification
   statuses, measured values with units and source paths, and the replay
   command. Use a fresh run ID for each replay. Use `get_run_status` and
@@ -86,28 +86,26 @@ Start a fresh agent session and send this prompt.
 
 ## Architecture
 
-[![AutoCARP architecture showing agent integration and CLI calling the shared Python core, which executes openCARP and verifies local run artifacts. The control center displays roadmap and demo evidence.](control_center/assets/architecture.png)](control_center/assets/architecture.png)
+[![A researcher asks a coding agent to perform a study. AutoCARP supplies workflow skills and Python scripts. The agent invokes MCP tools or CLI commands to run openCARP, verify outputs, and explain the results.](control_center/assets/architecture.png)](control_center/assets/architecture.png)
 
-The researcher skill guides the coding agent. Its MCP tool calls and the CLI
-use the same Python planner, runner, and scientific analyzer. The core
-executes the external openCARP environment and records reproducible results.
-The control center displays project progress and links to reviewed evidence.
-Solid arrows show calls and data flow. Dashed arrows show configuration,
-guidance, and evidence recorded in the roadmap.
+The researcher describes the study and reviews its results. The coding
+agent uses AutoCARP's skill suite and workflow scripts to handle setup,
+planning, execution, verification, and replay. MCP tools and CLI commands
+are interfaces the agent can invoke during that work.
 
 | Component | Responsibility and source |
 | --- | --- |
-| Host setup | Installs and connects the skill and MCP server using the [host guides](docs/hosts/codex-pi.md). |
-| Researcher skill | Guides recipe selection, tool use, and interpretation through [shared instructions](.agents/skills/autocarp-researcher/SKILL.md). |
-| MCP server and CLI | Expose the core through [agent tools](src/autocarp/mcp_server.py) and [terminal commands](src/autocarp/cli.py). |
-| Python core | [Plans the pinned recipe](src/autocarp/recipes/cell_to_tissue.py), [executes and replays runs](src/autocarp/runner.py), and [verifies measurements](src/autocarp/analysis.py). |
-| Simulation and artifacts | carputils and openCARP produce the outputs stored alongside manifests, logs, and results in the [run directory](docs/reference/cell-to-tissue-runner.md#run-layout). |
-| Control center | Presents the [roadmap](control_center/roadmap.json), stage demos, and review evidence through the [dashboard](control_center/index.html). |
+| Workflow skills | Give the agent setup guidance, recipe selection, execution steps, and interpretation rules. The current suite has one [researcher skill](.agents/skills/autocarp-researcher/SKILL.md). |
+| Workflow scripts | [Resolve the environment and recipe](src/autocarp/recipes/cell_to_tissue.py), [execute and replay runs](src/autocarp/runner.py), and [verify measurements](src/autocarp/analysis.py). Shared Python functions keep these operations consistent. |
+| Agent interfaces | [MCP tools](src/autocarp/mcp_server.py) and [CLI commands](src/autocarp/cli.py) let the coding agent invoke the scripts. [Host setup guides](docs/hosts/codex-pi.md) document installation and discovery. |
+| Simulation environment | carputils and openCARP execute the resolved experiments. |
+| Study artifacts | Each [run directory](docs/reference/cell-to-tissue-runner.md#run-layout) preserves inputs, manifests, logs, state, outputs, verified measurements, and replay instructions for the agent to inspect and explain. |
 
-The diagram describes the current MVP. Broader study workflows, figure
-generation, and PDF reporting are pending development. The editable
-[Graphviz source](control_center/assets/architecture.dot) is included with
-the image.
+The diagram shows the current cell-to-tissue implementation. Additional
+skills and scripts for broader studies, figures, and PDF reports are planned.
+Solid arrows show execution and results. The dashed arrow shows skill
+guidance. The editable [Graphviz source](control_center/assets/architecture.dot)
+is included with the image.
 
 ## Demo · Default tissue vs. a paced cell’s saved state
 
@@ -127,11 +125,12 @@ frame zero. AutoCARP checks that the tissue parameters point to `INIT.sv`,
 the simulator log confirms the load, and the tissue values agree with the
 saved state. See the [pinned reference and tolerances](docs/reference/cell-to-tissue.md).
 
-### Run the CLI demo
+### Agent command reference
 
-From the repository root, use Python 3.11 or newer and `uv`. Set the three
-paths below for your [pinned openCARP v20.0 and carputils installation](docs/reference/cell-to-tissue.md#pinned-environment).
-If your simulator installation uses an environment script, source it first.
+An agent with shell access can execute the following commands from the
+repository root using Python 3.11 or newer and `uv`. It sets the three paths
+below for the [pinned openCARP v20.0 and carputils installation](docs/reference/cell-to-tissue.md#pinned-environment).
+If the simulator installation uses an environment script, the agent sources it first.
 The `plan` command validates the configured simulator and resolves the recipe
 before creating any run artifacts.
 
@@ -170,7 +169,9 @@ prerequisites, incomplete results, and unsupported models. Each of the
 original file hashes. See the [Codex and Pi pilot](control_center/stages/ca-06/index.html)
 and the [five-host evaluation](control_center/stages/ca-07/index.html).
 
-## Control center
+## Project tracking
+
+The control center is a development tool for tracking this project.
 
 ```bash
 uv run --locked autocarp dashboard

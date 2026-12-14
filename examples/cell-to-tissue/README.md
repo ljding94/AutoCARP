@@ -14,7 +14,7 @@ carputils environment. Start a fresh agent session and paste
 [prompt.md](prompt.md).
 
 Inspect the returned run ID, execution and scientific verification statuses,
-measurement sources, and saved-state evidence. Execute the returned replay
+measurement sources, and saved-state evidence. Ask the agent to execute the replay
 with a fresh run ID and analyze it using the same AutoCARP installation.
 
 ## Reproduce with Pi and local Ergo

@@ -4,10 +4,31 @@
 
 AutoCARP is a local-first, installable plugin for researchers and educators who use coding agents such as Claude Code, OpenCode, and Codex. Its goal is routine multiscale cardiac simulation with openCARP, from cell and tissue workflows through prepared whole-heart cases.
 
-1. **Install AutoCARP.** Follow the host's documented installation path so a fresh agent session can discover the researcher skill and start the local MCP server.
+1. **Install AutoCARP.** Follow the host's documented installation path so a fresh agent session can discover the workflow skills and invoke the supplied scripts through the supported host interfaces.
 2. **Set up openCARP.** The agent checks the actual execution environment, helps the user install or locate a supported openCARP and carputils environment, and verifies readiness. openCARP is obtained separately under upstream terms. Setup guidance should identify the next action when a prerequisite cannot be resolved.
 3. **Run a supported experiment.** The researcher describes the task in plain language. The agent selects a documented recipe, asks for missing scientific inputs, and makes the resolved model, parameters, and units visible before execution. It reports unsupported requests and seeks confirmation before substituting a model or experiment.
-4. **Inspect and reproduce the result.** The agent reports execution status and scientific verification separately, with measured values, units, artifact paths, a run manifest, and a replay command. The same workflow is available from the CLI.
+4. **Inspect and reproduce the result.** The agent reports execution status and scientific verification separately, with measured values, units, artifact paths, a run manifest, and replay instructions. The agent executes replay through the supplied tools or scripts and reports its outcome.
+
+## Agent-led architecture
+
+AutoCARP is a suite of workflow skills and reusable scripts installed into
+an existing coding agent. The researcher supplies the scientific request,
+resolves questions about the study, and reviews the artifacts. The agent
+handles setup, planning, execution, analysis, verification, and replay.
+
+Skills describe how to select and compose supported workflows. Scripts
+perform repeatable operations and preserve evidence. The current suite has
+one researcher skill and Python modules for the pinned cell-to-tissue
+recipe, run lifecycle, and scientific analysis. The Python modules share
+their scientific and execution rules across the MCP and CLI interfaces.
+The agent can invoke either interface as supported by its host.
+
+Additional study skills, figure generation, and PDF reporting are planned
+extensions. Their outputs will join the run artifacts for the agent to
+inspect and present to the researcher.
+
+The project control center serves development tracking and milestone review.
+Its roadmap and stage pages belong to project management.
 
 ## Verified MVP scope
 
