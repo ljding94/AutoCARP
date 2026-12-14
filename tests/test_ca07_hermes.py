@@ -144,6 +144,25 @@ class HermesTranscriptTests(unittest.TestCase):
                 {"ready": False, "errors": ["missing"]},
             ])
 
+    def test_ambiguous_bridge_output_does_not_supply_mcp_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            trace = write_events(directory, [
+                {"type": "tool_use", "name": "tool_call", "tool_call_id": "batch",
+                 "input": {"calls": [
+                     {"name": "mcp__autocarp__get_run_result", "arguments": {}},
+                     {"name": "mcp__autocarp__run_recipe", "arguments": {}},
+                 ]}},
+                tool_result("tool_call", "batch", {"run_id": "unattributed", "verification_status": "passed"}),
+                {"type": "result", "exit_code": 0, "text": "Done."},
+            ])
+            transcript = parse_transcript("hermes", trace)
+
+            self.assertEqual(
+                [call["tool"] for call in transcript["tool_calls"]],
+                ["get_run_result", "run_recipe"],
+            )
+            self.assertEqual(list(tool_payloads(transcript, "run_recipe")), [])
+
     def test_malformed_lines_and_unrelated_tools_are_ignored(self):
         with tempfile.TemporaryDirectory() as directory:
             trace = Path(directory) / "events.jsonl"

@@ -234,7 +234,6 @@ def _bridge_requests(value):
 def parse_transcript(host, path):
     calls = []
     by_id = {}
-    bridges = {}
     messages = []
     result_event = None
     count = 0
@@ -248,44 +247,24 @@ def parse_transcript(host, path):
         name = event.get("name", "")
         call_id = event.get("tool_call_id")
         if event_type == "tool_use":
-            if name.startswith(TOOL_PREFIX):
+            requests = _bridge_requests(event.get("input")) if name == "tool_call" else [
+                (name, event.get("input"))
+            ]
+            for tool_name, arguments in requests:
+                if not tool_name.startswith(TOOL_PREFIX):
+                    continue
                 call = {
-                    "tool": name.removeprefix(TOOL_PREFIX),
-                    "arguments": event.get("input"),
+                    "tool": tool_name.removeprefix(TOOL_PREFIX),
+                    "arguments": arguments,
                     "result": None,
                     "error": None,
                 }
                 calls.append(call)
-                if call_id:
+                # Hermes only executes one local tool per bridge call.
+                if call_id and len(requests) == 1:
                     by_id[call_id] = call
-            elif name == "tool_call":
-                requests = _bridge_requests(event.get("input"))
-                if call_id:
-                    bridges[call_id] = requests
-                for request_name, arguments in requests:
-                    if request_name.startswith(TOOL_PREFIX):
-                        call = {
-                            "tool": request_name.removeprefix(TOOL_PREFIX),
-                            "arguments": arguments,
-                            "result": None,
-                            "error": None,
-                        }
-                        calls.append(call)
-                        if call_id:
-                            by_id[call_id] = call
         elif event_type == "tool_result":
             call = by_id.get(call_id)
-            if call is None and name == "tool_call":
-                for request_name, arguments in bridges.get(call_id, []):
-                    if request_name.startswith(TOOL_PREFIX):
-                        call = {
-                            "tool": request_name.removeprefix(TOOL_PREFIX),
-                            "arguments": arguments,
-                            "result": None,
-                            "error": None,
-                        }
-                        calls.append(call)
-                        break
             if call is None and name.startswith(TOOL_PREFIX):
                 call = {
                     "tool": name.removeprefix(TOOL_PREFIX),

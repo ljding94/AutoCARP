@@ -1,4 +1,4 @@
-# AutoCARP discovery in Claude Code and Grok Build
+# AutoCARP in Claude Code and Grok Build
 
 Create a fresh workspace and use the same [isolated AutoCARP wheel and CLI
 installation](codex-pi.md). Set the pinned simulator variables from the
@@ -51,7 +51,23 @@ select the Ergo model. The Claude Code test used the lab's existing
 `lab-model ergo` launcher, which sets `ANTHROPIC_BASE_URL`,
 `ANTHROPIC_AUTH_TOKEN`, and the model variables. Use the Messages endpoint
 for `ANTHROPIC_BASE_URL` and supply the credentials through environment
-variables. The OpenAI Responses endpoint accepts a different request format.
+variables. The `ANTHROPIC_BASE_URL` should be the server root. Claude Code
+appends `/v1/messages`. The lab launcher also pins auxiliary model aliases to
+Ergo.
+
+For a headless run from the case workspace, wrap the same server definition
+in a strict MCP config and run the shared prompt:
+
+```bash
+printf '{"mcpServers":{"autocarp":%s}}\n' "$server_config" > "$CASE/mcp.json"
+export DISABLE_NONESSENTIAL_TRAFFIC=1
+export PATH="$(dirname "$AUTOCARP_MCP"):$PATH"
+PROMPT="Compare default tissue initialization with initialization from a paced cell's saved state. Verify the handoff, explain the measured difference, and give me a command to replay the comparison."
+lab-model ergo claude -p "$PROMPT" --model ergo --verbose --output-format stream-json \
+  --strict-mcp-config --mcp-config "$CASE/mcp.json" --no-session-persistence \
+  --tools Read,Skill --permission-mode dontAsk \
+  --allowedTools Read Skill 'mcp__autocarp__*' > "$CASE/events.jsonl"
+```
 
 Claude Code discovered all six tools and finished two comparisons. Both
 agent-issued replay commands passed 48 scientific checks and preserved all
@@ -85,10 +101,43 @@ already running, add an unused `--leader-socket` under `runs/` to the commands
 to keep the case separate. The doctor should report a healthy handshake and
 six tools. The inspector should list `autocarp-researcher`.
 
-For a local model, use the [Grok Build custom model settings](https://docs.grok.com/build/settings/reference#modelid)
-in the case's `$GROK_HOME/config.toml`. The provider for this pilot is a local
-Responses endpoint. End-to-end simulation and replay are still pending.
+Set the case-local model in `$GROK_HOME/config.toml`. Export
+`AUTOCARP_ERGO_URL` with the lab's Responses endpoint and use only that
+endpoint for the Grok session and model catalog.
 
-Local connection evidence is in
-`runs/ca-07-hosts/claude/cases/discovery/mcp.log` and
-`runs/ca-07-hosts/grok/cases/discovery/{mcp-trusted,inspect-trusted}.log`.
+```bash
+export GROK_MODELS_BASE_URL="$AUTOCARP_ERGO_URL"
+export GROK_XAI_API_BASE_URL="$AUTOCARP_ERGO_URL"
+export XAI_API_KEY=local-ergo
+export GROK_CLAUDE_MCPS_ENABLED=0
+export GROK_CURSOR_MCPS_ENABLED=0
+cat > "$GROK_HOME/config.toml" <<EOF
+[cli]
+auto_update = false
+[models]
+default = "ergo-local"
+allowed_models = ["ergo-local"]
+session_summary = "ergo-local"
+image_description = "ergo-local"
+[model.ergo-local]
+model = "ergo"
+base_url = "$AUTOCARP_ERGO_URL"
+env_key = "XAI_API_KEY"
+api_backend = "responses"
+max_completion_tokens = 8192
+supports_backend_search = false
+max_retries = 1
+EOF
+export PATH="$(dirname "$AUTOCARP_MCP"):$PATH"
+PROMPT="Compare default tissue initialization with initialization from a paced cell's saved state. Verify the handoff, explain the measured difference, and give me a command to replay the comparison."
+grok --trust -m ergo-local -p "$PROMPT" --output-format streaming-json \
+  --permission-mode dontAsk --allow MCPTool --allow Read \
+  --deny Bash --deny Edit --disable-web-search --no-subagents > "$CASE/events.jsonl"
+```
+
+The clean profile and project configuration should expose only AutoCARP
+before permitting MCP calls. The native doctor and controlled local run
+passed discovery. Both simulations, both agent-issued replays, and all three
+failure cases passed. The local evidence is under
+`runs/ca-07-hosts/grok/cases/` in `discovery-dec14`, the two
+`positive-dec14` cases, and each failure case.

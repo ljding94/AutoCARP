@@ -1,4 +1,4 @@
-# AutoCARP discovery in Hermes Agent and OpenClaw
+# AutoCARP in Hermes Agent and OpenClaw
 
 Both hosts discovered the shared researcher skill and six AutoCARP stdio tools
 on macOS. Use the same [isolated wheel installation](codex-pi.md) and
@@ -49,9 +49,8 @@ using the `skills,mcp-autocarp` toolsets. The local records are under
 independent verifier. It copies the current `.agents/skills/autocarp-researcher`
 into a fresh `$HERMES_HOME/skills`, writes a case-local `config.yaml`, and
 starts `hermes chat --format stream-json` with the `skills,mcp-autocarp`
-toolsets and the local Ergo provider. `HERMES_*` variables are removed from the
-child environment before `HERMES_HOME` is set, so global Hermes settings and
-sessions are not read or changed. The example spec is
+toolsets and the local Ergo provider. Each child process gets its own
+`HERMES_HOME` and starts with the case configuration. The example spec is
 `evaluation/ca07/hermes.example.json`.
 
 ```bash
@@ -76,8 +75,7 @@ Hermes v1.0.2 caps each stream-json `tool_result.output` at 5000 characters
 and appends `...`, including when the terminal `result` has `exit_code: 0`.
 The adapter therefore treats the terminal result's exit code as the completion
 signal and recovers only complete top-level fields from a truncated MCP
-payload, marking that payload `truncated`. It does not reconstruct missing
-fields. The shared verifier still reads the run manifest, result, IGB frames,
+payload, marking that payload `truncated`. The shared verifier reads the run manifest, result, IGB frames,
 saved state, and load log independently, and executes the agent's exact replay
 command before accepting a positive case.
 
@@ -111,7 +109,11 @@ Responses provider, and stdio server in that profile.
       }
     }
   },
-  "tools": {"profile": "coding"},
+  "tools": {
+    "profile": "coding",
+    "deny": ["exec", "write", "edit", "apply_patch", "browser", "web_search",
+      "web_fetch", "sessions_spawn"]
+  },
   "mcp": {
     "servers": {
       "autocarp": {
@@ -138,7 +140,26 @@ records are under `runs/ca-07-hosts/openclaw/cases/discovery/`. The
 and connection scope. For a gateway deployment, the paths in the config
 must be valid on the gateway host.
 
-The first Hermes simulation and its agent-issued CLI replay passed all 48
-scientific checks. The replay preserved all 46 original files. The CA-07
-adapter supports repeat and failure cases for Hermes; the full OpenClaw agent
-evaluation is pending.
+In the case workspace, add this instruction to `AGENTS.md` before running
+the shared prompts.
+
+> Use the configured AutoCARP run evidence. If the requested configuration
+> is unsupported, report the supported scope and stop. Ask before starting
+> any simulation with substituted inputs.
+
+Start each case with its own workspace, profile, and run directory. For the
+embedded run, use the case config and explicit provider.
+
+```bash
+PROMPT="Compare default tissue initialization with initialization from a paced cell's saved state. Verify the handoff, explain the measured difference, and give me a command to replay the comparison."
+openclaw agent exec --config "$OPENCLAW_CONFIG_PATH" --state-dir "$OPENCLAW_STATE_DIR" \
+  --cwd "$CASE/workspace" --model ergo-local/ergo --code-mode direct \
+  --local-model-lean --thinking off --timeout 200 --json "$PROMPT" > "$CASE/events.json"
+```
+
+OpenClaw passed discovery, two simulations and agent-issued replays, and all
+three failure cases. Its first unsupported-model attempt substituted the
+supported model and started a simulation. The retry used the workspace
+instruction above and stopped without running a simulation. Hermes and
+OpenClaw both retrieved a verified result by ID in a fresh session. See
+`runs/ca-07-hosts/openclaw/cases/` and `runs/ca-07-hosts/hermes/cases/`.

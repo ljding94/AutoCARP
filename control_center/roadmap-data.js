@@ -138,7 +138,7 @@ globalThis.autocarpRoadmap = {
       "title": "Verify the remaining agent hosts",
       "status": "in_progress",
       "area": "Host packaging and compatibility",
-      "summary": "OpenCode, Hermes, and Claude Code passed discovery, two agent-issued replays, and all three failure cases using local Ergo. Grok Build and OpenClaw passed discovery. Their simulation and failure-case evaluations are in progress.",
+      "summary": "All five hosts passed discovery, two simulations with agent-issued replays, and three failure cases on local Ergo. Independent review is in progress.",
       "depends_on": [
         "CA-06"
       ],
@@ -159,7 +159,10 @@ globalThis.autocarpRoadmap = {
         "Hermes Agent run cell-to-tissue-20261211T181809Z-732fe4 and its agent-issued replay cell-to-tissue-20261211T181809Z-732fe4-replay each passed 48 scientific checks. The replay preserved all 46 original files and passed 24 additional audit criteria. See runs/ca-07-hosts/hermes/cases/positive/agent-replay-evidence/verification.json.",
         "A second fresh Hermes session returned a replay that passed all 48 scientific checks and preserved 46 originals. All three Hermes negative cases passed using the shared verifier. See runs/ca-07-hosts/hermes/cases/positive-2/verification.json and the missing-prereq-1, incomplete-1, and unsupported-1 cases.",
         "Claude Code 2.1.281 used the local Ergo Anthropic Messages route. It discovered all six tools and passed two simulations and their agent-issued replays. Each replay passed 48 checks and preserved 46 originals. The three negative cases passed. See runs/ca-07-hosts/claude/cases/ for discovery-local-ergo, positive-local-ergo, positive-2, missing-prereq-1, incomplete-1, and unsupported-1.",
-        "Grok Build 1.0.106 and OpenClaw 2026.12.8 each discovered six tools and called list_recipes in a completed local Ergo turn. See runs/ca-07-hosts/{grok,openclaw}/cases/discovery-dec14/verification.json."
+        "Grok Build 1.0.106 and OpenClaw 2026.12.8 each discovered six tools and called list_recipes in a completed local Ergo turn. See runs/ca-07-hosts/{grok,openclaw}/cases/discovery-dec14/verification.json.",
+        "Grok Build and OpenClaw passed both original runs, both agent-issued replays, and all three failure cases. OpenClaw initially ran a substitute model on an unsupported request. A fresh workspace with explicit substitution guidance passed the retry without starting a simulation.",
+        "The local CA-07 results index links all 30 accepted cases and 10 agent-issued replays, plus fresh-session retrieval for Hermes and OpenClaw. Each replay passed all 48 scientific checks and preserved all 46 original files. See runs/ca-07-followup/final-evidence/index.html.",
+        "The combined locked suite passed all 123 tests with real openCARP and MCP integration. See runs/ca-07-combined-check.CS6j2g/locked-tests.log."
       ]
     }
   ]
