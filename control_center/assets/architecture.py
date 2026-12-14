@@ -158,7 +158,7 @@ def draw_architecture():
     box(66, 96, 107, 14, "#203e4a", "#203e4a")
     chip(75, 104, "#ffffff")
     label(119.5, 104.5, "Coding agent", 9, "bold", "#ffffff")
-    label(119.5, 99.7, "Pi + Ergo · Codex · Claude Code · OpenCode", 7,
+    label(119.5, 99.7, "Pi · Codex · Claude Code · OpenCode", 7,
           color="#ffffff")
     arrow((50, 103), (66, 103), both=True)
 
