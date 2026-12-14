@@ -2,20 +2,21 @@
 
 [![A researcher asks a coding agent to perform a study. AutoCARP contains an MCP server and a skill suite with supporting scripts. The agent invokes MCP tools or CLI commands to run openCARP, verify outputs, and explain the results.](control_center/assets/architecture.png)](control_center/assets/architecture.png)
 
-**AutoCARP is an installable plugin for routine multiscale cardiac simulation
-from a coding agent.** The goal is for a researcher to install it in Claude
-Code, OpenCode, Codex, or another supported host, get help setting up
-[openCARP](https://opencarp.org/), and go from a plain-language request to a
-verified, replayable result. The target spans cell and tissue workflows
-through prepared whole-heart cases.
+**Cardiac simulation workflows for your coding agent.**
 
-The current MVP supports one verified recipe, `cell-to-tissue`, tested on
-seven agent hosts with a configured openCARP v20.0 and carputils installation.
-Fresh-machine simulator setup and additional recipes are pending. See the
-[product spec](docs/implementation.md) for the scope and evaluation plan.
+AutoCARP is a local agent plugin combining workflow skills, MCP tools, and
+a shared Python runtime. It helps researchers set up [openCARP](https://opencarp.org/), run experiments,
+and inspect verified, replayable results. The goal spans routine cell,
+tissue, and prepared whole-heart studies.
 
-[For agent](#for-agent) · [Use with an agent](#use-with-an-agent) · [Agent command reference](#agent-command-reference) ·
-[Agent examples](examples/README.md) · [Architecture](#architecture) · [Contribute](#contribute)
+The current MVP supports one pinned **cell-to-tissue initialization**
+workflow using openCARP v20.0 and carputils on the recorded macOS arm64
+reference environment. Fresh-machine simulator setup and additional
+simulation workflows are pending evaluation and development.
+
+[For agent](#for-agent) · [Host setup](#use-with-an-agent) ·
+[Demo](#demo--default-tissue-vs-a-paced-cells-saved-state) ·
+[Examples](#examples) · [Architecture](#architecture) · [Contribute](#contribute)
 
 ## For agent
 
@@ -49,95 +50,50 @@ Repository: https://github.com/ljding94/AutoCARP
 
 ## Use with an agent
 
-Use the setup guide for your host to install AutoCARP, make the researcher
-skill available, and configure the local MCP server. The simulator is
-[installed separately under upstream terms](https://opencarp.org/download/license).
+Follow the host guide to install the Python runtime, register the researcher
+skill, and connect the local MCP server. Use the same AutoCARP build for the agent
+and replay commands. Python 3.11 or newer and `uv` are required for the
+repository walkthroughs. openCARP and carputils are configured separately
+using the [pinned environment guide](docs/reference/cell-to-tissue.md#pinned-environment).
 
-| Tested hosts | Clean setup |
+| Agent host | Setup guide |
 | --- | --- |
-| Codex CLI 0.175.0 and Pi 1.9.0 | [Codex and Pi](docs/hosts/codex-pi.md) |
-| OpenCode 1.14.28 | [OpenCode](docs/hosts/opencode.md) |
-| Claude Code 2.1.281 and Grok Build 1.0.106 | [Claude Code and Grok Build](docs/hosts/claude-grok.md) |
-| Hermes Agent v1.0.2 and OpenClaw 2026.12.8 | [Hermes Agent and OpenClaw](docs/hosts/hermes-openclaw.md) |
+| Codex and Pi | [Install and configure](docs/hosts/codex-pi.md) |
+| OpenCode | [Install and configure](docs/hosts/opencode.md) |
+| Claude Code and Grok Build | [Install and configure](docs/hosts/claude-grok.md) |
+| Hermes Agent and OpenClaw | [Install and configure](docs/hosts/hermes-openclaw.md) |
 
-Start a fresh agent session and send this prompt.
+After setup, start a fresh session with this request.
 
 > Use AutoCARP to compare default tissue initialization with initialization from
 > a paced cell's saved state. Check the simulation environment first. Verify
 > the handoff, report the measured differences with units and source files,
 > and give me a command to replay the comparison.
 
-### Instructions for agents
-
-- **Set up.** Use the [host guide](#use-with-an-agent) and the
-  [pinned simulator setup](docs/reference/cell-to-tissue.md#pinned-environment).
-  Load the [researcher skill](.agents/skills/autocarp-researcher/SKILL.md) for
-  simulation requests. For repository changes, read [AGENTS.md](AGENTS.md).
-- **Discover and check readiness.** Call `list_recipes` and `check_environment`
-  through the [AutoCARP MCP server](docs/reference/mcp-server.md#tools). If
-  `ready` is false, stop before simulation and report the specific setup
-  issue and how to resolve it. For unsupported requests, state the
-  available recipe and ask before substituting a model or experiment.
-- **Plan and run.** Use `plan_recipe` to inspect the resolved inputs and units.
-  Call `run_recipe` for the requested supported recipe. If MCP is unavailable
-  and shell access is available, use the [command reference](#agent-command-reference).
-- **Report and replay.** Return the run ID, execution and verification
-  statuses, measured values with units and source paths, and the replay
-  command. Use a fresh run ID for each replay. Use `get_run_status` and
-  `get_run_result` to inspect an existing run by ID.
-
-## Architecture
-
-AutoCARP has three responsibilities. **Skills guide the agent, interfaces
-expose actions, and the shared runtime executes and verifies experiments.**
-The researcher describes the study and reviews the results.
-
-| Responsibility | Implementation |
-| --- | --- |
-| Workflow guidance | The [researcher skill](.agents/skills/autocarp-researcher/SKILL.md) supplies instructions and references for selecting and executing a workflow. |
-| Agent actions | The [MCP server](src/autocarp/mcp_server.py) and [CLI](src/autocarp/cli.py) expose the same workflow functions to the coding agent. |
-| Execution and verification | Shared Python code [plans experiments](src/autocarp/recipes/cell_to_tissue.py), [runs and replays them](src/autocarp/runner.py), and [verifies measurements](src/autocarp/analysis.py). |
-
-The current suite has one researcher skill. Its instructions live under
-`.agents/skills/`, and the reusable scripts are packaged under `src/autocarp/`.
-Host setup connects these components using the [installation guides](docs/hosts/codex-pi.md).
-
-carputils and openCARP provide the external simulation environment.
-Each [run directory](docs/reference/cell-to-tissue-runner.md#run-layout)
-preserves manifests, logs, state, outputs, verified measurements, and replay
-instructions for the agent to inspect and explain.
-
-The diagram shows the current cell-to-tissue implementation. Additional
-skills and scripts for broader studies, figures, and PDF reports are planned.
-Solid arrows show execution and results. Dashed arrows show skill guidance.
-
-Download the [vector PDF](control_center/assets/architecture.pdf),
-[editable SVG](control_center/assets/architecture.svg), or
-[600 dpi PNG](control_center/assets/architecture.png). The
-[figure source](control_center/assets/architecture.py) and
-[draft caption](control_center/assets/architecture-caption.md) are included.
-The figure uses a 180 mm manuscript width and 7–10 pt text. Its voltage map
-and trace come from a fresh run of the pinned cardiac tissue example.
-The [artwork and sample data record](control_center/assets/artwork-sources.md)
-documents the official openCARP logo and numerical provenance.
-
 ## Demo · Default tissue vs. a paced cell’s saved state
 
-The verified workflow runs the pinned Drouhard–Roberge comparison on a 2D
-tissue sheet. One run compares the model’s default tissue initialization
-with tissue initialized from a single cell paced 10 times at a 500 ms basic
-cycle length.
+The demo compares default initialization of a 2D Drouhard–Roberge tissue
+sheet with initialization from a single cell paced 10 times at a 500 ms
+basic cycle length.
 
 | Tissue initialization | Membrane voltage at 0 ms (mV) | Intracellular calcium at 0 ms (µM) |
 | --- | ---: | ---: |
 | Default | −86.926865 | 0.300000 |
 | Paced cell’s saved state (`sv_init`) | −85.710297 | 0.172033 |
 
-The saved state starts **1.217 mV less negative** and with **0.128 µM less
-intracellular calcium**. Both fields are uniform across all 2,601 nodes at
-frame zero. AutoCARP checks that the tissue parameters point to `INIT.sv`,
-the simulator log confirms the load, and the tissue values agree with the
-saved state. See the [pinned reference and tolerances](docs/reference/cell-to-tissue.md).
+A passing run confirms that openCARP loaded `INIT.sv` and that initial
+tissue voltage and calcium agree with the saved state. Both original and
+replay must pass all 48 scientific checks. Measurements, units, tolerances,
+and source artifacts are documented in the
+[pinned reference](docs/reference/cell-to-tissue.md).
+
+Each run produces a `manifest.json` with resolved inputs and replay
+instructions, a `result.json` with scientific checks and measurements, and
+the simulation logs and outputs. The agent reports their paths and explains
+the results.
+
+<details>
+<summary>Command reference for agents with shell access</summary>
 
 ### Agent command reference
 
@@ -174,30 +130,60 @@ files. `manifest.json` records the resolved inputs, simulator revisions, and
 replay command. The tissue logs and `sv_init/INIT.sv` carry the handoff
 evidence. See the [run directory guide](docs/reference/cell-to-tissue-runner.md#run-layout).
 
-### Agent evaluation evidence
+</details>
 
-All seven tested hosts used local Ergo to discover the MCP tools, complete two
-fresh comparisons and their agent-issued replays, and handle missing
-prerequisites, incomplete results, and unsupported models. Each of the
-14 agent-issued replays passed 48 scientific checks and preserved all 46
-original file hashes. See the [Codex and Pi pilot](control_center/stages/ca-06/index.html)
-and the [five-host evaluation](control_center/stages/ca-07/index.html).
+## Examples
 
-## Project tracking
+Start with the [agent examples](examples/README.md) for copyable prompts,
+walkthroughs, and the planned study catalog.
 
-The control center is a development tool for tracking this project.
+- [Cell-to-tissue with an agent](examples/cell-to-tissue/README.md) includes
+  interactive instructions and a Pi runner that records the transcript,
+  independently checks results, and executes the agent-supplied replay.
+- The current demo has been evaluated across seven recorded host versions
+  using local Ergo. Discovery, simulation, replay, and failure-case evidence
+  are recorded in the [Codex/Pi pilot](control_center/stages/ca-06/index.html)
+  and [remaining-host evaluation](control_center/stages/ca-07/index.html).
 
-```bash
-uv run --locked autocarp dashboard
-```
+Additional recipes, automated study figures, and final PDF reports are
+planned. The architecture figure above includes sample plots reproduced
+from the current tissue simulation. See the
+[product spec](docs/implementation.md) for the implementation scope.
 
-Open the [local control center](http://127.0.0.1:8765/) and select a stage to see
-its demo and verification evidence. To open the checkout snapshot without
-the server, double-click [control_center/index.html](control_center/index.html)
-in Finder.
+## Architecture
+
+AutoCARP assigns three responsibilities.
+
+- **Skills guide the workflow.** Instructions and references help the agent
+  select a supported recipe, check readiness, and interpret results.
+  [Researcher skill](.agents/skills/autocarp-researcher/SKILL.md)
+- **Interfaces expose actions.** MCP tools and the CLI let the coding agent
+  invoke shared workflow functions.
+  [MCP contract](docs/reference/mcp-server.md)
+- **The runtime executes and verifies.** Python code resolves inputs, runs
+  simulation stages, preserves provenance, analyzes outputs, and supports replay.
+  [Implementation plan](docs/implementation.md#agent-led-architecture)
+
+The current suite contains one researcher skill. The shared Python runtime
+lives in `src/autocarp/`. Run artifacts are described in the
+[run directory guide](docs/reference/cell-to-tissue-runner.md#run-layout).
+
+The architecture figure is available as a
+[PDF](control_center/assets/architecture.pdf) and
+[editable SVG](control_center/assets/architecture.svg), with its
+[source and caption](control_center/assets/architecture-caption.md) and
+[artwork/data provenance](control_center/assets/artwork-sources.md).
 
 ## Contribute
 
-Start with [AGENTS.md](AGENTS.md), the [contributor guide](CONTRIBUTING.md),
-and the [build guide](docs/build-guide.md). Run
-`uv run --locked python -m unittest discover -s tests -v`.
+Start with [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), and the
+[build guide](docs/build-guide.md). Run the required checks from the repository root.
+
+```bash
+uv run --locked python -m unittest discover -s tests -v
+```
+
+The [project control center](control_center/index.html) tracks development
+milestones and review evidence. The `autocarp dashboard` command serves it locally.
+
+openCARP is distributed under its [upstream terms](https://opencarp.org/download/license).
