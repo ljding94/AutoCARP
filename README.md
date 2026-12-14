@@ -1,8 +1,14 @@
 # AutoCARP
 
-Run, verify, and replay local [openCARP](https://opencarp.org/) simulations
-through the AutoCARP CLI or a coding agent. Both use the same workflow core,
-with a researcher skill and a local stdio MCP server for agent sessions.
+AutoCARP is an installable plugin for coding agents such as Claude Code,
+OpenCode, and Codex. Its goal is to help researchers set up local
+[openCARP](https://opencarp.org/) and run, verify, and replay routine
+multiscale cardiac simulations. The researcher skill and local MCP server
+use the same workflow core as the CLI.
+
+The verified MVP runs one pinned cell-to-tissue recipe with an existing
+openCARP and carputils installation. See the [product spec](docs/implementation.md)
+for the full workflow, verified scope, and next evaluation.
 
 ## Demo · Default tissue vs. a paced cell’s saved state
 
@@ -90,7 +96,6 @@ in Finder.
 
 ## Contribute
 
-Use the [contributor guide](CONTRIBUTING.md), [build guide](docs/build-guide.md),
-and [architecture and test plan](docs/implementation.md). Run the test suite
-with `uv run --locked python -m unittest discover -s tests -v`. openCARP is
+Use the [contributor guide](CONTRIBUTING.md) and [build guide](docs/build-guide.md).
+Run `uv run --locked python -m unittest discover -s tests -v`. openCARP is
 installed separately under its [upstream terms](https://opencarp.org/download/license).

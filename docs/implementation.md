@@ -2,9 +2,18 @@
 
 ## Product goal
 
-A researcher should be able to describe a supported experiment in plain language and have their preferred agent check the environment, select a documented recipe, resolve its parameters and units, run openCARP through carputils, and explain the verified outputs. Every successful run includes a manifest and replay instructions. The agent reports missing prerequisites or an unsupported experiment when it cannot produce a verified result.
+AutoCARP is a local-first, installable plugin for researchers and educators who use coding agents such as Claude Code, OpenCode, and Codex. Its goal is routine multiscale cardiac simulation with openCARP, from cell and tissue workflows through prepared whole-heart cases.
 
-AutoCARP is a local-first integration for research and teaching. The simulator is installed separately. The first release supports a pinned reference workflow and a documented local environment. The same workflow should also be runnable by a person from the CLI.
+1. **Install AutoCARP.** Follow the host's documented installation path so a fresh agent session can discover the researcher skill and start the local MCP server.
+2. **Set up openCARP.** The agent checks the actual execution environment, helps the user install or locate a supported openCARP and carputils environment, and verifies readiness. openCARP is obtained separately under upstream terms. Setup guidance should identify the next action when a prerequisite cannot be resolved.
+3. **Run a supported experiment.** The researcher describes the task in plain language. The agent selects a documented recipe, asks for missing scientific inputs, and makes the resolved model, parameters, and units visible before execution. It reports unsupported requests and seeks confirmation before substituting a model or experiment.
+4. **Inspect and reproduce the result.** The agent reports execution status and scientific verification separately, with measured values, units, artifact paths, a run manifest, and a replay command. The same workflow is available from the CLI.
+
+## Verified MVP scope
+
+CA-01 through CA-07 verified the pinned cell-to-tissue comparison on seven recorded agent hosts using a pre-provisioned simulator environment. The host evaluations cover AutoCARP installation and discovery, real simulation and replay, and handling of missing prerequisites, incomplete outputs, and unsupported requests. The [control center](../control_center/index.html) tracks those results.
+
+Fresh-machine simulator setup and a broader catalog of cell, tissue, and whole-heart recipes are product goals. The [README demo](../README.md#demo--default-tissue-vs-a-paced-cells-saved-state) exercises the workflow available today.
 
 ## First workflow
 
@@ -48,6 +57,18 @@ These are documented integration paths. Each AutoCARP support claim requires a c
 3. **Extend to Hermes Agent and OpenClaw.** Repeat the tests in the relevant runtime, including access to the run directory and result retrieval from a fresh session.
 
 For each host, require a plan with resolved inputs, a successful comparison within the reference tolerances, evidence of the cell-state handoff, and a replay command that works independently through the CLI. Include missing prerequisites, incomplete outputs, and unsupported requests in the shared evaluation.
+
+## Next evaluation
+
+Use the existing recipe as the baseline and exercise the full researcher journey from installation to replay. Report these outcomes independently for each evaluated host and platform:
+
+| Check | Evidence |
+| --- | --- |
+| Plugin installation | Follow the user-facing instructions from a fresh host configuration. Record the steps, manual edits, and whether a fresh agent session discovers the skill and tools. |
+| Simulator setup | Start in an environment without openCARP or carputils installed. Record how the agent guides installation and configuration, which steps the user performs, and whether the host reaches readiness. Also check discovery of an existing supported installation. |
+| Routine use | Send the README prompt. Confirm the recipe and resolved inputs, inspect the scientific checks and source artifacts, and execute the returned replay independently. |
+
+Keep the actual simulation results, commands, and environment in a demo linked from the tracker. For each new recipe, pin an upstream reference and record the measurements and tolerances required to verify it. Report host and recipe coverage at the versions tested.
 
 ## Scope after the first release
 
