@@ -1,5 +1,7 @@
 # AutoCARP
 
+[![A researcher asks a coding agent to perform a study. AutoCARP contains an MCP server and a skill suite with supporting scripts. The agent invokes MCP tools or CLI commands to run openCARP, verify outputs, and explain the results.](control_center/assets/architecture.png)](control_center/assets/architecture.png)
+
 **AutoCARP is an installable plugin for routine multiscale cardiac simulation
 from a coding agent.** The goal is for a researcher to install it in Claude
 Code, OpenCode, Codex, or another supported host, get help setting up
@@ -85,8 +87,6 @@ Start a fresh agent session and send this prompt.
   `get_run_result` to inspect an existing run by ID.
 
 ## Architecture
-
-[![A researcher asks a coding agent to perform a study. AutoCARP contains an MCP server and a skill suite with supporting scripts. The agent invokes MCP tools or CLI commands to run openCARP, verify outputs, and explain the results.](control_center/assets/architecture.png)](control_center/assets/architecture.png)
 
 AutoCARP has three responsibilities. **Skills guide the agent, interfaces
 expose actions, and the shared runtime executes and verifies experiments.**

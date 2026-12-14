@@ -163,7 +163,8 @@ globalThis.autocarpRoadmap = {
         "Plugin composition clarified in the diagram, README, and spec. The plugin boundary contains an MCP server plus a skill suite with supporting Python workflow scripts and their CLI entry point. MCP calls the shared functions, and the coding agent can also invoke the CLI. The diagram reflects logical components and documents their current source locations.",
         "The architecture figure now uses a compact three-responsibility layout with skills, agent interfaces, and a shared runtime. Reproducible matplotlib source exports vector PDF, editable SVG, and 600 dpi PNG at 180 x 116 mm with 7\u201310 pt text. A draft manuscript caption accompanies the figure. README and control center use the same artwork. Journal-specific formatting remains to be confirmed.",
         "The manuscript figure now includes original vector pictograms, the official openCARP logo, and reproduced cardiac tissue outputs. A fresh pinned CLI run at runs/ca-07-illustrated-figure.84MFIn/preview passed all 48 scientific checks. The 10 ms Vm map and central-node 0\u201350 ms trace are sampled from its IGB outputs. Compact plotted samples and precise provenance are committed as simulation-preview.npz/json. Artwork sources are recorded in control_center/assets/artwork-sources.md.",
-        "Figure host label shortened from Pi + Ergo to Pi. PDF, SVG, and PNG regenerated from the figure source."
+        "Figure host label shortened from Pi + Ergo to Pi. PDF, SVG, and PNG regenerated from the figure source.",
+        "The shared architecture figure is displayed directly below the root README title so GitHub visitors see it first. Architecture details and vector downloads remain linked from the README."
       ]
     }
   ]
