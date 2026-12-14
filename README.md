@@ -86,25 +86,30 @@ Start a fresh agent session and send this prompt.
 
 ## Architecture
 
-[![A researcher asks a coding agent to perform a study. AutoCARP supplies workflow skills and Python scripts. The agent invokes MCP tools or CLI commands to run openCARP, verify outputs, and explain the results.](control_center/assets/architecture.png)](control_center/assets/architecture.png)
+[![A researcher asks a coding agent to perform a study. AutoCARP contains an MCP server and a skill suite with supporting scripts. The agent invokes MCP tools or CLI commands to run openCARP, verify outputs, and explain the results.](control_center/assets/architecture.png)](control_center/assets/architecture.png)
 
-The researcher describes the study and reviews its results. The coding
-agent uses AutoCARP's skill suite and workflow scripts to handle setup,
-planning, execution, verification, and replay. MCP tools and CLI commands
-are interfaces the agent can invoke during that work.
+**AutoCARP consists of an MCP server and a skill suite with supporting
+workflow scripts.** The researcher describes the study and reviews the
+results. The coding agent loads the skill guidance and invokes the scripts
+through MCP tools or their CLI entry point.
 
-| Component | Responsibility and source |
+| Plugin component | Contents and responsibility |
 | --- | --- |
-| Workflow skills | Give the agent setup guidance, recipe selection, execution steps, and interpretation rules. The current suite has one [researcher skill](.agents/skills/autocarp-researcher/SKILL.md). |
-| Workflow scripts | [Resolve the environment and recipe](src/autocarp/recipes/cell_to_tissue.py), [execute and replay runs](src/autocarp/runner.py), and [verify measurements](src/autocarp/analysis.py). Shared Python functions keep these operations consistent. |
-| Agent interfaces | [MCP tools](src/autocarp/mcp_server.py) and [CLI commands](src/autocarp/cli.py) let the coding agent invoke the scripts. [Host setup guides](docs/hosts/codex-pi.md) document installation and discovery. |
-| Simulation environment | carputils and openCARP execute the resolved experiments. |
-| Study artifacts | Each [run directory](docs/reference/cell-to-tissue-runner.md#run-layout) preserves inputs, manifests, logs, state, outputs, verified measurements, and replay instructions for the agent to inspect and explain. |
+| MCP server | Exposes structured tools for discovery, environment checks, planning, execution, status, and results. The [server](src/autocarp/mcp_server.py) calls the shared workflow functions. |
+| Skill suite with supporting scripts | The [researcher skill](.agents/skills/autocarp-researcher/SKILL.md) supplies workflow instructions. Supporting Python code [plans experiments](src/autocarp/recipes/cell_to_tissue.py), [runs and replays them](src/autocarp/runner.py), and [verifies measurements](src/autocarp/analysis.py). The [CLI entry point](src/autocarp/cli.py) also lets the agent invoke those functions. |
+
+The current suite has one researcher skill. Its instructions live under
+`.agents/skills/`, and the reusable scripts are packaged under `src/autocarp/`.
+Host setup connects these components using the [installation guides](docs/hosts/codex-pi.md).
+
+carputils and openCARP provide the external simulation environment.
+Each [run directory](docs/reference/cell-to-tissue-runner.md#run-layout)
+preserves manifests, logs, state, outputs, verified measurements, and replay
+instructions for the agent to inspect and explain.
 
 The diagram shows the current cell-to-tissue implementation. Additional
 skills and scripts for broader studies, figures, and PDF reports are planned.
-Solid arrows show execution and results. The dashed arrow shows skill
-guidance. The editable [Graphviz source](control_center/assets/architecture.dot)
+Solid arrows show execution and results. Dashed arrows show skill guidance. The editable [Graphviz source](control_center/assets/architecture.dot)
 is included with the image.
 
 ## Demo · Default tissue vs. a paced cell’s saved state

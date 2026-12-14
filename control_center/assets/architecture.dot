@@ -21,27 +21,32 @@ digraph AutoCARP {
   researcher -> agent [dir=both, label="study request / findings and artifacts"];
 
   subgraph cluster_plugin {
-    label="AutoCARP skill suite + scripts"; labeljust=l;
-    style="rounded"; bgcolor="#f7f9f4"; margin=20;
+    label="AutoCARP plugin"; labeljust=l;
+    style="rounded"; bgcolor="#f7f9f4"; margin=22;
 
-    skills [
-      label="Workflow guidance\nCurrent entry skill: autocarp-researcher\nSetup guidance · recipe selection\nExecution steps · scientific interpretation"
-    ];
-    tools [
-      label="Agent execution interfaces\nMCP tools or CLI commands\nInvoked by the coding agent",
-      fillcolor="#dcebdc"
-    ];
-    scripts [
-      label="Reusable Python workflow scripts\n\nResolve environment and pinned recipe\nExecute stages · capture provenance · replay\nVerify handoff · extract measurements",
+    mcp [
+      label="MCP server\nStructured tools for the agent\nDiscover · check environment · plan\nRun · status · results",
       fillcolor="#dcebdc", penwidth=1.6
     ];
 
-    {rank=same; skills; tools}
-    tools -> scripts [label="invoke shared functions"];
+    subgraph cluster_suite {
+      label="Skill suite + supporting scripts"; labeljust=l;
+      style="rounded"; bgcolor="#edf3eb"; margin=20;
+      skills [
+        label="Skill instructions\nCurrent skill: autocarp-researcher\nSetup guidance · recipe selection\nExecution steps · interpretation"
+      ];
+      scripts [
+        label="Supporting workflow scripts\nShared Python functions + CLI entry point\n\nResolve environment and pinned recipe\nExecute stages · preserve provenance · replay\nVerify handoff · extract measurements",
+        fillcolor="#dcebdc", penwidth=1.6
+      ];
+      skills -> scripts [label="documents how to use", style=dashed];
+    }
+    mcp -> scripts [label="calls shared functions"];
   }
 
   agent -> skills [label="loads guidance", style=dashed];
-  agent -> tools [label="executes the workflow"];
+  agent -> mcp [label="calls MCP tools"];
+  agent -> scripts [label="can invoke CLI", constraint=false];
 
   simulator [
     label="Simulation environment\ncarputils + openCARP\nmesher · bench · openCARP",

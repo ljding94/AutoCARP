@@ -11,11 +11,13 @@ AutoCARP is a local-first, installable plugin for researchers and educators who 
 
 ## Agent-led architecture
 
-AutoCARP is a suite of workflow skills and reusable scripts installed into
-an existing coding agent. The researcher supplies the scientific request,
+AutoCARP consists of an MCP server and a skill suite with supporting workflow
+scripts, integrated into an existing coding agent. The researcher supplies the scientific request,
 resolves questions about the study, and reviews the artifacts. The agent
 handles setup, planning, execution, analysis, verification, and replay.
 
+The MCP server exposes structured tools that call shared Python functions.
+The skill suite contains workflow guidance and supporting scripts.
 Skills describe how to select and compose supported workflows. Scripts
 perform repeatable operations and preserve evidence. The current suite has
 one researcher skill and Python modules for the pinned cell-to-tissue
