@@ -18,11 +18,10 @@ digraph AutoCARP {
 
   researcher [label="Researcher\nDescribes the study · reviews results", fillcolor="#18382f", fontcolor="#ffffff"];
   agent [label="Coding agent + model\nPi + Ergo · Codex · Claude Code · OpenCode\nPlans the work · invokes tools · explains results"];
-  researcher:se -> agent:ne [label="request"];
-  agent:nw -> researcher:sw [label="findings and artifacts", constraint=false];
+  researcher -> agent [dir=both, label="study request / findings and artifacts"];
 
   subgraph cluster_plugin {
-    label="AutoCARP plugin — skill suite + workflow scripts";
+    label="AutoCARP skill suite + scripts"; labeljust=l;
     style="rounded"; bgcolor="#f7f9f4"; margin=20;
 
     skills [
@@ -41,7 +40,7 @@ digraph AutoCARP {
     tools -> scripts [label="invoke shared functions"];
   }
 
-  skills:nw -> agent:w [label="guides", style=dashed, constraint=false];
+  agent -> skills [label="loads guidance", style=dashed];
   agent -> tools [label="executes the workflow"];
 
   simulator [
