@@ -135,9 +135,9 @@
     {
       "id": "CA-07",
       "title": "Verify the remaining agent hosts",
-      "status": "in_progress",
+      "status": "verified",
       "area": "Host packaging and compatibility",
-      "summary": "All five hosts passed discovery, two simulations with agent-issued replays, and three failure cases on local Ergo. Independent review is in progress.",
+      "summary": "All five hosts passed the full shared evaluation using local Ergo. The independent review confirmed 30 passed cases, 10 agent-issued CLI replays, and fresh-session result retrieval in Hermes and OpenClaw.",
       "depends_on": [
         "CA-06"
       ],
@@ -146,22 +146,12 @@
         "Pass the shared cell-to-tissue evaluation, including independently replayable results and actionable failure reports, in each host."
       ],
       "evidence": [
-        "OpenCode 1.14.28 discovered the canonical researcher skill and connected to the installed AutoCARP stdio MCP server with six tools. Local evidence: runs/ca-07-opencode/positive-1/skills.log and mcp.log.",
-        "OpenCode clean installation and the shared host cases are documented in docs/hosts/opencode.md.",
-        "OpenCode run cell-to-tissue-20261211T180527Z-f51272 and the independent CLI replay opencode-initial-demo-replay each passed 48 scientific checks. The replay preserved all 46 original files. The first agent session timed out before offering a replay command. See runs/ca-07-opencode/positive-1/demo-verification.json and events.jsonl.",
-        "OpenCode 1.14.28 passed two fresh local-Ergo agent turns and their reported CLI replays. Each replay passed 48 scientific checks and preserved all 46 original files. See positive-4 and positive-5 in runs/ca-07-opencode/matrix/index.html.",
-        "OpenCode 1.14.28 passed native discovery, two fresh runs with agent-issued replays, and missing prerequisite, missing manifest, and unsupported-model handling on local Ergo. The independent validation report and all three failure-case records are in runs/ca-07-followup/validator/.",
-        "Hermes Agent v1.0.2 at 750c82d and OpenClaw 2026.12.8 at d62c572 discovered the shared skill and six tools through native stdio checks. Setup: docs/hosts/hermes-openclaw.md. Logs: runs/ca-07-hosts/{hermes,openclaw}/cases/discovery/.",
-        "Claude Code 2.1.281 connected to the installed server from an isolated profile. Grok Build 1.0.106 discovered the skill and six tools after trusting the test workspace. See docs/hosts/claude-grok.md and runs/ca-07-hosts/{claude,grok}/cases/discovery/.",
-        "The locked suite passed all 114 tests, including real openCARP and stdio integration. The local log is runs/ca-07-integration-check.qUynBn/locked-tests.log.",
-        "Hermes Agent used local Ergo to call list_recipes and name all six tools in a completed turn. See runs/ca-07-hosts/hermes/cases/discovery/events-native-toolset.jsonl.",
-        "Hermes Agent run cell-to-tissue-20261211T181809Z-732fe4 and its agent-issued replay cell-to-tissue-20261211T181809Z-732fe4-replay each passed 48 scientific checks. The replay preserved all 46 original files and passed 24 additional audit criteria. See runs/ca-07-hosts/hermes/cases/positive/agent-replay-evidence/verification.json.",
-        "A second fresh Hermes session returned a replay that passed all 48 scientific checks and preserved 46 originals. All three Hermes negative cases passed using the shared verifier. See runs/ca-07-hosts/hermes/cases/positive-2/verification.json and the missing-prereq-1, incomplete-1, and unsupported-1 cases.",
-        "Claude Code 2.1.281 used the local Ergo Anthropic Messages route. It discovered all six tools and passed two simulations and their agent-issued replays. Each replay passed 48 checks and preserved 46 originals. The three negative cases passed. See runs/ca-07-hosts/claude/cases/ for discovery-local-ergo, positive-local-ergo, positive-2, missing-prereq-1, incomplete-1, and unsupported-1.",
-        "Grok Build 1.0.106 and OpenClaw 2026.12.8 each discovered six tools and called list_recipes in a completed local Ergo turn. See runs/ca-07-hosts/{grok,openclaw}/cases/discovery-dec14/verification.json.",
-        "Grok Build and OpenClaw passed both original runs, both agent-issued replays, and all three failure cases. OpenClaw initially ran a substitute model on an unsupported request. A fresh workspace with explicit substitution guidance passed the retry without starting a simulation.",
-        "The local CA-07 results index links all 30 accepted cases and 10 agent-issued replays, plus fresh-session retrieval for Hermes and OpenClaw. Each replay passed all 48 scientific checks and preserved all 46 original files. See runs/ca-07-followup/final-evidence/index.html.",
-        "The combined locked suite passed all 123 tests with real openCARP and MCP integration. See runs/ca-07-combined-check.CS6j2g/locked-tests.log."
+        "Host versions: OpenCode 1.14.28, Hermes Agent v1.0.2 at 750c82d, Claude Code 2.1.281, Grok Build 1.0.106, and OpenClaw 2026.12.8. The clean host setup commands are in docs/hosts/.",
+        "All 30 required cases passed. Every host passed discovery, two fresh simulations and their agent-issued replays, missing prerequisite handling, incomplete result handling, and unsupported model handling.",
+        "Each of the 10 replays passed 48 scientific checks and preserved all 46 original files. The local evidence index is runs/ca-07-followup/final-evidence/index.html.",
+        "Hermes and OpenClaw retrieved results by run ID from fresh sessions. OpenClaw initially ran a substitute model for an unsupported request and passed a fresh retry with workspace guidance requiring confirmation before substitutions.",
+        "The final locked suite passed all 123 tests with real openCARP and MCP integration. The local log is runs/ca-07-release-check.1B8yVL/locked-tests.log.",
+        "The independent local Ergo reviewer passed candidate 5277a9a. See runs/ca-07-followup/final-evidence/independent-review.txt and packet.json."
       ]
     }
   ]
