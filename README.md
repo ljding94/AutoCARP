@@ -88,15 +88,15 @@ Start a fresh agent session and send this prompt.
 
 [![A researcher asks a coding agent to perform a study. AutoCARP contains an MCP server and a skill suite with supporting scripts. The agent invokes MCP tools or CLI commands to run openCARP, verify outputs, and explain the results.](control_center/assets/architecture.png)](control_center/assets/architecture.png)
 
-**AutoCARP consists of an MCP server and a skill suite with supporting
-workflow scripts.** The researcher describes the study and reviews the
-results. The coding agent loads the skill guidance and invokes the scripts
-through MCP tools or their CLI entry point.
+AutoCARP has three responsibilities. **Skills guide the agent, interfaces
+expose actions, and the shared runtime executes and verifies experiments.**
+The researcher describes the study and reviews the results.
 
-| Plugin component | Contents and responsibility |
+| Responsibility | Implementation |
 | --- | --- |
-| MCP server | Exposes structured tools for discovery, environment checks, planning, execution, status, and results. The [server](src/autocarp/mcp_server.py) calls the shared workflow functions. |
-| Skill suite with supporting scripts | The [researcher skill](.agents/skills/autocarp-researcher/SKILL.md) supplies workflow instructions. Supporting Python code [plans experiments](src/autocarp/recipes/cell_to_tissue.py), [runs and replays them](src/autocarp/runner.py), and [verifies measurements](src/autocarp/analysis.py). The [CLI entry point](src/autocarp/cli.py) also lets the agent invoke those functions. |
+| Workflow guidance | The [researcher skill](.agents/skills/autocarp-researcher/SKILL.md) supplies instructions and references for selecting and executing a workflow. |
+| Agent actions | The [MCP server](src/autocarp/mcp_server.py) and [CLI](src/autocarp/cli.py) expose the same workflow functions to the coding agent. |
+| Execution and verification | Shared Python code [plans experiments](src/autocarp/recipes/cell_to_tissue.py), [runs and replays them](src/autocarp/runner.py), and [verifies measurements](src/autocarp/analysis.py). |
 
 The current suite has one researcher skill. Its instructions live under
 `.agents/skills/`, and the reusable scripts are packaged under `src/autocarp/`.
@@ -109,8 +109,14 @@ instructions for the agent to inspect and explain.
 
 The diagram shows the current cell-to-tissue implementation. Additional
 skills and scripts for broader studies, figures, and PDF reports are planned.
-Solid arrows show execution and results. Dashed arrows show skill guidance. The editable [Graphviz source](control_center/assets/architecture.dot)
-is included with the image.
+Solid arrows show execution and results. Dashed arrows show skill guidance.
+
+Download the [vector PDF](control_center/assets/architecture.pdf),
+[editable SVG](control_center/assets/architecture.svg), or
+[600 dpi PNG](control_center/assets/architecture.png). The
+[figure source](control_center/assets/architecture.py) and
+[draft caption](control_center/assets/architecture-caption.md) are included.
+The figure uses a 180 mm manuscript width and 7–10 pt text.
 
 ## Demo · Default tissue vs. a paced cell’s saved state
 
