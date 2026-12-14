@@ -100,5 +100,6 @@ records are under `runs/ca-07-hosts/openclaw/cases/discovery/`. The
 and connection scope. For a gateway deployment, the paths in the config
 must be valid on the gateway host.
 
-End-to-end simulation and replay acceptance for these two hosts is still
-pending.
+The first Hermes simulation and its agent-issued CLI replay passed all 48
+scientific checks. The replay preserved all 46 original files. Repeat and
+failure cases for Hermes and the full OpenClaw agent evaluation are pending.
