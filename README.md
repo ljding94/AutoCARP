@@ -12,8 +12,38 @@ seven agent hosts with a configured openCARP v20.0 and carputils installation.
 Fresh-machine simulator setup and additional recipes are pending. See the
 [product spec](docs/implementation.md) for the scope and evaluation plan.
 
-[Use with an agent](#use-with-an-agent) · [Run the CLI demo](#run-the-cli-demo) ·
+[For agent](#for-agent) · [Use with an agent](#use-with-an-agent) · [Run the CLI demo](#run-the-cli-demo) ·
 [Contribute](#contribute)
+
+## For agent
+
+Copy this block into your coding agent to have it set up AutoCARP.
+
+```text
+Set up AutoCARP for me in this coding agent.
+Repository: https://github.com/ljding94/AutoCARP
+
+1. Reuse an existing AutoCARP checkout or clone the repository. Read its
+   README.md and docs/implementation.md to establish the supported scope.
+2. Identify this agent host and my operating system. Follow the matching
+   guide in docs/hosts/ to install AutoCARP, register the autocarp-researcher
+   skill, and configure the local stdio MCP server. Preserve my existing
+   agent configuration. Use the same AutoCARP installation for MCP and CLI.
+3. Check for openCARP and carputils. Validate an existing installation
+   against docs/reference/cell-to-tissue.md. If prerequisites are missing,
+   help me install and configure them using the documented upstream setup.
+   Tell me any manual steps or concrete blockers. Record the resolved
+   simulator paths and versions in the MCP server environment.
+4. Confirm the agent can discover AutoCARP's tools. Call list_recipes and
+   check_environment. If a new session is required to load the integration,
+   tell me how to restart and resume verification. Resolve reported setup
+   errors before running a simulation.
+5. Once ready, run the supported cell-to-tissue comparison and verify its
+   results. Give me the run ID, execution and scientific verification
+   statuses, measured values with units, artifact paths, and a CLI replay
+   command. Run the replay with a fresh ID and confirm the original files
+   are preserved. Summarize what was installed and anything still pending.
+```
 
 ## Use with an agent
 
