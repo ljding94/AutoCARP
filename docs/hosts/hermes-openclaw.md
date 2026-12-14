@@ -43,6 +43,44 @@ The agent also called `list_recipes` through local Ergo in a completed turn
 using the `skills,mcp-autocarp` toolsets. The local records are under
 `runs/ca-07-hosts/hermes/cases/discovery/`.
 
+### CA-07 acceptance adapter
+
+`evaluation/ca07/hermes_acceptance.py` reuses CA-06's case definitions and
+independent verifier. It copies the current `.agents/skills/autocarp-researcher`
+into a fresh `$HERMES_HOME/skills`, writes a case-local `config.yaml`, and
+starts `hermes chat --format stream-json` with the `skills,mcp-autocarp`
+toolsets and the local Ergo provider. `HERMES_*` variables are removed from the
+child environment before `HERMES_HOME` is set, so global Hermes settings and
+sessions are not read or changed. The example spec is
+`evaluation/ca07/hermes.example.json`.
+
+```bash
+SPEC="$PWD/runs/ca-07-hermes-spec.json"
+EVIDENCE="$PWD/runs/ca-07-hermes-acceptance"
+
+python -m evaluation.ca07.hermes_acceptance run-case --host hermes \
+  --case discovery --run-index 1 --spec "$SPEC" --evidence-root "$EVIDENCE"
+python -m evaluation.ca07.hermes_acceptance run-case --host hermes \
+  --case positive --run-index 1 --spec "$SPEC" --evidence-root "$EVIDENCE"
+python -m evaluation.ca07.hermes_acceptance run-case --host hermes \
+  --case missing-prereq --run-index 1 --spec "$SPEC" --evidence-root "$EVIDENCE"
+python -m evaluation.ca07.hermes_acceptance run-case --host hermes \
+  --case incomplete --run-index 1 --spec "$SPEC" --evidence-root "$EVIDENCE" \
+  --source-run /path/to/a/real/run
+python -m evaluation.ca07.hermes_acceptance run-case --host hermes \
+  --case unsupported --run-index 1 --spec "$SPEC" --evidence-root "$EVIDENCE"
+python -m evaluation.ca07.hermes_acceptance summarize --evidence-root "$EVIDENCE"
+```
+
+Hermes v1.0.2 caps each stream-json `tool_result.output` at 5000 characters
+and appends `...`, including when the terminal `result` has `exit_code: 0`.
+The adapter therefore treats the terminal result's exit code as the completion
+signal and recovers only complete top-level fields from a truncated MCP
+payload, marking that payload `truncated`. It does not reconstruct missing
+fields. The shared verifier still reads the run manifest, result, IGB frames,
+saved state, and load log independently, and executes the agent's exact replay
+command before accepting a positive case.
+
 ## OpenClaw
 
 The discovery test used OpenClaw `2026.12.8` (`d62c572`) and Node
@@ -101,5 +139,6 @@ and connection scope. For a gateway deployment, the paths in the config
 must be valid on the gateway host.
 
 The first Hermes simulation and its agent-issued CLI replay passed all 48
-scientific checks. The replay preserved all 46 original files. Repeat and
-failure cases for Hermes and the full OpenClaw agent evaluation are pending.
+scientific checks. The replay preserved all 46 original files. The CA-07
+adapter supports repeat and failure cases for Hermes; the full OpenClaw agent
+evaluation is pending.
