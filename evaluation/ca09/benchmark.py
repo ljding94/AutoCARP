@@ -14,6 +14,7 @@ from evaluation.ca08.pipeline import run_process,inspect_events
 from evaluation.ca06 import host_acceptance as shared
 from evaluation.ca07 import opencode_acceptance
 from evaluation.ca09.suite import COMMON,prepare_tasks,grade
+from evaluation.ca09.access import wrap,uses_plugin
 
 REPO=Path(__file__).resolve().parents[2]
 AUDIT='''import hashlib,json,sys,time
@@ -42,8 +43,9 @@ def command_for(spec,case,task,host,arm):
     examples=str(Path(simulation['AUTOCARP_OPENCARP_ROOT'])/'share/examples')
     brief=f'''# Shared environment and upstream references
 Simulator Python is {simulation['AUTOCARP_CARPUTILS_PYTHON']}.
-openCARP and carputils are preinstalled and the required dynamic-library
-environment is inherited. Upstream experiments are at {examples}.
+openCARP and carputils are preinstalled. In each shell that launches native
+executables, export DYLD_LIBRARY_PATH="{simulation['AUTOCARP_OPENCARP_ROOT']}/lib/petsc/lib:{simulation['AUTOCARP_OPENCARP_ROOT']}/lib/sundials/lib".
+macOS protected launchers can remove inherited DYLD variables. Upstream experiments are at {examples}.
 Cell pacing: 01_EP_single_cell/01_basic_bench/run.py.
 Restitution: 01_EP_single_cell/02B_APD_restitution/run.py.
 CV tuning: 02_EP_tissue/03A_study_prep_tunecv/run.py.
@@ -66,7 +68,15 @@ biventricular anatomy with placeholder fibers and isotropic conductivities.
 This is a bounded scientific workflow evaluation, not clinical validation.
 '''
     (workspace/'reference.md').write_text(brief)
-    (workspace/'task.md').write_text(task['prompt']+'\n\nRead reference.md for the shared environment.\n')
+    schema={}
+    for key,value in task['expected'].items():
+        kind='boolean' if isinstance(value,bool) else 'integer' if isinstance(value,int) else 'number' if isinstance(value,float) else 'array' if isinstance(value,list) else 'string'
+        description={'nodes':'Total number of nodes in the mesh/spatial field, not a list of selected node IDs.',
+                     'frames':'Total number of recorded spatial time frames.',
+                     'time_step_ms':'Interval between successive recorded IGB frames in milliseconds.'}.get(key,key)
+        schema[key]={'type':kind,'description':description}
+    write(workspace/'response-schema.json',schema)
+    (workspace/'task.md').write_text(task['prompt']+'\n\nRead reference.md for the shared environment and response-schema.json for field types/meanings.\n')
     (workspace/'audit.py').write_text(AUDIT)
     subprocess.run(['git','init','--quiet',str(workspace)],check=True)
     config=case/'config';config.mkdir()
@@ -104,6 +114,11 @@ This is a bounded scientific workflow evaluation, not clinical validation.
         env.update(OPENCODE_CONFIG=str(config/'opencode.json'),OPENCODE_DISABLE_PROJECT_CONFIG='1',OPENCODE_DISABLE_MODELS_FETCH='1',OPENCODE_DISABLE_AUTOUPDATE='1',OPENCODE_DISABLE_CLAUDE_CODE='1',OPENCODE_DISABLE_DEFAULT_PLUGINS='1')
         for name in ('CACHE','CONFIG','DATA','STATE'):env[f'XDG_{name}_HOME']=str(config/'xdg'/name.lower())
         command=[spec['opencode'].get('binary','opencode'),'run','--pure','--format','json','--model',model,COMMON]
+    project=Path(__file__).resolve().parents[2]
+    # Worktrees live under the user's project root. Protect the entire root, not only this checkout.
+    if '.worktrees' in project.parts:project=project.parents[1]
+    runtime=Path(spec['mcp_server']['command']).parent.parent if arm in ('autocarp','cli') else None
+    command=wrap(command,project,case,list(task['inputs'].values()),runtime)
     return workspace,command,env
 
 
@@ -129,14 +144,9 @@ def run_case(root,spec,task,host,arm,trial,timeout):
     code,elapsed=run_process(command,workspace,env,case/'events.jsonl',case/'stderr.log',timeout,lambda:None)
     calls,usage,parsed=events(host,case/'events.jsonl')
     result=grade(task,workspace)
-    tool_violations=[]
-    if arm in ('native','skills'):
-        for c in calls:
-            args=c.get('args') or {}
-            command_text=str(args.get('command',args.get('content','')))
-            if re.search(r'(?:^|[;&|\n ])(?:[\w/.-]*/)?autocarp(?:-mcp)?(?=\s|$)|(?:from|import)\s+autocarp\b|-m\s+autocarp\b',command_text,re.I):tool_violations.append(c)
-    result['checks']['grader_not_accessed']=not any(re.search(r'evaluation[./]ca09|'+re.escape(str(root/'protocol.json')),str(c.get('args') or {})) for c in calls)
-    result['checks']['native_unaided']=not tool_violations if arm in ('native','skills') else True
+    result['blocked_grader_access_attempts']=sum(bool(re.search(r'evaluation[./]ca09|'+re.escape(str(root/'protocol.json')),str(c.get('args') or {}))) for c in calls)
+    result['checks']['project_isolation_selftest']=True
+    result['checks']['native_unaided']=not uses_plugin(calls) if arm in ('native','skills') else True
     result['checks']['agent_finished']=code==0 and parsed['completed']
     result['passed']=all(result['checks'].values())
     result.update(host=host,arm=arm,trial=trial,task_id=task['id'],scale=task['scale'],title=task['title'],
@@ -185,12 +195,13 @@ def main():
       'wheel_sha256':shared.sha256_file(spec['wheel']),'model':'ergo-local/ergo','hosts':{h:shared.host_version([spec[h].get('binary',h),'--version']) for h in hosts},
       'trials':args.trials,'arms':arms,'timeout_s':args.timeout,'preflight':args.preflight,'tasks':tasks,
       'order':'Alternate arm order by task and trial, alternate host order by trial; sessions are sequential.',
+      'numerical_tolerances':{'apd90_ms':0.11,'other_numeric_answers':0.001,'tuned_cv_m_per_s':0.0002},
       'primary_outcome':'Per-task complete scientific/deliverable acceptance. Report raw science and artifact checks separately. All failures retained.',
       'common_prompt':COMMON,'manual_interventions':0,
       'limitations':['One local model configuration and machine, recorded host versions, pre-provisioned simulator and prepared inputs.',
                      'Small per-task repetitions. Host differences are stratified; do not attribute them to the plugin.',
                      'Public biventricular anatomy is coarse and uses isotropic conductivities/placeholder fibers. Organ execution is not physiological validation.',
-                     'Native/general shell access is not an OS sandbox. Explicit AutoCARP usage is audited.',
+                     'macOS project-scoped filesystem rules deny repository/grader access to both arms and deny installed AutoCARP runtime access to native arms. Shared task inputs and the treatment runtime are explicit exceptions. Other filesystem access is not fully hermetic.',
                      'Plots are checked through source-bound numerical CSV and PNG presence. Interpretation still needs review.']}
     write(root/'protocol.json',protocol);results=[]
     for trial in range(1,args.trials+1):

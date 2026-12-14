@@ -66,7 +66,7 @@ def speed(vm,pts,a,b):
 def restitution(path):
     rows=[l.split() for l in Path(path).read_text().splitlines() if l.strip() and not l.startswith('#')]
     selected=[r for r in rows if r[1]=='P']
-    return {'captured_s2_beats':len(selected),'di_ms':[float(r[4]) for r in selected],
+    return {'captured_s2_beats':len(selected),'di_ms':[float(r[5]) for r in selected],
             'apd90_ms':[float(r[3]) for r in selected]}
 
 

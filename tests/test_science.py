@@ -82,5 +82,6 @@ class ScienceTests(unittest.TestCase):
         p=self.root/'apd.dat';p.write_text('# Header\n1 * 0 280 220 210 10 40 -80 100\n2 P 0 250 150 220 10 40 -80 500\n')
         result=s.restitution_summary(p)
         self.assertEqual(result['captured_premature_beats'],1)
+        self.assertEqual(result['rows'][0]['di_ms'],210)
         self.assertEqual(result['apd90_min_ms'],250)
         self.assertEqual(result['apd90_max_ms'],280)

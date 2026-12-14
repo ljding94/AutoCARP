@@ -99,7 +99,7 @@ def run_study(study_id, output_dir, parameters=None, timeout_s=300):
         if key=='converge' and value==0:continue
         rendered=str(int(value)) if isinstance(value,float) and value.is_integer() else str(value)
         command += [config['flags'][key],rendered]
-    env = dict(os.environ)
+    env = {**os.environ,**identity["environment"]}
     simulator_root = Path(identity['software']['openCARP']['path']).parent.parent
     env['PATH'] = os.pathsep.join((str(simulator_root/'bin'),str(Path(python).parent),env.get('PATH','')))
     started=time.time()

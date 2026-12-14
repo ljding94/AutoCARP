@@ -62,7 +62,7 @@ def run_organ(output_dir,parameters,timeout_s):
     def save():(output/'study.json').write_text(json.dumps(manifest,indent=2)+'\n')
     save();started=time.monotonic()
     with (output/'stdout.log').open('wb') as stdout,(output/'stderr.log').open('wb') as stderr:
-        process=subprocess.Popen(command,cwd=output,env=os.environ.copy(),stdout=stdout,stderr=stderr,start_new_session=True)
+        process=subprocess.Popen(command,cwd=output,env={**os.environ,**identity["environment"]},stdout=stdout,stderr=stderr,start_new_session=True)
         try:code=process.wait(timeout=timeout_s)
         except subprocess.TimeoutExpired:
             os.killpg(process.pid,signal.SIGTERM)

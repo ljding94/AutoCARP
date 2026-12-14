@@ -120,6 +120,8 @@ def cell_metrics(header_path, bcl_ms, quantity='Vm'):
         raise ScienceError('BCL must be positive and finite')
     trace = bench_trace(header_path, quantity)
     times, values = trace['time_ms'], trace['values']
+    if abs(times[0]/bcl_ms-round(times[0]/bcl_ms))>1e-8:
+        raise ScienceError('Recording does not begin at a BCL boundary; explicit protocol alignment is required')
     beats = []
     for beat in range(int((times[-1] - times[0]) // bcl_ms)):
         start = times[0] + beat * bcl_ms
@@ -227,9 +229,10 @@ def restitution_summary(path):
         if not all(math.isfinite(v) for v in values):raise ScienceError('Nonfinite restitution data')
         rows.append({'beat':int(fields[0]),'prematurity':fields[1],
                      'upstream_steady_state_flag':int(values[0]),'apd90_ms':values[1],
-                     'di_ms':values[2],'activation_ms':values[7]})
+                     'di_ms':values[3],'following_di_ms':values[2],'activation_ms':values[7]})
     if not rows:raise ScienceError('No captured APD rows')
     return {'source':fingerprint(path),'rows':rows,'captured_premature_beats':sum(r['prematurity']=='P' for r in rows),
+            'di_definition':'Preceding diastolic interval DI(n-1), paired with APD(n)',
             'apd90_min_ms':min(r['apd90_ms'] for r in rows),'apd90_max_ms':max(r['apd90_ms'] for r in rows),
             'limitations':'Captured beats only. Failed capture is not zero APD. This table does not independently establish steady-state convergence.'}
 

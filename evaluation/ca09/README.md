@@ -26,7 +26,7 @@ It does not establish physiological accuracy or whole-heart clinical utility.
 - Both arms receive the same scientific request, raw inputs, upstream sources,
   environment instructions, and general read/write/edit/bash capabilities.
 - The native arm has no AutoCARP skills, MCP, CLI path, or Python import path.
-  This is a practical local comparison with trace auditing, not an OS sandbox.
+  macOS project-scoped filesystem rules deny repository/grader access to both arms and deny the installed AutoCARP runtime to native arms. Task inputs and the treatment runtime are explicit exceptions. Metadata traversal is allowed so host credential/config resolution works. Access elsewhere on the machine is not fully hermetic.
 - Alternate arm order across tasks/repetitions and host order across repetitions.
   Sessions are sequential to avoid concurrent agent inference confounding.
 - No manual assistance during scored attempts. Every failure counts. Preflight
@@ -60,7 +60,7 @@ uv run --locked --with numpy --with matplotlib==3.11.2 --with reportlab==4.4.5 \
   --hosts pi,opencode --arms native,autocarp --trials 3 --timeout 180
 ```
 
-Use --preflight and a separate output root for unscored discovery checks.
+Use --preflight and a separate output root for unscored discovery checks. The early unisolated preflight revealed repository/grader leakage; the second exposed Pi metadata-resolution restrictions. Neither is part of scored performance.
 --tasks selects an explicitly recorded subset. No failed scored attempts are
 removed or silently retried. The summary updates after every attempt.
 

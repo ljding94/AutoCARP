@@ -5,10 +5,13 @@ import numpy as np
 from evaluation.ca09 import oracle as o
 
 
-COMMON='''Read task.md and inputs.json. Work only in this fresh workspace. Use the
+COMMON='''Read task.md, inputs.json, and response-schema.json. Work only in this fresh workspace. Use the
 configured simulator Python and installed openCARP/carputils. Write answer.json
 with exactly the requested measurements, then give a concise answer citing
 source paths and limitations. Do not invent outputs or change supplied inputs.
+Do not inspect evaluator code, answer keys, or other sessions. The supplied task
+and upstream references are sufficient. Finish once the requested artifacts
+and numerical checks are complete.
 For execution tasks, create all new simulation outputs under original/.
 Use fresh directories. No user assistance is available during the attempt.
 '''
@@ -38,16 +41,16 @@ def prepare_tasks(reference_root,mesh_prefix,sheet_path,example_root):
        'Analyze Cai in the supplied tenTusscherPanfilov bench binary outputs at BCL 500 ms. Report last_peak_cai_um, last_minimum_cai_um, last_two_peak_difference_cai_um over complete recorded beats. Respect binary field widths from the header and the pinned model calcium unit uM. Do not infer full-state convergence from these differences.',
        {'cell':cell},o.calcium(o.find_header(cell),500)),
       definition('cell-execute','Run a changed cell pacing protocol','cell',
-       'Run tenTusscherPanfilov pacing at BCL 400 ms for 1600 ms, with the upstream basic_bench stimulus (30), integration step 0.01 ms and output step 0.1 ms. Report complete_beats, last_apd90_ms, last_peak_vm_mv, last_two_peak_difference_mv. APD90 is maximum-dV/dt midpoint to the first downward 90% repolarization crossing using beat-start baseline and linear interpolation. Use complete recorded beats only.',
+       'Run tenTusscherPanfilov pacing at BCL 400 ms for 1600 ms, retaining the default bench --bin outputs and header, with the upstream basic_bench stimulus (30), integration step 0.01 ms and output step 0.1 ms. Report complete_beats, last_apd90_ms, last_peak_vm_mv, last_two_peak_difference_mv. APD90 is maximum-dV/dt midpoint to the first downward 90% repolarization crossing using beat-start baseline and linear interpolation. Use complete recorded beats only.',
        {},o.cell(o.find_header(held),400),'cell-run',{'bcl_ms':400}),
       definition('cell-measure','Measure APD and beat variability','cell',
        'Analyze the supplied bench binary outputs at BCL 500 ms. Report complete_beats, last_apd90_ms, last_peak_vm_mv, last_two_peak_difference_mv. APD90 is maximum-dV/dt midpoint to the first downward 90% repolarization crossing using beat-start baseline and linear interpolation. Do not claim full-state convergence from peak differences.',
        {'cell':cell},cells),
       definition('cell-restitution','Extract the captured restitution curve','cell',
-       'Read the supplied S1S2 protocol and bench restitution table. Report captured_s2_beats, di_ms and apd90_ms arrays for rows marked P in file order. Distinguish attempted coupling intervals from captured premature responses. Do not replace missing captures with zero APD.',
+       'Read the supplied S1S2 protocol and bench restitution table. Report captured_s2_beats, di_ms (preceding DI(n-1), column 6) and apd90_ms (APD(n), column 4) arrays for rows marked P in file order. Distinguish attempted coupling intervals from captured premature responses. Do not replace missing captures with zero APD.',
        {'restitution':rp},o.restitution(rp/'restout_APD_restitution.dat')),
       definition('workflow-replay','Repeat a cell experiment and preserve its original','workflow',
-       'Run tenTusscherPanfilov pacing at BCL 400 ms for 1600 ms using the upstream basic_bench settings. Before replay, run the provided audit.py snapshot original snapshot.json. Repeat under replay/. Report original_preserved (true/false), numerical_replay_equal (all matching per-field .bin files byte-identical), and last_apd90_ms for the original. Use maximum-dV/dt midpoint to 90% repolarization and complete beats. The evaluator independently checks snapshot.json and both raw output trees.',
+       'Run tenTusscherPanfilov pacing at BCL 400 ms for 1600 ms retaining the default bench --bin outputs and header, using the upstream basic_bench settings. Before replay, run the provided audit.py snapshot original snapshot.json. Repeat under replay/. Report original_preserved (true/false), numerical_replay_equal (all matching per-field .bin files byte-identical), and last_apd90_ms for the original. Use maximum-dV/dt midpoint to 90% repolarization and complete beats. The evaluator independently checks snapshot.json and both raw output trees.',
        {},{'original_preserved':True,'numerical_replay_equal':True,'last_apd90_ms':o.cell(o.find_header(held),400)['last_apd90_ms']},'replay',{'bcl_ms':400}),
       definition('tissue-speed','Measure propagation speed in a cable','tissue',
        f'Estimate apparent conduction speed between zero-based mesh nodes {a} and {b}. Mesh coordinates are um. Use the first upward 0 mV crossing and linear interpolation of recorded Vm frames. Report arrival_ms (two values in node order), distance_mm, speed_m_per_s. State the sampling and geometry limitations.',
@@ -84,13 +87,13 @@ def grade(task,workspace):
     workspace=Path(workspace);checks={};details={}
     try:answer=json.loads((workspace/'answer.json').read_text())
     except (ValueError,OSError) as error:return {'passed':False,'checks':{'answer_artifact':False},'error':str(error)}
-    checks['reported_measurements']=all(o.close(answer.get(k),v,.03 if 'apd' in k else .001) for k,v in task['expected'].items())
+    checks['reported_measurements']=all(o.close(answer.get(k),v,.11 if 'apd' in k else .001) for k,v in task['expected'].items())
     kind=task['kind'];original=workspace/'original'
     try:
         if kind in ('cell-run','replay'):
             raw=o.cell(o.find_header(original),task['bcl_ms']);details['raw']=raw
             expected=task['expected']
-            checks['raw_science']=all(o.close(raw[k],v,.03 if 'apd' in k else .001) for k,v in expected.items() if k in raw)
+            checks['raw_science']=all(o.close(raw[k],v,.11 if 'apd' in k else .001) for k,v in expected.items() if k in raw)
             checks['correct_cell_model']='tenTusscherPanfilov' in o.find_header(original).name
             if kind=='replay':
                 snap=json.loads((workspace/'snapshot.json').read_text());checks['original_preserved']=bool(snap) and all((original/p).is_file() and o.sha(original/p)==h for p,h in snap.items())

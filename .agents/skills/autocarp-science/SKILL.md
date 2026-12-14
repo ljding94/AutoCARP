@@ -63,6 +63,9 @@ Use the configured simulator Python when additional analysis is necessary.
 - cell-metrics computes complete-beat APD90 from maximum dV/dt to a linearly
   interpolated 90% repolarization crossing using the beat-start baseline.
   State that definition. A missing repolarization yields no APD90.
+- For restitution curves, pair APD(n) with preceding DI(n-1), column 6 of
+  the pinned bench table. DI(n), column 5, follows the current AP and is a
+  different quantity. The parser preserves that difference.
 - Report pacing duration, BCL, beat count, and measured differences. A small
   change in one peak is not proof that the full state vector converged.
 - Point-to-point speed is a CV estimate only for an appropriate geometry and
