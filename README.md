@@ -13,7 +13,7 @@ Fresh-machine simulator setup and additional recipes are pending. See the
 [product spec](docs/implementation.md) for the scope and evaluation plan.
 
 [For agent](#for-agent) · [Use with an agent](#use-with-an-agent) · [Run the CLI demo](#run-the-cli-demo) ·
-[Architecture](#architecture) · [Contribute](#contribute)
+[Agent examples](examples/README.md) · [Architecture](#architecture) · [Contribute](#contribute)
 
 ## For agent
 
