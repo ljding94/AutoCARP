@@ -1,14 +1,58 @@
 # AutoCARP
 
-AutoCARP is an installable plugin for coding agents such as Claude Code,
-OpenCode, and Codex. Its goal is to help researchers set up local
-[openCARP](https://opencarp.org/) and run, verify, and replay routine
-multiscale cardiac simulations. The researcher skill and local MCP server
-use the same workflow core as the CLI.
+**AutoCARP is an installable plugin for routine multiscale cardiac simulation
+from a coding agent.** The goal is for a researcher to install it in Claude
+Code, OpenCode, Codex, or another supported host, get help setting up
+[openCARP](https://opencarp.org/), and go from a plain-language request to a
+verified, replayable result. The target spans cell and tissue workflows
+through prepared whole-heart cases.
 
-The verified MVP runs one pinned cell-to-tissue recipe with an existing
-openCARP and carputils installation. See the [product spec](docs/implementation.md)
-for the full workflow, verified scope, and next evaluation.
+The current MVP supports one verified recipe, `cell-to-tissue`, tested on
+seven agent hosts with a configured openCARP v20.0 and carputils installation.
+Fresh-machine simulator setup and additional recipes are pending. See the
+[product spec](docs/implementation.md) for the scope and evaluation plan.
+
+[Use with an agent](#use-with-an-agent) · [Run the CLI demo](#run-the-cli-demo) ·
+[Contribute](#contribute)
+
+## Use with an agent
+
+Use the setup guide for your host to install AutoCARP, make the researcher
+skill available, and configure the local MCP server. The simulator is
+[installed separately under upstream terms](https://opencarp.org/download/license).
+
+| Tested hosts | Clean setup |
+| --- | --- |
+| Codex CLI 0.175.0 and Pi 1.9.0 | [Codex and Pi](docs/hosts/codex-pi.md) |
+| OpenCode 1.14.28 | [OpenCode](docs/hosts/opencode.md) |
+| Claude Code 2.1.281 and Grok Build 1.0.106 | [Claude Code and Grok Build](docs/hosts/claude-grok.md) |
+| Hermes Agent v1.0.2 and OpenClaw 2026.12.8 | [Hermes Agent and OpenClaw](docs/hosts/hermes-openclaw.md) |
+
+Start a fresh agent session and send this prompt.
+
+> Use AutoCARP to compare default tissue initialization with initialization from
+> a paced cell's saved state. Check the simulation environment first. Verify
+> the handoff, report the measured differences with units and source files,
+> and give me a command to replay the comparison.
+
+### Instructions for agents
+
+- **Set up.** Use the [host guide](#use-with-an-agent) and the
+  [pinned simulator setup](docs/reference/cell-to-tissue.md#pinned-environment).
+  Load the [researcher skill](.agents/skills/autocarp-researcher/SKILL.md) for
+  simulation requests. For repository changes, read [AGENTS.md](AGENTS.md).
+- **Discover and check readiness.** Call `list_recipes` and `check_environment`
+  through the [AutoCARP MCP server](docs/reference/mcp-server.md#tools). If
+  `ready` is false, stop before simulation and report the specific setup
+  issue and how to resolve it. For unsupported requests, state the
+  available recipe and ask before substituting a model or experiment.
+- **Plan and run.** Use `plan_recipe` to inspect the resolved inputs and units.
+  Call `run_recipe` for the requested supported recipe. If MCP is unavailable
+  and shell access is available, use the [CLI workflow](#run-the-cli-demo).
+- **Report and replay.** Return the run ID, execution and verification
+  statuses, measured values with units and source paths, and the replay
+  command. Use a fresh run ID for each replay. Use `get_run_status` and
+  `get_run_result` to inspect an existing run by ID.
 
 ## Demo · Default tissue vs. a paced cell’s saved state
 
@@ -33,6 +77,8 @@ saved state. See the [pinned reference and tolerances](docs/reference/cell-to-ti
 From the repository root, use Python 3.11 or newer and `uv`. Set the three
 paths below for your [pinned openCARP v20.0 and carputils installation](docs/reference/cell-to-tissue.md#pinned-environment).
 If your simulator installation uses an environment script, source it first.
+The `plan` command validates the configured simulator and resolves the recipe
+before creating any run artifacts.
 
 ```bash
 export AUTOCARP_OPENCARP_ROOT=/absolute/path/to/opencarp
@@ -60,21 +106,7 @@ files. `manifest.json` records the resolved inputs, simulator revisions, and
 replay command. The tissue logs and `sv_init/INIT.sv` carry the handoff
 evidence. See the [run directory guide](docs/reference/cell-to-tissue-runner.md#run-layout).
 
-### Try the same demo with an agent
-
-| Tested hosts | Clean setup |
-| --- | --- |
-| Codex CLI 0.175.0 and Pi 1.9.0 | [Codex and Pi](docs/hosts/codex-pi.md) |
-| OpenCode 1.14.28 | [OpenCode](docs/hosts/opencode.md) |
-| Claude Code 2.1.281 and Grok Build 1.0.106 | [Claude Code and Grok Build](docs/hosts/claude-grok.md) |
-| Hermes Agent v1.0.2 and OpenClaw 2026.12.8 | [Hermes Agent and OpenClaw](docs/hosts/hermes-openclaw.md) |
-
-Start a fresh session with the [researcher skill](.agents/skills/autocarp-researcher/SKILL.md)
-and [AutoCARP MCP server](docs/reference/mcp-server.md), then send this prompt.
-
-> Compare default tissue initialization with initialization from a paced cell's
-> saved state. Verify the handoff, explain the measured difference, and give me
-> a command to replay the comparison.
+### Agent evaluation evidence
 
 All seven tested hosts used local Ergo to discover the MCP tools, complete two
 fresh comparisons and their agent-issued replays, and handle missing
@@ -96,6 +128,6 @@ in Finder.
 
 ## Contribute
 
-Use the [contributor guide](CONTRIBUTING.md) and [build guide](docs/build-guide.md).
-Run `uv run --locked python -m unittest discover -s tests -v`. openCARP is
-installed separately under its [upstream terms](https://opencarp.org/download/license).
+Start with [AGENTS.md](AGENTS.md), the [contributor guide](CONTRIBUTING.md),
+and the [build guide](docs/build-guide.md). Run
+`uv run --locked python -m unittest discover -s tests -v`.
