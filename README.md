@@ -13,7 +13,7 @@ Fresh-machine simulator setup and additional recipes are pending. See the
 [product spec](docs/implementation.md) for the scope and evaluation plan.
 
 [For agent](#for-agent) · [Use with an agent](#use-with-an-agent) · [Run the CLI demo](#run-the-cli-demo) ·
-[Contribute](#contribute)
+[Architecture](#architecture) · [Contribute](#contribute)
 
 ## For agent
 
@@ -83,6 +83,31 @@ Start a fresh agent session and send this prompt.
   statuses, measured values with units and source paths, and the replay
   command. Use a fresh run ID for each replay. Use `get_run_status` and
   `get_run_result` to inspect an existing run by ID.
+
+## Architecture
+
+[![AutoCARP architecture showing agent integration and CLI calling the shared Python core, which executes openCARP and verifies local run artifacts. The control center displays roadmap and demo evidence.](control_center/assets/architecture.png)](control_center/assets/architecture.png)
+
+The researcher skill guides the coding agent. Its MCP tool calls and the CLI
+use the same Python planner, runner, and scientific analyzer. The core
+executes the external openCARP environment and records reproducible results.
+The control center displays project progress and links to reviewed evidence.
+Solid arrows show calls and data flow. Dashed arrows show configuration,
+guidance, and evidence recorded in the roadmap.
+
+| Component | Responsibility and source |
+| --- | --- |
+| Host setup | Installs and connects the skill and MCP server using the [host guides](docs/hosts/codex-pi.md). |
+| Researcher skill | Guides recipe selection, tool use, and interpretation through [shared instructions](.agents/skills/autocarp-researcher/SKILL.md). |
+| MCP server and CLI | Expose the core through [agent tools](src/autocarp/mcp_server.py) and [terminal commands](src/autocarp/cli.py). |
+| Python core | [Plans the pinned recipe](src/autocarp/recipes/cell_to_tissue.py), [executes and replays runs](src/autocarp/runner.py), and [verifies measurements](src/autocarp/analysis.py). |
+| Simulation and artifacts | carputils and openCARP produce the outputs stored alongside manifests, logs, and results in the [run directory](docs/reference/cell-to-tissue-runner.md#run-layout). |
+| Control center | Presents the [roadmap](control_center/roadmap.json), stage demos, and review evidence through the [dashboard](control_center/index.html). |
+
+The diagram describes the current MVP. Broader study workflows, figure
+generation, and PDF reporting are pending development. The editable
+[Graphviz source](control_center/assets/architecture.dot) is included with
+the image.
 
 ## Demo · Default tissue vs. a paced cell’s saved state
 
