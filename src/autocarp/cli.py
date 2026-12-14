@@ -206,8 +206,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     replay_parser.add_argument("--json", action="store_true", help="Print machine-readable results")
 
+    from autocarp.science_api import add_parsers
+    add_parsers(commands)
     add_analyze_parser(commands)
     args = parser.parse_args(argv)
+
+    if args.command in {"science", "study", "study-replay", "studies"}:
+        from autocarp.science_api import run_command
+        try:
+            return run_command(args)
+        except Exception as error:
+            return _error(args,error)
 
     if args.command == "analyze":
         return run_analyze_command(args)

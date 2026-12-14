@@ -152,6 +152,10 @@ from the current tissue simulation. See the
 
 ## Evaluation
 
+A broader [native-agent benchmark](evaluation/ca09/README.md) is in development.
+It adds experimental cell, cable, 3D tissue, and prepared-organ workflows and
+shared measurement/plotting tools. Its scored results are pending.
+
 The [paired Pi evaluation](evaluation/ca08/README.md) compares local Ergo
 with and without AutoCARP using the same tutorial, task, simulator, and time
 budget. It checks raw voltage/calcium files, state loading, separate replay,
@@ -184,7 +188,8 @@ AutoCARP assigns three responsibilities.
   simulation stages, preserves provenance, analyzes outputs, and supports replay.
   [Implementation plan](docs/implementation.md#agent-led-architecture)
 
-The current suite contains one researcher skill. The shared Python runtime
+The suite contains the cell-to-tissue researcher skill and an experimental
+scientific workflow skill for additional studies and output analysis. The shared Python runtime
 lives in `src/autocarp/`. Run artifacts are described in the
 [run directory guide](docs/reference/cell-to-tissue-runner.md#run-layout).
 

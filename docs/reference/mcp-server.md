@@ -186,3 +186,27 @@ the original run's files were unchanged by the replay.
   required.
 - The server is local and unauthenticated. Do not expose it as a network
   service.
+
+
+## Experimental scientific workflow tools
+
+CA-09 adds four tools alongside the original verified recipe interface.
+Scientific rules are shared with `autocarp science`, `autocarp study`, and
+`autocarp study-replay` in the Python core.
+
+- `list_studies` describes five study templates and their defaults.
+- `run_study` executes an explicitly selected study into a fresh directory.
+- `replay_study` reuses its resolved configuration and captures original hashes.
+- `analyze_output` reads IGB/bench/mesh data, measures APD90/CV/activation,
+  or generates a PNG/PDF with its actual plotted CSV and source-bound sidecar.
+
+The templates cover cell pacing, restitution, cable CV, Niederer tissue, and
+bounded organ pacing. Organ pacing requires a prepared CARP mesh in explicit
+um coordinates. Its isotropic DrouhardRoberge protocol is an execution demo.
+Execution manifests remain verification_status=unverified until independent
+reference checks establish numerical acceptance. They do not inherit the
+cell-to-tissue recipe's 48-check verification claim.
+
+The [science skill](../../.agents/skills/autocarp-science/SKILL.md) lists
+operations, required options, scientific definitions, and interpretation limits.
+The [CA-09 benchmark](../../evaluation/ca09/README.md) records agent comparisons.

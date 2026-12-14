@@ -1,0 +1,108 @@
+"""Readable reports for the native-agent comparison; unsuccessful attempts remain visible."""
+from html import escape
+from pathlib import Path
+import json
+import statistics
+
+LABELS={'native':'Native agent','skills':'Skills only','cli':'Skills + CLI','autocarp':'AutoCARP'}
+
+
+def build_report(root):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.lib.units import mm
+    from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Image,PageBreak,Table,TableStyle
+    from reportlab.lib import colors
+    root=Path(root);summary=json.loads((root/'summary.json').read_text());protocol=summary['protocol'];cases=summary['cases']
+    hosts=list(protocol['hosts']);arms=protocol['arms'];tasks=protocol['tasks']
+    stats=[]
+    for host in hosts:
+        for arm in arms:
+            group=[c for c in cases if c['host']==host and c['arm']==arm]
+            stats.append({'host':host,'arm':arm,'passed':sum(c['passed'] for c in group),'total':len(group),
+                          'median_seconds_all_attempts':statistics.median(c['duration_s'] for c in group),
+                          'median_tools_all_attempts':statistics.median(c['tool_calls'] for c in group)})
+    pairs=[]
+    for host in hosts:
+        for task in tasks:
+            for trial in range(1,protocol['trials']+1):
+                pair={c['arm']:c for c in cases if c['host']==host and c['task_id']==task['id'] and c['trial']==trial}
+                if 'native' in pair and 'autocarp' in pair:
+                    pairs.append({'host':host,'task':task['id'],'trial':trial,
+                        'native_pass':pair['native']['passed'],'autocarp_pass':pair['autocarp']['passed'],
+                        'time_ratio':pair['autocarp']['duration_s']/pair['native']['duration_s']})
+    summary['statistics']={'groups':stats,'pairs':pairs,'both_passed_pairs':sum(p['native_pass'] and p['autocarp_pass'] for p in pairs),
+                           'autocarp_only_passes':sum(p['autocarp_pass'] and not p['native_pass'] for p in pairs),
+                           'native_only_passes':sum(p['native_pass'] and not p['autocarp_pass'] for p in pairs)}
+    (root/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+    plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'pdf.fonttype':42})
+    fig,axes=plt.subplots(1,2,figsize=(10,3.5),layout='constrained')
+    labels=[f"{s['host']}\n{LABELS[s['arm']]}" for s in stats]
+    palette=['#8c99a0' if s['arm']=='native' else '#267d74' for s in stats]
+    rates=[s['passed']/s['total'] for s in stats]
+    axes[0].bar(labels,rates,color=palette);axes[0].set_ylim(0,1.2);axes[0].set_title('Complete task acceptance')
+    for i,s in enumerate(stats):axes[0].text(i,rates[i]+.03,f"{s['passed']}/{s['total']}",ha='center')
+    medians=[s['median_seconds_all_attempts'] for s in stats]
+    axes[1].bar(labels,medians,color=palette);axes[1].set_title('Median seconds, all attempts')
+    axes[1].set_ylim(0,max(medians)*1.3)
+    for i,v in enumerate(medians):axes[1].text(i,v+max(medians)*.04,f'{v:.1f}',ha='center')
+    for ax in axes:ax.spines[['top','right']].set_visible(False)
+    fig.savefig(root/'comparison.png',dpi=180);fig.savefig(root/'comparison.pdf');plt.close(fig)
+    matrix=np.array([[np.mean([c['passed'] for c in cases if c['task_id']==task['id'] and c['host']==host and c['arm']==arm]) for host in hosts for arm in arms] for task in tasks])
+    fig,ax=plt.subplots(figsize=(9,7.5),layout='constrained');ax.imshow(matrix,vmin=0,vmax=1,cmap='YlGnBu',aspect='auto')
+    ax.set_yticks(range(len(tasks)),[f"{t['scale']} · {t['title']}" for t in tasks],fontsize=9)
+    ax.set_xticks(range(len(hosts)*len(arms)),[f'{h}\n{LABELS[a]}' for h in hosts for a in arms],fontsize=9)
+    for row in range(len(tasks)):
+        for col in range(matrix.shape[1]):ax.text(col,row,f'{matrix[row,col]:.0%}',ha='center',va='center',color='white' if matrix[row,col]>.6 else '#15353a')
+    ax.set_title(f"Acceptance by task · {protocol['trials']} fresh attempts per cell")
+    fig.savefig(root/'coverage.png',dpi=180);fig.savefig(root/'coverage.pdf');plt.close(fig)
+    styles=getSampleStyleSheet();styles['BodyText'].fontSize=10;styles['BodyText'].leading=14;story=[]
+    def para(text,style='BodyText'):story.append(Paragraph(escape(text),styles[style]));story.append(Spacer(1,3*mm))
+    prefix='UNSCORED PREFLIGHT · ' if protocol.get('preflight') else ''
+    para(prefix+'AutoCARP versus native agents','Title')
+    para(f"{len(tasks)} tasks · {len(hosts)} hosts · {protocol['trials']} repetitions · local Ergo",'Heading2')
+    para('Same host/model and general tools within each pair, identical scientific inputs and reference material, pre-provisioned simulator, fresh profiles, alternating order, and zero manual assistance during scored attempts.')
+    story.append(Image(str(root/'comparison.png'),width=174*mm,height=61*mm))
+    for s in stats:para(f"{s['host']} / {LABELS[s['arm']]}: {s['passed']}/{s['total']} passes, median {s['median_seconds_all_attempts']:.1f} seconds and {s['median_tools_all_attempts']:.0f} tool calls (all attempts).")
+    para('A lower elapsed time alone is insufficient evidence of a better scientific workflow. Acceptance includes requested numerical answers and task-specific raw output, replay, or plotted-data checks. Failed attempts and timeouts remain in every denominator.')
+    para(f"Paired outcomes: {summary['statistics']['autocarp_only_passes']} AutoCARP-only passes; {summary['statistics']['native_only_passes']} native-only passes; {summary['statistics']['both_passed_pairs']} pairs where both passed.")
+    story.append(PageBreak());para('Coverage and task outcomes','Title');story.append(Image(str(root/'coverage.png'),width=174*mm,height=145*mm))
+    para('Cells show acceptance on the recorded task set. Each scale and host remains visible. This task selection is not a random sample of every cardiac modeling problem.')
+    for name in ('cell.png','restitution.png','cable.png','slab.png','organ.png'):
+        if (root/name).exists():
+            story.append(PageBreak());para('Actual simulation evidence · '+name.removesuffix('.png'),'Title');story.append(Image(str(root/name),width=174*mm,height=110*mm))
+    story.append(PageBreak());para('Methods, limits, and audit','Title')
+    para(f"Tested source {protocol['source_commit']}. Wheel SHA-256 {protocol['wheel_sha256']}.")
+    for limitation in protocol['limitations']:para(limitation)
+    para('protocol.json fixes tasks, expected reference values, inputs, budgets, versions, and ordering before the first scored attempt. summary.json retains every outcome. Each attempt has verification.json, raw events, its final answer, and the full workspace. PNG presence does not establish scientific interpretation quality. Use plotted CSV checks and inspect the preserved figure and methods.')
+    para('Scientific references are pinned to the recorded openCARP, carputils, and experiment versions. Organ anatomy is from Zenodo record 4419783 under CC BY 4.0. Organ results demonstrate bounded execution and state handoff on coarse isotropic anatomy; physiological validation is outside this benchmark.')
+    def page(canvas,doc):canvas.setFont('Helvetica',8);canvas.drawRightString(192*mm,10*mm,f'AutoCARP native-agent benchmark · {doc.page}')
+    SimpleDocTemplate(str(root/'report.pdf'),pagesize=A4,leftMargin=18*mm,rightMargin=18*mm,topMargin=16*mm,bottomMargin=16*mm,title=prefix+'AutoCARP native-agent benchmark',author='AutoCARP evaluation').build(story,onFirstPage=page,onLaterPages=page)
+    rows=[]
+    for c in cases:
+        base=c['case_path'];failed=', '.join(k for k,v in c['checks'].items() if not v)
+        links=f'<a href="{base}/verification.json">Checks</a> · <a href="{base}/answer-and-trace.json">Answer</a> · <a href="{base}/events.jsonl">Events</a>'
+        for name in ('answer.json','figure.png','figure.csv'):
+            if (root/base/'workspace'/name).exists():links+=f' · <a href="{base}/workspace/{name}">{name}</a>'
+        rows.append(f'<details data-host="{c["host"]}" data-scale="{c["scale"]}" data-pass="{str(c["passed"]).lower()}"><summary>{escape(c["host"])} · {escape(c["title"])} · {LABELS[c["arm"]]} · trial {c["trial"]} · {"passed" if c["passed"] else "failed"} · {c["duration_s"]:.1f}s</summary><p>{escape(c.get("error",failed) or "All fixed checks passed")}</p><p>{links}</p></details>')
+    scientific=''.join(f'<h2>{n.removesuffix(".png").title()} simulation</h2><img src="{n}" alt="Recorded {n.removesuffix(".png")} simulation evidence">' for n in ('cell.png','restitution.png','cable.png','slab.png','organ.png') if (root/n).exists())
+    (root/'index.html').write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{prefix}AutoCARP benchmark</title>
+<style>body{{font:16px/1.55 system-ui;background:#f5f7f4;color:#20343f;margin:0}}main{{max-width:1150px;padding:2rem 1rem;margin:auto}}img{{width:100%;height:auto}}details{{background:white;border:1px solid #cbd6d1;border-radius:8px;padding:.8rem;margin:.6rem 0;overflow-wrap:anywhere}}summary{{cursor:pointer}}a{{color:#185d73}}select{{font:inherit;padding:.4rem}}</style><main>
+<h1>{prefix}AutoCARP versus native agents</h1><p>{len(tasks)} tasks · {len(hosts)} hosts · {protocol['trials']} repetitions · local Ergo</p>
+<p><a href="report.pdf">Download report.pdf</a> · <a href="protocol.json">Frozen protocol</a> · <a href="summary.json">All outcomes</a></p>
+<img src="comparison.png" alt="Measured task acceptance and elapsed times"><img src="coverage.png" alt="Acceptance for every task and host">
+<p>All failed attempts remain visible. Same host, model, general tools, inputs, and budget within each pair. AutoCARP adds its scientific skills, MCP tools, and shared CLI runtime.</p>
+<label>Host <select id="host"><option value="all">All</option>{''.join(f'<option>{h}</option>' for h in hosts)}</select></label>
+<label>Outcome <select id="outcome"><option value="all">All</option><option value="false">Failed</option><option value="true">Passed</option></select></label>
+{''.join(rows)}{scientific}<h2>Limits</h2><ul>{''.join(f'<li>{escape(l)}</li>' for l in protocol['limitations'])}</ul></main>
+<script>function filter(){{document.querySelectorAll('details').forEach(e=>e.hidden=(host.value!=='all'&&e.dataset.host!==host.value)||(outcome.value!=='all'&&e.dataset.pass!==outcome.value))}}host.onchange=filter;outcome.onchange=filter;</script></html>''')
+    print('Report:',root/'index.html',flush=True)
+
+
+if __name__=='__main__':
+    import argparse
+    p=argparse.ArgumentParser();p.add_argument('root');build_report(p.parse_args().root)

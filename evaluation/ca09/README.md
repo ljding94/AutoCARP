@@ -1,0 +1,70 @@
+# Multiscale native-agent comparison
+
+This evaluation compares the same coding agent with and without AutoCARP.
+The primary treatments are native general tools and the full AutoCARP
+scientific skill suite, CLI, and MCP. Both use local Ergo. Pi and OpenCode
+are evaluated separately with fresh profiles and nested clean Git workspaces.
+
+The task set covers changed cell pacing, APD90, intracellular calcium,
+captured restitution responses, original/replay preservation, cable speed,
+CV calibration, a 3D Niederer simulation, spatial-field plotting, anatomical
+mesh geometry, partial ventricular activation, prepared organ pacing, and a
+paced-cell-to-organ state transfer. These are different tasks, not repeated
+host checks of one initialization example.
+
+The anatomical demonstration uses the mean biventricular mesh from
+[Zenodo 4419783](https://doi.org/10.5281/zenodo.4419783), CC BY 4.0. Its
+478,820 nodes and 2,555,157 tetrahedra are coarse, its supplied fiber vectors
+are placeholders, and conductivities are isotropic. A short partial-activation
+run tests execution, data interpretation and compatible state transfer.
+It does not establish physiological accuracy or whole-heart clinical utility.
+
+## Protocol
+
+- Freeze tasks, reference measurements, source/build hashes, budgets, hosts,
+  and ordering in protocol.json before the first scored session.
+- Both arms receive the same scientific request, raw inputs, upstream sources,
+  environment instructions, and general read/write/edit/bash capabilities.
+- The native arm has no AutoCARP skills, MCP, CLI path, or Python import path.
+  This is a practical local comparison with trace auditing, not an OS sandbox.
+- Alternate arm order across tasks/repetitions and host order across repetitions.
+  Sessions are sequential to avoid concurrent agent inference confounding.
+- No manual assistance during scored attempts. Every failure counts. Preflight
+  attempts are explicitly labeled and stored separately.
+- The independent NumPy oracle never imports AutoCARP scientific functions.
+  It checks raw execution artifacts as well as requested answers.
+- Plotted CSV time/value arrays must agree with actual IGB data. A PNG alone
+  does not establish scientific figure or interpretation correctness.
+- Report task- and host-level acceptance, discordant paired outcomes, elapsed
+  time and tool calls. Treat the task set and small repeat counts as descriptive
+  evidence. Do not promise an improvement before observing it.
+
+The runner also accepts skills and cli arms for subsequent component ablations.
+Their availability is recorded explicitly; the primary comparison is native
+versus autocarp. Host setup and simulator installation are supplied before timing.
+A fresh-machine installation evaluation remains separate.
+
+## Run
+
+Prepare the pinned reference studies, public mesh conversion, installed candidate
+wheel, and local host specification. Keep data under data/local/ and all raw
+execution evidence under runs/. The local spec follows evaluation/ca06 and
+adds opencode.binary and opencode.base_url for the same local Ergo endpoint.
+
+```bash
+uv run --locked --with numpy --with matplotlib==3.11.2 --with reportlab==4.4.5 \
+  python -m evaluation.ca09.benchmark \
+  --spec /absolute/local-spec.json --output /absolute/fresh-evidence-root \
+  --references /absolute/reference-root --mesh /absolute/CARP-mesh-prefix \
+  --sheet /absolute/reference-sheet/vm.igb \
+  --hosts pi,opencode --arms native,autocarp --trials 3 --timeout 180
+```
+
+Use --preflight and a separate output root for unscored discovery checks.
+--tasks selects an explicitly recorded subset. No failed scored attempts are
+removed or silently retried. The summary updates after every attempt.
+
+Open index.html or report.pdf in the output directory. Preserve protocol.json,
+summary.json, every verification.json and transcript, raw outputs, agent answers,
+figure sources, and replay snapshots. Freeze and publish a compact stage demo
+once review is complete. Existing CA-08 results remain unchanged.

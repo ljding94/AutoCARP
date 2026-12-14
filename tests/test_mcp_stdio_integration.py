@@ -127,6 +127,10 @@ class StdioMcpTests(unittest.TestCase):
             "run_recipe",
             "get_run_status",
             "get_run_result",
+            "list_studies",
+            "run_study",
+            "replay_study",
+            "analyze_output",
         })
         self.assertTrue(outputs["list_recipes"]["ok"])
         self.assertTrue(outputs["check_environment"]["ready"])

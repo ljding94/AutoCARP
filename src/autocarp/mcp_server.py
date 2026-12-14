@@ -44,10 +44,11 @@ RUN_ID_PATTERN = r"^[A-Za-z0-9._-]+$"
 mcp = FastMCP(
     SERVER_NAME,
     instructions=(
-        "Run and verify the pinned AutoCARP cell-to-tissue comparison. "
-        "Use list_recipes and check_environment first, then plan_recipe and "
-        "run_recipe. Read results with get_run_result and execution state with "
-        "get_run_status. Only recipe_id 'cell-to-tissue' is supported."
+        "AutoCARP provides pinned scientific studies and reusable output analysis. "
+        "Use list_studies for cell pacing, restitution, cable CV, 3D tissue, and bounded prepared-organ workflows. "
+        "Use analyze_output to inspect clocks/units, measure APD/CV/activation, or create source-bound plots. "
+        "The separately verified cell-to-tissue comparison uses list_recipes, check_environment, plan_recipe, run_recipe, get_run_status, and get_run_result. "
+        "Execution and scientific reference acceptance are separate. Never substitute a model or experiment without explicit user approval."
     ),
 )
 
@@ -676,6 +677,67 @@ def get_run_status(params: RunIdInput) -> dict[str, Any]:
 def get_run_result(params: RunIdInput) -> dict[str, Any]:
     """Read result.json, generating it with the Python analyzer if needed."""
     return _get_run_result(params.run_id)
+
+
+class AnalyzeOutputInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    operation: str = Field(description="igb-info, igb-trace (node), cell-metrics (bcl_ms, quantity Vm/Cai), mesh-info (coordinate_unit um/mm), speed (points_path, node_a, node_b, coordinate_unit), activation (output, threshold_mv), restitution-summary (bench AP stats table), cv-summary (tuneCV results.dat), or plot (output_prefix, node, quantity). Options in parentheses go in options.")
+    path: str = Field(description="Absolute input artifact path. IGB, bench *_header.txt, or mesh .pts as appropriate.")
+    options: dict[str, Any] = Field(default_factory=dict)
+
+
+class StudyInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    study_id: str = Field(description="cell-pacing, apd-restitution, conduction-velocity, niederer, or organ-pacing (requires mesh_prefix and explicit coordinate_unit um). Call list_studies for defaults. Unsupported requests never select a substitute.")
+    output_dir: str = Field(description="Fresh absolute output directory, typically under this workspace.")
+    parameters: dict[str, Any] = Field(default_factory=dict)
+    timeout_s: float = Field(default=300,gt=0,le=3600)
+
+
+class ReplayStudyInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    original_dir: str
+    output_dir: str
+    timeout_s: float = Field(default=300,gt=0,le=3600)
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=False))
+def list_studies() -> dict[str, Any]:
+    """List pinned upstream cell and tissue studies. Numerical acceptance is separate from execution."""
+    from autocarp.studies import catalog
+    return {"ok":True,"studies":catalog()}
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
+def analyze_output(params: AnalyzeOutputInput) -> dict[str, Any]:
+    """Measure or plot actual cell/tissue/organ outputs using shared parsers. IGB clocks come from inc_t, never timedt. Plot writes PNG/PDF/CSV and a source-bound sidecar. No scientific convergence claim follows from execution alone."""
+    from autocarp.science_api import analyze_output as analyze
+    try:
+        return {"ok":True,**analyze(params.operation,params.path,params.options)}
+    except Exception as error:
+        return _error("analyze_output",error)
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
+def run_study(params: StudyInput) -> dict[str, Any]:
+    """Run the explicitly requested pinned study, recording source/software hashes, resolved parameters, logs and outputs. Fresh directories only. Execution success is not independent numerical verification."""
+    from autocarp.studies import run_study as run
+    try:
+        result=run(params.study_id,params.output_dir,params.parameters,params.timeout_s)
+        return {"ok":result["execution_status"]=="succeeded",**result}
+    except Exception as error:
+        return _error("run_study",error)
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
+def replay_study(params: ReplayStudyInput) -> dict[str, Any]:
+    """Replay a saved study into a fresh directory. Capture and compare original file hashes automatically."""
+    from autocarp.studies import replay_study as replay_saved
+    try:
+        result=replay_saved(params.original_dir,params.output_dir,params.timeout_s)
+        return {"ok":result["execution_status"]=="succeeded" and result["original_preserved"],**result}
+    except Exception as error:
+        return _error("replay_study",error)
 
 
 def main() -> None:

@@ -79,7 +79,10 @@ autocarp analyze '<absolute-runs-dir>/<fresh-id>'
 ## Failure handling
 
 - Unsupported request: say only the pinned cell-to-tissue comparison is
-  supported and list what is missing.
+  supported by this recipe and list what is missing. Stop. Never run a
+  different model or experiment without explicit user approval.
+  For explicitly requested separate cell/tissue studies and output analysis,
+  use the autocarp-science skill and list_studies catalog.
 - Setup failure: show `check_environment.errors` and how to fix the configured
   server. End the comparison at that point. Prior runs in other directories
   cannot verify the requested run.
