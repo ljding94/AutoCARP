@@ -3,11 +3,16 @@ from pathlib import Path
 import tempfile
 import unittest
 import json
+import os
+import subprocess
+import sys
+import time
 import numpy as np
 from evaluation.ca09.suite import grade
 from evaluation.ca09 import oracle
 from evaluation.ca09.benchmark import command_for,COMMON
 from evaluation.ca09.access import uses_plugin
+from evaluation.ca09.process import run_process
 from unittest.mock import patch
 
 FIXTURE=Path(__file__).resolve().parents[3]/'tests/fixtures/cell_to_tissue/default/vm.igb'
@@ -64,3 +69,13 @@ class GraderTests(unittest.TestCase):
         self.assertFalse(uses_plugin([{'name':'bash','args':{'command':'find /Users/example/Work/AutoCARP -name vm.igb'}}]))
         self.assertTrue(uses_plugin([{'name':'bash','args':{'command':'cd original && autocarp science igb-info vm.igb'}}]))
         self.assertTrue(uses_plugin([{'name':'bash','args':{'command':'python -c "from autocarp.science import igb_info"'}}]))
+
+    def test_deadline_terminates_child_in_a_separate_process_session(self):
+        script=self.root/'host.py'
+        script.write_text('import subprocess,sys,time\nfrom pathlib import Path\np=subprocess.Popen([sys.executable,"-c","import time;time.sleep(20)"],start_new_session=True)\nPath("child.pid").write_text(str(p.pid))\ntime.sleep(20)\n')
+        code,elapsed=run_process([sys.executable,str(script)],self.root,os.environ,self.root/'out',self.root/'err',1)
+        self.assertEqual(code,124)
+        self.assertLess(elapsed,4)
+        pid=int((self.root/'child.pid').read_text())
+        state=subprocess.run(['ps','-p',str(pid),'-o','stat='],capture_output=True,text=True).stdout.strip()
+        self.assertTrue(not state or state.startswith('Z'),state)

@@ -19,15 +19,20 @@ handles setup, planning, execution, analysis, verification, and replay.
 The MCP server exposes structured tools that call shared Python functions.
 The skill suite contains workflow guidance and supporting scripts.
 Skills describe how to select and compose supported workflows. Scripts
-perform repeatable operations and preserve evidence. The current suite has
-one researcher skill and Python modules for the pinned cell-to-tissue
-recipe, run lifecycle, and scientific analysis. The Python modules share
+perform repeatable operations and preserve evidence. The suite has a
+researcher skill for the verified cell-to-tissue recipe and an experimental
+scientific-study skill for cell pacing/restitution, conduction-velocity
+calibration, a 3D slab, and prepared isotropic ventricular pacing. Shared
+modules handle execution, binary/mesh measurements, source-bound plotting,
+and replay. The Python modules share
 their scientific and execution rules across the MCP and CLI interfaces.
 The agent can invoke either interface as supported by its host.
 
-Additional study skills, figure generation, and PDF reporting are planned
-extensions. Their outputs will join the run artifacts for the agent to
-inspect and present to the researcher.
+The scientific-study APIs distinguish successful execution from independent
+numerical acceptance. An upstream tutorial pin is not a blanket validation of
+arbitrary parameters or anatomy. General agent-authored scientific reports
+remain a product goal; the evaluation pipeline generates its own comparison
+PDF and reference figures and labels them separately from agent deliverables.
 
 The project control center serves development tracking and milestone review.
 Its roadmap and stage pages belong to project management.
@@ -36,7 +41,12 @@ Its roadmap and stage pages belong to project management.
 
 CA-01 through CA-07 verified the pinned cell-to-tissue comparison on seven recorded agent hosts using a pre-provisioned simulator environment. The host evaluations cover AutoCARP installation and discovery, real simulation and replay, and handling of missing prerequisites, incomplete outputs, and unsupported requests. The [control center](../control_center/index.html) tracks those results.
 
-Fresh-machine simulator setup and a broader catalog of cell, tissue, and whole-heart recipes are product goals. The [README demo](../README.md#demo--default-tissue-vs-a-paced-cells-saved-state) exercises the workflow available today.
+Fresh-machine simulator setup remains a product goal. CA-09 adds experimental
+cell, cable, 3D tissue, and prepared-organ study APIs, with direct-upstream
+reference reproductions and an independently scored native-agent comparison.
+This extends scientific coverage without implying physiological validation of
+whole-heart models. The [README demo](../README.md#demo--default-tissue-vs-a-paced-cells-saved-state)
+remains the verified original recipe.
 
 ## First workflow
 
@@ -82,6 +92,17 @@ These are documented integration paths. Each AutoCARP support claim requires a c
 For each host, require a plan with resolved inputs, a successful comparison within the reference tolerances, evidence of the cell-state handoff, and a replay command that works independently through the CLI. Include missing prerequisites, incomplete outputs, and unsupported requests in the shared evaluation.
 
 ## Next evaluation
+
+The [CA-09 native-agent benchmark](../evaluation/ca09/README.md) covers 13
+scientific tasks with Pi and OpenCode, each using local Ergo with and without
+AutoCARP. It freezes an installed wheel, skill hashes, task inputs, independent
+references, budgets, and ordering before scoring. Cell/tissue execution,
+measurement, restitution, calibration, clock-correct plotting, replay,
+prepared-organ execution and compatible cell-state handoff are distinct tasks.
+Both arms are denied repository/grader content. Failures and timeouts remain
+in the denominators. Scientific breadth, host coverage, and installation
+readiness are separate claims. See the [stage demo](../control_center/stages/ca-09/index.html)
+for current status and actual reference results.
 
 The [CA-08 paired evaluation](../evaluation/ca08/README.md) measures routine
 use of the existing recipe in Pi with local Ergo, with and without AutoCARP.

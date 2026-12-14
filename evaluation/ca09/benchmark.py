@@ -8,9 +8,11 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import platform
 import time
 
-from evaluation.ca08.pipeline import run_process,inspect_events
+from evaluation.ca08.pipeline import inspect_events
+from evaluation.ca09.process import run_process
 from evaluation.ca06 import host_acceptance as shared
 from evaluation.ca07 import opencode_acceptance
 from evaluation.ca09.suite import COMMON,prepare_tasks,grade
@@ -141,7 +143,7 @@ def run_case(root,spec,task,host,arm,trial,timeout):
     if case.exists():raise ValueError('Case already exists; use fresh evidence root')
     case.mkdir(parents=True)
     workspace,command,env=command_for(spec,case,task,host,arm)
-    code,elapsed=run_process(command,workspace,env,case/'events.jsonl',case/'stderr.log',timeout,lambda:None)
+    code,elapsed=run_process(command,workspace,env,case/'events.jsonl',case/'stderr.log',timeout)
     calls,usage,parsed=events(host,case/'events.jsonl')
     result=grade(task,workspace)
     result['blocked_grader_access_attempts']=sum(bool(re.search(r'evaluation[./]ca09|'+re.escape(str(root/'protocol.json')),str(c.get('args') or {}))) for c in calls)
@@ -190,9 +192,15 @@ def main():
     if not set(hosts)<={'pi','opencode'} or not set(arms)<={'native','skills','cli','autocarp'}:raise ValueError('Unknown host/arm')
     if args.trials<1 or args.timeout<1:raise ValueError('Positive trial count and timeout required')
     protocol={'created_at':shared.utc_now(),'source_commit':spec['source_commit'],'evaluator_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
+      'reference_preparation':json.loads((Path(args.references)/'preparation.json').read_text()) if (Path(args.references)/'preparation.json').is_file() else None,
       'input_manifest_sha256':shared.sha256_file(root/'input-fingerprints.json'),
       'skill_hashes':{str(p.relative_to(frozen)):shared.sha256_file(p) for p in frozen.rglob('*') if p.is_file()},
       'wheel_sha256':shared.sha256_file(spec['wheel']),'model':'ergo-local/ergo','hosts':{h:shared.host_version([spec[h].get('binary',h),'--version']) for h in hosts},
+      'model_settings':{'endpoint':endpoint,'pi':{'api':models['providers']['ergo-local']['api'],
+          'models':models['providers']['ergo-local']['models'],'thinking':'off'},
+          'opencode':{'api':'@ai-sdk/openai','context':65536,'output':8192,'reasoningEffort':'low'},
+          'limitation':'The endpoint model ID is recorded; server-side weights/hardware are not independently attested.'},
+      'machine':{'platform':platform.platform(),'architecture':platform.machine(),'logical_cpus':os.cpu_count()},
       'trials':args.trials,'arms':arms,'timeout_s':args.timeout,'preflight':args.preflight,'tasks':tasks,
       'order':'Alternate arm order by task and trial, alternate host order by trial; sessions are sequential.',
       'numerical_tolerances':{'apd90_ms':0.11,'other_numeric_answers':0.001,'tuned_cv_m_per_s':0.0002},

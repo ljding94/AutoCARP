@@ -11,8 +11,10 @@ tissue, and prepared whole-heart studies.
 
 The current MVP supports one pinned **cell-to-tissue initialization**
 workflow using openCARP v20.0 and carputils on the recorded macOS arm64
-reference environment. Fresh-machine simulator setup and additional
-simulation workflows are pending evaluation and development.
+reference environment. Experimental study tools now cover cell pacing and
+restitution, cable calibration, a 3D slab, and prepared ventricular pacing.
+Their broader agent comparison is in progress. Fresh-machine simulator setup
+and physiological validation of organ models remain separate work.
 
 [For agent](#for-agent) · [Host setup](#use-with-an-agent) ·
 [Demo](#demo--default-tissue-vs-a-paced-cells-saved-state) ·
@@ -145,7 +147,8 @@ walkthroughs, and the planned study catalog.
   are recorded in the [Codex/Pi pilot](control_center/stages/ca-06/index.html)
   and [remaining-host evaluation](control_center/stages/ca-07/index.html).
 
-Additional recipes and general study reporting are planned.
+[Multiscale experimental prompts](examples/multiscale/README.md) describe the
+new study tools and their limits. General scientific reporting remains planned.
 The architecture figure above includes sample plots reproduced
 from the current tissue simulation. See the
 [product spec](docs/implementation.md) for the implementation scope.

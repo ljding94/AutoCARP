@@ -51,6 +51,25 @@ wheel, and local host specification. Keep data under data/local/ and all raw
 execution evidence under runs/. The local spec follows evaluation/ca06 and
 adds opencode.binary and opencode.base_url for the same local Ergo endpoint.
 
+The reference preparer invokes upstream experiments directly, outside timed
+agent sessions. It verifies tutorial file hashes and keeps exact commands and
+resolved parameters. It does not call AutoCARP's study or measurement functions.
+Set `AUTOCARP_OPENCARP_ROOT`, `AUTOCARP_CARPUTILS_PYTHON`, and
+`AUTOCARP_CARPUTILS_SETTINGS` to the pinned simulator environment, then run:
+
+```bash
+uv run --locked --with numpy --with meshio==5.3.5 \
+  python -m evaluation.ca09.prepare --output runs/fresh-ca09-references \
+  --download-mesh data/local/fresh-ca09-heart
+```
+
+Alternatively use `--mesh /absolute/prepared/heart` with a CARP prefix in um.
+The download is checksum verified, CC BY 4.0, and attributed in conversion.json.
+Provide `--sheet` with the raw default-variant tissue Vm from the original
+pinned cell-to-tissue recipe; its IGB header and bytes are fingerprinted.
+Reference preparation was checked against the original independent runs:
+all 13 task reference measurements reproduced exactly.
+
 ```bash
 uv run --locked --with numpy --with matplotlib==3.11.2 --with reportlab==4.4.5 \
   python -m evaluation.ca09.benchmark \
