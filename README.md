@@ -155,6 +155,12 @@ from the current tissue simulation. See the
 
 ## Evaluation
 
+For development, use the [bounded evaluation check](evaluation/ca09/README.md#default-bounded-development-check).
+The [Spark execution setup](evaluation/remote/README.md) runs Pi, AutoCARP and
+openCARP remotely, with durable logs and results that survive an SSH disconnect.
+See the [remote demonstration](control_center/stages/ca-11/index.html) for actual
+results, including failed cases.
+
 A broader [native-agent benchmark](evaluation/ca09/README.md) is in development.
 It adds experimental cell, cable, 3D tissue, and prepared-organ workflows and
 shared measurement/plotting tools. Its scored results are pending.

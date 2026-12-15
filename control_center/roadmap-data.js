@@ -200,9 +200,9 @@ globalThis.autocarpRoadmap = {
     {
       "id": "CA-09",
       "title": "Broaden scientific tasks and compare native agents",
-      "status": "blocked",
+      "status": "in_progress",
       "area": "Shared scientific tools, pinned study execution, and multiscale evaluation",
-      "summary": "The long evaluation is stopped for runtime redesign after 56 completed records, including one balanced 52-attempt pass. All evidence is preserved. The planned 156 attempts and final multiscale efficacy report are incomplete; CA-10 adds a bounded development loop before further study runs.",
+      "summary": "The 56-record Mac cohort remains stopped and preserved; its planned 156 attempts are incomplete. CA-10 provides bounded checks and CA-11 verifies independent Spark execution. A new recorded platform protocol and reviewed comparative results remain pending; the remote smoke check is not pooled with the Mac cohort.",
       "depends_on": [
         "CA-08"
       ],
@@ -260,6 +260,39 @@ globalThis.autocarpRoadmap = {
         "All 13 independent evaluator tests passed in 1.826 seconds; log: runs/ca-10-evaluator-tests.log.",
         "Spark read-only inventory confirmed SSH access, 20 logical CPUs and NVIDIA GB10. ARM64 openCARP setup and matched simulation timing are pending. vLLM was not changed.",
         "WebKit rendered the four result rows and tracker over HTTP at 1280 px and from the offline file at 390 px, with no page overflow. Screenshots: runs/ca-10-desktop.png and runs/ca-10-mobile.png. The table was adjusted after visual inspection for readable numeric columns."
+      ]
+    },
+    {
+      "id": "CA-11",
+      "title": "Run evaluations independently on Spark",
+      "status": "verified",
+      "area": "Remote execution, Linux isolation and persistent evidence",
+      "summary": "Pi, AutoCARP and pinned openCARP now run on Spark independently of SSH/laptop uptime. The remote check completed in 114.9 seconds: fresh cell, geometry and cached activation passed; tissue speed failed an agent unit conversion. Direct cell/cable runs matched references. Existing vLLM is unchanged.",
+      "depends_on": [
+        "CA-10"
+      ],
+      "acceptance": [
+        "Install the pinned ARM64 simulator, carputils and Pi in the dedicated AutoCARP directory without disrupting existing vLLM.",
+        "Verify Linux case writes, read-only inputs, grader/plugin denial for native agents and inherited restrictions.",
+        "Run a real simulation and Pi/local Ergo check on Spark, retaining all outcomes and distinguishing setup from timed execution.",
+        "Prove a job completes after SSH disconnects, expose durable status/results and a scoped stop command, and document retrieval.",
+        "Run the required suite, publish a stage demo and synchronize the tracker with the implementation."
+      ],
+      "evidence": [
+        "evaluation/remote/README.md",
+        "evaluation/remote/oci_runtime.py",
+        "evaluation/remote/configure.py",
+        "evaluation/remote/job.py",
+        "evaluation/ca09/linux_access.py",
+        "Linux kernel integration test passed in 0.087 seconds on Spark, including inherited restrictions and symlink denial.",
+        "control_center/stages/ca-11/index.html publishes all four remote development outcomes, an actual Spark cell trace/PDF/CSV and runtime provenance. Remote raw evidence: ~/Work/AutoCARP/runs/ca-11-pi-quick-3/. Local review copy: runs/ca-11-spark-evidence/.",
+        "The detached 20-second job completed after SSH disconnected. Its durable status, actual process exit and stop reason are published as disconnect-proof.json. Owned-child cancellation/unrelated-process preservation passed in tests/test_remote_job.py.",
+        "The actual configured native/treatment probe passed in both arms: Pi 1.9.0 runnable, supplied mesh read-only, real grader hidden and installed plugin visible only to treatment. Artifact: runs/ca-11-actual-isolation/results.json on Spark.",
+        "Direct cell metrics matched all four pinned reference measurements. Fresh cable results.dat matched [0.6473, 0.174, 0.625, 0.13611], verifying the corrected upstream tuneCV capitalization on Linux. All 212 copied reference file hashes remained unchanged; only two directory symlinks were rebased.",
+        "Full required suite on Spark: 151 tests, 150 passed, one historical Hermes transcript check skipped (file stays on Mac), 11.986 seconds. Local final suite: 151 tests, 150 passed, Linux kernel check skipped, 19.344 seconds. Logs: remote runs/ca-11-remote-tests-2/ and local runs/ca-11-local-tests-final.log. Thirteen independent evaluator tests passed locally in 1.883 seconds.",
+        "Runtime: user-local ARM64 official image pinned by manifest digest; simulator ffce19513ca90235192fff261160f53167921877, carputils 49bc2a4eabc5efc019aab174142ddf89fda18812, tutorials 885ef12eda22afe5545d4181e3b189923b54b76f. No Docker daemon, sudo installation or vLLM change was required.",
+        "Initial extraction/build/settings/reference-link/PATH setup failures remain on Spark and are listed in provenance.json. Agent scientific failure is retained. These checks establish remote execution, not comparative efficacy or GPU speedup.",
+        "WebKit displayed the CA-11 result table, actual Spark simulation image and tracker at 1280 px and 390 px with no horizontal overflow. Screenshots: runs/ca-11-desktop.png and runs/ca-11-mobile.png."
       ]
     }
   ]

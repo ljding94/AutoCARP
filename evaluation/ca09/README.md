@@ -17,8 +17,9 @@ is not presented as a normal agent completion.
 
 Prepare the simulator, local spec and reference inputs as described below;
 installation and reference preparation are separate from the timed check.
-The current host isolation adapter requires macOS. Spark/Linux execution is
-not yet supported by this adapter.
+Both macOS and Linux have project-scoped isolation adapters. Use the
+[remote execution setup](../remote/README.md) to run Pi and the complete
+evaluation process on Spark independently of your laptop.
 
 ```bash
 uv run --locked --with numpy python -m evaluation.ca09.quick \

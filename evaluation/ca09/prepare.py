@@ -104,7 +104,7 @@ def upstream(output,source,args,run_id='simulation'):
         if sha(src)!=expected:raise ValueError(f'Upstream source hash differs: {name}')
         shutil.copy2(src,copied/Path(name).name)
     adaptations=[]
-    if source.endswith('03A_study_prep_tunecv') and sys.platform=='darwin':
+    if source.endswith('03A_study_prep_tuneCV') and sys.platform=='darwin':
         p=copied/'run.py';p.write_text('import sys\n'+p.read_text().replace('cmd = [settings.execs.TUNECV,','cmd = [sys.executable, settings.execs.TUNECV,'))
         adaptations.append('Nested tuneCV invoked with configured Python to preserve DYLD on macOS.')
     manifest={'preparation':'Direct pinned upstream experiment, outside agent timing.',
@@ -151,7 +151,7 @@ def main():
     upstream(r/'cell-heldout',basic,['--imp','tenTusscherPanfilov','--duration','1600','--bcl','400'])
     upstream(r/'restitution-wide','01_EP_single_cell/02B_APD_restitution',['--imp','tenTusscherPanfilov','--BCL','600','--prebeats','5','--nbeats','3','--CI0','400','--CI1','600','--CIinc','50'])
     for name,flags in (('cv-measure',['--velocity','.6']),('cv-tune',['--velocity','.55','--converge','1'])):
-        upstream(r/name,'02_EP_tissue/03A_study_prep_tunecv',['--model','tenTusscherPanfilov','--resolution','200',*flags])
+        upstream(r/name,'02_EP_tissue/03A_study_prep_tuneCV',['--model','tenTusscherPanfilov','--resolution','200',*flags])
     upstream(r/'niederer','02_EP_tissue/03G_study_resolution',['--dx','500','--dt','20','--tend','60'],'slab')
     # Suite/preview paths retain the historical direct-upstream slab layout.
     (r/'niederer/slab').symlink_to(r/'niederer/upstream/slab',target_is_directory=True)

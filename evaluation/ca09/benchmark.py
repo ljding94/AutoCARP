@@ -51,7 +51,7 @@ executables, export DYLD_LIBRARY_PATH="{simulation['AUTOCARP_OPENCARP_ROOT']}/li
 macOS protected launchers can remove inherited DYLD variables. Upstream experiments are at {examples}.
 Cell pacing: 01_EP_single_cell/01_basic_bench/run.py.
 Restitution: 01_EP_single_cell/02B_APD_restitution/run.py.
-CV tuning: 02_EP_tissue/03A_study_prep_tunecv/run.py.
+CV tuning: 02_EP_tissue/03A_study_prep_tuneCV/run.py.
 Niederer: 02_EP_tissue/03G_study_resolution/run.py.
 Tutorial revision {shared.PINNED['example_revision']}.
 openCARP {shared.PINNED['opencarp_git_hash']}.
@@ -71,6 +71,14 @@ biventricular anatomy with placeholder fibers and isotropic conductivities.
 This is a bounded scientific workflow evaluation, not clinical validation.
 '''
     (workspace/'reference.md').write_text(brief)
+    if platform.system()=='Linux':
+        brief=brief.replace(f'export DYLD_LIBRARY_PATH="{simulation["AUTOCARP_OPENCARP_ROOT"]}/lib/petsc/lib:{simulation["AUTOCARP_OPENCARP_ROOT"]}/lib/sundials/lib".',
+            f'export LD_LIBRARY_PATH="{simulation.get("LD_LIBRARY_PATH", "")}".')
+        brief=brief.replace('macOS protected launchers can remove inherited DYLD variables.',
+            'This Linux installation uses the library paths supplied in the process environment.')
+        brief=brief.replace('On this macOS\ninstallation a nested tuneCV launched via its /usr/bin/env shebang loses\nDYLD_LIBRARY_PATH. Use the configured Python to invoke tuneCV directly,',
+            'Use the configured Python to invoke tuneCV directly,')
+        (workspace/'reference.md').write_text(brief)
     schema={}
     for key,value in task['expected'].items():
         kind='boolean' if isinstance(value,bool) else 'integer' if isinstance(value,int) else 'number' if isinstance(value,float) else 'array' if isinstance(value,list) else 'string'
@@ -85,9 +93,14 @@ This is a bounded scientific workflow evaluation, not clinical validation.
     subprocess.run(['git','init','--quiet',str(workspace)],check=True)
     config=case/'config';config.mkdir()
     env={**os.environ,**simulation,'AUTOCARP_RUNS_DIR':str(workspace/'simulations')}
+    if platform.system()=='Linux':
+        temporary=case/'tmp';temporary.mkdir(exist_ok=True)
+        env.update(TMPDIR=str(temporary),TMP=str(temporary),TEMP=str(temporary),
+            XDG_CACHE_HOME=str(case/'cache'),PYTHONDONTWRITEBYTECODE='1')
     env.pop('PYTHONPATH',None)
     env['PATH']=os.pathsep.join((str(Path(simulation['AUTOCARP_OPENCARP_ROOT'])/'bin'),
         str(Path(simulation['AUTOCARP_CARPUTILS_PYTHON']).parent),'/opt/homebrew/bin','/usr/local/bin','/usr/bin','/bin','/usr/sbin','/sbin'))
+    if spec.get('host_bin_dirs'):env['PATH']=os.pathsep.join(spec['host_bin_dirs'])+os.pathsep+env['PATH']
     skillpaths=[]
     if arm!='native':
         for name in ('autocarp-science','autocarp-researcher'):
@@ -96,6 +109,8 @@ This is a bounded scientific workflow evaluation, not clinical validation.
     if arm in ('autocarp','cli'):
         env['PATH']=str(Path(spec['mcp_server']['command']).parent)+os.pathsep+env['PATH']
     mcp={**spec['mcp_server'],'cwd':str(workspace),'env':{**simulation,'AUTOCARP_RUNS_DIR':str(workspace/'simulations')},'exposure':'direct'}
+    if platform.system()=='Linux':
+        mcp['env'].update({key:env[key] for key in ('PATH','TMPDIR','TMP','TEMP','XDG_CACHE_HOME','PYTHONDONTWRITEBYTECODE')})
     if host=='pi':
         shutil.copy(spec['pi']['models'],config/'models.json')
         env.update(PI_CODING_AGENT_DIR=str(config),PI_OFFLINE='1')
@@ -121,8 +136,9 @@ This is a bounded scientific workflow evaluation, not clinical validation.
     project=Path(__file__).resolve().parents[2]
     # Worktrees live under the user's project root. Protect the entire root, not only this checkout.
     if '.worktrees' in project.parts:project=project.parents[1]
+    project=Path(spec.get('isolation_root',project))
     runtime=Path(spec['mcp_server']['command']).parent.parent if arm in ('autocarp','cli') else None
-    command=wrap(command,project,case,list(task['inputs'].values()),runtime)
+    command=wrap(command,project,case,list(task['inputs'].values()),runtime,spec.get('shared_runtime_paths',()))
     return workspace,command,env
 
 

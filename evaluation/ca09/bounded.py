@@ -56,6 +56,7 @@ def run(command,workspace,env,stdout,stderr,limits=Limits(),ready=lambda:False,p
             for line in lines:
                 try:event=json.loads(line)
                 except ValueError:continue
+                if not isinstance(event,dict):continue
                 if event.get('type')=='tool_execution_start':name=event.get('toolName');args=event.get('args')
                 elif event.get('type')=='tool_use':
                     part=event.get('part',{});name=part.get('tool');args=part.get('state',{}).get('input')

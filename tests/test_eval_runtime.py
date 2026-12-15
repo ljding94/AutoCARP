@@ -45,5 +45,10 @@ class EvalRuntimeTests(unittest.TestCase):
         self.assertEqual(source.read_bytes(),original)
         self.assertEqual(json.loads(target.read_text()),{'type':'agent_start'})
 
+    def test_command_logs_may_contain_non_object_json(self):
+        r=self.execute('print("[]");print("42");print("plain log")',Limits(seconds=2))
+        self.assertEqual(r['exit_code'],0)
+        self.assertEqual(r['stop_reason'],'process_exit')
+
 
 if __name__=='__main__':unittest.main()

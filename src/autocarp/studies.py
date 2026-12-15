@@ -25,7 +25,7 @@ CATALOG = {
  'apd-restitution': {'scale':'cell', 'source':'01_EP_single_cell/02B_APD_restitution',
   'defaults':{'model':'tenTusscherPanfilov','bcl_ms':500,'prebeats':5,'nbeats':3,'ci_min_ms':300,'ci_max_ms':500,'ci_step_ms':100},
   'flags':{'model':'--imp','bcl_ms':'--BCL','prebeats':'--prebeats','nbeats':'--nbeats','ci_min_ms':'--CI0','ci_max_ms':'--CI1','ci_step_ms':'--CIinc'}},
- 'conduction-velocity': {'scale':'tissue-cable','source':'02_EP_tissue/03A_study_prep_tunecv',
+ 'conduction-velocity': {'scale':'tissue-cable','source':'02_EP_tissue/03A_study_prep_tuneCV',
   'defaults':{'model':'tenTusscherPanfilov','resolution_um':200,'velocity_m_per_s':0.6,'converge':0},
   'flags':{'model':'--model','resolution_um':'--resolution','velocity_m_per_s':'--velocity','converge':'--converge'}},
  'niederer': {'scale':'tissue-3d','source':'02_EP_tissue/03G_study_resolution',
