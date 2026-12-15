@@ -1,14 +1,23 @@
 import json
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 from graphlib import TopologicalSorter
 from io import StringIO
+from pathlib import Path
 from unittest.mock import patch
 
 from autocarp.cli import CONTROL_CENTER, main
 
 
 class RoadmapTests(unittest.TestCase):
+    def test_installed_runtime_explains_where_to_find_project_control_center(self):
+        output=StringIO()
+        with patch('autocarp.cli.CONTROL_CENTER',Path('/nonexistent-autocarp-control-center')):
+            with redirect_stderr(output),self.assertRaises(SystemExit) as raised:
+                main(['dashboard'])
+        self.assertEqual(raised.exception.code,1)
+        self.assertIn('source checkout',output.getvalue())
+
     def test_dashboard_starts_on_loopback(self):
         output = StringIO()
         with patch("autocarp.cli.ThreadingHTTPServer.serve_forever") as serve:

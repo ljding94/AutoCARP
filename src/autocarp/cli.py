@@ -35,6 +35,11 @@ def doctor() -> dict[str, str | None]:
 
 
 def serve_dashboard(port: int) -> None:
+    if not (CONTROL_CENTER / "roadmap.json").is_file():
+        raise FileNotFoundError(
+            "The project control center is available from a source checkout "
+            "at control_center/index.html; it is not installed with the AutoCARP runtime."
+        )
     handler = partial(SimpleHTTPRequestHandler, directory=str(CONTROL_CENTER))
     with ThreadingHTTPServer(("127.0.0.1", port), handler) as httpd:
         print(f"AutoCARP control center at http://127.0.0.1:{httpd.server_port}", flush=True)

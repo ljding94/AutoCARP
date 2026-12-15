@@ -25,14 +25,20 @@ def publish(root,destination,previews=None):
     root=Path(root).resolve();destination=Path(destination).resolve()
     summary=json.loads((root/'summary.json').read_text())
     if summary['protocol'].get('preflight'):raise ValueError('Preflight is not scored performance evidence')
+    if (root/'run-status.json').exists() and json.loads((root/'run-status.json').read_text()).get('state')!='complete_awaiting_review':
+        raise ValueError('Interrupted cohorts cannot be published as comparative results')
     expected=len(summary['protocol']['tasks'])*len(summary['protocol']['hosts'])*len(summary['protocol']['arms'])*summary['protocol']['trials']
     if len(summary['cases'])!=expected:raise ValueError('Primary cohort is incomplete')
     integrity=json.loads((root/'input-integrity.json').read_text())
     if not integrity['passed']:raise ValueError('Shared benchmark inputs changed')
     destination.mkdir(parents=True,exist_ok=True)
-    for name in ('summary.json','protocol.json','input-integrity.json','input-fingerprints.json','review-notes.json'):
+    for name in ('summary.json','protocol.json','input-integrity.json','input-fingerprints.json','review-notes.json','controls-summary.json'):
         if (root/name).is_file():(destination/name).write_text(redact((root/name).read_text()))
-    for c in summary['cases']:
+    controls=json.loads((root/'controls-summary.json').read_text()) if (root/'controls-summary.json').exists() else {'cases':[]}
+    if (root/'controls/protocol.json').exists():
+        (destination/'controls').mkdir(exist_ok=True)
+        (destination/'controls/protocol.json').write_text(redact((root/'controls/protocol.json').read_text()))
+    for c in [*summary['cases'],*controls['cases']]:
         source=root/c['case_path'];target=destination/c['case_path'];target.mkdir(parents=True,exist_ok=True)
         for name in ('verification.json','answer-and-trace.json','tool-calls.json'):
             (target/name).write_text(redact((source/name).read_text()))

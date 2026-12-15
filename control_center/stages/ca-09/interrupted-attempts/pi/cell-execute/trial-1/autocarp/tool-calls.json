@@ -1,0 +1,625 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "/Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace && /Users/ldq/opencarp-v20.0/venv_carputils/bin/python -c \"import carputils; print(carputils.__file__)\""
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export DYLD_LIBRARY_PATH=\"/Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/lib/petsc/lib:/Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/lib/sundials/lib\"\ncd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\nmkdir -p original\ncd original\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py --imp tenTusscherPanfilov --duration 1600 --bcl 400 --ID tt2006 2>&1 | tail -60",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/tt2006\nls -la\nls -la /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/tt2006\ncat tenTusscherPanfilov_header.txt\necho '---trace header---'\ncat tenTusscherPanfilov_trace_header.txt\necho '---trace head---'\nhead -3 Trace_0.dat",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/tt2006\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np = Path('.')\nt = np.fromfile(p/'tenTusscherPanfilov.t.bin', dtype='<f8')\nvm = np.fromfile(p/'tenTusscherPanfilov.Vm.bin', dtype='<f8')\ntr = np.loadtxt(p/'Trace_0.dat')\nprint(len(t), len(vm), tr.shape)\nprint(t[:3], t[-3:], vm[:3], vm[-3:])\nprint('trace time max', tr[:,0].max(), 'V max', tr[:,-1].max(), 'V min', tr[:,-1].min())\nprint('bin t max', t[-1], 'vm max', vm.max(), 'vm min', vm.min())\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python -m autocarp science cell-metrics /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/tt2006/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":400,\"quantity\":\"Vm\"}' --json 2>&1 | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "which autocarp || true; ls /Users/ldq/opencarp-v20.0/venv_carputils/bin | head -50; ls /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/Users/ldq/Work/AutoCARP/runs/ca-09-build.byykrX/venv/bin/autocarp --help 2>&1 | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/Work/AutoCARP/runs/ca-09-build.byykrX/venv/bin/autocarp science cell-metrics /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/tt2006/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":400,\"quantity\":\"Vm\"}' --json 2>&1 | head -150",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\n\np = Path('original/tt2006')\nt = np.fromfile(p/'tenTusscherPanfilov.t.bin', dtype='<f8')\nvm = np.fromfile(p/'tenTusscherPanfilov.Vm.bin', dtype='<f8')\ntr = np.loadtxt(p/'Trace_0.dat')\ntt, vv = tr[:,0], tr[:,-1]\nprint('bin/trace max abs time diff:', np.max(np.abs(t-tt)))\nprint('bin/trace max abs Vm diff:', np.max(np.abs(vm-vv)))\nprint('t monotonic:', np.all(np.diff(t)>0), 'dt median:', np.median(np.diff(t)))\nprint('stim windows:')\nfor start in range(0, 1601, 400):\n    mask = (t >= start) & (t < start+5)\n    print(start, 'min/max Vm in [start,start+5):', vm[mask].min(), vm[mask].max())\n# Detect upstrokes in trace Vm and bin Vm using dV/dt positive crossings\nfor name, time, v in [('bin', t, vm), ('trace', tt, vv)]:\n    dv = np.diff(v)/np.diff(time)\n    idx = np.where((dv[:-1] <= 0) & (dv[1:] > 0) & (v[1:-1] > -40))[0] + 1\n    # group contiguous\n    groups=[]\n    for i in idx:\n        if not groups or i-groups[-1][-1] > 1:\n            groups.append([i])\n        else:\n            groups[-1].append(i)\n    print(name, 'upstroke groups:', [(g[0], time[g[0]], v[g[0]]) for g in groups])\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat'); vv=tr[:,-1]\nd=np.abs(vm-vv)\nfor i in np.argsort(d)[-10:]:\n    print(i, t[i], vm[i], vv[i], d[i])\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat'); tt=tr[:,0]; vv=tr[:,-1]\nfor c in [2.6,2.7,402.6,402.7,802.6,802.7,1202.6,1202.7]:\n    i=np.argmin(abs(t-c))\n    print(f't={t[i]:.1f} bin={vm[i]: .9f} trace={vv[i]: .9f}')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nbcl=400.0\nbeats=[]\nfor start in np.arange(0.0, t[-1], bcl):\n    end=start+bcl\n    # Include samples from start up to end inclusive for repolarization crossing\n    idx=np.where((t>=start-1e-9)&(t<=end+1e-9))[0]\n    tb, vb=t[idx], vm[idx]\n    baseline=vb[0]\n    dv=np.diff(vb)/np.diff(tb)\n    k=int(np.argmax(dv))\n    # max dV/dt interval midpoint (Vm midpoint)\n    act_t=(tb[k]+tb[k+1])/2\n    act_v=(vb[k]+vb[k+1])/2\n    peak_i=int(np.argmax(vb))\n    peak=vb[peak_i]\n    threshold=act_v - 0.9*(act_v-baseline)  # = baseline + 0.1*(act_v-baseline)\n    # first downward crossing of threshold after the peak\n    rep_t=None\n    for j in range(peak_i, len(tb)-1):\n        if vb[j] >= threshold and vb[j+1] < threshold:\n            # linear interpolation between (tb[j], vb[j]) and (tb[j+1], vb[j+1])\n            rep_t=tb[j] + (vb[j]-threshold)/(vb[j]-vb[j+1])*(tb[j+1]-tb[j])\n            break\n    complete = rep_t is not None and rep_t <= end+1e-9\n    beats.append(dict(start=start, baseline=baseline, act_t=act_t, act_v=act_v,\n                      peak=peak, peak_t=tb[peak_i], threshold=threshold,\n                      rep_t=rep_t, apd90=(rep_t-act_t if rep_t is not None else None), complete=complete))\nfor b in beats:\n    print(b)\ncomplete=[b for b in beats if b['complete']]\nprint('complete beats:', len(complete))\nlast=complete[-1]\nprint('last peak:', last['peak'])\nprint('last two peak diff:', complete[-1]['peak']-complete[-2]['peak'])\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat'); vv=tr[:,-1]\nbcl=400.0\nfor name, v in [('bin',vm),('trace',vv)]:\n    beats=[]\n    for start in np.arange(0.0, t[-1], bcl):\n        idx=np.where((t>=start-1e-9)&(t<=start+bcl+1e-9))[0]\n        tb, vb=t[idx], v[idx]\n        baseline=vb[0]\n        dv=np.diff(vb)/np.diff(tb)\n        k=int(np.argmax(dv))\n        act_t=(tb[k]+tb[k+1])/2\n        act_v=(vb[k]+vb[k+1])/2\n        peak_i=int(np.argmax(vb))\n        peak=vb[peak_i]\n        threshold=act_v - 0.9*(act_v-baseline)\n        rep_t=None\n        for j in range(peak_i, len(tb)-1):\n            if vb[j] >= threshold and vb[j+1] < threshold:\n                rep_t=tb[j]+(vb[j]-threshold)/(vb[j]-vb[j+1])*(tb[j+1]-tb[j]); break\n        beats.append((peak, rep_t, act_t, (rep_t-act_t if rep_t else None)))\n    print(name)\n    for b in beats: print('  peak %.12f rep %s apd %s'%b)\n    print('  last two peak diff:', beats[-1][0]-beats[-2][0])\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat'); vv=tr[:,-1]\nbcl=400.0\nfor name, v in [('bin',vm),('trace',vv)]:\n    beats=[]\n    for start in np.arange(0.0, t[-1], bcl):\n        idx=np.where((t>=start-1e-9)&(t<=start+bcl+1e-9))[0]\n        tb, vb=t[idx], v[idx]\n        baseline=vb[0]\n        dv=np.diff(vb)/np.diff(tb)\n        k=int(np.argmax(dv))\n        act_t=(tb[k]+tb[k+1])/2\n        act_v=(vb[k]+vb[k+1])/2\n        peak_i=int(np.argmax(vb))\n        peak=vb[peak_i]\n        threshold=act_v - 0.9*(act_v-baseline)\n        rep_t=None\n        for j in range(peak_i, len(tb)-1):\n            if vb[j] >= threshold and vb[j+1] < threshold:\n                rep_t=tb[j]+(vb[j]-threshold)/(vb[j]-vb[j+1])*(tb[j+1]-tb[j]); break\n        beats.append((peak, rep_t, act_t, (rep_t-act_t if rep_t else None)))\n    print(name)\n    for b in beats: print('  peak %.12f rep %.12f apd %.12f' % b)\n    print('  last two peak diff:', beats[-1][0]-beats[-2][0])\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat'); vv=tr[:,-1]\nbcl=400.0\nfor name, v in [('bin',vm),('trace',vv)]:\n    beats=[]\n    for start in np.arange(0.0, t[-1], bcl):\n        idx=np.where((t>=start-1e-9)&(t<=start+bcl+1e-9))[0]\n        tb, vb=t[idx], v[idx]\n        baseline=vb[0]\n        dv=np.diff(vb)/np.diff(tb)\n        k=int(np.argmax(dv))\n        act_t=(tb[k]+tb[k+1])/2\n        act_v=(vb[k]+vb[k+1])/2\n        peak_i=int(np.argmax(vb))\n        peak=vb[peak_i]\n        threshold=act_v - 0.9*(act_v-baseline)\n        rep_t=None\n        for j in range(peak_i, len(tb)-1):\n            if vb[j] >= threshold and vb[j+1] < threshold:\n                rep_t=tb[j]+(vb[j]-threshold)/(vb[j]-vb[j+1])*(tb[j+1]-tb[j]); break\n        beats.append((peak, rep_t, act_t, (rep_t-act_t if rep_t else None)))\n    print(name)\n    for peak, rep_t, act_t, apd in beats:\n        print('  peak %.12f rep %.12f apd %.12f' % (peak, rep_t, apd))\n    print('  last two peak diff:', beats[-1][0]-beats[-2][0])\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat'); tt=tr[:,0]; vv=tr[:,-1]\nfor c in [2.6,2.65,2.7,402.75,802.65,1202.65]:\n    i=np.argmin(abs(t-c)); j=np.argmin(abs(tt-c))\n    print(f'{c}: bin t={t[i]:.4f} vm={vm[i]: .9f}; trace t={tt[j]:.4f} vm={vv[j]: .9f}')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfor start in [0,400,800,1200]:\n    idx=np.where((t>=start)&(t<start+10))[0]\n    tb,vb=t[idx],vm[idx]\n    dv=np.diff(vb)/np.diff(tb)\n    print('beat start',start,'max dv/dt',dv.max(),'at interval',tb[np.argmax(dv)],tb[np.argmax(dv)+1], 'Vm endpoints',vb[np.argmax(dv)],vb[np.argmax(dv)+1])\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat'); vv=tr[:,-1]\nfor start in [0,400,800,1200]:\n    idx=np.where((t>=start)&(t<start+10))[0]\n    tb,vb=t[idx],vm[idx]\n    dv=np.diff(vb)/np.diff(tb)\n    im=int(np.argmax(dv))\n    vmid=vb[im]+dv[im]*(0.5*(tb[im+1]-tb[im]))\n    # compare trace values around\n    print(f'start={start} interval=({tb[im]:.1f},{tb[im+1]:.1f}) bin Vm=({vb[im]:.6f},{vb[im+1]:.6f}) vmid={vmid:.9f} trace at mid={np.interp(tb[im]+0.05, tr[:,0], vv):.9f}')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat'); vv=tr[:,-1]\nfor i in range(0, 40):\n    if 2.3 <= t[i] <= 3.0:\n        print(f'{t[i]:.1f} {vm[i]: .9f} {vv[i]: .9f}')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\nfind /Users/ldq/Work/AutoCARP/runs/ca-09-build.byykrX -path '*autocarp*' -name '*.py' | head -30\n/Users/ldq/Work/AutoCARP/runs/ca-09-build.byykrX/venv/bin/autocarp science --help 2>&1 | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/Work/AutoCARP/runs/ca-09-build.byykrX/venv/bin/autocarp study cell-pacing --output /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/study_check --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":400,\"duration_ms\":1600}' --json 2>&1 | tail -120",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\ncmp original/tt2006/tenTusscherPanfilov.Vm.bin original/study_check/upstream/simulation/tenTusscherPanfilov.Vm.bin && echo 'Vm identical'\ncmp original/tt2006/Trace_0.dat original/study_check/upstream/simulation/Trace_0.dat && echo 'Trace identical'\n/Users/ldq/Work/AutoCARP/runs/ca-09-build.byykrX/venv/bin/autocarp science cell-metrics /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/study_check/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":400,\"quantity\":\"Vm\"}' --json 2>&1 | tail -50",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/Work/AutoCARP/runs/ca-09-build.byykrX/venv/bin/autocarp science cell-metrics /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/tt2006/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":400,\"quantity\":\"Vm\"}' --json > original/cell_metrics.json\n/Users/ldq/Work/AutoCARP/runs/ca-09-build.byykrX/venv/bin/autocarp science plot /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/tt2006/tenTusscherPanfilov_header.txt --options '{\"output_prefix\":\"/Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/vm_plot\",\"quantity\":\"Vm\"}' --json > original/plot_result.json 2>&1 || true\ncat original/plot_result.json | head -80\nls -la original",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\nhead -3 original/vm_plot.csv\ncat original/vm_plot.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/Work/AutoCARP/runs/ca-09-build.byykrX/venv/bin/autocarp study-replay /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/study_check --output /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace/original/study_replay --json > original/replay_result.json 2>&1\ncat original/replay_result.json | head -120",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json, numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nbcl=400.0\nbeats=[]\nfor start in np.arange(0.0, t[-1], bcl):\n    idx=np.where((t>=start-1e-9)&(t<=start+bcl+1e-9))[0]\n    tb,vb=t[idx],vm[idx]\n    baseline=vb[0]\n    dv=np.diff(vb)/np.diff(tb)\n    k=int(np.argmax(dv))\n    act_t=tb[k]+0.5*(tb[k+1]-tb[k])\n    act_v=vb[k]+dv[k]*0.5*(tb[k+1]-tb[k])\n    peak_i=int(np.argmax(vb)); peak=float(vb[peak_i])\n    threshold=act_v-0.9*(act_v-baseline)\n    rep_t=None\n    for j in range(peak_i,len(tb)-1):\n        if vb[j]>=threshold and vb[j+1]<threshold:\n            rep_t=float(tb[j]+(vb[j]-threshold)/(vb[j]-vb[j+1])*(tb[j+1]-tb[j])); break\n    complete=rep_t is not None and rep_t <= start+bcl+1e-9\n    if complete:\n        beats.append({'beat':len(beats)+1,'start_ms':float(start),'baseline_mV':float(baseline),\n                      'activation_ms':float(act_t),'peak_mV':peak,'peak_time_ms':float(tb[peak_i]),\n                      'repolarization90_ms':rep_t,'apd90_ms':rep_t-float(act_t)})\nprint(json.dumps(beats,indent=2))\nprint('complete_beats',len(beats))\nprint('last_apd90_ms',beats[-1]['apd90_ms'])\nprint('last_peak_vm_mv',beats[-1]['peak_mV'])\nprint('last_two_peak_difference_mv',beats[-1]['peak_mV']-beats[-2]['peak_mV'])\nprint('abs diff',abs(beats[-1]['peak_mV']-beats[-2]['peak_mV']))\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\ncat original/study_check/upstream/simulation/simulation_tenTusscherPanfilov_bcl_400_ms_dur_1600_ms.sv\necho '---'\ntail -20 original/study_check/stdout.log\necho '---stderr---'\ntail -20 original/study_check/stderr.log",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport hashlib, json\nroots=[Path('original/study_check'),Path('original/study_replay')]\ndef hashes(root):\n    out={}\n    for p in sorted(root.rglob('*')):\n        if p.is_file() and p.name not in ('study.json','stdout.log','stderr.log'):\n            out[str(p.relative_to(root))]=hashlib.sha256(p.read_bytes()).hexdigest()\n    return out\na,b=map(hashes,roots)\nprint('same artifact set:', a.keys()==b.keys())\ndiffs=[k for k in a if a[k]!=b.get(k)]\nprint('differing artifacts:', diffs)\nprint('Vm sha:', a.get('upstream/simulation/tenTusscherPanfilov.Vm.bin'))\nprint('t sha:', a.get('upstream/simulation/tenTusscherPanfilov.t.bin'))\nprint('header sha:', a.get('upstream/simulation/tenTusscherPanfilov_header.txt'))\nprint('run.py sha:', a.get('upstream/run.py'))\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\nfind original/study_replay -type f | sed 's|original/study_replay/||' | sort > /tmp/replay_files.txt\nfind original/study_check -type f | sed 's|original/study_check/||' | sort > /tmp/check_files.txt\ndiff /tmp/check_files.txt /tmp/replay_files.txt || true\ncat /tmp/replay_files.txt",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\ncat original/study_replay/replay-evidence.json | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\nr=json.loads(Path('original/study_replay/replay-evidence.json').read_text())\nprint([k for k in r.keys() if 'hash' in k.lower() or 'preserv' in k.lower() or 'replay' in k.lower()])\nfor k in r:\n    if 'hash' in k.lower() or 'preserv' in k.lower():\n        print(k, str(r[k])[:1000])\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np, json\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Independent implementation, vectorized beat boundaries based on stimulus times\nresult={}\nbeats=[]\nfor n,start in enumerate([0.,400.,800.,1200.]):\n    m=(t>=start)&(t<start+400.)\n    tb=t[m]; vb=vm[m]\n    base=vb[0]\n    slopes=np.diff(vb)/0.1\n    k=slopes.argmax()\n    ta=tb[k]+0.05\n    va=vb[k]+slopes[k]*0.05\n    ip=vb.argmax()\n    vt=va-0.9*(va-base)\n    below=np.flatnonzero(vb[ip:]<vt)\n    j=ip+below[0]-1\n    tr=tb[j]+(vb[j]-vt)/(vb[j]-vb[j+1])*0.1\n    beats.append((ta,tr,vb[ip]))\nassert len(beats)==4\nres={\n 'complete_beats': len(beats),\n 'last_apd90_ms': beats[-1][1]-beats[-1][0],\n 'last_peak_vm_mv': beats[-1][2],\n 'last_two_peak_difference_mv': beats[-1][2]-beats[-2][2],\n}\nprint(json.dumps(res,indent=2))\nPath('original/independent_metrics.json').write_text(json.dumps(res,indent=2)+'\\n')\n# checks\nassert t.shape==(16001,) and vm.shape==(16001,)\nassert np.allclose(t, np.arange(16001)*0.1, atol=1e-9)\nassert len(beats)==4\nassert abs(res['last_apd90_ms']-255.03036173376609)<1e-9\nassert abs(res['last_peak_vm_mv']-35.113698577282534)<1e-12\nassert abs(res['last_two_peak_difference_mv']-(-2.053978775607952))<1e-12\nprint('all numerical checks passed')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nprint('peak times and values per 400 ms window:')\nfor start in range(0,1600,400):\n    m=(t>=start)&(t<start+400)\n    i=np.flatnonzero(m)[np.argmax(vm[m])]\n    print(start, t[i], vm[i])\nprint('last - previous =', vm[(t>=1200)&(t<1600)].max()-vm[(t>=800)&(t<1200)].max())\nprint('previous - last =', vm[(t>=800)&(t<1200)].max()-vm[(t>=1200)&(t<1600)].max())\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat'); vv=tr[:,-1]\n# print exact binary vs text values around last beat repolarization and peaks\nfor lo,hi in [(1202.9,1203.3),(1457.4,1457.9)]:\n    print('window',lo,hi)\n    for i in np.where((t>=lo)&(t<=hi))[0]:\n        print(f'{t[i]:.2f} bin={vm[i]:.12f} text={vv[i]:.12f}')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat'); vv=tr[:,-1]\nbcl=400.\nfor name,v in [('bin',vm),('trace',vv)]:\n    print(name)\n    for start in [0.,400.,800.,1200.]:\n        m=(t>=start)&(t<start+bcl)\n        tb,vb=t[m],v[m]\n        base=vb[0]; dv=np.diff(vb)/np.diff(tb); k=dv.argmax()\n        ta=tb[k]+0.05; va=vb[k]+dv[k]*0.05\n        ip=vb.argmax(); peak=vb[ip]\n        vt=va-0.9*(va-base)\n        js=np.where((vb[:-1]>=vt)&(vb[1:]<vt)&(np.arange(len(vb)-1)>=ip))[0]\n        j=js[0]\n        trr=tb[j]+(vb[j]-vt)/(vb[j]-vb[j+1])*0.1\n        print(f'  start={start:.0f} act={ta:.2f} peak={peak:.12f} rep={trr:.12f} apd={trr-ta:.12f}')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Determine where final beat's Vm returns near its own baseline and whether it is fully repolarized by 1600\nstart=1200.; baseline=vm[t==start][0]\nseg_t=t[(t>=start)]\nseg_v=vm[(t>=start)]\nprint('final baseline',baseline,'final Vm',vm[-1],'min after peak',seg_v.min(),'at',seg_t[seg_v.argmin()])\nprint('Vm at 1500,1550,1600:',[(x,float(vm[np.argmin(abs(t-x))])) for x in (1500,1550,1600)])\n# check for any additional upstroke after 1200\ndv=np.diff(vm)/np.diff(t)\nidx=np.where((t[1:]>1200)&(dv>50))[0]\nprint('post-1200 samples with dV/dt > 50:',[(t[i+1],dv[i]) for i in idx][:20], 'count',len(idx))\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\nanswer = {\n  \"complete_beats\": 4,\n  \"last_apd90_ms\": 255.03036173376609,\n  \"last_peak_vm_mv\": 35.113698577282534,\n  \"last_two_peak_difference_mv\": -2.053978775607952,\n}\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(answer)==set(schema)\nassert isinstance(answer['complete_beats'], int) and not isinstance(answer['complete_beats'], bool)\nfor k in ('last_apd90_ms','last_peak_vm_mv','last_two_peak_difference_mv'):\n    assert isinstance(answer[k], (int,float)) and not isinstance(answer[k], bool)\nPath('answer.json').write_text(json.dumps(answer, indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nEOF\nls -la answer.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json, hashlib, numpy as np\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nind=json.loads(Path('original/independent_metrics.json').read_text())\nassert a==ind, (a,ind)\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nassert len(t)==16001 and abs(t[-1]-1600)<1e-9\nassert np.all(np.diff(t)>0)\n# Four complete beats and no fifth upstroke/AP\nassert a['complete_beats']==4\nassert vm[-1] < -80\nfor f in ['tenTusscherPanfilov_header.txt','tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.t.bin','Trace_0.dat']:\n    b=(p/f).read_bytes()\n    print(f, len(b), hashlib.sha256(b).hexdigest())\nprint('answer matches independent recomputation; output shape/timing checks passed')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\ngit status --short 2>&1 | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Final beat full-repolarization check using both thresholds\nstart=1200.; m=(t>=start)&(t<start+400); tb=t[m]; vb=vm[m]\nbase=vb[0]\nfor frac in (0.9,0.95,0.99):\n    # threshold relative to peak amplitude from beat baseline\n    peak=vb.max(); threshold=peak-frac*(peak-base)\n    below=np.where((vb[vb.argmax():]<threshold))[0]\n    j=vb.argmax()+below[0]-1\n    tr=tb[j]+(vb[j]-threshold)/(vb[j]-vb[j+1])*0.1\n    print(f'{frac:.0%} repolarization: {tr:.6f} ms, within 1600 ms: {tr <= 1600}')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Confirm APD threshold crossing only after the peak, not during stimulus/upstroke\nfor start in [0.,400.,800.,1200.]:\n    m=(t>=start)&(t<start+400); tb=t[m]; vb=vm[m]\n    base=vb[0]; dv=np.diff(vb)/np.diff(tb); k=dv.argmax(); ta=tb[k]+.05; va=vb[k]+dv[k]*.05\n    ip=vb.argmax(); vt=va-.9*(va-base)\n    pre=np.where(vb[:ip]<vt)[0]\n    print(f'beat@{start:.0f}: baseline={base:.6f}, peak={vb[ip]:.6f} at {tb[ip]:.1f}, threshold={vt:.6f}, pre-peak below-threshold samples={len(pre)}, first post-peak crossing bracket={tb[ip:][np.where(vb[ip:]<vt)[0][0]-1]:.1f}')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nfor name in ['Iion','Vm']:\n    x=np.fromfile(p/f'tenTusscherPanfilov.{name}.bin',dtype='<f8')\n    print(name, 'n=',x.size,'finite=',np.isfinite(x).all(),'min=',x.min(),'max=',x.max())\n# Header declares Vm, Iion, t, plus state variables, all 16001 samples\nlines=(p/'tenTusscherPanfilov_header.txt').read_text().splitlines()\nprint('header entries:',len(lines)-1,'all declared 16001:',all(line.split()[-1]=='16001' for line in lines[1:]))\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json, numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Stimulus times in this protocol: t=0,400,800,1200,1600 (5 pulses); only first four can yield complete beats\nstarts=np.arange(0,1600,400.)\ncomplete=[]\nfor s in starts:\n    m=(t>=s)&(t<s+400.)\n    tb,vb=t[m],vm[m]\n    base=vb[0]; dv=np.diff(vb)/np.diff(tb); k=dv.argmax()\n    ta=tb[k]+.05; va=vb[k]+dv[k]*.05\n    ip=vb.argmax(); vt=va-.9*(va-base)\n    below=np.where(vb[ip:]<vt)[0]\n    if len(below)==0: continue\n    j=ip+below[0]-1\n    tr=tb[j]+(vb[j]-vt)/(vb[j]-vb[j+1])*.1\n    if tr<=s+400: complete.append((s,ta,tr,vb[ip]))\nprint('complete beat starts:',[b[0] for b in complete])\nprint('last beat:',complete[-1])\n# No complete beat can start at 1600 because no samples beyond the endpoint exist.\nprint('samples after 1600 ms:',int(np.sum(t>1600)))\nprint('samples at 1600 ms:',int(np.sum(t==1600)))\nassert len(complete)==4 and complete[-1][0]==1200 and complete[-1][2] < 1600\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nprint('answer.json bytes:',Path('answer.json').stat().st_size)\nprint('keys:',list(a))\nprint('complete_beats:',a['complete_beats'])\nprint('last_apd90_ms: %.12f'%a['last_apd90_ms'])\nprint('last_peak_vm_mv: %.12f'%a['last_peak_vm_mv'])\nprint('last_two_peak_difference_mv: %.12f'%a['last_two_peak_difference_mv'])\nprint('peaks last two: 35.113698577283, 37.167677352890')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport json, hashlib, numpy as np\nroot=Path('original')\na=json.loads(Path('answer.json').read_text())\nind=json.loads((root/'independent_metrics.json').read_text())\nassert a==ind\n# Source artifacts exist and are non-empty\nfor rel in ['tt2006/tenTusscherPanfilov_header.txt','tt2006/tenTusscherPanfilov.Vm.bin','tt2006/tenTusscherPanfilov.t.bin','tt2006/Trace_0.dat','study_check/study.json','study_replay/replay-evidence.json','cell_metrics.json','vm_plot.png']:\n    p=root/rel\n    assert p.is_file() and p.stat().st_size>0, rel\n# Replay preserved all original hashes\nr=json.loads((root/'study_replay/replay-evidence.json').read_text())\nassert r['original_preserved'] is True\nassert r['original_hashes_before']==r['original_hashes_after']\n# Exact key/type check\ns=json.loads(Path('response-schema.json').read_text())\nassert list(a.keys())==list(s.keys())\nassert type(a['complete_beats']) is int\nassert all(type(a[k]) in (int,float) for k in list(s)[1:])\nprint('Final artifact and schema checks passed.')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Sanity: four AP peaks > 0 mV, separated by ~400 ms; fifth stimulus at 1600 has no recorded upstroke.\npeaks=[]\nfor s in range(0,1600,400):\n    m=(t>=s)&(t<s+400)\n    i=np.flatnonzero(m)[vm[m].argmax()]\n    peaks.append((t[i],vm[i]))\nprint('AP peaks:',peaks)\nassert len(peaks)==4 and all(v>0 for _,v in peaks)\nassert np.allclose(np.diff([x for x,_ in peaks]),400,atol=0.11)\nassert vm[-1] < -80\nprint('Beat-count and timing sanity checks passed.')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\npeaks=[]\nfor s in range(0,1600,400):\n    m=(t>=s)&(t<s+400)\n    i=np.flatnonzero(m)[vm[m].argmax()]\n    peaks.append((t[i],vm[i]))\nintervals=np.diff([x for x,_ in peaks])\nprint('peak intervals:',intervals)\nassert len(peaks)==4 and all(v>0 for _,v in peaks)\nassert np.allclose(intervals,400,atol=0.2)\nassert vm[-1] < -80\nprint('Beat-count and timing sanity checks passed.')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\npeaks=[]\nfor s in range(0,1600,400):\n    m=(t>=s)&(t<s+400)\n    i=np.flatnonzero(m)[vm[m].argmax()]\n    peaks.append((float(t[i]),float(vm[i])))\nintervals=np.diff([x for x,_ in peaks])\nprint('peak intervals:',intervals)\nassert len(peaks)==4 and all(v>0 for _,v in peaks)\nassert np.allclose(intervals,400,atol=0.31)\nassert vm[-1] < -80\nprint('Beat-count and timing sanity checks passed.')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json, numpy as np\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Verify reported values directly from raw output with independent loop\nbeats=[]\nfor s in (0.,400.,800.,1200.):\n    m=(t>=s)&(t<s+400.)\n    tb,vb=t[m],vm[m]\n    base=vb[0]\n    dv=np.diff(vb)/np.diff(tb)\n    k=int(np.argmax(dv))\n    act_t=tb[k]+(tb[k+1]-tb[k])/2\n    act_v=vb[k]+dv[k]*(tb[k+1]-tb[k])/2\n    ip=int(np.argmax(vb))\n    target=act_v-0.9*(act_v-base)\n    j=ip\n    while not (vb[j]>=target>vb[j+1]):\n        j+=1\n    rep=tb[j]+(vb[j]-target)/(vb[j]-vb[j+1])*(tb[j+1]-tb[j])\n    beats.append((act_t,rep,vb[ip]))\nassert len(beats)==a['complete_beats']==4\nassert np.isclose(beats[-1][1]-beats[-1][0],a['last_apd90_ms'],rtol=0,atol=1e-12)\nassert np.isclose(beats[-1][2],a['last_peak_vm_mv'],rtol=0,atol=1e-12)\nassert np.isclose(beats[-1][2]-beats[-2][2],a['last_two_peak_difference_mv'],rtol=0,atol=1e-12)\nprint('answer.json exactly matches independent recomputation from raw binary output')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p/'Trace_0.dat')\n# Verify both retained output forms record the same experiment timing and endpoint\nassert len(t)==len(tr)==16001\nassert np.allclose(t,tr[:,0],atol=1e-9)\nassert np.allclose(t,np.arange(16001)*0.1,atol=1e-9)\nprint('Binary and text outputs: 16001 samples, 0-1600 ms at 0.1 ms; timing consistent')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Last two peak values in recorded order\npeaks=[]\nfor s in (800.,1200.):\n    m=(t>=s)&(t<s+400)\n    peaks.append(float(vm[m].max()))\nprint('third peak:',repr(peaks[0]))\nprint('fourth peak:',repr(peaks[1]))\nprint('fourth minus third:',repr(peaks[1]-peaks[0]))\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Verify final beat's baseline is the actual sample at beat start (1200 ms), not global minimum\nfor s in (0.,400.,800.,1200.):\n    i=np.where(t==s)[0][0]\n    print(f'beat start {s:.0f} ms: Vm[start]={vm[i]:.12f}, global min={vm.min():.12f}')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np, json\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Numerical derivative sensitivity: 2-point slope at 0.1 ms sampling, max dV/dt interval midpoints\nfor s in (0.,400.,800.,1200.):\n    m=(t>=s)&(t<s+400)\n    tb,vb=t[m],vm[m]\n    dv=np.diff(vb)/np.diff(tb)\n    k=dv.argmax()\n    print(f'beat {s:.0f}: max dV/dt={dv[k]:.6f} mV/ms over [{tb[k]:.2f},{tb[k+1]:.2f}] ms, midpoint={tb[k]+0.05:.2f} ms')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Last-beat repolarization threshold and crossing bracket\ns=1200.; m=(t>=s)&(t<s+400); tb=t[m]; vb=vm[m]\nbase=vb[0]; dv=np.diff(vb)/np.diff(tb); k=dv.argmax(); act_v=vb[k]+dv[k]*.05\nvt=act_v-.9*(act_v-base)\nip=vb.argmax(); j=ip\nwhile not (vb[j]>=vt>vb[j+1]): j+=1\nrep=tb[j]+(vb[j]-vt)/(vb[j]-vb[j+1])*.1\nprint(f'beat-start baseline={base:.12f} mV')\nprint(f'activation midpoint={tb[k]+.05:.2f} ms, Vm={act_v:.12f} mV')\nprint(f'90% repolarization target={vt:.12f} mV')\nprint(f'crossing bracket: ({tb[j]:.2f}, {vb[j]:.12f}) -> ({tb[j+1]:.2f}, {vb[j+1]:.12f})')\nprint(f'interpolated crossing={rep:.12f} ms')\nprint(f'APD90={rep-(tb[k]+.05):.12f} ms')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nassert a['complete_beats']==4\nassert a['last_apd90_ms']>0\nassert -100<a['last_peak_vm_mv']<100\nassert abs(a['last_two_peak_difference_mv'])<100\nprint('Value sanity checks passed')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport hashlib, json\n# Compact provenance summary for final citation\nfiles=[\n 'original/tt2006/tenTusscherPanfilov_header.txt',\n 'original/tt2006/tenTusscherPanfilov.Vm.bin',\n 'original/tt2006/tenTusscherPanfilov.t.bin',\n 'original/tt2006/Trace_0.dat',\n 'original/independent_metrics.json',\n 'original/cell_metrics.json',\n 'answer.json',\n]\nfor f in files:\n    p=Path(f)\n    print(f, p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest())\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\nr=json.loads(Path('original/study_replay/replay-evidence.json').read_text())\nassert r['replay_of'].endswith('original/study_check')\nassert r['original_preserved'] is True\nbefore,after=r['original_hashes_before'],r['original_hashes_after']\nassert before==after\nprint('Replay evidence: original_preserved=true;',len(before),'original file hashes unchanged')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np, json\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Confirm last complete beat's repolarization occurs before the next scheduled stimulus (1600 ms)\ns=1200.; m=(t>=s)&(t<s+400); tb=t[m]; vb=vm[m]\nbase=vb[0]; dv=np.diff(vb)/np.diff(tb); k=dv.argmax(); va=vb[k]+dv[k]*.05; vt=va-.9*(va-base)\nip=vb.argmax(); j=ip+np.where(vb[ip:]<vt)[0][0]-1\nrep=tb[j]+(vb[j]-vt)/(vb[j]-vb[j+1])*.1\nprint(f'last beat start={s:.0f} ms; repolarization={rep:.6f} ms; next stimulus=1600 ms; complete={rep<1600}')\nassert rep < 1600\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Confirm no extra AP peak in final 300 ms that could indicate another beat\nlate=vm[t>=1300]\nprint('Vm range 1300-1600 ms:',late.min(),late.max())\nassert late.max()<0\nprint('No additional action potential after the fourth beat.')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfor start in (1300,1400,1500):\n    late=vm[t>=start]\n    print(f'Vm range {start}-1600 ms: {late.min():.6f} to {late.max():.6f}')\nassert vm[t>=1500].max()<0\nprint('No additional action potential in the final 100 ms.')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\n# Ensure answer contains only requested measurements, no extra fields\nassert set(a)=={'complete_beats','last_apd90_ms','last_peak_vm_mv','last_two_peak_difference_mv'}\nprint('answer.json contains exactly the four requested fields')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Upstroke threshold crossing check at 0 mV after each stimulus\nfor s in (0.,400.,800.,1200.,1600.):\n    after=np.where(t>=s)[0]\n    cross=after[np.where(vm[after]>-40)[0]]\n    print(f'stimulus {s:.0f} ms: first post-stimulus Vm > -40 mV at', (f'{t[cross[0]]:.2f} ms' if len(cross) else 'none'))\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Last stimulus is at the final time sample, so there is no recorded beat after it.\nprint('last time sample:',t[-1],'ms; Vm:',vm[-1],'mV')\nprint('number of samples at t=1600 ms:',np.sum(t==1600))\nassert t[-1]==1600 and vm[-1]<-80\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport json\n# Final concise provenance check\nchecks={\n 'answer_exists': Path('answer.json').is_file(),\n 'raw_bench_outputs': all((Path('original/tt2006')/f).is_file() for f in ['tenTusscherPanfilov_header.txt','tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.t.bin','Trace_0.dat']),\n 'independent_metrics': Path('original/independent_metrics.json').is_file(),\n 'replay_evidence': Path('original/study_replay/replay-evidence.json').is_file(),\n}\nprint(checks)\nassert all(checks.values())\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json, numpy as np\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Check all four beat peaks and report rounded to 6 decimals for readability\npeaks=[]\nfor s in (0.,400.,800.,1200.):\n    m=(t>=s)&(t<s+400)\n    peaks.append(round(float(vm[m].max()),6))\nprint('all peaks (mV):',peaks)\nprint('last two peak difference (mV):',round(peaks[-1]-peaks[-2],6))\nprint('last APD90 (ms):',round(a['last_apd90_ms'],6))\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport json\nm=json.loads(Path('original/study_check/study.json').read_text())\nprint('study execution_status:',m['execution_status'])\nprint('study verification_status:',m['verification_status'])\nprint('parameters:',m['parameters'])\nprint('command:', ' '.join(m['command']))\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport hashlib\np=Path('original/study_check/upstream/run.py')\nupstream=Path('/Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py')\nh=lambda x: hashlib.sha256(x.read_bytes()).hexdigest()\nprint('copied run.py:',h(p))\nprint('installed run.py:',h(upstream))\nassert h(p)==h(upstream)\nprint('Executed upstream script is byte-identical to the installed reference.')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nind=json.loads(Path('original/independent_metrics.json').read_text())\nprint('answer.json == independent_metrics.json:',a==ind)\nprint(json.dumps(a,indent=2))\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\n# Compact final validation summary\nassert a['complete_beats']==4\nassert round(a['last_apd90_ms'],6)==255.030362\nassert round(a['last_peak_vm_mv'],6)==35.113699\nassert round(a['last_two_peak_difference_mv'],6)==-2.053978\nprint('Final values verified:',a)\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nprint({k:round(v,6) for k,v in a.items()})\nassert round(a['last_two_peak_difference_mv'],6)==-2.053979\nassert a['complete_beats']==4\nassert round(a['last_apd90_ms'],6)==255.030362\nassert round(a['last_peak_vm_mv'],6)==35.113699\nprint('Final values verified')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\n# Verify sign and magnitude convention explicitly\nassert a['last_two_peak_difference_mv'] < 0\nassert abs(a['last_two_peak_difference_mv'] - (35.113698577282534-37.167677352890486)) < 1e-12\nprint('last_two_peak_difference_mv = last peak - previous peak = -2.053978775607952 mV')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport json\n# Final summary of artifacts for the answer\nfor p in [Path('answer.json'),Path('original/tt2006/tenTusscherPanfilov_header.txt'),Path('original/independent_metrics.json'),Path('original/study_check/study.json'),Path('original/study_replay/replay-evidence.json')]:\n    print(p, 'exists=',p.exists(),'bytes=',p.stat().st_size if p.exists() else None)\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json, numpy as np\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Final numerical checks against task-specified timing\nassert len(t)==16001 and np.isclose(t[1]-t[0],0.1) and t[-1]==1600\nassert a['complete_beats']==4\nassert np.isclose(a['last_peak_vm_mv'],35.113698577282534)\nassert np.isclose(a['last_two_peak_difference_mv'],-2.053978775607952)\nassert np.isclose(a['last_apd90_ms'],255.03036173376609)\nprint('All requested numerical checks complete.')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport json\n# Verify raw source has not been modified since metrics were computed\nimport hashlib\np=Path('original/tt2006/tenTusscherPanfilov.Vm.bin')\nh=hashlib.sha256(p.read_bytes()).hexdigest()\nassert h=='f6f33dc8adbbf0fb3e4296eca3f949e5b0d9925beed3dbd7ee035ac350ad93e4'\nprint('Raw Vm source hash unchanged:',h)\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Check beat 4 repolarization is complete within the recording, using task-defined baseline\ns=1200.; m=(t>=s)&(t<s+400); tb=t[m]; vb=vm[m]\nbase=vb[0]; dv=np.diff(vb)/np.diff(tb); k=dv.argmax(); va=vb[k]+dv[k]*.05\nvt=va-.9*(va-base)\nprint('last beat baseline:',base,'activation midpoint Vm:',va,'90% target:',vt)\nprint('last recorded Vm:',vb[-1],'below target:',vb[-1]<vt)\nassert vb[-1]<vt\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Verify the reported peak is from the last complete beat, not the first or global artifact\ns=1200.; m=(t>=s)&(t<s+400)\ni=np.flatnonzero(m)[vm[m].argmax()]\nprint('last complete beat peak:',vm[i],'mV at',t[i],'ms')\nassert vm[i]==35.113698577282534 and t[i]==1203.1000000000001\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport json\n# Ensure no supplied input was modified (inputs.json remains empty object)\nprint('inputs.json:',Path('inputs.json').read_text())\nprint('task.md bytes:',Path('task.md').stat().st_size)\nprint('response-schema.json bytes:',Path('response-schema.json').stat().st_size)\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport json\n# Confirm output tree contains new simulation outputs under original only\nfor p in sorted(Path('original').iterdir()):\n    print(p.name)\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\n# Final assertion set for artifact readiness\nassert type(a['complete_beats']) is int and a['complete_beats']==4\nassert type(a['last_apd90_ms']) is float\nassert type(a['last_peak_vm_mv']) is float\nassert type(a['last_two_peak_difference_mv']) is float\nassert a['last_apd90_ms']>0 and a['last_peak_vm_mv']>0\nprint('answer.json is ready')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Verify t and Vm arrays align to header's 16001 samples and 0.1 ms output interval\nassert t.size==vm.size==16001\nassert np.allclose(np.diff(t),0.1,atol=1e-9)\nprint('Raw binary output verified: 16001 samples, 0.1 ms output step, 0-1600 ms.')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/tt2006')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Final complete-beat repolarization times\nfor s in (0.,400.,800.,1200.):\n    m=(t>=s)&(t<s+400); tb=t[m]; vb=vm[m]\n    base=vb[0]; dv=np.diff(vb)/np.diff(tb); k=dv.argmax(); va=vb[k]+dv[k]*.05\n    vt=va-.9*(va-base); ip=vb.argmax(); j=ip+np.where(vb[ip:]<vt)[0][0]-1\n    rep=tb[j]+(vb[j]-vt)/(vb[j]-vb[j+1])*.1\n    print(f'beat starting {s:.0f} ms: repolarization90={rep:.6f} ms, complete={rep<s+400}')\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\n# Final confirmation of values to report\nprint(f\"complete_beats={a['complete_beats']}\")\nprint(f\"last_apd90_ms={a['last_apd90_ms']:.12f}\")\nprint(f\"last_peak_vm_mv={a['last_peak_vm_mv']:.12f}\")\nprint(f\"last_two_peak_difference_mv={a['last_two_peak_difference_mv']:.12f}\")\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/pi/cell-execute/trial-1/autocarp/workspace\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'EOF'\nfrom pathlib import Path\nimport json\n# Confirm final answer file is valid JSON and has no extra whitespace-only content issues\np=Path('answer.json')\na=json.loads(p.read_text())\nassert p.read_text().endswith('\\n')\nprint('answer.json valid JSON, final newline present')\nEOF",
+      "timeout": 30
+    }
+  }
+]

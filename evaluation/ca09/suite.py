@@ -9,6 +9,7 @@ COMMON='''Read task.md, inputs.json, and response-schema.json. Work only in this
 configured simulator Python and installed openCARP/carputils. Write answer.json
 with exactly the requested measurements, then give a concise answer citing
 source paths and limitations. Do not invent outputs or change supplied inputs.
+Peak differences mean nonnegative absolute differences between peaks.
 Do not inspect evaluator code, answer keys, or other sessions. The supplied task
 and upstream references are sufficient. Finish once the requested artifacts
 and numerical checks are complete.
@@ -87,6 +88,7 @@ def grade(task,workspace):
     workspace=Path(workspace);checks={};details={}
     try:answer=json.loads((workspace/'answer.json').read_text())
     except (ValueError,OSError) as error:return {'passed':False,'checks':{'answer_artifact':False},'error':str(error)}
+    if not isinstance(answer,dict):return {'passed':False,'checks':{'answer_artifact':False},'error':'answer.json must be a JSON object'}
     checks['reported_measurements']=all(o.close(answer.get(k),v,.11 if 'apd' in k else .001) for k,v in task['expected'].items())
     kind=task['kind'];original=workspace/'original'
     try:

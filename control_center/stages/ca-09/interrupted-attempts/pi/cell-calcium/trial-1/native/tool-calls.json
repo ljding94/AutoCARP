@@ -1,0 +1,221 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && find . -maxdepth 3 -type f -print | sort | head -200",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 5 -printf '%y %p %s bytes\\n' | sort && file inputs/cell && ls -la inputs/cell",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -laL inputs/cell && find -L inputs/cell -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort | head -200",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /Users/ldq/Work/AutoCARP/runs/ca-09-reproduced-references.2/cell/pacing -maxdepth 3 -type f -print | sort | head -200; ls -la /Users/ldq/Work/AutoCARP/runs/ca-09-reproduced-references.2/cell/pacing",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find -L inputs/cell -maxdepth 3 -type f -print | sort | sed 's#^#/#' | head -100; echo '--- header'; cat inputs/cell/tenTusscherPanfilov_header.txt; echo '--- trace header'; cat inputs/cell/tenTusscherPanfilov_trace_header.txt; echo '--- sv'; cat inputs/cell/pacing_tenTusscherPanfilov_bcl_500_ms_dur_2000_ms.sv",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find -L /Users/ldq/Work/AutoCARP/runs/ca-09-reproduced-references.2/cell/pacing -maxdepth 2 -type f -exec ls -l {} \\; | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'PY'\nimport numpy as np, struct\nfrom pathlib import Path\np=Path('inputs/cell').resolve()\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nca=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nprint('n',len(t),len(ca), 't range',t[0],t[-1],'dt',np.unique(np.round(np.diff(t),9))[:20])\nprint('ca range',ca.min(),ca.max(),'vm range',vm.min(),vm.max())\nprint('t head',t[:10]); print('ca head',ca[:10])\n# peek trace\ntr=np.loadtxt(p/'Trace_0.dat')\nprint('trace shape',tr.shape,'first row',tr[0], 'last row',tr[-1])\n# print some max per windows\nfor start in range(0,2001,100):\n m=(t>=start)&(t<start+100)\n if m.any():\n  im=np.argmax(ca[m]); inds=np.where(m)[0]\n  print(start, 'max',ca[inds[im]],'t',t[inds[im]],'min',ca[m].min())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('inputs/cell').resolve(); t=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); ca=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8'); vm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# find upstroke times where Vm crosses 0 upward\nix=np.where((vm[:-1]<-20)&(vm[1:]>=-20))[0]\nprint('upstrokes -20',t[ix+1])\nix2=np.where((vm[:-1]<0)&(vm[1:]>=0))[0]\nprint('upstrokes 0',t[ix2+1])\n# calcium local maxima and minima using scipy\nfrom scipy.signal import find_peaks\npk,props=find_peaks(ca,prominence=0.01,distance=1000)\nmn,props2=find_peaks(-ca,prominence=0.01,distance=1000)\nprint('peaks',[(t[i],ca[i]) for i in pk])\nprint('mins',[(t[i],ca[i]) for i in mn])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench && sed -n '1,240p' /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"bench\\|stimulus\\|bcl\\|tend\\|dt\\|Cai\" -n /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "git status --short && git log --oneline -5 && git ls-files | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '240,560p' /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"tenTusscherPanfilov.*Cai\\|Cai.*uM\\|Cai.*mM\\|Ca_i\\|Cai\" -n /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/tutorials 2>/dev/null | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"Cai\" -n /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share 2>/dev/null | grep -i \"unit\\|uM\\|mM\\|um\" | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /Users/ldq/opencarp-v20.0/root/usr/local -iname '*tusscher*' -o -iname '*ttp*' | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"Cai\\|Ca_i\\|units\" /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"Cai\\|Ca_i\\|uM\\|mM\" /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"Cai.*units\\|units.*Cai\" -n /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscher* /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscher*",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '450,510p' /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc; echo ---; sed -n '590,750p' /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc; echo ---; sed -n '800,880p' /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /Users/ldq/Work/AutoCARP -maxdepth 4 -name 'response-schema.json' -o -name 'task.md' 2>/dev/null | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'PY'\nimport numpy as np\nfrom scipy.signal import find_peaks\nfrom pathlib import Path\np=Path('inputs/cell').resolve()\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); ca=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8'); vm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# display values around peaks and boundaries with high precision\nfor center in [99.9,223.9,599.9,695.5,1099.9,1196.7,1536.8,1600.0,2000.0]:\n i=np.where(t==center)[0][0]\n print('\\ncenter',center)\n for j in range(max(0,i-3),min(len(t),i+4)):\n  print(f'{t[j]:8.1f} Ca={ca[j]:.12f} Vm={vm[j]:.6f}')\n# Check trace cai column vs binary\ntr=np.loadtxt(p/'Trace_0.dat')\nfor col in [1,2,3,16]:\n d=np.max(np.abs(tr[:,col]-ca if col==3 else tr[:,col]-vm if col==16 else 0))\n print('col',col,'maxdiff vs chosen',d)\nprint('trace cai vs binary', np.max(np.abs(tr[:,3]-ca)), np.max(np.abs(tr[:,16]-vm)))\n# trace rounded columns values at peaks\nfor tt in [1536.8,1600.0,2000.0]:\n i=np.where(t==tt)[0][0]\n print(tt, 'binary',repr(ca[i]), 'trace',tr[i,3])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,170p' /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model; sed -n '320,370p' /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && /Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np, json, hashlib\nfrom scipy.signal import find_peaks\nsrc=Path('inputs/cell').resolve()\nout=Path('original'); out.mkdir(exist_ok=True)\n# parse header widths\nhdr=(src/'tenTusscherPanfilov_header.txt').read_text().splitlines()\nentries={}\nfor line in hdr[1:]:\n    p=line.split()\n    if len(p)>=4: entries[p[0]]=(p[1],int(p[2]),int(p[3]))\nprint(entries['tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin'])\ndef load(name):\n    typ,width,n=entries[name]\n    dt='<f8' if width==8 else '<f4'\n    a=np.fromfile(src/name,dtype=dt)\n    assert a.size==n,(name,a.size,n)\n    return a\nt=load('tenTusscherPanfilov.t.bin')\nca=load('tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin')\nvm=load('tenTusscherPanfilov.Vm.bin')\n# Cross-check trace Cai (printed after internal conversion? Trace uses uM while state bin stores uM)\ntr=np.loadtxt(src/'Trace_0.dat')\ntrace_ca=tr[:,3]*1000.0\nprint('trace Cai converted max abs diff vs bin:',np.max(np.abs(trace_ca-ca)))\n# beat detection: upward -20 mV crossings; beats are intervals between upstrokes, last beat includes post-upstroke decay through end\nup=np.where((vm[:-1]<-20)&(vm[1:]>=-20))[0]+1\nup_t=t[up]\nprint('upstroke times',up_t)\n# complete recorded beats: each upstroke up to but excluding next upstroke; last from last upstroke to end\nbeats=[]\nfor k,i in enumerate(up):\n    j=up[k+1] if k+1<len(up) else len(t)\n    beats.append((i,j))\n# local extrema per complete beat; peak must be interior local max; min could be at boundary (initial upstroke)\npeaks=[]; mins=[]\nfor k,(i,j) in enumerate(beats):\n    seg=ca[i:j]\n    # all local maxima (including endpoints with one-sided check) using scipy peaks plus endpoints\n    loc,_=find_peaks(seg)\n    candidates=list(loc)\n    if seg[0]>=seg[1]: candidates.append(0)\n    if seg[-1]>=seg[-2]: candidates.append(len(seg)-1)\n    ip=max(candidates,key=lambda q:seg[q])\n    locmin,_=find_peaks(-seg)\n    candidatesmin=list(locmin)\n    if seg[0]<=seg[1]: candidatesmin.append(0)\n    if seg[-1]<=seg[-2]: candidatesmin.append(len(seg)-1)\n    im=min(candidatesmin,key=lambda q:seg[q])\n    peaks.append((i+ip,ca[i+ip]))\n    mins.append((i+im,ca[i+im]))\n    print(f'beat {k+1}: [{t[i]}, {t[j-1]}] n={j-i} peak={ca[i+ip]:.12f} @ {t[i+ip]} min={ca[i+im]:.12f} @ {t[i+im]}')\nprint('last two peaks',peaks[-2:])\nans={\n 'last_peak_cai_um': float(peaks[-1][1]),\n 'last_minimum_cai_um': float(mins[-1][1]),\n 'last_two_peak_difference_cai_um': float(peaks[-1][1]-peaks[-2][1]),\n}\nprint(json.dumps(ans,indent=2))\n# reproducibility details/checks\nreport={\n 'source':str(src),\n 'binary_format':{'endianness':'little','cai_dtype':'float64','cai_width_bytes':entries['tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin'][1], 'n_samples':len(t)},\n 'time':{'t0_ms':float(t[0]),'tend_ms':float(t[-1]),'dt_out_ms':float(np.median(np.diff(t)))},\n 'upstroke_times_ms':[float(x) for x in up_t],\n 'beats':[{'index':k+1,'start_ms':float(t[i]),'end_ms':float(t[j-1]),'peak_cai_uM':float(peaks[k][1]),'peak_time_ms':float(t[peaks[k][0]]),'minimum_cai_uM':float(mins[k][1]),'minimum_time_ms':float(t[mins[k][0]])} for k,(i,j) in enumerate(beats)],\n 'answer':ans,\n 'trace_crosscheck_max_abs_diff_uM':float(np.max(np.abs(trace_ca-ca))),\n}\n(out/'cai_analysis.json').write_text(json.dumps(report,indent=2)+'\\n')\nPY\nls -la original",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'PY'\nimport numpy as np, json\nfrom pathlib import Path\np=Path('inputs/cell').resolve(); t=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); ca=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8'); vm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nup=np.where((vm[:-1]<-20)&(vm[1:]>=-20))[0]+1\nres={}\nfor shift in [0,-1]:\n beats=[]\n for k,i in enumerate(up):\n  j=up[k+1]+shift if k+1<len(up) else len(t)\n  if j<=i: continue\n  seg=ca[i:j]\n  beats.append((t[i],t[j-1],ca[i+np.argmax(seg)],t[i+np.argmax(seg)],ca[i+np.argmin(seg)],t[i+np.argmin(seg)]))\n res[str(shift)]=beats\n print('shift',shift)\n for b in beats: print(b)\nprint('last min',ca[up[-1]:].min(),'last max',ca[up[-1]:].max())\n# diff with trace rounded precision, extrema directly\ntr=np.loadtxt(p/'Trace_0.dat'); tc=tr[:,3]*1000\nfor k,i in enumerate(up):\n j=up[k+1] if k+1<len(up) else len(t)\n seg=tc[i:j]\n print('trace beat',k+1,'peak',seg.max(),t[i+np.argmax(seg)],'min',seg.min(),t[i+np.argmin(seg)])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat inputs/cell/pacing_tenTusscherPanfilov_bcl_500_ms_dur_2000_ms.sv | head -15; stat -f '%N %z %Sm' inputs/cell/* | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('inputs/cell').resolve(); t=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); ca=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8'); tr=np.loadtxt(p/'Trace_0.dat')\nfor tt in [223.9,695.5,1196.7,1536.8]:\n i=int(round(tt*10)); print(tt, 'trace Cai uM',tr[i,3]*1000, 'bin',ca[i])\n# Verify binary file trailing bytes (header size 0? 160008 = 20001*8 exactly; 80004=20001*4)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > answer.json <<'EOF'\n{\n  \"last_peak_cai_um\": 0.1683129420361509,\n  \"last_minimum_cai_um\": 0.08186520883026781,\n  \"last_two_peak_difference_cai_um\": 0.017405193436766192\n}\nEOF\ncat answer.json\n/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'PY'\nimport json, math\nfrom pathlib import Path\nans=json.loads(Path('answer.json').read_text())\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(ans)==set(schema)\nfor k,v in ans.items():\n    assert isinstance(v,(int,float)) and math.isfinite(v), (k,v)\nassert ans['last_two_peak_difference_cai_um']==ans['last_peak_cai_um']-0.15090774859938472\nprint('answer schema/numerical consistency checks passed')\nPY",
+      "timeout": 30
+    }
+  }
+]

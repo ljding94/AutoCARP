@@ -11,10 +11,12 @@ def profile(project_root,case_dir,inputs,plugin_runtime=None):
     read=[case,*[Path(p).resolve() for p in inputs]]
     if plugin_runtime:read.append(Path(plugin_runtime).resolve())
     exclusions=' '.join(f'(require-not (subpath {json.dumps(str(p))}))' for p in read)
+    readonly='\n'.join(f'(deny file-write* (subpath {json.dumps(str(Path(p).resolve()))}))' for p in inputs)
     return f'''(version 1)
 (allow default)
 (deny file-read-data (require-all (subpath {json.dumps(str(root))}) {exclusions}))
 (deny file-write* (require-all (subpath {json.dumps(str(root))}) (require-not (subpath {json.dumps(str(case))}))))
+{readonly}
 '''
 
 

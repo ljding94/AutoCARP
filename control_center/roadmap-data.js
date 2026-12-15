@@ -202,7 +202,7 @@ globalThis.autocarpRoadmap = {
       "title": "Broaden scientific tasks and compare native agents",
       "status": "in_progress",
       "area": "Shared scientific tools, pinned study execution, and multiscale evaluation",
-      "summary": "The 156-session scored cohort is running: 13 scientific tasks, Pi and OpenCode, native versus AutoCARP, three fresh repetitions. Five real reference demos are published. Performance conclusions await the complete cohort and review.",
+      "summary": "Local Ergo is reachable again. Running a clean-build preflight before restarting the full 156-attempt comparison with outage/suspension stops. Five reference demos and all 19 interrupted attempt records remain available; efficacy is pending.",
       "depends_on": [
         "CA-08"
       ],
@@ -223,7 +223,10 @@ globalThis.autocarpRoadmap = {
         "Restitution parsing now pairs APD(n) with preceding DI(n\u22121), matching the upstream tutorial. A red/green regression caught the previous-column error. Study execution explicitly restores configured dynamic-library paths after protected macOS launchers. All 141 tests passed with real simulator/MCP integration; four independent grader/isolation tests also passed.",
         "Direct-upstream reference preparation now has a reproducible script at evaluation/ca09/prepare.py. All 13 task reference measurements reproduced exactly in runs/ca-09-reproduced-references.2; comparison record: runs/ca-09-reference-reproduction.json. Nested simulator sessions are explicitly terminated at the host deadline; the independent grader suite now includes that regression.",
         "Isolated unscored plotting preflight completed for Pi and OpenCode: treatment 2/2, native 1/2, all archived under runs/ca-09-preflight.3 and excluded from scored results. Fresh full suite: 141 tests with real simulator/MCP integration; five independent grader/process tests passed. Logs: runs/ca-09-frozen-protocol-tests.log and runs/ca-09-frozen-grader-tests.log. The primary cohort is fixed at 13 tasks x 2 hosts x 2 arms x 3 repetitions with a 180-second budget.",
-        "Frozen cohort started from 4684802 with an installed immutable wheel, copied skill hashes and read-only scientific inputs. Protocol and live raw records: runs/ca-09-benchmark.1/. Local stage completion counts refresh without exposing unfinished performance rates; the scored task/scoring code remains frozen."
+        "Frozen cohort started from 4684802 with an installed immutable wheel, copied skill hashes and read-only scientific inputs. Protocol and live raw records: runs/ca-09-benchmark.1/. Local stage completion counts refresh without exposing unfinished performance rates; the scored task/scoring code remains frozen.",
+        "Interrupted run: runs/ca-09-benchmark.1/run-status.json. All 19 completed records plus a partial attempt are preserved. The stage publishes every completed attempt, including failures; no comparative rate is claimed. Separate scope controls have not run.",
+        "Protocol v2 stops the whole cohort on unavailable local Ergo or a wall/monotonic clock gap over five seconds. Peak differences are explicitly absolute. Inputs outside the project receive write denial; non-object answers fail cleanly. The installed runtime no longer bundles the project control center or numerical reference evidence. New live-host preflight and efficacy runs remain blocked by model access.",
+        "Verification after interruption: 142 required tests passed with real simulator/MCP integration; 10 evaluator/process/isolation checks passed. A separately installed 53,996-byte wheel excludes the control center/evaluation artifacts; direct installed-MCP smoke exposed 10 tools, ran cell pacing, matched independent APD, preserved original outputs, replayed identical Vm and generated source-bound plots. Logs: runs/ca-09-outage-final-core-tests.log, runs/ca-09-outage-grader-tests-final.log and runs/ca-09-clean-runtime/installed-study-smoke/evidence.json."
       ]
     }
   ]

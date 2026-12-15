@@ -1,5 +1,19 @@
 # Multiscale native-agent comparison
 
+Current status: the first scored cohort was interrupted after 19 attempt
+records by local Ergo connection timeouts and long execution gaps. It is
+excluded from comparative conclusions and preserved under
+`runs/ca-09-benchmark.1/`. A fresh complete cohort is required once local
+Ergo is reachable. The five reference demonstrations and all 13 independent
+reference measurements have been reproduced; broad agent efficacy is pending.
+
+Protocol version 2 stops the entire cohort when the local model is unavailable
+or wall/monotonic timing differs by more than five seconds. It makes peak
+differences explicitly absolute, rejects non-object answers as failed attempts,
+and protects inputs outside the project from writes. The runtime wheel excludes
+the project control center and evaluation evidence. The new live-host preflight
+and separate controls remain pending model access.
+
 This evaluation compares the same coding agent with and without AutoCARP.
 The primary treatments are native general tools and the full AutoCARP
 scientific skill suite, CLI, and MCP. Both use local Ergo. Pi and OpenCode
@@ -87,3 +101,30 @@ Open index.html or report.pdf in the output directory. Preserve protocol.json,
 summary.json, every verification.json and transcript, raw outputs, agent answers,
 figure sources, and replay snapshots. Freeze and publish a compact stage demo
 once review is complete. Existing CA-08 results remain unchanged.
+
+After the complete primary cohort, run the separate AutoCARP-only controls
+so they do not contend for local model inference during matched attempts:
+
+```bash
+uv run --locked --with numpy python -m evaluation.ca09.controls \
+  --spec /absolute/local-spec.json --output /absolute/fresh-control-root \
+  --benchmark /absolute/completed-evidence-root --timeout 120
+```
+
+Their protocol is frozen separately before the first control. They check
+missing prerequisites, a truncated IGB, and refusal to substitute a model
+for the original verified recipe. No control enters the native-agent rates.
+
+Rebuild the report and publish a compact, source-bound review stage:
+
+```bash
+uv run --locked --with numpy --with matplotlib==3.11.2 --with reportlab==4.4.5 \
+  python -m evaluation.ca09.publish /absolute/completed-evidence-root \
+  control_center/stages/ca-09 --previews /absolute/scientific-preview-root
+```
+
+The publisher rejects preflights and incomplete cohorts. It retains every
+attempt's checks, answer, tool calls, small submitted artifacts and raw-file
+hashes. Full transcripts and simulations remain locally under runs/. Upstream
+build URL credentials are redacted from public text. Figures and PDF are
+evaluator-generated; their provenance is distinct from agent deliverables.

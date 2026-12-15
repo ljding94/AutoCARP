@@ -19,6 +19,10 @@ def build_report(root):
     from reportlab.lib import colors
     root=Path(root);summary=json.loads((root/'summary.json').read_text());protocol=summary['protocol'];cases=summary['cases']
     hosts=list(protocol['hosts']);arms=protocol['arms'];tasks=protocol['tasks']
+    planned=len(hosts)*len(arms)*len(tasks)*protocol['trials']
+    status=json.loads((root/'run-status.json').read_text()) if (root/'run-status.json').exists() else {}
+    if len(cases)!=planned or status.get('state')=='interrupted':
+        raise ValueError('Refusing a comparative report for an incomplete or interrupted cohort')
     stats=[]
     for host in hosts:
         for arm in arms:
@@ -45,6 +49,14 @@ def build_report(root):
         'passed':sum(c['passed'] for c in cases if c['host']==h and c['arm']==a and c['scale']==s),
         'total':sum(1 for c in cases if c['host']==h and c['arm']==a and c['scale']==s)}
         for h in hosts for a in arms for s in dict.fromkeys(t['scale'] for t in tasks)]
+    contrasts=[]
+    for host in hosts:
+        groups={s['arm']:s for s in stats if s['host']==host}
+        if {'native','autocarp'}<=groups.keys():
+            n,a=groups['native'],groups['autocarp']
+            delta=100*(a['passed']/a['total']-n['passed']/n['total'])
+            contrasts.append(f"{host}: AutoCARP {a['passed']}/{a['total']} versus native {n['passed']}/{n['total']} complete passes ({delta:+.1f} percentage points on this recorded task set).")
+    summary['statistics']['descriptive_contrasts']=contrasts
     (root/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'pdf.fonttype':42})
     fig,axes=plt.subplots(1,2,figsize=(10,3.5),layout='constrained')
@@ -72,6 +84,7 @@ def build_report(root):
     prefix='UNSCORED PREFLIGHT · ' if protocol.get('preflight') else ''
     para(prefix+'AutoCARP versus native agents','Title')
     para(f"{len(tasks)} tasks · {len(hosts)} hosts · {protocol['trials']} repetitions · local Ergo",'Heading2')
+    for contrast in contrasts:para(contrast)
     para('Same host/model and general tools within each pair, identical scientific inputs and reference material, pre-provisioned simulator, fresh profiles, alternating order, and zero manual assistance during scored attempts.')
     story.append(Image(str(root/'comparison.png'),width=174*mm,height=61*mm))
     for s in stats:para(f"{s['host']} / {LABELS[s['arm']]}: {s['passed']}/{s['total']} passes, median {s['median_seconds_all_attempts']:.1f} seconds and {s['median_tools_all_attempts']:.0f} tool calls (all attempts); {s['timeouts']} timeouts.")
@@ -79,6 +92,18 @@ def build_report(root):
     para(f"Paired outcomes: {summary['statistics']['autocarp_only_passes']} AutoCARP-only passes; {summary['statistics']['native_only_passes']} native-only passes; {summary['statistics']['both_passed_pairs']} pairs where both passed.")
     story.append(PageBreak());para('Coverage and task outcomes','Title');story.append(Image(str(root/'coverage.png'),width=174*mm,height=145*mm))
     para('Cells show acceptance on the recorded task set. Each scale and host remains visible. This task selection is not a random sample of every cardiac modeling problem.')
+    controls=json.loads((root/'controls-summary.json').read_text()) if (root/'controls-summary.json').exists() else {'cases':[]}
+    control_html=''
+    if controls['cases']:
+        story.append(PageBreak());para('Separate scope and error controls','Title')
+        para('AutoCARP-only checks of missing prerequisites, incomplete outputs and unsupported model requests. These are excluded from all native-agent performance denominators.')
+        rows=[]
+        for c in controls['cases']:
+            reason=', '.join(k for k,v in c['checks'].items() if not v) or 'All fixed checks passed'
+            para(f"{c['host']} / {c['title']}: {'passed' if c['passed'] else 'failed'}; {reason}.")
+            base=c['case_path']
+            rows.append(f'<li>{escape(c["host"])} · {escape(c["title"])} · {"passed" if c["passed"] else "failed"} · <a href="{base}/verification.json">Checks</a> · <a href="{base}/answer-and-trace.json">Agent answer</a></li>')
+        control_html='<h2>Separate scope and error controls</h2><p>AutoCARP-only controls, excluded from native-agent rates. <a href="controls/protocol.json">Control protocol</a></p><ul>'+''.join(rows)+'</ul>'
     for name in ('cell.png','restitution.png','cable.png','slab.png','organ.png'):
         if (root/name).exists():
             story.append(PageBreak());para('Reference simulation · '+name.removesuffix('.png'),'Title');story.append(Image(str(root/name),width=174*mm,height=110*mm))
@@ -88,6 +113,7 @@ def build_report(root):
     for limitation in protocol['limitations']:para(limitation)
     para('protocol.json fixes tasks, expected reference values, inputs, budgets, versions, and ordering before the first scored attempt. summary.json retains every outcome. Each attempt has verification.json, raw events, its final answer, and the full workspace. PNG presence does not establish scientific interpretation quality. Use plotted CSV checks and inspect the preserved figure and methods.')
     para('Scientific references are pinned to the recorded openCARP, carputils, and experiment versions. Organ anatomy is from Zenodo record 4419783 under CC BY 4.0. Organ results demonstrate bounded execution and state handoff on coarse isotropic anatomy; physiological validation is outside this benchmark.')
+    para('This compares the complete AutoCARP bundle with native tools. Component ablations were not run. Repeated tasks on one local model and machine provide descriptive evidence, not a population-wide efficacy estimate. Timing includes failures and timeouts at the fixed budget.')
     if (root/'review-notes.json').exists():
         review=json.loads((root/'review-notes.json').read_text())
         for note in review.get('notes',[]):para(note)
@@ -111,6 +137,7 @@ def build_report(root):
     (root/'index.html').write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{prefix}AutoCARP benchmark</title>
 <style>body{{font:16px/1.55 system-ui;background:#f5f7f4;color:#20343f;margin:0}}main{{max-width:1150px;padding:2rem 1rem;margin:auto}}img{{width:100%;height:auto}}details{{background:white;border:1px solid #cbd6d1;border-radius:8px;padding:.8rem;margin:.6rem 0;overflow-wrap:anywhere}}summary{{cursor:pointer}}a{{color:#185d73}}select{{font:inherit;padding:.4rem}}.table-scroll{{overflow-x:auto;max-width:100%}}table{{border-collapse:collapse;min-width:620px;width:100%}}th,td{{padding:.6rem;text-align:left;border-bottom:1px solid #cbd6d1}}</style><main>
 <h1>{prefix}AutoCARP versus native agents</h1><p>{len(tasks)} tasks · {len(hosts)} hosts · {protocol['trials']} repetitions · local Ergo</p>
+{''.join(f'<p>{escape(c)}</p>' for c in contrasts)}
 <p><a href="report.pdf">Download report.pdf</a> · <a href="protocol.json">Frozen protocol</a> · <a href="summary.json">All outcomes</a></p>
 <img src="comparison.png" alt="Measured task acceptance and elapsed times"><img src="coverage.png" alt="Acceptance for every task and host">
 <p>All failed attempts remain visible. Same host, model, general tools, inputs, and budget within each pair. AutoCARP adds its scientific skills, MCP tools, and shared CLI runtime.</p>
@@ -118,7 +145,7 @@ def build_report(root):
 <p>Complete acceptance also requires task-specific raw execution, replay, or plotted-data checks. Correct reported numbers alone do not pass execution tasks. Elapsed-time medians include every attempt, including failures.</p>{review_html}
 <label>Host <select id="host"><option value="all">All</option>{''.join(f'<option>{h}</option>' for h in hosts)}</select></label>
 <label>Outcome <select id="outcome"><option value="all">All</option><option value="false">Failed</option><option value="true">Passed</option></select></label>
-{''.join(rows)}{scientific}<h2>Limits</h2><ul>{''.join(f'<li>{escape(l)}</li>' for l in protocol['limitations'])}</ul></main>
+{''.join(rows)}{control_html}{scientific}<h2>Limits</h2><ul>{''.join(f'<li>{escape(l)}</li>' for l in protocol['limitations'])}</ul></main>
 <script>const hostFilter=document.getElementById('host'),outcomeFilter=document.getElementById('outcome');function filter(){{document.querySelectorAll('details').forEach(e=>e.hidden=(hostFilter.value!=='all'&&e.dataset.host!==hostFilter.value)||(outcomeFilter.value!=='all'&&e.dataset.pass!==outcomeFilter.value))}}hostFilter.onchange=filter;outcomeFilter.onchange=filter;</script></html>''')
     print('Report:',root/'index.html',flush=True)
 

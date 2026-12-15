@@ -158,6 +158,9 @@ from the current tissue simulation. See the
 A broader [native-agent benchmark](evaluation/ca09/README.md) is in development.
 It adds experimental cell, cable, 3D tissue, and prepared-organ workflows and
 shared measurement/plotting tools. Its scored results are pending.
+The initial cohort was interrupted by local-model connectivity and execution
+gaps. The [CA-09 stage](control_center/stages/ca-09/index.html) retains that
+evidence and five real reference demos; a fresh complete comparison is required.
 
 The [paired Pi evaluation](evaluation/ca08/README.md) compares local Ergo
 with and without AutoCARP using the same tutorial, task, simulator, and time

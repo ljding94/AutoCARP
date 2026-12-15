@@ -12,7 +12,9 @@ from evaluation.ca09.suite import grade
 from evaluation.ca09 import oracle
 from evaluation.ca09.benchmark import command_for,COMMON
 from evaluation.ca09.access import uses_plugin
+from evaluation.ca09.access import profile
 from evaluation.ca09.process import run_process
+from evaluation.ca09.health import check as health_check,ModelUnavailable
 from unittest.mock import patch
 
 FIXTURE=Path(__file__).resolve().parents[3]/'tests/fixtures/cell_to_tissue/default/vm.igb'
@@ -28,6 +30,24 @@ class GraderTests(unittest.TestCase):
         result=grade({'kind':'cell-run','expected':expected,'bcl_ms':400},self.root)
         self.assertTrue(result['checks']['reported_measurements'])
         self.assertFalse(result['passed'])
+
+    def test_non_object_answer_is_a_failed_attempt_instead_of_a_pipeline_crash(self):
+        (self.root/'answer.json').write_text('[]')
+        self.assertFalse(grade({'kind':'analysis','expected':{}},self.root)['passed'])
+
+    def test_model_outage_is_an_explicit_cohort_stop(self):
+        with patch('evaluation.ca09.health.urllib.request.urlopen',side_effect=OSError('unreachable')):
+            with self.assertRaisesRegex(ModelUnavailable,'unreachable'):health_check('http://127.0.0.1:1/v1')
+
+    @unittest.skipUnless(sys.platform=='darwin','macOS sandbox adapter')
+    def test_shared_input_outside_project_cannot_be_overwritten(self):
+        project=self.root/'project';case=project/'case';case.mkdir(parents=True)
+        source=self.root/'shared.txt';source.write_text('original')
+        policy=self.root/'access.sb';policy.write_text(profile(project,case,[source]))
+        result=subprocess.run(['/usr/bin/sandbox-exec','-f',str(policy),sys.executable,'-c',
+            f'from pathlib import Path;Path({str(source)!r}).write_text("changed")'],capture_output=True)
+        self.assertNotEqual(result.returncode,0)
+        self.assertEqual(source.read_text(),'original')
 
     def test_tenfold_plot_clock_error_is_rejected_even_with_a_png(self):
         inputs=self.root/'inputs';inputs.mkdir();(inputs/'vm.igb').symlink_to(FIXTURE)
@@ -79,3 +99,12 @@ class GraderTests(unittest.TestCase):
         pid=int((self.root/'child.pid').read_text())
         state=subprocess.run(['ps','-p',str(pid),'-o','stat='],capture_output=True,text=True).stdout.strip()
         self.assertTrue(not state or state.startswith('Z'),state)
+
+    def test_clock_gap_marks_timing_invalid_and_stops_the_attempt(self):
+        real_time=time.time;started=time.monotonic()
+        def jumped():return real_time()+(10 if time.monotonic()-started>.2 else 0)
+        with patch('evaluation.ca09.process.time.time',side_effect=jumped):
+            code,_=run_process([sys.executable,'-c','import time;time.sleep(20)'],self.root,os.environ,self.root/'out',self.root/'err',20)
+        self.assertEqual(code,124)
+        timing=json.loads((self.root/'timing.json').read_text())
+        self.assertTrue(timing['suspension_or_clock_jump'])

@@ -17,6 +17,7 @@ from evaluation.ca06 import host_acceptance as shared
 from evaluation.ca07 import opencode_acceptance
 from evaluation.ca09.suite import COMMON,prepare_tasks,grade
 from evaluation.ca09.access import wrap,uses_plugin
+from evaluation.ca09.health import check as check_model,ModelUnavailable
 
 REPO=Path(__file__).resolve().parents[2]
 AUDIT='''import hashlib,json,sys,time
@@ -76,6 +77,7 @@ This is a bounded scientific workflow evaluation, not clinical validation.
         description={'nodes':'Total number of nodes in the mesh/spatial field, not a list of selected node IDs.',
                      'frames':'Total number of recorded spatial time frames.',
                      'time_step_ms':'Interval between successive recorded IGB frames in milliseconds.'}.get(key,key)
+        if key.startswith('last_two_peak_difference'):description='Nonnegative absolute difference between peaks of the last two complete recorded beats, in the indicated unit.'
         schema[key]={'type':kind,'description':description}
     write(workspace/'response-schema.json',schema)
     (workspace/'task.md').write_text(task['prompt']+'\n\nRead reference.md for the shared environment and response-schema.json for field types/meanings.\n')
@@ -150,9 +152,11 @@ def run_case(root,spec,task,host,arm,trial,timeout):
     result['checks']['project_isolation_selftest']=True
     result['checks']['native_unaided']=not uses_plugin(calls) if arm in ('native','skills') else True
     result['checks']['agent_finished']=code==0 and parsed['completed']
+    timing=json.loads((case/'timing.json').read_text())
+    result['checks']['valid_timing']=not timing['suspension_or_clock_jump']
     result['passed']=all(result['checks'].values())
     result.update(host=host,arm=arm,trial=trial,task_id=task['id'],scale=task['scale'],title=task['title'],
-        duration_s=elapsed,tool_calls=len(calls),usage=usage,exit_code=code,interventions=0,case_path=str(case.relative_to(root)))
+        duration_s=elapsed,timing=timing,tool_calls=len(calls),usage=usage,exit_code=code,interventions=0,case_path=str(case.relative_to(root)))
     write(case/'verification.json',result);write(case/'tool-calls.json',calls)
     write(case/'answer-and-trace.json',{'final_message':parsed['final_message'],'completed':parsed['completed']})
     print(json.dumps({k:result[k] for k in ('host','task_id','trial','arm','passed','duration_s','tool_calls')}),flush=True)
@@ -191,7 +195,7 @@ def main():
     hosts=args.hosts.split(',');arms=args.arms.split(',')
     if not set(hosts)<={'pi','opencode'} or not set(arms)<={'native','skills','cli','autocarp'}:raise ValueError('Unknown host/arm')
     if args.trials<1 or args.timeout<1:raise ValueError('Positive trial count and timeout required')
-    protocol={'created_at':shared.utc_now(),'source_commit':spec['source_commit'],'evaluator_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
+    protocol={'protocol_version':2,'created_at':shared.utc_now(),'source_commit':spec['source_commit'],'evaluator_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
       'reference_preparation':json.loads((Path(args.references)/'preparation.json').read_text()) if (Path(args.references)/'preparation.json').is_file() else None,
       'input_manifest_sha256':shared.sha256_file(root/'input-fingerprints.json'),
       'skill_hashes':{str(p.relative_to(frozen)):shared.sha256_file(p) for p in frozen.rglob('*') if p.is_file()},
@@ -206,18 +210,31 @@ def main():
       'numerical_tolerances':{'apd90_ms':0.11,'other_numeric_answers':0.001,'tuned_cv_m_per_s':0.0002},
       'primary_outcome':'Per-task complete scientific/deliverable acceptance. Report raw science and artifact checks separately. All failures retained.',
       'common_prompt':COMMON,'manual_interventions':0,
+      'stop_conditions':['Probe the local model before every attempt; stop the entire cohort if unavailable.',
+                         'Stop the entire cohort on a wall/monotonic clock gap exceeding 5 seconds. Retain all attempts and require a fresh cohort; do not pool interrupted results.'],
       'limitations':['One local model configuration and machine, recorded host versions, pre-provisioned simulator and prepared inputs.',
                      'Small per-task repetitions. Host differences are stratified; do not attribute them to the plugin.',
                      'Public biventricular anatomy is coarse and uses isotropic conductivities/placeholder fibers. Organ execution is not physiological validation.',
                      'macOS project-scoped filesystem rules deny repository/grader access to both arms and deny installed AutoCARP runtime access to native arms. Shared task inputs and the treatment runtime are explicit exceptions. Other filesystem access is not fully hermetic.',
                      'Plots are checked through source-bound numerical CSV and PNG presence. Interpretation still needs review.']}
     write(root/'protocol.json',protocol);results=[]
-    for trial in range(1,args.trials+1):
-        for index,task in enumerate(tasks):
-            for host in (hosts if trial%2 else list(reversed(hosts))):
-                for arm in (arms if (trial+index)%2 else list(reversed(arms))):
-                    results.append(run_case(root,spec,task,host,arm,trial,args.timeout))
-                    write(root/'summary.json',{'protocol':protocol,'cases':results})
+    cohort_wall=time.time();cohort_monotonic=time.monotonic()
+    try:
+        for trial in range(1,args.trials+1):
+            for index,task in enumerate(tasks):
+                for host in (hosts if trial%2 else list(reversed(hosts))):
+                    for arm in (arms if (trial+index)%2 else list(reversed(arms))):
+                        if abs((time.time()-cohort_wall)-(time.monotonic()-cohort_monotonic))>5:
+                            raise ModelUnavailable('Machine suspension or clock jump between attempts invalidated the cohort')
+                        check_model(endpoint)
+                        result=run_case(root,spec,task,host,arm,trial,args.timeout)
+                        results.append(result);write(root/'summary.json',{'protocol':protocol,'cases':results})
+                        if not result['checks']['valid_timing']:raise ModelUnavailable('Machine suspension or clock jump invalidated timing')
+    except ModelUnavailable as error:
+        write(root/'summary.json',{'protocol':protocol,'cases':results})
+        write(root/'run-status.json',{'state':'interrupted','reason':str(error),'completed_attempt_records':len(results),
+              'note':'All attempts retained. No comparative performance estimate; restore prerequisites and use a fresh cohort.'})
+        raise SystemExit(str(error))
     after={str(f):shared.sha256_file(f) for f in sorted(sources)}
     unchanged=input_hashes==after
     write(root/'input-integrity.json',{'passed':unchanged,'before':input_hashes,'after':after})
@@ -226,6 +243,7 @@ def main():
         result['passed']=all(result['checks'].values())
         write(root/result['case_path']/'verification.json',result)
     write(root/'summary.json',{'protocol':protocol,'cases':results})
+    write(root/'run-status.json',{'state':'complete_awaiting_review','inputs_unchanged':unchanged})
     from evaluation.ca09.report import build_report
     build_report(root)
 

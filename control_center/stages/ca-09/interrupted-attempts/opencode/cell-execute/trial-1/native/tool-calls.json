@@ -1,0 +1,118 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "filePath": "/Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/opencode/cell-execute/trial-1/native/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "filePath": "/Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/opencode/cell-execute/trial-1/native/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "filePath": "/Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/opencode/cell-execute/trial-1/native/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "filePath": "/Users/ldq/Work/AutoCARP/runs/ca-09-benchmark.1/opencode/cell-execute/trial-1/native/workspace/reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la",
+      "description": "Lists files in working directory"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/ && cat /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py",
+      "description": "Reads upstream basic_bench example files"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs && cat audit.py",
+      "description": "Shows inputs and audit script contents"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && export DYLD_LIBRARY_PATH=\"/Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/lib/petsc/lib:/Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/lib/sundials/lib\" && /Users/ldq/opencarp-v20.0/venv_carputils/bin/python /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py --imp tenTusscherPanfilov --duration 1600 --bcl 400 --ID paced",
+      "description": "Runs paced tenTusscherPanfilov single-cell simulation",
+      "timeout": 120000
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find paced -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort && mv paced original/paced && ls -la original/paced",
+      "description": "Moves simulation output under original directory"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat original/paced/tenTusscherPanfilov_header.txt; echo '---'; cat original/paced/tenTusscherPanfilov_trace_header.txt; echo '---'; head -c 300 original/paced/Trace_0.dat | xxd | head -20; echo '---'; /Users/ldq/opencarp-v20.0/venv_carputils/bin/python -c \"import numpy as np; d=np.loadtxt('original/paced/Trace_0.dat'); print(d.shape); print(d[:3]); print(d[-3:])\"",
+      "description": "Inspects bench output headers and trace data"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/paced')\nd=np.loadtxt(p/'Trace_0.dat')\nt=d[:,0]; V=d[:,-1]\nprint('n',len(t),'dt',t[1]-t[0],'Vmin/max',V.min(),V.max())\n# print values around stimulus times and maxima per 400 windows\nfor start in range(0,1601,400):\n    m=(t>=start)&(t<start+400)\n    tt=t[m]; vv=V[m]\n    im=vv.argmax()\n    print('window',start,'n',m.sum(),'Vstart',vv[0],'peak',vv[im],'tpeak',tt[im],' Vlast',vv[-1], 'maxdv', np.diff(vv).max()/0.1)\n# global peaks above 0\nth=V>-20\nidx=np.where(th)[0]\ngroups=np.split(idx,np.where(np.diff(idx)>1)[0]+1)\nfor g in groups:\n    im=g[V[g].argmax()]\n    print('active group',t[g[0]],t[g[-1]],'peak t',t[im],'V',V[im])\nPY",
+      "description": "Analyzes beats and upstroke characteristics"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/Users/ldq/opencarp-v20.0/venv_carputils/bin/python - <<'PY'\nimport numpy as np\nd=np.loadtxt('original/paced/Trace_0.dat'); t=d[:,0]; V=d[:,-1]\nfor s in (0,400,800,1200):\n    m=(t>=s)&(t<=min(s+400,1600))\n    tt=t[m]; vv=V[m]\n    dv=np.gradient(vv,tt)\n    im=np.argmax(dv)\n    print('\\nBeat',s,'maxdVdt',dv[im],'at',tt[im],'V',vv[im], 'V neighbors', vv[im-1:im+2])\n    base=vv[0]; peak=vv.max(); mid=(base+peak)/2; low=base+0.1*(peak-base)\n    print('baseline',base,'peak',peak,'mid',mid,'90cross level',low)\n    # upward mid first crossing around max dv\n    for name,level in [('mid',mid),('dv midpoint',(base+vv[im])/2)]:\n        i=np.where((vv[:-1]<level)&(vv[1:]>=level))[0]\n        print(name,'level',level,'up cross idx',i[:3], 'times',tt[i[:3]])\n    # down 90 crossing after peak\n    ip=vv.argmax()\n    j=np.where((np.arange(len(vv)-1)>=ip)&(vv[:-1]>=low)&(vv[1:]<low))[0]\n    print('down crossing indices',j[:3], 'times',tt[j[:3]])\nPY",
+      "description": "Computes candidate APD90 definitions per beat"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,260p' /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py",
+      "description": "Reads upstream APD restitution example"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"APD90\\|apd90\\|dVdt\\|dvdt\\|midpoint\" -n /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell /Users/ldq/opencarp-v20.0/venv_carputils/lib/python3.14/site-packages/carputils 2>/dev/null | head -80",
+      "description": "Searches references for APD90 conventions"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"maximum.*dV/dt\\|dV/dt.*midpoint\\|APD90 is\\|90% repolarization\" -n /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp 2>/dev/null | head -100",
+      "description": "Searches openCARP installation for APD convention wording",
+      "timeout": 30000
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"maximum.*dV/dt\\|dV/dt.*midpoint\\|APD90 is\\|90% repolarization\" -n /Users/ldq/opencarp-v20.0/root/usr/local/lib/opencarp/share /Users/ldq/opencarp-v20.0/root/usr/local/share 2>/dev/null | head -100",
+      "description": "Searches installed references for APD convention wording"
+    }
+  }
+]
