@@ -33,7 +33,7 @@ def publish(root,destination,previews=None):
     integrity=json.loads((root/'input-integrity.json').read_text())
     if not integrity['passed']:raise ValueError('Shared benchmark inputs changed')
     destination.mkdir(parents=True,exist_ok=True)
-    for name in ('summary.json','protocol.json','input-integrity.json','input-fingerprints.json','review-notes.json','controls-summary.json'):
+    for name in ('summary.json','protocol.json','input-integrity.json','input-fingerprints.json','review-notes.json','controls-summary.json','instrumentation-recovery.json'):
         if (root/name).is_file():(destination/name).write_text(redact((root/name).read_text()))
     controls=json.loads((root/'controls-summary.json').read_text()) if (root/'controls-summary.json').exists() else {'cases':[]}
     if (root/'controls/protocol.json').exists():
