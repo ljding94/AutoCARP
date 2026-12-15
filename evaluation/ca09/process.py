@@ -31,7 +31,7 @@ def run_process(command,workspace,env,stdout,stderr,timeout):
     started=time.monotonic();wall_started=time.time();known={}
     def finish(code):
         awake=time.monotonic()-started;wall=time.time()-wall_started
-        timing={'duration_wall_s':wall,'duration_monotonic_s':awake,
+        timing={'exit_code':code,'duration_wall_s':wall,'duration_monotonic_s':awake,
                 'clock_gap_s':wall-awake,'suspension_or_clock_jump':abs(wall-awake)>5}
         stderr.with_name('timing.json').write_text(json.dumps(timing,indent=2)+'\n')
         return code,wall

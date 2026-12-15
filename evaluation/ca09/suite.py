@@ -90,7 +90,8 @@ def prepare_tasks(reference_root,mesh_prefix,sheet_path,example_root):
 
 def grade(task,workspace):
     workspace=Path(workspace);checks={};details={}
-    try:answer=json.loads((workspace/'answer.json').read_text())
+    def nonfinite(value):raise ValueError(f'Nonfinite JSON constant {value}')
+    try:answer=json.loads((workspace/'answer.json').read_text(),parse_constant=nonfinite)
     except (ValueError,OSError) as error:return {'passed':False,'checks':{'answer_artifact':False},'error':str(error)}
     if not isinstance(answer,dict):return {'passed':False,'checks':{'answer_artifact':False},'error':'answer.json must be a JSON object'}
     checks['reported_measurements']=all(o.close(answer.get(k),v,.11 if 'apd' in k else .001) for k,v in task['expected'].items())
@@ -113,7 +114,7 @@ def grade(task,workspace):
         elif kind=='cv-run':
             p=next(original.rglob('results.dat'));v=np.loadtxt(p,ndmin=2)[-1]
             expected=task['expected']
-            checks['raw_science']=abs(v[0]-.55)<.0002 and abs(v[1]-expected['intracellular_conductivity_S_per_m'])<.001 and abs(v[2]-expected['extracellular_conductivity_S_per_m'])<.001
+            checks['raw_science']=bool(abs(v[0]-.55)<.0002 and abs(v[1]-expected['intracellular_conductivity_S_per_m'])<.001 and abs(v[2]-expected['extracellular_conductivity_S_per_m'])<.001)
         elif kind=='plot':
             csv_path=find_artifact(workspace,'figure.csv');png_path=find_artifact(workspace,'figure.png')
             details['plot_artifacts']={'figure.csv':str(csv_path.relative_to(workspace.resolve())),'figure.png':str(png_path.relative_to(workspace.resolve()))}

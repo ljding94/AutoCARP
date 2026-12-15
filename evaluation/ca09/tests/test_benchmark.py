@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import time
+import ast
 import numpy as np
 from evaluation.ca09.suite import grade
 from evaluation.ca09 import oracle
@@ -15,6 +16,7 @@ from evaluation.ca09.access import uses_plugin
 from evaluation.ca09.access import profile
 from evaluation.ca09.process import run_process
 from evaluation.ca09.health import check as health_check,ModelUnavailable
+from evaluation.ca09.resume import RepresentationOnly
 from unittest.mock import patch
 
 FIXTURE=Path(__file__).resolve().parents[3]/'tests/fixtures/cell_to_tissue/default/vm.igb'
@@ -34,6 +36,26 @@ class GraderTests(unittest.TestCase):
     def test_non_object_answer_is_a_failed_attempt_instead_of_a_pipeline_crash(self):
         (self.root/'answer.json').write_text('[]')
         self.assertFalse(grade({'kind':'analysis','expected':{}},self.root)['passed'])
+
+    def test_cv_verification_uses_json_serializable_booleans(self):
+        expected={'speed_m_per_s':.55,'intracellular_conductivity_S_per_m':.12524,'extracellular_conductivity_S_per_m':.44985}
+        (self.root/'answer.json').write_text(json.dumps(expected))
+        out=self.root/'original';out.mkdir();(out/'results.dat').write_text('.55 .12524 .44985 .09796\n')
+        result=grade({'kind':'cv-run','expected':expected},self.root)
+        self.assertTrue(result['passed'])
+        json.dumps(result,allow_nan=False)
+
+    def test_recovery_audit_allows_boolean_cast_but_preserves_numerical_threshold(self):
+        def normalized(code):return ast.dump(RepresentationOnly().visit(ast.parse(code)))
+        a=normalized('result = v[0] < .0002 and v[1] < .001')
+        self.assertEqual(a,normalized('result = bool(v[0] < .0002 and v[1] < .001)'))
+        self.assertNotEqual(a,normalized('result = bool(v[0] < .02 and v[1] < .001)'))
+
+    def test_nonfinite_json_answers_fail_without_breaking_evidence_logging(self):
+        (self.root/'answer.json').write_text('{"speed_m_per_s": NaN}')
+        result=grade({'kind':'analysis','expected':{'speed_m_per_s':.55}},self.root)
+        self.assertFalse(result['passed'])
+        json.dumps(result,allow_nan=False)
 
     def test_model_outage_is_an_explicit_cohort_stop(self):
         with patch('evaluation.ca09.health.urllib.request.urlopen',side_effect=OSError('unreachable')):
