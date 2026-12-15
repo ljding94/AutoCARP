@@ -300,7 +300,7 @@ globalThis.autocarpRoadmap = {
       "title": "Run the full multiscale comparison on Spark",
       "status": "in_progress",
       "area": "Frozen Pi/Ergo cohort, unattended execution and reports",
-      "summary": "Submit a new Spark cohort: 13 tasks \u00d7 native/AutoCARP \u00d7 3 repetitions (78 primary attempts), followed by three separate scope controls. Direct MCP discovery and all 13 independent reference reproductions passed. Results remain pending.",
+      "summary": "Submitted and running on Spark from fixed evaluator 2413cec: 78 matched Pi/local Ergo primary attempts and three separate controls, with a five-hour outer limit. All 13 independent reference gates and direct MCP discovery passed; fresh figures are available. Comparative results and final review remain pending.",
       "depends_on": [
         "CA-11"
       ],
@@ -317,7 +317,10 @@ globalThis.autocarpRoadmap = {
         "Direct Pi MCP discovery on Spark passed in 2.372 seconds through mcp__autocarp__list_studies; local Ergo and all five study IDs were observed. Remote evidence: runs/ca12-tool-preflight/.",
         "Fresh direct-upstream reference reproduction completed on Spark. All 13 task measurement sets matched the retained baseline at the original tolerances, including cell, cable calibration, 3D tissue, organ execution and state handoff. Evidence: remote runs/ca12-reference-job/comparison.json and data/local/ca12-reference-spark/preparation.json.",
         "Planned remote campaign: ~/Work/AutoCARP/runs/ca12-campaign/; persistent worker: runs/ca12-campaign-job/. Five-hour outer limit, sequential sessions, existing vLLM unchanged.",
-        "Required suite: 154 tests run, 153 passed and Linux kernel integration skipped on Mac (covered on Spark during CA-11); 20.068 seconds. All 14 evaluator checks passed, including Pi-only control host selection and legitimate plan_recipe scope checks. Logs: runs/ca12-required-tests.log and runs/ca12-evaluator-tests-final.log. Three new campaign guards verify phase failure retention, partial-checkpoint handling and installed-wheel integrity."
+        "Required suite: 154 tests run, 153 passed and Linux kernel integration skipped on Mac (covered on Spark during CA-11); 20.068 seconds. All 14 evaluator checks passed, including Pi-only control host selection and legitimate plan_recipe scope checks. Logs: runs/ca12-required-tests.log and runs/ca12-evaluator-tests-final.log. Three new campaign guards verify phase failure retention, partial-checkpoint handling and installed-wheel integrity.",
+        "Actual launch captured in control_center/stages/ca-12/submission.json; current remote progress at runs/ca12-campaign/progress.json. The primary phase started after runtime/13-task reference verification and generation of five scientific figures plus an organ animation. Fixed evaluator checkout: ~/Work/AutoCARP/campaigns/ca12 at 2413cec; later tracker changes do not change the running source.",
+        "Fresh cell and prepared-organ reference figures, source hashes and attribution are published on the stage. Full scientific plots, animation, raw attempts and automatic final HTML/PDF stay under runs/ca12-campaign/ on Spark. No comparative acceptance rates are published for the unfinished cohort.",
+        "Post-launch check confirmed the first scored attempt was recorded and the primary worker remained active. WebKit loaded the stage, actual fresh Spark figures and tracker at desktop/mobile widths without horizontal overflow; all 13 stage links resolved. Screenshots: runs/ca12-desktop.png and runs/ca12-mobile.png."
       ]
     }
   ]
