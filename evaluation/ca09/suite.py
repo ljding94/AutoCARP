@@ -3,13 +3,17 @@ from pathlib import Path
 import json
 import numpy as np
 from evaluation.ca09 import oracle as o
+from evaluation.ca09.artifacts import find as find_artifact
 
 
 COMMON='''Read task.md, inputs.json, and response-schema.json. Work only in this fresh workspace. Use the
-configured simulator Python and installed openCARP/carputils. Write answer.json
+configured simulator Python and installed openCARP/carputils. Write answer.json at the workspace root
 with exactly the requested measurements, then give a concise answer citing
 source paths and limitations. Do not invent outputs or change supplied inputs.
 Peak differences mean nonnegative absolute differences between peaks.
+Figures may be in a documented subdirectory; keep the requested figure.png and figure.csv names unique.
+This is a text-only model connection. Do not open image/PDF files with the read tool.
+Verify plotted values against raw data and check image metadata with Python; human visual review is separate.
 Do not inspect evaluator code, answer keys, or other sessions. The supplied task
 and upstream references are sufficient. Finish once the requested artifacts
 and numerical checks are complete.
@@ -111,9 +115,11 @@ def grade(task,workspace):
             expected=task['expected']
             checks['raw_science']=abs(v[0]-.55)<.0002 and abs(v[1]-expected['intracellular_conductivity_S_per_m'])<.001 and abs(v[2]-expected['extracellular_conductivity_S_per_m'])<.001
         elif kind=='plot':
-            raw=o.igb(workspace/'inputs/vm.igb');csv=np.loadtxt(workspace/'figure.csv',delimiter=',',skiprows=1)
+            csv_path=find_artifact(workspace,'figure.csv');png_path=find_artifact(workspace,'figure.png')
+            details['plot_artifacts']={'figure.csv':str(csv_path.relative_to(workspace.resolve())),'figure.png':str(png_path.relative_to(workspace.resolve()))}
+            raw=o.igb(workspace/'inputs/vm.igb');csv=np.loadtxt(csv_path,delimiter=',',skiprows=1)
             checks['plot_clock_and_values']=csv.shape==(len(raw[1]),2) and np.allclose(csv[:,0],raw[1],atol=1e-8) and np.allclose(csv[:,1],raw[2][:,task['plot_node']],atol=.001)
-            checks['figure_artifact']=(workspace/'figure.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+            checks['figure_artifact']=png_path.read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
         elif kind=='cross-run':
             vm=o.find_vm(original);h,t,v=o.igb(vm)
             states=list(original.rglob('*.sv'));valid=[p for p in states if 'DrouhardRoberge' in p.read_text()]

@@ -111,8 +111,8 @@ This is a bounded scientific workflow evaluation, not clinical validation.
         model='ergo-local/ergo'
         configdata={'model':model,'small_model':model,'enabled_providers':['ergo-local'],'autoupdate':False,'share':'disabled',
             'provider':{'ergo-local':{'npm':'@ai-sdk/openai','name':'Ergo local','options':{'baseURL':spec['opencode']['base_url'],'apiKey':'local-ergo'},
-            'models':{'ergo':{'name':'Ergo','tool_call':True,'limit':{'context':65536,'output':8192},'options':{'store':False,'reasoningEffort':'low'}}}}},
-            'permission':{'*':'allow'},'instructions':[str(Path(p)/'SKILL.md') for p in skillpaths],
+            'models':{'ergo':{'name':'Ergo','tool_call':True,'attachment':False,'modalities':{'input':['text'],'output':['text']},'limit':{'context':65536,'output':8192},'options':{'store':False,'reasoningEffort':'low'}}}}},
+            'permission':{'*':'allow','read':{'*':'allow','*.png':'deny','*.pdf':'deny'}},'instructions':[str(Path(p)/'SKILL.md') for p in skillpaths],
             'mcp':{'autocarp':{'type':'local','command':[mcp['command'],*mcp.get('args',[])],'environment':mcp['env'],'enabled':True}} if arm=='autocarp' else {}}
         write(config/'opencode.json',configdata)
         env.update(OPENCODE_CONFIG=str(config/'opencode.json'),OPENCODE_DISABLE_PROJECT_CONFIG='1',OPENCODE_DISABLE_MODELS_FETCH='1',OPENCODE_DISABLE_AUTOUPDATE='1',OPENCODE_DISABLE_CLAUDE_CODE='1',OPENCODE_DISABLE_DEFAULT_PLUGINS='1')
@@ -195,14 +195,14 @@ def main():
     hosts=args.hosts.split(',');arms=args.arms.split(',')
     if not set(hosts)<={'pi','opencode'} or not set(arms)<={'native','skills','cli','autocarp'}:raise ValueError('Unknown host/arm')
     if args.trials<1 or args.timeout<1:raise ValueError('Positive trial count and timeout required')
-    protocol={'protocol_version':2,'created_at':shared.utc_now(),'source_commit':spec['source_commit'],'evaluator_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
+    protocol={'protocol_version':3,'created_at':shared.utc_now(),'source_commit':spec['source_commit'],'evaluator_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip(),
       'reference_preparation':json.loads((Path(args.references)/'preparation.json').read_text()) if (Path(args.references)/'preparation.json').is_file() else None,
       'input_manifest_sha256':shared.sha256_file(root/'input-fingerprints.json'),
       'skill_hashes':{str(p.relative_to(frozen)):shared.sha256_file(p) for p in frozen.rglob('*') if p.is_file()},
       'wheel_sha256':shared.sha256_file(spec['wheel']),'model':'ergo-local/ergo','hosts':{h:shared.host_version([spec[h].get('binary',h),'--version']) for h in hosts},
       'model_settings':{'endpoint':endpoint,'pi':{'api':models['providers']['ergo-local']['api'],
           'models':models['providers']['ergo-local']['models'],'thinking':'off'},
-          'opencode':{'api':'@ai-sdk/openai','context':65536,'output':8192,'reasoningEffort':'low'},
+          'opencode':{'api':'@ai-sdk/openai','context':65536,'output':8192,'reasoningEffort':'low','modalities':{'input':['text'],'output':['text']},'image_pdf_read':'denied for both arms; numeric/PIL inspection through Python remains available'},
           'limitation':'The endpoint model ID is recorded; server-side weights/hardware are not independently attested.'},
       'machine':{'platform':platform.platform(),'architecture':platform.machine(),'logical_cpus':os.cpu_count()},
       'trials':args.trials,'arms':arms,'timeout_s':args.timeout,'preflight':args.preflight,'tasks':tasks,
@@ -210,6 +210,7 @@ def main():
       'numerical_tolerances':{'apd90_ms':0.11,'other_numeric_answers':0.001,'tuned_cv_m_per_s':0.0002},
       'primary_outcome':'Per-task complete scientific/deliverable acceptance. Report raw science and artifact checks separately. All failures retained.',
       'common_prompt':COMMON,'manual_interventions':0,
+      'submission_locations':'answer.json at workspace root; figure.png/figure.csv at root or a unique confined subdirectory, excluding supplied inputs. Raw execution under original/, replay under replay/.',
       'stop_conditions':['Probe the local model before every attempt; stop the entire cohort if unavailable.',
                          'Stop the entire cohort on a wall/monotonic clock gap exceeding 5 seconds. Retain all attempts and require a fresh cohort; do not pool interrupted results.'],
       'limitations':['One local model configuration and machine, recorded host versions, pre-provisioned simulator and prepared inputs.',

@@ -202,7 +202,7 @@ globalThis.autocarpRoadmap = {
       "title": "Broaden scientific tasks and compare native agents",
       "status": "in_progress",
       "area": "Shared scientific tools, pinned study execution, and multiscale evaluation",
-      "summary": "Local Ergo is reachable again. Running a clean-build preflight before restarting the full 156-attempt comparison with outage/suspension stops. Five reference demos and all 19 interrupted attempt records remain available; efficacy is pending.",
+      "summary": "Restarting the complete 156-attempt native-agent comparison with local Ergo, a clean runtime, protected inputs and suspension/outage stops. Five scientific demos, a reference PDF and the interrupted archive are available; efficacy remains pending.",
       "depends_on": [
         "CA-08"
       ],
@@ -226,7 +226,8 @@ globalThis.autocarpRoadmap = {
         "Frozen cohort started from 4684802 with an installed immutable wheel, copied skill hashes and read-only scientific inputs. Protocol and live raw records: runs/ca-09-benchmark.1/. Local stage completion counts refresh without exposing unfinished performance rates; the scored task/scoring code remains frozen.",
         "Interrupted run: runs/ca-09-benchmark.1/run-status.json. All 19 completed records plus a partial attempt are preserved. The stage publishes every completed attempt, including failures; no comparative rate is claimed. Separate scope controls have not run.",
         "Protocol v2 stops the whole cohort on unavailable local Ergo or a wall/monotonic clock gap over five seconds. Peak differences are explicitly absolute. Inputs outside the project receive write denial; non-object answers fail cleanly. The installed runtime no longer bundles the project control center or numerical reference evidence. New live-host preflight and efficacy runs remain blocked by model access.",
-        "Verification after interruption: 142 required tests passed with real simulator/MCP integration; 10 evaluator/process/isolation checks passed. A separately installed 53,996-byte wheel excludes the control center/evaluation artifacts; direct installed-MCP smoke exposed 10 tools, ran cell pacing, matched independent APD, preserved original outputs, replayed identical Vm and generated source-bound plots. Logs: runs/ca-09-outage-final-core-tests.log, runs/ca-09-outage-grader-tests-final.log and runs/ca-09-clean-runtime/installed-study-smoke/evidence.json."
+        "Verification after interruption: 142 required tests passed with real simulator/MCP integration; 10 evaluator/process/isolation checks passed. A separately installed 53,996-byte wheel excludes the control center/evaluation artifacts; direct installed-MCP smoke exposed 10 tools, ran cell pacing, matched independent APD, preserved original outputs, replayed identical Vm and generated source-bound plots. Logs: runs/ca-09-outage-final-core-tests.log, runs/ca-09-outage-grader-tests-final.log and runs/ca-09-clean-runtime/installed-study-smoke/evidence.json.",
+        "Unscored preflight .4 ran all four host/arm plotting sessions with valid timing and unchanged inputs. It exposed a real Pi CSV layout error and an OpenCode image-to-text-only-backend transport error. Both are retained. Protocol v3 accepts unique confined plot paths, makes image capabilities explicit and denies unsupported OpenCode image/PDF attachments in both arms. Probes confirmed a direct Pi MCP call and a recoverable OpenCode image denial; records: runs/ca-09-pi-tool-capability and runs/ca-09-opencode-text-probe. Ten evaluator checks passed after these changes."
       ]
     }
   ]

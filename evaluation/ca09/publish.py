@@ -7,6 +7,7 @@ import re
 import shutil
 
 from evaluation.ca09.report import build_report
+from evaluation.ca09.artifacts import find as find_artifact
 
 
 def redact(text):
@@ -45,10 +46,14 @@ def publish(root,destination,previews=None):
         output=target/'workspace';output.mkdir(exist_ok=True)
         for name in ('answer.json','figure.png','figure.csv','figure.pdf','figure.json','plot.py','analysis.py','analysis.md','snapshot.json'):
             p=source/'workspace'/name
+            if name.startswith('figure.'):
+                try:p=find_artifact(source/'workspace',name)
+                except ValueError:continue
             if not p.is_file() or p.is_symlink():continue
             if p.stat().st_size>2_000_000:continue
-            if p.suffix in ('.png','.pdf'):shutil.copy2(p,output/name)
-            else:(output/name).write_text(redact(p.read_text(errors='replace')))
+            dest=output/p.relative_to(source/'workspace');dest.parent.mkdir(parents=True,exist_ok=True)
+            if p.suffix in ('.png','.pdf'):shutil.copy2(p,dest)
+            else:dest.write_text(redact(p.read_text(errors='replace')))
         raw={name:digest(source/name) for name in ('events.jsonl','stderr.log')}
         artifacts={}
         for tree in ('original','replay'):

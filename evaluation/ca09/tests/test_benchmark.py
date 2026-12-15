@@ -60,6 +60,11 @@ class GraderTests(unittest.TestCase):
         self.assertFalse(result['passed'])
         np.savetxt(self.root/'figure.csv',np.c_[t,v[:,1300]],delimiter=',',header='time_ms,Vm_mV',comments='')
         self.assertTrue(grade({'kind':'plot','expected':expected,'plot_node':1300},self.root)['passed'])
+        original=self.root/'original';original.mkdir()
+        for name in ('figure.csv','figure.png'):(self.root/name).rename(original/name)
+        nested=grade({'kind':'plot','expected':expected,'plot_node':1300},self.root)
+        self.assertTrue(nested['passed'])
+        self.assertEqual(nested['plot_artifacts']['figure.csv'],'original/figure.csv')
 
     def test_hosts_receive_matched_tasks_and_native_has_no_plugin(self):
         skills=self.root/'source/skills'
@@ -81,7 +86,11 @@ class GraderTests(unittest.TestCase):
                 refs.append((workspace/'reference.md').read_bytes())
                 self.assertEqual('/test/plugin/bin' in env['PATH'],arm=='autocarp')
                 if host=='pi':self.assertIn('--no-context-files',command)
-                else:self.assertEqual(env['OPENCODE_DISABLE_PROJECT_CONFIG'],'1')
+                else:
+                    self.assertEqual(env['OPENCODE_DISABLE_PROJECT_CONFIG'],'1')
+                    config=json.loads((case/'config/opencode.json').read_text())
+                    self.assertEqual(config['provider']['ergo-local']['models']['ergo']['modalities'],{'input':['text'],'output':['text']})
+                    self.assertEqual(config['permission']['read']['*.png'],'deny')
             self.assertEqual(*refs)
 
 

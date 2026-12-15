@@ -126,7 +126,8 @@ def build_report(root):
         if (root/base/'events.jsonl').exists():links+=f' · <a href="{base}/events.jsonl">Full local events</a>'
         elif (root/base/'raw-evidence.json').exists():links+=f' · <a href="{base}/raw-evidence.json">Raw artifact hashes</a>'
         for name in ('answer.json','figure.png','figure.csv'):
-            if (root/base/'workspace'/name).exists():links+=f' · <a href="{base}/workspace/{name}">{name}</a>'
+            relative=c.get('plot_artifacts',{}).get(name,name)
+            if (root/base/'workspace'/relative).exists():links+=f' · <a href="{base}/workspace/{relative}">{name}</a>'
         rows.append(f'<details data-host="{c["host"]}" data-scale="{c["scale"]}" data-pass="{str(c["passed"]).lower()}"><summary>{escape(c["host"])} · {escape(c["title"])} · {LABELS[c["arm"]]} · trial {c["trial"]} · {"passed" if c["passed"] else "failed"} · {c["duration_s"]:.1f}s</summary><p>{escape(c.get("error",failed) or "All fixed checks passed")}</p><p>{links}</p></details>')
     scientific=''.join(f'<h2>{n.removesuffix(".png").title()} reference simulation</h2><img src="{n}" alt="Recorded {n.removesuffix(".png")} reference simulation">' for n in ('cell.png','restitution.png','cable.png','slab.png','organ.png') if (root/n).exists())
     if scientific:scientific='<h2>Actual scientific coverage</h2><p>Evaluator-generated reference figures, separate from measured agent performance. <a href="scientific-provenance.json">Sources and attribution</a> · <a href="plotted-samples.npz">Plotted samples</a></p>'+scientific

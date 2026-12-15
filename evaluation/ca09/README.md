@@ -7,12 +7,23 @@ excluded from comparative conclusions and preserved under
 Ergo is reachable. The five reference demonstrations and all 13 independent
 reference measurements have been reproduced; broad agent efficacy is pending.
 
-Protocol version 2 stops the entire cohort when the local model is unavailable
+Protocol version 3 stops the entire cohort when the local model is unavailable
 or wall/monotonic timing differs by more than five seconds. It makes peak
 differences explicitly absolute, rejects non-object answers as failed attempts,
-and protects inputs outside the project from writes. The runtime wheel excludes
+and protects inputs outside the project from writes. It accepts uniquely named,
+confined plot submissions in subdirectories and configures both arms for the
+text-only Ergo connection. OpenCode denies image/PDF read-tool attachments;
+Python-based data and image-metadata checks remain available in both arms.
+The runtime wheel excludes
 the project control center and evaluation evidence. The new live-host preflight
-and separate controls remain pending model access.
+and separate controls are recorded in their own evidence directories.
+
+The pinned OpenCode model configuration and image-read behavior were checked
+against [v1.14.28 provider source](https://github.com/anomalyco/opencode/blob/v1.14.28/packages/opencode/src/provider/provider.ts)
+and [read-tool source](https://github.com/anomalyco/opencode/blob/v1.14.28/packages/opencode/src/tool/read.ts).
+Unscored probes verified a direct Pi MCP call and a recoverable OpenCode image
+denial. The fourth preflight also retained a real Pi CSV-layout error; no
+scientific failure was reclassified as correct merely because it had a figure.
 
 This evaluation compares the same coding agent with and without AutoCARP.
 The primary treatments are native general tools and the full AutoCARP
