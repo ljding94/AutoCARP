@@ -1,11 +1,44 @@
 # Multiscale native-agent comparison
 
-Current status: the first scored cohort was interrupted after 19 attempt
-records by local Ergo connection timeouts and long execution gaps. It is
-excluded from comparative conclusions and preserved under
-`runs/ca-09-benchmark.1/`. A fresh complete cohort is required once local
-Ergo is reachable. The five reference demonstrations and all 13 independent
-reference measurements have been reproduced; broad agent efficacy is pending.
+Current status: the long cohort is stopped for runtime redesign. It preserved
+56 completed records, including a balanced first pass of 52 across all 13 tasks,
+two hosts and both arms. The planned 156 attempts are incomplete; no final
+multiscale efficacy claim is made. The earlier 19-record interrupted cohort
+remains excluded and archived separately. Reference simulations remain available.
+
+## Default: bounded development check
+
+Use this short check while changing the plugin. It runs Pi with local Ergo,
+with a 60-second / 30-tool limit per case, a repeated-call cutoff, and a
+five-minute session budget. It stops a case when independently checked requested
+artifacts are ready. The true process exit status and agent completion are
+recorded separately from artifact acceptance. Expected controlled termination
+is not presented as a normal agent completion.
+
+Prepare the simulator, local spec and reference inputs as described below;
+installation and reference preparation are separate from the timed check.
+The current host isolation adapter requires macOS. Spark/Linux execution is
+not yet supported by this adapter.
+
+```bash
+uv run --locked --with numpy python -m evaluation.ca09.quick \
+  --spec /absolute/local-spec.json --output /absolute/fresh-quick-root \
+  --references /absolute/reference-root --mesh /absolute/CARP-mesh-prefix \
+  --sheet /absolute/reference-sheet/vm.igb
+```
+
+The default four cases cover fresh cell execution, cached tissue conduction
+analysis, anatomical mesh geometry and cached organ activation analysis.
+Use `--tasks organ-geometry` for a single focused case, `--host opencode` for
+that host, or `--compare` for both arms with a ten-minute total budget.
+Inspect `summary.json`, each `result.json`, `termination.json` and original
+raw events. A nonzero runner exit means not all planned cases were accepted.
+Do not use these single-attempt development checks as evidence of comparative
+efficacy, fresh organ execution or complete multiscale workflow coverage.
+
+The full research study below is an explicit, potentially long operation;
+it is not the normal development loop. Its original frozen scoring remains
+unchanged. No stopped cohort is silently retried or redefined as complete.
 
 Protocol version 3 stops the entire cohort when the local model is unavailable
 or wall/monotonic timing differs by more than five seconds. It makes peak

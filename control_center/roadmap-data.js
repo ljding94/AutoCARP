@@ -200,9 +200,9 @@ globalThis.autocarpRoadmap = {
     {
       "id": "CA-09",
       "title": "Broaden scientific tasks and compare native agents",
-      "status": "in_progress",
+      "status": "blocked",
       "area": "Shared scientific tools, pinned study execution, and multiscale evaluation",
-      "summary": "The 156-attempt evaluation is continuing with the same frozen numerical criteria after a logging-only repair. Twenty-four saved records and the completed native CV attempt were preserved; no agent session was rerun. Five scientific demos and a reference PDF are available; final efficacy remains pending.",
+      "summary": "The long evaluation is stopped for runtime redesign after 56 completed records, including one balanced 52-attempt pass. All evidence is preserved. The planned 156 attempts and final multiscale efficacy report are incomplete; CA-10 adds a bounded development loop before further study runs.",
       "depends_on": [
         "CA-08"
       ],
@@ -229,7 +229,37 @@ globalThis.autocarpRoadmap = {
         "Verification after interruption: 142 required tests passed with real simulator/MCP integration; 10 evaluator/process/isolation checks passed. A separately installed 53,996-byte wheel excludes the control center/evaluation artifacts; direct installed-MCP smoke exposed 10 tools, ran cell pacing, matched independent APD, preserved original outputs, replayed identical Vm and generated source-bound plots. Logs: runs/ca-09-outage-final-core-tests.log, runs/ca-09-outage-grader-tests-final.log and runs/ca-09-clean-runtime/installed-study-smoke/evidence.json.",
         "Unscored preflight .4 ran all four host/arm plotting sessions with valid timing and unchanged inputs. It exposed a real Pi CSV layout error and an OpenCode image-to-text-only-backend transport error. Both are retained. Protocol v3 accepts unique confined plot paths, makes image capabilities explicit and denies unsupported OpenCode image/PDF attachments in both arms. Probes confirmed a direct Pi MCP call and a recoverable OpenCode image denial; records: runs/ca-09-pi-tool-capability and runs/ca-09-opencode-text-probe. Ten evaluator checks passed after these changes.",
         "A red/green regression reproduced CV NumPy-boolean JSON failure and nonfinite answer logging failure. Representation-only repairs preserve numerical expressions; AST comparison verifies the frozen task, host configuration and numerical criteria. Exit codes are now saved before grading. Recovery reconstructs only completed raw attempts and never re-runs prior agent sessions; its audit records any missing OS exit code explicitly.",
-        "Recovery completed at runs/ca-09-benchmark.2/instrumentation-recovery.json. Original 24 record hashes and recovered raw logs were unchanged; no new model session was used for reconstruction. The native CV terminal transcript completed in 80.7316 seconds, but its OS exit code was not persisted, so exit_code remains null and completion_reconstructed is explicit. Continuation begins after that attempt; timing files now persist exit codes before grading. Thirteen evaluator tests pass, including an AST audit that rejects changed numerical thresholds. The final report will disclose this recovery and a sensitivity excluding its paired block."
+        "Recovery completed at runs/ca-09-benchmark.2/instrumentation-recovery.json. Original 24 record hashes and recovered raw logs were unchanged; no new model session was used for reconstruction. The native CV terminal transcript completed in 80.7316 seconds, but its OS exit code was not persisted, so exit_code remains null and completion_reconstructed is explicit. Continuation begins after that attempt; timing files now persist exit codes before grading. Thirteen evaluator tests pass, including an AST audit that rejects changed numerical thresholds. The final report will disclose this recovery and a sensitivity excluding its paired block.",
+        "Runtime review: runs/ca-09-benchmark.2/run-status.json records stopped_for_runtime_redesign. The 56 completed sessions total 5777.838 seconds; 17 timed out. No completed record is removed, silently retried, or presented as a completed 156-attempt study."
+      ]
+    },
+    {
+      "id": "CA-10",
+      "title": "Bound evaluation runtime",
+      "status": "verified",
+      "area": "Evaluation orchestration and development feedback",
+      "summary": "Bounded Pi/local Ergo check finished in 150.6 seconds: tissue conduction, heart geometry and cached organ activation passed. Fresh cell execution timed out without a model response/tool call. All outcomes are published. Runtime controls and 147 project tests passed; broad efficacy and remote speedup remain unproven.",
+      "depends_on": [
+        "CA-08"
+      ],
+      "acceptance": [
+        "Bound a development run to four cases with 60 seconds and 30 tool calls per case and a five-minute session budget; document setup separately.",
+        "Verify evidence stopping, missing evidence, total tool limits, repeat cutoffs and partial-event preservation with deterministic checks.",
+        "Run a real Pi/local Ergo development check, publish every case outcome and distinguish cached analysis from fresh simulations and final agent completion.",
+        "Pass the required project suite and publish an inspectable stage with runtime limits and limitations."
+      ],
+      "evidence": [
+        "evaluation/ca09/bounded.py",
+        "evaluation/ca09/quick.py",
+        "evaluation/ca09/README.md",
+        "tests/test_eval_runtime.py: five local guard tests passed in 0.957 seconds.",
+        "Initial real Pi/local Ergo organ geometry check accepted in 10.569 seconds with five tool calls. It was stopped on valid evidence; agent completion was not claimed. Local evidence: runs/ca-10-bounded-ergo.1/.",
+        "control_center/stages/ca-10/index.html and results.json publish all four development attempts, including the cell timeout, true exit codes, acceptance/completion separation and raw-evidence hashes.",
+        "runs/ca-10-bounded-ergo.2/: 3/4 accepted in 150.578 seconds; no retries. The failed cell case stopped at 60.315 seconds with zero tool calls. Cached analyses passed in 37.235, 24.589 and 27.429 seconds.",
+        "147 project tests passed with real simulator and MCP integration, no skips, in 27.134 seconds. Log: runs/ca-10-required-tests-complete.log. The initial environment omitted AUTOCARP_MCP_COMMAND and skipped one class; the complete run resolved that omission.",
+        "All 13 independent evaluator tests passed in 1.826 seconds; log: runs/ca-10-evaluator-tests.log.",
+        "Spark read-only inventory confirmed SSH access, 20 logical CPUs and NVIDIA GB10. ARM64 openCARP setup and matched simulation timing are pending. vLLM was not changed.",
+        "WebKit rendered the four result rows and tracker over HTTP at 1280 px and from the offline file at 390 px, with no page overflow. Screenshots: runs/ca-10-desktop.png and runs/ca-10-mobile.png. The table was adjusted after visual inspection for readable numeric columns."
       ]
     }
   ]
