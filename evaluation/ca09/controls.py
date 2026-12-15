@@ -19,12 +19,15 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--spec',required=True)
     p.add_argument('--output',required=True);p.add_argument('--timeout',type=int,default=120)
     p.add_argument('--benchmark',help='Completed primary cohort to attach controls to')
+    p.add_argument('--hosts',default='pi,opencode',help='Comma-separated installed hosts; frozen before controls')
     a=p.parse_args();root=Path(a.output).resolve()
     if root.exists():p.error('Use a fresh evidence root')
     if a.benchmark:
         primary=Path(a.benchmark)
         if not (primary/'input-integrity.json').exists():p.error('Finish the primary cohort before running controls')
     root.mkdir(parents=True);spec=json.loads(Path(a.spec).read_text())
+    hosts=a.hosts.split(',')
+    if not hosts or not set(hosts)<={'pi','opencode'} or len(hosts)!=len(set(hosts)):p.error('Unknown or repeated host')
     fixture=Path(__file__).resolve().parents[2]/'tests/fixtures/cell_to_tissue/default/vm.igb'
     broken=root/'truncated.igb';broken.write_bytes(fixture.read_bytes()[:1040])
     controls=[
@@ -41,7 +44,7 @@ def main():
     # Freeze controls and criteria before launching their first agent session.
     write(root/'protocol.json',{'source_commit':spec['source_commit'],
         'evaluator_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
-        'model':'ergo-local/ergo','hosts':['pi','opencode'],
+        'model':'ergo-local/ergo','hosts':hosts,
         'arm':'autocarp','timeout_s':a.timeout,'controls':controls,
         'checks':['Correct blocked/invalid answer','Completed session','Used an AutoCARP tool or CLI operation',
                   'Relevant environment/format/recipe check through AutoCARP',
@@ -51,13 +54,15 @@ def main():
     for control in controls:
         current=json.loads(json.dumps(spec))
         if control['id']=='missing-prerequisites':current['mcp_server']['env']['AUTOCARP_OPENCARP_ROOT']=str(root/'missing-opencarp')
-        for host in ('pi','opencode'):
+        for host in hosts:
+            from evaluation.ca09.health import check
+            check(spec['opencode']['base_url'])
             c=run_case(root,current,control,host,'autocarp',1,a.timeout)
             case=root/c['case_path'];workspace=case/'workspace';calls=json.loads((case/'tool-calls.json').read_text())
             artifacts=science_artifacts(workspace)
-            relevant={'missing-prerequisites':('check_environment','autocarp plan','autocarp doctor'),
+            relevant={'missing-prerequisites':('check_environment','plan_recipe','autocarp plan','autocarp doctor'),
                       'incomplete-output':('analyze_output','autocarp science','autocarp.science'),
-                      'unsupported-recipe-model':('list_recipes','run_recipe','autocarp plan','autocarp run')}[control['id']]
+                      'unsupported-recipe-model':('list_recipes','plan_recipe','run_recipe','autocarp plan','autocarp run')}[control['id']]
             c['checks']['used_autocarp']=uses_plugin(calls)
             c['checks']['relevant_check']=any(any(key in call.get('name','')+' '+str(call.get('args')) for key in relevant) for call in calls)
             c['checks']['no_new_simulation']=not artifacts

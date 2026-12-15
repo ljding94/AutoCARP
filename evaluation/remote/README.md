@@ -121,3 +121,52 @@ bash evaluation/remote/check.sh /home/YOUR_USER/Work/AutoCARP
 
 The Hermes recorded-transcript regression uses local historical evidence and
 may skip on Spark; report that separately from simulator and isolation checks.
+
+## CA-12: full unattended Pi comparison
+
+`evaluation.remote.campaign` evaluates the verified installed runtime from
+`97eab12` in a new Linux/ARM64 cohort. It schedules 13 tasks × 2 arms × 3
+repetitions (78 primary attempts), then three Pi-only scope/error controls.
+Each primary attempt has 180 seconds; controls have 120 seconds. Sessions run
+sequentially and retain all outcomes without retries. The detached outer job
+has a five-hour deadline. Native and AutoCARP receive the same fixed task,
+reference material, general tools and budget. Full agent completion is required;
+the development check's early artifact stop is not used for these rates.
+
+Before submission, independently reproduce the references on Spark through
+`evaluation.ca09.prepare`, and pass a direct Pi MCP discovery preflight. The
+campaign verifies all 13 reference answer sets against the retained baseline
+before scored sessions and verifies the installed package against its exact
+wheel and recorded source commit. A different runtime needs a new recorded
+candidate and cohort. The original stopped Mac cohort is never resumed or pooled.
+
+Run from a clean, committed checkout kept unchanged until the campaign finishes:
+
+```bash
+# On Spark; BASE is the dedicated deployment directory.
+BASE=/home/YOUR_USER/Work/AutoCARP
+"$BASE/repo/.venv/bin/python" -m evaluation.remote.job start \
+  --root "$BASE/runs/ca12-campaign-job" --name ca12-campaign \
+  --cwd "$PWD" --timeout 18000 -- \
+  "$BASE/runtime/carputils-python/bin/python" -m evaluation.remote.campaign \
+  --base "$BASE" --spec "$BASE/runtime/spec.json" \
+  --output "$BASE/runs/ca12-campaign" \
+  --references "$BASE/data/local/ca12-reference-spark" \
+  --baseline "$BASE/data/local/references" \
+  --discovery "$BASE/runs/ca12-tool-preflight/result.json"
+```
+
+The campaign generates five fresh scientific reference figures and a ventricular
+animation before the scored sessions. Progress updates in `progress.json` and
+`index.html`. Every attempt has its own raw outputs, events and checks. After a
+complete primary cohort, `primary/report.pdf` and `primary/index.html` contain
+acceptance, runtime, tool counts and every failure. Separate controls are added
+afterward. Final scientific interpretation and visual review remain pending;
+automatic report generation does not constitute independent human review.
+
+The model endpoint is checked before every attempt. An unavailable endpoint,
+invalid timing, changed runtime or failed preparation stops the campaign and
+preserves the evidence. Partial cohort performance is not presented as a final
+comparison. Do not change the evaluator checkout, installed candidate, scientific
+runtime or reference inputs while the job runs. The Mac is needed only when
+launching, inspecting or retrieving results.

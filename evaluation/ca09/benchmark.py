@@ -232,7 +232,7 @@ def main():
       'limitations':['One local model configuration and machine, recorded host versions, pre-provisioned simulator and prepared inputs.',
                      'Small per-task repetitions. Host differences are stratified; do not attribute them to the plugin.',
                      'Public biventricular anatomy is coarse and uses isotropic conductivities/placeholder fibers. Organ execution is not physiological validation.',
-                     'macOS project-scoped filesystem rules deny repository/grader access to both arms and deny installed AutoCARP runtime access to native arms. Shared task inputs and the treatment runtime are explicit exceptions. Other filesystem access is not fully hermetic.',
+                     ('Linux Landlock' if platform.system()=='Linux' else 'macOS sandbox-exec')+' project-scoped filesystem rules deny repository/grader access to both arms and deny installed AutoCARP runtime access to native arms. Shared scientific/host runtimes, task inputs and the treatment runtime are explicit exceptions. Network and other filesystem access are not fully hermetic.',
                      'Plots are checked through source-bound numerical CSV and PNG presence. Interpretation still needs review.']}
     write(root/'protocol.json',protocol);results=[]
     cohort_wall=time.time();cohort_monotonic=time.monotonic()

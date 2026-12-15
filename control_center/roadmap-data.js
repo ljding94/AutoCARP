@@ -294,6 +294,31 @@ globalThis.autocarpRoadmap = {
         "Initial extraction/build/settings/reference-link/PATH setup failures remain on Spark and are listed in provenance.json. Agent scientific failure is retained. These checks establish remote execution, not comparative efficacy or GPU speedup.",
         "WebKit displayed the CA-11 result table, actual Spark simulation image and tracker at 1280 px and 390 px with no horizontal overflow. Screenshots: runs/ca-11-desktop.png and runs/ca-11-mobile.png."
       ]
+    },
+    {
+      "id": "CA-12",
+      "title": "Run the full multiscale comparison on Spark",
+      "status": "in_progress",
+      "area": "Frozen Pi/Ergo cohort, unattended execution and reports",
+      "summary": "Submit a new Spark cohort: 13 tasks \u00d7 native/AutoCARP \u00d7 3 repetitions (78 primary attempts), followed by three separate scope controls. Direct MCP discovery and all 13 independent reference reproductions passed. Results remain pending.",
+      "depends_on": [
+        "CA-11"
+      ],
+      "acceptance": [
+        "Freeze a clean evaluator revision, exact installed wheel/source identity, model settings, task definitions, references and ordering before 78 scored Pi/local Ergo attempts.",
+        "Run sequential matched arms with 180 seconds per attempt, retain every failure, and stop on model unavailability or invalid timing. Keep the new Linux cohort separate from all earlier Mac/preflight results.",
+        "Run three separately frozen Pi-only scope/error controls after primary completion.",
+        "Save live completion checkpoints, raw artifacts, five fresh reference figures and a ventricular animation on Spark; generate HTML and PDF reports after a complete cohort.",
+        "Verify unattended phase failure/runtime integrity guards and required project checks; publish submission evidence and review final scientific/visual results before declaring completion."
+      ],
+      "evidence": [
+        "evaluation/remote/campaign.py",
+        "evaluation/remote/README.md#ca-12-full-unattended-pi-comparison",
+        "Direct Pi MCP discovery on Spark passed in 2.372 seconds through mcp__autocarp__list_studies; local Ergo and all five study IDs were observed. Remote evidence: runs/ca12-tool-preflight/.",
+        "Fresh direct-upstream reference reproduction completed on Spark. All 13 task measurement sets matched the retained baseline at the original tolerances, including cell, cable calibration, 3D tissue, organ execution and state handoff. Evidence: remote runs/ca12-reference-job/comparison.json and data/local/ca12-reference-spark/preparation.json.",
+        "Planned remote campaign: ~/Work/AutoCARP/runs/ca12-campaign/; persistent worker: runs/ca12-campaign-job/. Five-hour outer limit, sequential sessions, existing vLLM unchanged.",
+        "Required suite: 154 tests run, 153 passed and Linux kernel integration skipped on Mac (covered on Spark during CA-11); 20.068 seconds. All 14 evaluator checks passed, including Pi-only control host selection and legitimate plan_recipe scope checks. Logs: runs/ca12-required-tests.log and runs/ca12-evaluator-tests-final.log. Three new campaign guards verify phase failure retention, partial-checkpoint handling and installed-wheel integrity."
+      ]
     }
   ]
 };
