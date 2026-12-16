@@ -10,11 +10,16 @@ import subprocess
 import time
 from urllib.parse import urlsplit
 
-from evaluation.ca09.benchmark import command_for,events,write
+from evaluation.ca09.benchmark import command_for,events
 from evaluation.ca09.bounded import run as bounded_run,Limits,artifact_version
 from evaluation.ca09.access import uses_plugin
 from evaluation.ca09.health import check as model_check,ModelUnavailable
 from evaluation.remote.campaign import runtime_identity
+
+
+def write(path,value):
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True);temporary=path.with_suffix(path.suffix+'.tmp')
+    temporary.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n');temporary.replace(path)
 
 
 def sha(path):

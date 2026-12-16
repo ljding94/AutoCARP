@@ -9,9 +9,8 @@ import subprocess
 import threading
 import time
 
-from evaluation.ca09.benchmark import write
 from evaluation.remote.campaign import runtime_identity
-from evaluation.expanded.run import run,endpoint_for,Availability,sha
+from evaluation.expanded.run import run,endpoint_for,Availability,sha,write
 from evaluation.expanded.design import designs
 from evaluation.expanded.catalog import build
 
@@ -49,7 +48,9 @@ class Monitor:
         with self.lock:
             self.phase=phase;self.completed=completed;self.planned=planned;self.active={'task':task,'arm':arm} if task else None;self.save()
     def finish(self,state,error=None):
-        self.stop=True;self.state=state;self.active={'error':error} if error else None;self.save()
+        self.stop=True
+        with self.lock:
+            self.state=state;self.active={'error':error} if error else None;self.save()
 
 
 def main():
