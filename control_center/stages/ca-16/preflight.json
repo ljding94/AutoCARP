@@ -1,0 +1,36 @@
+{
+  "work_item": "CA-16",
+  "status": "local_checks_passed_remote_gates_pending",
+  "required_local_suite": {
+    "tests": 184,
+    "passed": 183,
+    "skipped": 1,
+    "seconds": 24.41,
+    "simulator_and_mcp_enabled": true,
+    "skip": "Linux-only Landlock on macOS",
+    "log": "runs/ca16-manager/required-tests.log"
+  },
+  "negative_checks": [
+    "nonfinite JSON and booleans as numbers",
+    "incorrect source clocks despite correct metrics",
+    "altered original/replay files",
+    "correct answer without a fresh simulation",
+    "generic native report accepted and incorrect claim rejected",
+    "truthful recorded-frame slicing",
+    "disjoint pilot parameters and 108 unique paired attempts",
+    "pilot gate accepts recorded scientific failures but rejects invalid timing"
+  ],
+  "remote_preconditions": [
+    "exact source/wheel identity",
+    "full Spark tests with simulator/MCP",
+    "independent reference preparation",
+    "native runtime denial and grader/reference denial probes in both arms",
+    "12 disjoint pilot attempts and integrity gate, without pass-rate selection"
+  ],
+  "automatic_outputs_are_preliminary": true,
+  "helper_roles": {
+    "validator": "Local Ergo supplied preparation implementation; manager corrected directory creation and IGB padding/clock handling, with tests.",
+    "reviewer": "Local Ergo methodological preflight is linked separately; its conditional findings are checked by the frozen tests/gates.",
+    "builder": "Read-heavy attempt and repeated empty-write attempt stopped with evidence retained. Manager implemented/tested grader; no scientific attempts had started."
+  }
+}

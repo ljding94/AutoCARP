@@ -1,0 +1,169 @@
+{
+  "review": "CA-16 local methodological preflight",
+  "scope": "Planned 18 tasks in 6 families, native versus AutoCARP, 3 paired trials on Spark Pi/local Ergo with the frozen plugin; six differently parameterized pilot pairs are separate and unscored.",
+  "overall_assessment": "conditionally_ready_pending_acceptance_checks",
+  "contract_checks": {
+    "fairness": "Both arms must receive byte-identical scientific descriptors, upstream inputs, answer-independent prompts, model/configuration, tools other than the assigned treatment, sequential per-task deadlines, and no retries or assistance. ReportLab/Pillow, the common report schema, and generic workflow reporting are available to both. Native must not be penalized for lacking AutoCARP provenance, plugin-specific metadata, or plugin adoption. Treatment efficacy must be graded on scientific/deliverable outcomes, with adoption reported separately.",
+    "pilot": "Use all six pilot pairs only to test evaluator, isolation, independent-reference, replay, timing, report, and failure-capture mechanics. Their parameter combinations must remain disjoint from the 18 scored tasks and their outcomes must not enter main scores. Do not select the main gate from favorable native/AutoCARP pass rates.",
+    "independence": "References are built and checked independently of AutoCARP scientific code. Keep expected.json, graders, answer keys, other cases, and reference generation outside agent-accessible paths. Native isolation must not expose the AutoCARP runtime.",
+    "operations": "Run the campaign in a detached tmux job on the Spark host with local/private Ergo, no laptop proxy or cloud fallback. Preserve sequential paired order, checkpoint every attempt, and record every failure. Health waits occur only between attempts; an in-flight model/infrastructure failure or timeout is final for that attempt and is never restarted. Stop on runtime/source/input/reference identity changes or invalid cross-clock timing."
+  },
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "blocker_until_verified",
+      "area": "evaluator_and_reference_integrity",
+      "finding": "The supplied interfaces describe independent references and grading, but preflight must demonstrate that the actual frozen evaluator executes and rejects malformed, missing, nonfinite, wrong-clock, and scientifically incorrect artifacts without importing AutoCARP scientific functions.",
+      "required_evidence": "Run local positive and deliberately corrupted synthetic fixtures through prepare/verify for every task kind; archive check-level outcomes and hashes for expected.json, provenance.json, evaluator source, and frozen inputs."
+    },
+    {
+      "id": "F02",
+      "severity": "blocker_until_verified",
+      "area": "isolation_and_leakage",
+      "finding": "Landlock restrictions are meaningful only if both arms are launched through the tested isolation path and denied access in practice. The contract also states that network and host filesystem isolation are not hermetic, so the campaign must not claim complete sandboxing.",
+      "required_evidence": "Before attempts, test grader/answer-key/other-case denial in each arm, native denial of AutoCARP runtime/skills/MCP/CLI, treatment access only to its assigned frozen resources, input preservation, and workspace path confinement. Confirm prompts and answer.json contain no expected values and raw simulator logs/buildinfo are not exposed or printed."
+    },
+    {
+      "id": "F03",
+      "severity": "blocker_until_verified",
+      "area": "protocol_source_runtime_binding",
+      "finding": "A valid comparison requires the launched model, Pi host, plugin wheel, skills, prompts, upstream inputs, references, and evaluator all to match the frozen manifests for the entire run.",
+      "required_evidence": "Verify protocol.json, runtime identity, source commit/diff, wheel and skill hashes, copied model configuration, endpoint locality, host version, input fingerprints, and expected/provenance hashes before launch and after the final attempt. Any mismatch stops the campaign rather than being repaired in place."
+    },
+    {
+      "id": "F04",
+      "severity": "blocker_until_verified",
+      "area": "pilot_gate",
+      "finding": "The pilot is a systems test, not evidence of efficacy. A gate based on agent pass rates would introduce selection bias and could conceal broken mechanics.",
+      "required_evidence": "Apply the bounded gate below to all six pilot pairs. Proceed only when every required mechanical check passes or a predeclared non-scored fixture demonstrates the intended failure handling; otherwise fix and rerun a fresh, still-unscored pilot."
+    },
+    {
+      "id": "F05",
+      "severity": "blocker_until_verified",
+      "area": "failure_accounting",
+      "finding": "Infrastructure and scientific failures must remain distinguishable without converting either into a retry or silently dropping a case.",
+      "required_evidence": "For every planned attempt retain launch/exit/timing/events, parsed completion, grade checks, final message, and failure stage. Classify model outage before launch, process timeout, host/isolation error, evaluator error, missing/invalid deliverables, and incorrect scientific outputs separately. In-flight failures remain scored/reportable failures with no restart; campaign-level integrity failures block interpretation."
+    },
+    {
+      "id": "F06",
+      "severity": "limitation",
+      "area": "statistical_dependence",
+      "finding": "The 18 tasks are parameterized variants within six families, and three trials repeat the same task/arm configuration. They are not 108 independent scientific problems; native/AutoCARP observations are paired and within-family variants and repeated trials are correlated.",
+      "reporting_requirement": "Report all 108 planned attempts, per-task and per-family paired outcomes, trial variability, missing/failed attempts, and descriptive paired contrasts with uncertainty that respects family clustering. Do not claim 54 independent pairs, use a naive binomial n=108 analysis, or generalize beyond the six families without qualification."
+    },
+    {
+      "id": "F07",
+      "severity": "limitation",
+      "area": "scope_and_generalization",
+      "finding": "One Spark Pi, one advertised local Ergo model configuration, one frozen plugin/runtime, prepared meshes, and selected protocols support only this local comparison. Server model identity and hardware/weights are not independently attested.",
+      "reporting_requirement": "Avoid multi-host, fresh-install, model-version, clinical/physiological, convergence, calibration-transfer, or broad autonomy claims. State the model attestation and prepared-input limitations explicitly."
+    },
+    {
+      "id": "F08",
+      "severity": "blocker_until_verified",
+      "area": "figure_integrity",
+      "finding": "A present or attractive figure is not scientific evidence. Source-based values, clocks, complete traces, activation handling, GIF frames, and report claims require independent validation.",
+      "required_evidence": "Check figure.csv/PNG consistency and requested two-column numeric schema; full required traces; true IGB origin/increment/units rather than dim_t; interpolation and unactivated-node handling; saved-frame-only GIFs with truthful timing/playback labels; deterministic stated spatial subsampling; and report claim pointers/types/units against raw JSON. Reject invented frames, cropped required traces, unsupported convergence/activation/validation claims, and nonfinite or out-of-workspace artifacts."
+    },
+    {
+      "id": "F09",
+      "severity": "limitation",
+      "area": "clock_and_deadline_comparability",
+      "finding": "Scientific source clocks, host wall time, monotonic elapsed time, simulator time, and animation playback speed are different quantities. Long per-task deadlines improve feasibility but do not make runs instantaneous or independently reproducible.",
+      "reporting_requirement": "Retain raw timing evidence, enforce suspension/clock-jump checks, derive durations from the campaign timing mechanism, and never substitute file/display timestamps for scientific time. Equal nominal arm budgets do not prove equal effective compute if infrastructure behavior differs; report such discrepancies."
+    },
+    {
+      "id": "F10",
+      "severity": "blocker_until_verified",
+      "area": "report_grader_bias",
+      "finding": "Automated report checks can establish schema, readability proxies, artifact presence, and source binding, but cannot establish scientific interpretation quality or visual truth. A shared renderer is not required and native generic manifests are valid.",
+      "required_evidence": "Use arm-neutral deterministic checks and independent source-value verification, then blind human scientific/visual review of both arms with a common rubric. Reviewers must not reward AutoCARP branding, provenance style, report length, or visual polish alone. Automated overall reports/visual summaries remain preliminary until this review is complete."
+    },
+    {
+      "id": "F11",
+      "severity": "limitation",
+      "area": "multiplicity_and_selective_reporting",
+      "finding": "Many metrics, checks, tasks, and possible paired contrasts create multiplicity and selective-reporting risk.",
+      "reporting_requirement": "Designate the primary scientific/deliverable outcome before unblinding, retain every check and failure, avoid post hoc primary-metric switching, label secondary/adoption analyses exploratory, and publish the complete family/task matrix rather than selected successes."
+    },
+    {
+      "id": "F12",
+      "severity": "blocker_until_verified",
+      "area": "offline_operation",
+      "finding": "The user must be able to disconnect without terminating or rerouting the campaign.",
+      "required_evidence": "Demonstrate launch and continued execution in a named tmux session using only Spark-local paths/services, with logs and checkpoints on the Spark host. Confirm no laptop-mounted workspace, forwarded proxy, interactive approval, cloud model fallback, internet access, or dependency installation is needed."
+    }
+  ],
+  "bounded_pilot_gate": {
+    "purpose": "Establish that the comparison and evidence pipeline functions; do not estimate treatment benefit or require favorable agent outcomes.",
+    "bounds": "Exactly the six predeclared pilot task pairs with different parameter combinations, at most one native and one AutoCARP attempt per pair under the frozen no-retry protocol. Pilot cases and all their outcomes remain excluded from main scores. No additional scored-task peeking or parameter tuning based on scientific answers.",
+    "pass_rule": "All G1-G8 mechanical requirements must pass. Agent scientific success, plugin adoption, report aesthetics, and relative arm performance are recorded but are not gate criteria.",
+    "checks": [
+      {
+        "id": "G1",
+        "name": "reference_evaluator_pipeline",
+        "requirement": "Independent references and expected manifests exist for all six kinds; verify.grade runs without AutoCARP scientific imports; valid fixture outputs pass and corrupted/missing/nonfinite/wrong-source/wrong-clock fixtures fail for the intended checks."
+      },
+      {
+        "id": "G2",
+        "name": "isolation_and_leakage",
+        "requirement": "Both arms pass workspace/input confinement tests; protected references/graders/other cases are inaccessible; native cannot invoke AutoCARP; treatment receives exactly the frozen assigned plugin resources; no hidden answer values appear in prompts or agent-visible files."
+      },
+      {
+        "id": "G3",
+        "name": "paired_launch_and_binding",
+        "requirement": "Each pair uses the same descriptor, inputs, model, host, report schema, and deadline with only assigned tooling differing. Frozen source/runtime/wheel/skill/model/input/reference identities match before and after the pilot."
+      },
+      {
+        "id": "G4",
+        "name": "offline_unattended_execution",
+        "requirement": "A detached tmux launch survives client disconnect, uses local/private Ergo only, needs no internet/install/laptop proxy/manual response, and writes complete checkpoints on Spark."
+      },
+      {
+        "id": "G5",
+        "name": "attempt_and_failure_accounting",
+        "requirement": "The schedule produces the expected ordered paired attempts with no automatic retry. Synthetic or observed pre-launch outage waits occur only between attempts; timeout/in-flight failure remains recorded; infrastructure versus scientific failure classification and final integrity handling are exercised without rewriting completed cases."
+      },
+      {
+        "id": "G6",
+        "name": "raw_output_replay_and_clock_checks",
+        "requirement": "Required raw outputs are retained; snapshot-before-replay and byte comparisons execute; unchanged-input checks work; cell/tissue/organ/trace source clocks and interpolation are independently checked; invalid timing is detected; no raw simulator logs or buildinfo are emitted."
+      },
+      {
+        "id": "G7",
+        "name": "report_and_visual_pipeline",
+        "requirement": "Both arms can submit the common report schema and a PDF using available local libraries. Schema/path/RFC6901 checks preserve value/type/unit; at least three source-bound claims and three source-based figures are validated; required tissue/organ saved-frame GIF checks run; native generic evidence is accepted; automated output is labeled preliminary pending blind human review."
+      },
+      {
+        "id": "G8",
+        "name": "analysis_and_reporting_readiness",
+        "requirement": "The result table contains every planned attempt, arm/task/trial/family pairing, separate adoption field, failure class, timing, and check-level outcomes. Aggregation preserves all six families, excludes pilots, supports paired descriptive/family-aware summaries, and cannot silently replace failed cases or select a new primary outcome."
+      }
+    ],
+    "on_failure": "Mark preflight blocked, identify the failed mechanical check, repair the frozen pipeline, and repeat only a fresh unscored pilot under a newly recorded protocol identity. Do not start main scoring. Do not waive a failure because one arm appeared to perform well.",
+    "on_pass": "Freeze the exact evaluator/runtime/input/reference/protocol identities and start the 18-task main campaign in tmux. Passing does not establish efficacy or remove the stated limitations."
+    },
+    "acceptance_checks": [
+      "Main denominator is 108 planned attempts: 18 tasks x 2 arms x 3 trials; all six pilot pairs are absent from main scores.",
+      "Task order and alternating first arm match the frozen schedule; attempts are sequential, paired, checkpointed, and have no retries or manual interventions.",
+      "Native and treatment prompts/scientific inputs/deadlines/shared reporting resources are equivalent; only the assigned AutoCARP skill/MCP/CLI exposure differs.",
+      "Primary pass/fail never requires plugin adoption; plugin_adoption and native_unaided are separate diagnostics and all adoption results are disclosed.",
+      "Independent raw-output/source/clock/replay checks, not final-answer text or figure presence alone, determine scientific acceptance.",
+      "Every case has immutable identity-linked launch, timing, event, grade, final-message, and failure records; missing cases remain visible and no failed in-flight attempt is restarted.",
+      "Model health pauses occur only between attempts and within the six-hour total budget; offline tmux operation and no-cloud/no-install/no-laptop-proxy behavior are demonstrated.",
+      "Input, runtime, evaluator, and reference hashes remain unchanged through completion; any integrity or cross-clock violation stops interpretation pending review.",
+      "Report/figure checks are arm-neutral, source-bound, path-confined, and include independent claim/value/unit/type and actual-frame validation; ReportLab or AutoCARP-specific provenance is not mandatory.",
+      "Final analysis reports per-task and per-family paired results, correlations/repeats and uncertainty limitations, all failures and secondary outcomes, without naive n=108 independence or selective omission.",
+      "Human scientific and visual review is completed with arm-neutral/blinded materials where feasible before overall reports or visuals are called final.",
+      "No raw simulator logs or credential-bearing buildinfo are printed or embedded in review/report artifacts."
+    ],
+    "suggestions": [
+      "Pre-register one primary endpoint and the exact family-aware descriptive analysis before main unblinding; keep adoption, efficiency, report quality, and tool-use analyses secondary.",
+      "Use a compact failure taxonomy with explicit infrastructure_blocked, timed_out, incomplete, invalid_deliverable, scientific_mismatch, isolation_failure, and integrity_failure states while preserving original check-level evidence.",
+      "Have two reviewers adjudicate scientific/visual reports with arm labels hidden where practical, a shared rubric, disagreement resolution, and an audit trail; do not let the report generator grade its own narrative.",
+      "Present the main result as a complete task-by-family paired matrix with trial-level traces and paired effect estimates, avoiding a single unqualified leaderboard percentage.",
+      "Archive the tmux launch command, frozen manifests, pilot gate evidence, review rubric, and final human-adjudication status alongside the preliminary automated report.",
+      "Treat numerical agreement as agreement with pinned references at tested configurations only; keep convergence, physiological validity, complete activation, and calibration transfer as separate unestablished questions."
+    ],
+    "invented_claims": false
+}
