@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "title": "Paced DrouhardRoberge state transfer into a prepared biventricular mesh",
+  "study_type": "organ",
+  "summary": "A DrouhardRoberge single-cell state paced at 500 ms BCL for 1000 ms was transferred into a prepared biventricular CARP mesh and paced for 300 ms with the bounded organ-pacing protocol. The simulator log confirmed loading of the run-specific INIT.sv, and all 478,820 frame-zero node voltages equalled the saved-state Vm (-86.917 mV) within 1.84e-7 mV. Activation at a 0 mV threshold was recorded in 338,675 of 478,820 nodes (70.73%), with 140,145 nodes remaining unactivated in the finite window. A fresh replay reproduced the Vm IGB byte-for-byte and original hashes were unchanged.",
+  "methods": [
+    "Cell pacing used the pinned AutoCARP cell-pacing study with model=DrouhardRoberge, bcl_ms=500 and duration_ms=1000, producing the final saved state original/cell/upstream/simulation/simulation_DrouhardRoberge_bcl_500_ms_dur_1000_ms.sv. State parsing used AutoCARP parse_state_vector annotations, not line numbers; the parsed model string was DrouhardRoberge, matching the requested organ model.",
+    "Organ pacing used original/heart with mesh_prefix inputs/heart (coordinates explicitly um), the new cell .sv as initial_state, duration_ms=300, dt_us=100, field_interval_ms=5, conductivity_S_per_m=0.2 (isotropic, all six g_* components) and stimulus_depth_mm=6. The pinned stimulus remained strength 100, duration 2 ms, start 0 ms. No parameters were substituted.",
+    "Measurements used AutoCARP analyze operations: mesh-info for geometry, igb-info for the IGB clock, activation at threshold_mv=0 (first upward crossing, linear interpolation between frames; unactivated nodes left null), plot for cell Vm, plot-activation for the activation map, and animate with fps=10 and frame_stride=1 for the 61 saved Vm frames. IGB frame times were taken from org_t/inc_t (0 to 300 ms every 5 ms), not timedt.",
+    "State-transfer verification was log-based boolean evidence plus a full node check: all frame-zero Vm values were compared with the saved-state Vm at a 0.001 mV tolerance. Replay used AutoCARP study-replay into replay/heart with timeout 600 s; equality was tested by SHA-256 of the complete Vm IGB streams and original before/after hashes."
+  ],
+  "results": [
+    "The cell trace recorded two complete beats; the last-beat peak was -58.53287161983157 mV and the absolute last-two-peak difference was 0.05973193781957775 mV. This peak difference does not establish full state-vector convergence.",
+    "The prepared mesh contains 478,820 nodes with extent 109.0598 x 99.1742 x 100.0074 mm (bounds in analysis/geometry.json). The Vm IGB has 61 frames at 5 ms spacing from 0 to 300 ms.",
+    "State transfer was confirmed: state_model DrouhardRoberge, state_loaded true, frame_zero_vm_mv -86.91699981689453, state_vm_mv -86.917, and all_initial_nodes_match true across all nodes.",
+    "At 0 mV, 338,675 nodes activated (70.7312% of the mesh) and 140,145 remained unactivated. First activation was 3.467466360595184 ms and last recorded activation 299.9970127770805 ms; activation therefore continued to the end of the finite window and complete activation was not observed.",
+    "Replay succeeded with original_preserved true and numerical_replay_equal true: original and replay Vm IGB SHA-256 were both 736002f33b3e74e476f8cbfbad64cdde1e3e2fe5df1e2546f0141d7e0dc4a6a4, and all original before/after hashes matched."
+  ],
+  "limitations": [
+    "This is a bounded research demonstration on coarse prepared biventricular anatomy (Zenodo 4419783, CC BY 4.0), not physiological or clinical validation. The mesh discretization is coarse and the volume point-cloud figures are not epicardial surface maps.",
+    "Conductivities are isotropic (0.2 S/m in all intracellular and extracellular directions); fibers are placeholders and no anatomical fiber validation was performed. Propagation is therefore not a validated representation of ventricular conduction.",
+    "The observation window is finite at 300 ms. 140,145 nodes (29.27%) never crossed 0 mV and remain unactivated, so complete activation must not be assumed. Activation times near the window end are censored by the protocol.",
+    "Execution and replay success are not independent numerical or physiological acceptance. State transfer verifies initialization consistency only, not convergence of the full paced state or correctness of the ionic model. Raw simulator logs are excluded from report assets because build metadata contains a private CI URL; only the extracted state-load boolean is published."
+  ],
+  "conclusions": [
+    "A compatible paced-cell state can be transferred: the saved DrouhardRoberge state was accepted by the organ simulation and reproduced uniformly at frame zero, after which the recorded Vm fields evolved under the bounded pacing protocol.",
+    "Within the 300 ms window the preparation activated partially (70.73% of nodes), with activation still occurring at the final recorded time. Any inference about later activation, conduction velocity, or physiological validity requires a longer, independently validated protocol."
+  ],
+  "artifacts": [
+    {"id": "cell-fig", "label": "Paced cell Vm trace", "path": "figures/cell.png", "role": "figure"},
+    {"id": "activation-fig", "label": "Activation map at 0 mV", "path": "figures/activation.png", "role": "figure"},
+    {"id": "propagation-poster", "label": "Propagation poster (final saved frame)", "path": "figures/propagation.png", "role": "figure"},
+    {"id": "propagation-gif", "label": "Saved-frame propagation movie", "path": "figures/propagation.gif", "role": "animation"},
+    {"id": "summary", "label": "Summary measurements", "path": "analysis/summary.json", "role": "measurement"},
+    {"id": "state-transfer", "label": "State transfer verification", "path": "analysis/state-transfer.json", "role": "measurement"},
+    {"id": "activation-json", "label": "Activation measurements and full node array", "path": "analysis/activation.json", "role": "measurement"},
+    {"id": "cell-json", "label": "Cell metrics", "path": "analysis/cell.json", "role": "measurement"},
+    {"id": "geometry", "label": "Mesh geometry", "path": "analysis/geometry.json", "role": "measurement"},
+    {"id": "heart-info", "label": "IGB field clock", "path": "analysis/heart-info.json", "role": "measurement"},
+    {"id": "replay-json", "label": "Replay comparison", "path": "analysis/replay.json", "role": "measurement"},
+    {"id": "heart-study", "label": "Original organ study manifest", "path": "original/heart/study.json", "role": "run-manifest"},
+    {"id": "cell-study", "label": "Cell study manifest", "path": "original/cell/study.json", "role": "run-manifest"},
+    {"id": "replay-evidence", "label": "Replay evidence", "path": "replay/heart/replay-evidence.json", "role": "replay-evidence"},
+    {"id": "replay-study", "label": "Replay study manifest", "path": "replay/heart/study.json", "role": "run-manifest"},
+    {"id": "cell-csv", "label": "Cell plot CSV", "path": "figures/cell.csv", "role": "source"},
+    {"id": "cell-sidecar", "label": "Cell plot sidecar", "path": "figures/cell.json", "role": "source"},
+    {"id": "activation-csv", "label": "Activation plot CSV", "path": "figures/activation.csv", "role": "source"},
+    {"id": "activation-sidecar", "label": "Activation plot sidecar", "path": "figures/activation.json", "role": "source"},
+    {"id": "propagation-csv", "label": "Animation frame CSV", "path": "figures/propagation.csv", "role": "source"},
+    {"id": "propagation-sidecar", "label": "Animation sidecar", "path": "figures/propagation.json", "role": "source"}
+  ],
+  "claims": [
+    {"label": "Frame-zero saved-state Vm", "value": -86.91699981689453, "unit": "mV", "source_id": "summary", "pointer": "/state_transfer/frame_zero_vm_mv"},
+    {"label": "State loaded", "value": true, "unit": "boolean", "source_id": "summary", "pointer": "/state_transfer/state_loaded"},
+    {"label": "All initial nodes match", "value": true, "unit": "boolean", "source_id": "summary", "pointer": "/state_transfer/all_initial_nodes_match"},
+    {"label": "Activated nodes", "value": 338675, "unit": "1", "source_id": "summary", "pointer": "/activation/activated_nodes"},
+    {"label": "Unactivated nodes", "value": 140145, "unit": "1", "source_id": "summary", "pointer": "/activation/unactivated_nodes"},
+    {"label": "First activation", "value": 3.467466360595184, "unit": "ms", "source_id": "summary", "pointer": "/activation/first_activation_ms"},
+    {"label": "Last activation", "value": 299.9970127770805, "unit": "ms", "source_id": "summary", "pointer": "/activation/last_activation_ms"},
+    {"label": "Observation window end", "value": 300.0, "unit": "ms", "source_id": "summary", "pointer": "/state_transfer/time_end_ms"},
+    {"label": "Original preserved", "value": true, "unit": "boolean", "source_id": "summary", "pointer": "/replay/original_preserved"},
+    {"label": "Numerical replay equal", "value": true, "unit": "boolean", "source_id": "summary", "pointer": "/replay/numerical_replay_equal"},
+    {"label": "Mesh nodes", "value": 478820, "unit": "1", "source_id": "geometry", "pointer": "/nodes"},
+    {"label": "IGB time step", "value": 5.0, "unit": "ms", "source_id": "heart-info", "pointer": "/time_step_ms"}
+  ]
+}

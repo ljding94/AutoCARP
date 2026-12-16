@@ -387,6 +387,31 @@ globalThis.autocarpRoadmap = {
         "Required suite: 176 tests, 175 passed, one Linux-only skip, 23.796 seconds. Real simulator and MCP enabled. Source tests cover plot clocks, captured rows, unactivated nodes, real calibration history, evidence mismatches, booleans/arrays, paths, provenance and real PDF rendering.",
         "All 22 delivered PDF pages plus the preserved original seven-page tissue PDF were rendered and inspected. WebKit showed loaded figures, GIFs and evidence tables over HTTP/offline at 1280 and 390 px without page overflow. Source integrity and publication link audit are in review.json."
       ]
+    },
+    {
+      "id": "CA-15",
+      "title": "Watch ventricular propagation over a longer window",
+      "status": "verified",
+      "area": "Longer saved-field demonstration and source-bound follow-up report",
+      "summary": "A fresh Pi/local Ergo study on Spark extends prepared-heart pacing from 30 to 300 ms: 61 saved frames, four timed stills and a new seven-page agent report. 70.7% of nodes crossed 0 mV; reference, original and replay Vm files agree byte for byte. Original 30 ms demo preserved.",
+      "depends_on": [
+        "CA-14"
+      ],
+      "acceptance": [
+        "Run the same prepared-heart model, mesh, initialization and stimulus over a longer observation window; retain actual saved frames with explicit simulation and playback clocks.",
+        "Have Pi with local Ergo execute, measure, visualize, replay and report the longer study using AutoCARP; independently check raw results and immutable originals.",
+        "Publish an easy-to-inspect longer animation beside the 30 ms original, an agent-written report and provenance. Review PDF pages and Safari/WebKit presentation; run required tests."
+      ],
+      "evidence": [
+        "control_center/stages/ca-15/index.html compares the preserved 30 ms movie with the new 300 ms movie and exact 0/100/200/300 ms stills. CA-14 links to this follow-up.",
+        "Fresh Pi/local Ergo attempt: 828.550 seconds, 50 tools, all 11 independent checks passed. Evaluator source 2feb717 on Spark, installed CA-14 reviewed core unchanged. Protocol, plan, manifests, measurements and agent-written specification are linked from the stage.",
+        "Direct upstream pilot: 239.943 seconds; new agent heart run 252.731 seconds; replay 251.468 seconds. All three full Vm files have SHA256 736002f33b3e74e476f8cbfbad64cdde1e3e2fe5df1e2546f0141d7e0dc4a6a4. Its first seven fields equal the original CA-14 recording.",
+        "Independent activation: 338675 activated, 140145 unactivated of 478820 nodes at 0 mV; first 3.467466360595184 ms, last 299.9970127770805 ms. Continued activation at the observation boundary is disclosed; no full-heart or physiological validation claim.",
+        "control_center/stages/ca-15/{review,results,reference-provenance,reference-expected,extended-checks,snapshots}.json and studies/organ/report/ bind the source data, protocol, figures and new seven-page agent PDF. Raw binaries/logs/event streams remain on Spark.",
+        "All seven PDF pages rendered and reviewed. WebKit HTTP desktop at 1280 px and offline mobile at 390 px showed all six stage images and four report images loaded, without page overflow. Report asset hashes, animation sample IDs and geometry matched.",
+        "99 relative links resolved, zero credential-bearing URL userinfo matches. Frozen CA-12 PDF and prior simulation/report artifacts preserved.",
+        "Required suite with real simulator/MCP: 176 tests, 175 passed, one Linux-only skip, 25.205 seconds. Log runs/ca15-manager/required-tests-final.log. Operational preflight failures/cancellation before agent execution are recorded in review.json."
+      ]
     }
   ]
 };

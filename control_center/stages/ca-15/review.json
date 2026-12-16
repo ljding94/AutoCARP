@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "scope": "CA-15 longer prepared-heart development demonstration; separate from CA-12 efficacy results",
+  "source_commit_tested_on_spark": "2feb7175e1208043ca3c2da844c73746a9e17b5a",
+  "agent": {
+    "host": "Pi",
+    "model": "ergo-local/ergo",
+    "execution_host": "Spark",
+    "completed_attempts": 1,
+    "duration_s": 828.5500391190872,
+    "tool_calls": 50,
+    "independent_checks": {
+      "cell_protocol": true,
+      "organ_protocol": true,
+      "raw_measurements_and_state_load": true,
+      "independent_replay_and_preservation": true,
+      "reported_measurements_match_raw": true,
+      "matching_independent_reference": true,
+      "source_bound_figures_and_clocks": true,
+      "agent_authored_report_contract": true,
+      "agent_finished": true,
+      "used_autocarp": true,
+      "plan_before_execution": true
+    }
+  },
+  "protocol": {
+    "duration_ms": 300,
+    "field_interval_ms": 5,
+    "frames": 61,
+    "dt_us": 100,
+    "model": "DrouhardRoberge",
+    "conductivity_S_per_m": 0.2,
+    "stimulus_depth_mm": 6,
+    "stimulus_strength": 100,
+    "stimulus_duration_ms": 2,
+    "paced_cell_bcl_ms": 500,
+    "paced_cell_duration_ms": 1000,
+    "mesh_nodes": 478820,
+    "coordinate_unit": "um"
+  },
+  "raw_acceptance": {
+    "extended_checks": "extended-checks.json",
+    "all_three_full_vm_recordings_byte_identical": true,
+    "direct_reference_first_30ms_equal_preserved_original": true,
+    "paced_state_hash_matches_reference": true,
+    "originals_preserved": true,
+    "matching_8000_node_animation_samples_and_mesh_hash": true
+  },
+  "pdf_review": {
+    "pages_rendered_and_visually_inspected": 7,
+    "sha256": "29207a2658ffa8b7ab0411300ef7a98ae8a211372ba3f8ec6b5eaf76145516c7",
+    "outcome": "Readable narrative, figures, claims and source tables; no clipping or overlap observed. Agent interpretation and independent acceptance remain separate.",
+    "local_renders": "runs/ca15-manager/report-page-*.png"
+  },
+  "required_tests": {
+    "command": "uv run --locked python -m unittest discover -s tests -v",
+    "simulator_and_mcp_enabled": true,
+    "tests": 176,
+    "passed": 175,
+    "skipped": 1,
+    "skip_reason": "Linux-only Landlock check on macOS",
+    "seconds": 25.205,
+    "log": "runs/ca15-manager/required-tests-final.log",
+    "initial_check": "Initial suite failed only because the new stage HTML had not yet been generated; final suite passed after publication."
+  },
+  "webkit": {
+    "stage-http-desktop": {
+      "ready": true,
+      "errors": [],
+      "images": 6,
+      "loaded": 6,
+      "width": 1280,
+      "stage": true
+    },
+    "stage-file-mobile": {
+      "ready": true,
+      "errors": [],
+      "images": 6,
+      "loaded": 6,
+      "width": 390,
+      "stage": true
+    },
+    "report-http-desktop": {
+      "ready": true,
+      "errors": [],
+      "images": 4,
+      "loaded": 4,
+      "width": 1280,
+      "stage": null
+    },
+    "report-file-mobile": {
+      "ready": true,
+      "errors": [],
+      "images": 4,
+      "loaded": 4,
+      "width": 390,
+      "stage": null
+    }
+  },
+  "operational_preflight": {
+    "failed_probe_launcher": "ca15-probe-job.1: Python module search path missing; failed before creating simulator outputs. ca15-probe-job.2 completed successfully.",
+    "cancelled_waiting_launcher": "ca15-study-job.1 was stopped before an agent workspace was created to raise the per-simulation timeout. ca15-study-job.2 ran the single recorded agent attempt successfully.",
+    "raw_locations": "/home/ldq/Work/AutoCARP/runs/ca15-window-probe.1 and ca15-organ.1 on Spark",
+    "cloud_fallback": false,
+    "vllm_changed": false
+  },
+  "limitations": [
+    "338675 of 478820 nodes crossed 0 mV (70.731172%); activation was still progressing at 300 ms. No claim of complete activation.",
+    "Coarse prepared anatomy, isotropic conductivities, placeholder fibers and a volume point-cloud rendering; no physiological validation or convergence claim.",
+    "Playback is 10 recorded frames/s; biological time advances 5 ms/frame. Original movie has its preserved 2 frames/s playback."
+  ],
+  "publication_audit": {
+    "relative_links": 99,
+    "missing_links": [],
+    "credential_url_userinfo_matches": 0,
+    "bound_report_assets": 21,
+    "frozen_ca12_pdf_unchanged": true
+  }
+}

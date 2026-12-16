@@ -28,4 +28,5 @@ an observation-window extension, not a new validation claim. Use a fresh output
 folder and measure the actual activation extent rather than assuming that the
 whole mesh activates. The longer Pi study can be requested with the evaluation
 runner's `--organ-duration-ms 300 --seconds 1200 --studies organ` options and a
-matching independently prepared reference JSON; see the evaluation guide.
+matching independently prepared reference JSON; see the
+[evaluation guide](../../evaluation/studies/README.md).

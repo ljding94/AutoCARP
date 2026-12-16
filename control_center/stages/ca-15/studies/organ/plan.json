@@ -1,0 +1,69 @@
+{
+  "scientific_question": "Can a compatible DrouhardRoberge paced-cell state be transferred into the prepared biventricular mesh, and what activation and voltage evolution are actually recorded in a 300 ms pacing window?",
+  "model": "DrouhardRoberge",
+  "stages": [
+    {
+      "stage": "cell-pacing",
+      "output_dir": "original/cell",
+      "parameters": {"model": "DrouhardRoberge", "bcl_ms": 500, "duration_ms": 1000},
+      "intended_artifacts": ["study.json", "bench outputs", "final .sv state", "Vm trace"]
+    },
+    {
+      "stage": "cell-analysis",
+      "artifacts": ["analysis/cell.json", "figures/cell.png", "figures/cell.csv", "figures/cell.json"]
+    },
+    {
+      "stage": "organ-pacing",
+      "output_dir": "original/heart",
+      "timeout_s": 600,
+      "parameters": {
+        "model": "DrouhardRoberge",
+        "mesh_prefix": "/home/ldq/Work/AutoCARP/runs/ca15-organ.1/pi/organ/trial-1/autocarp/workspace/inputs/heart",
+        "initial_state": "<new cell final .sv>",
+        "coordinate_unit": "um",
+        "duration_ms": 300,
+        "dt_us": 100,
+        "field_interval_ms": 5,
+        "conductivity_S_per_m": 0.2,
+        "stimulus_depth_mm": 6
+      },
+      "intended_artifacts": ["study.json", "vm.igb", "state load log evidence"]
+    },
+    {
+      "stage": "organ-analysis",
+      "artifacts": [
+        "analysis/geometry.json",
+        "analysis/heart-info.json",
+        "analysis/activation.json",
+        "analysis/activation-nodes.json",
+        "analysis/state-transfer.json",
+        "figures/activation.png",
+        "figures/propagation.png",
+        "figures/propagation.gif"
+      ]
+    },
+    {
+      "stage": "audit-snapshot",
+      "artifacts": ["snapshot.json"]
+    },
+    {
+      "stage": "replay",
+      "original_dir": "original/heart",
+      "output_dir": "replay/heart",
+      "timeout_s": 600,
+      "artifacts": ["replay-evidence.json", "analysis/replay.json"]
+    },
+    {
+      "stage": "summary-and-report",
+      "artifacts": ["analysis/summary.json", "report-spec.json", "report/report.pdf", "report/report.html", "answer.json"]
+    }
+  ],
+  "checks": [
+    "state model must equal DrouhardRoberge by string parsing",
+    "state_loaded boolean from simulator log",
+    "every frame-zero node voltage equals saved-state Vm within 0.001 mV",
+    "replay compares actual Vm bytes and original hashes",
+    "IGB frame times taken from header inc_t, not timedt",
+    "figure CSV values checked against raw data"
+  ]
+}
