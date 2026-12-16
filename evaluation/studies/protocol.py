@@ -110,4 +110,4 @@ Explain compatible model/state transfer, the coarse prepared anatomy, isotropic 
 placeholder fibers and the finite ORGAN_DURATION ms observation window. Report the observed fraction
 activated and any remaining unactivated nodes; do not assume complete activation. No physiological
 or clinical validation claim. Cell trace, activation PNG and GIF poster provide at least three PNG figures.
-'''.replace('ORGAN_DURATION',str(organ_duration_ms)).replace('ORGAN_FPS','2' if organ_duration_ms==30 else '10')}]
+'''.replace('ORGAN_DURATION',str(organ_duration_ms)).replace('ORGAN_FPS','2' if organ_duration_ms==30 else '10')+('\nFor this longer run set timeout_s=600 (CLI --timeout 600) for BOTH organ-pacing and replay_study. The outer study budget is 1200 seconds.\n' if organ_duration_ms>30 else '')}]
