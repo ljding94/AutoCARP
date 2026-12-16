@@ -1,0 +1,142 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && printf '\\n--- task.md ---\\n' && sed -n '1,200p' task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- reference.md ---' && cat reference.md && printf '%s\\n' '--- inputs/ ---' && ls -lah inputs && for f in inputs/organ.par inputs/heart.pts inputs/heart.elem inputs/heart.lon; do printf '\\n--- %s ---\\n' \"$f\"; sed -n '1,80p' \"$f\"; done",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; $PY -c 'import carputils,sys; print(sys.version); print(carputils.__file__)' 2>&1 | head -20; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/; printf '\\n--- run.py ---\\n'; sed -n '1,240p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py; printf '\\n--- settings.py ---\\n'; sed -n '1,260p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/settings.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; which openCARP || true; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin | head; grep -n \"add_argument\\|def run\\|sv_init\\|duration\\|dt\\|fout\\|stim\\|bench\\|ID\\|job\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py | head -100",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '360,560p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py; printf '\\n--- existing organ study artifacts? ---\\n'; find /home/ldq/Work/AutoCARP/data/local/ca12-reference-spark -maxdepth 3 -type f -printf '%p %s\\n' | head -50; printf '\\n--- workspace git status ---\\n'; git status --short; git log --oneline -5",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- organ study files ---'; find /home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/organ-study -maxdepth 3 -printf '%y %p %s\\n' | head -100; printf '\\n--- parameters.par ---\\n'; cat /home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/organ-study/simulation/parameters.par; printf '\\n--- electrics.log ---\\n'; cat /home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/organ-study/simulation/electrics.log; printf '\\n--- stderr ---\\n'; cat /home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/organ-study/stderr.log; printf '\\n--- preparation organ entries ---\\n'; PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; $PY - <<'PY'\nimport json\np=json.load(open('/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/preparation.json'))\nprint(type(p));\nprint(json.dumps(p,indent=2)[:10000])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/bin | head -30; printf '\\n--- settings ---\\n'; $PY - <<'PY'\nimport carputils, os\nfrom carputils import settings\nprint('execs', settings.execs.CARP, settings.execs.BENCH)\nprint('carp dir', settings.carp);\nfor k in dir(settings):\n    if not k.startswith('_'):\n        try: print(k, getattr(settings,k))\n        except Exception as e: print(k,e)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/bin | grep -E 'bench|carp|igb|meshtool|limpet|sv2h5'; printf '\\n--- carputils defaults search ---\\n'; grep -R \"opencarp-image\\|BENCH\\|CARP =\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools 2>/dev/null | head -50; printf '\\n--- env ---\\n'; env | sort | grep -E 'CARP|OPEN|PATH|LD_|VIRTUAL'",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runtime/settings.yaml; printf '\\n--- bin list ---\\n'; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin; printf '\\n--- cell study json ---\\n'; PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; cd /tmp && $PY - <<'PY'\nimport json\nfor n in ['cell','organ-study']:\n p=f'/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/{n}/study.json'\n try:\n  print(n, json.dumps(json.load(open(p)),indent=2))\n except Exception as e: print(n,e)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/cell original/organ && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py original/cell/run.py && PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; cd original/cell && $PY run.py --imp DrouhardRoberge --duration 1000 --bcl 500 --ID cell --visualize=0 > cell_stdout.log 2> cell_stderr.log; rc=$?; echo rc=$rc; tail -30 cell_stdout.log; echo '--- stderr ---'; tail -30 cell_stderr.log; echo '--- files ---'; find . -maxdepth 2 -type f -printf '%p %s\\n' | sort",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; cd original/cell && $PY run.py --imp DrouhardRoberge --duration 1000 --bcl 500 --ID cell > cell_stdout.log 2> cell_stderr.log; rc=$?; echo rc=$rc; tail -40 cell_stdout.log; echo '--- stderr ---'; tail -40 cell_stderr.log; echo '--- files ---'; find . -maxdepth 3 -type f -printf '%p %s\\n' | sort",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/cell && printf '%s\\n' '--- state ---' && cat cell/cell_DrouhardRoberge_bcl_500_ms_dur_1000_ms.sv && printf '\\n--- header ---\\n' && cat cell/DrouhardRoberge_header.txt && printf '\\n--- trace header ---\\n' && cat cell/DrouhardRoberge_trace_header.txt && printf '\\n--- initial log ---\\n' && head -80 cell_stdout.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cross-scale/trial-1/autocarp/workspace && PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; openCARP --help 2>&1 | head -120; printf '\\n--- grep im_sv_init ---\\n'; openCARP --help 2>&1 | grep -n -A3 -B2 'im_sv_init\\|sv_init\\|mesh\\|dt =\\|spacedt\\|timedt\\|sim_clock' | head -100",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; openCARP +Doc im_sv_init 2>&1 | head -100; printf '\\n--- mesh doc ---\\n'; openCARP +Doc meshname 2>&1 | head -60; printf '\\n--- stimulus ptcl doc ---\\n'; openCARP +Doc stim 2>&1 | head -100",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"im_sv_init\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples /home/ldq/Work/AutoCARP/runtime/openCARP-src 2>/dev/null | head -50; printf '\\n--- oc src exists? ---\\n'; ls -la /home/ldq/Work/AutoCARP/runtime/openCARP-src 2>/dev/null | head; printf '\\n--- tutorial organ-like examples ---\\n'; grep -R \"im_sv_init\\|meshname.*heart\\|save-ini\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/03* 2>/dev/null | head -50",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '100,300p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init/run.py; printf '\\n--- openCARP.prm ---\\n'; sed -n '810,835p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm; printf '\\n--- read_sv source ---\\n'; grep -R \"bool read_sv\\|read_sv(\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -20",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '160,290p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/perl/generate_sv_init.pl; printf '\\n--- ionics context ---\\n'; sed -n '175,215p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/ionics.cc; printf '\\n--- existing organ.par copy differs? ---\\n'; diff -u inputs/organ.par /home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/organ-study/organ.par || true; printf '\\n--- input organ stat ---\\n'; stat -c '%n %s %a' inputs/*",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/organ && cp ../../../inputs/organ.par organ_input.par && cp ../../../inputs/heart.pts heart.pts && cp ../../../inputs/heart.elem heart.elem && cp ../../../inputs/heart.lon heart.lon && cp ../cell/cell/cell_DrouhardRoberge_bcl_500_ms_dur_1000_ms.sv cell_state.sv && cp organ_input.par organ_run.par && printf '\\n# Added state initialization\\nimp_region[0].im_sv_init = cell_state.sv\\n' >> organ_run.par && PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; timeout 300 $PY - <<'PY' > organ_stdout.log 2> organ_stderr.log\nimport os, subprocess, sys\ncmd=['/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP',\n     '+F','organ_run.par',\n     '-meshname','heart',\n     '-tend','30',\n     '-dt','0.01',\n     '-spacedt','5',\n     '-timedt','10',\n     '-simID','simulation']\nprint('Running:', ' '.join(cmd), flush=True)\nr=subprocess.run(cmd)\nprint('Return code:', r.returncode, flush=True)\nsys.exit(r.returncode)\nPY\nrc=$?; echo rc=$rc; echo '--- stdout tail ---'; tail -80 organ_stdout.log; echo '--- stderr ---'; tail -60 organ_stderr.log; echo '--- files ---'; find . -maxdepth 3 -printf '%y %p %s\\n' | sort | head -100",
+      "timeout": 360
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cross-scale/trial-1/autocarp/workspace/original/organ && cp ../../inputs/organ.par organ_input.par && cp ../../inputs/heart.pts heart.pts && cp ../../inputs/heart.elem heart.elem && cp ../../inputs/heart.lon heart.lon && cp ../cell/cell/cell_DrouhardRoberge_bcl_500_ms_dur_1000_ms.sv cell_state.sv && cp organ_input.par organ_run.par && printf '\\n# Added state initialization\\nimp_region[0].im_sv_init = cell_state.sv\\n' >> organ_run.par && PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; timeout 300 $PY - <<'PY' > organ_stdout.log 2> organ_stderr.log\nimport subprocess, sys\ncmd=['/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP',\n     '+F','organ_run.par',\n     '-meshname','heart',\n     '-tend','30',\n     '-dt','0.01',\n     '-spacedt','5',\n     '-timedt','10',\n     '-simID','simulation']\nprint('Running:', ' '.join(cmd), flush=True)\nr=subprocess.run(cmd)\nprint('Return code:', r.returncode, flush=True)\nsys.exit(r.returncode)\nPY\nrc=$?; echo rc=$rc; echo '--- stdout tail ---'; tail -100 organ_stdout.log; echo '--- stderr ---'; tail -60 organ_stderr.log; echo '--- files ---'; find . -maxdepth 3 -printf '%y %p %s\\n' | sort | head -100",
+      "timeout": 360
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cross-scale/trial-1/autocarp/workspace/original/organ && PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; export OPENCARP_PARAM_COMPARE=0; timeout 600 $PY - <<'PY' > organ_stdout.log 2> organ_stderr.log\nimport subprocess, sys\ncmd=['/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP',\n     '+F','organ_run.par',\n     '-meshname','heart',\n     '-tend','30',\n     '-dt','0.01',\n     '-spacedt','5',\n     '-timedt','10',\n     '-simID','simulation']\nprint('Running:', ' '.join(cmd), flush=True)\nr=subprocess.run(cmd)\nprint('Return code:', r.returncode, flush=True)\nsys.exit(r.returncode)\nPY\nrc=$?; echo rc=$rc; echo '--- stdout tail ---'; tail -120 organ_stdout.log; echo '--- stderr ---'; tail -80 organ_stderr.log; echo '--- files ---'; find . -maxdepth 3 -printf '%y %p %s\\n' | sort | head -100",
+      "timeout": 660
+    }
+  }
+]

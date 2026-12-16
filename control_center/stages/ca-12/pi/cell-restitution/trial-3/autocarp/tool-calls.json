@@ -1,0 +1,88 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 10
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- reference.md ---' && cat reference.md && printf '\\n--- inputs tree ---\\n' && find inputs -maxdepth 3 -type f -printf '%p\\t%s bytes\\n' | sort && printf '\\n--- file types ---\\n' && find inputs -maxdepth 3 -type f -exec file {} \\;",
+      "timeout": 10
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs inputs/restitution 2>&1; find . -maxdepth 5 -not -path './.git/*' -printf '%y %p\\t%s\\n' | sort",
+      "timeout": 10
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "target=$(readlink -f inputs/restitution); echo \"$target\"; ls -la \"$target\"; find -L inputs/restitution -maxdepth 4 -printf '%y %p\\t%s\\n' | sort | head -200",
+      "timeout": 10
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restitution_protocol.txt"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restout_APD_restitution.dat"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restout_AP_stats.dat"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/tenTusscherPanfilov_trace_header.txt"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nfor name in ['restout_APD_restitution.dat','restout_AP_stats.dat']:\n    p=Path('inputs/restitution')/name\n    print(f'--- {name} ---')\n    for i,line in enumerate(p.read_text().splitlines(),1):\n        print(i, repr(line), 'fields=', len(line.split()))\nPY",
+      "timeout": 10
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nsrc=Path('inputs/restitution/restout_AP_stats.dat')\nrows=[]\nfor lineno,line in enumerate(src.read_text().splitlines(),1):\n    if not line.strip() or line.lstrip().startswith('#'):\n        continue\n    f=line.split()\n    assert len(f)==10,(lineno,f)\n    if f[1]=='P':\n        rows.append({'line':lineno,'beat':int(f[0]),'prematurity':f[1],\n                     'steady_state':int(f[2]),'apd90_ms':float(f[3]),\n                     'di_n_ms':float(f[4]),'di_n_minus_1_ms':float(f[5])})\nassert len(rows)==3,rows\nfor r in rows:\n    assert r['apd90_ms']>0\n    assert r['di_n_minus_1_ms']>=0\nprint('P rows:',rows)\nPY",
+      "timeout": 10
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv, hashlib, json\nfrom pathlib import Path\nroot=Path.cwd()\nsrc=root/'inputs/restitution/restout_AP_stats.dat'\nrestitution=root/'inputs/restitution/restout_APD_restitution.dat'\nrows=[]\nfor line in src.read_text().splitlines():\n    if not line.strip() or line.lstrip().startswith('#'):\n        continue\n    f=line.split()\n    if f[1]=='P':\n        rows.append({'beat':int(f[0]),'apd90_ms':float(f[3]),'di_ms':float(f[5])})\nanswer={\n    'captured_s2_beats':len(rows),\n    'di_ms':[r['di_ms'] for r in rows],\n    'apd90_ms':[r['apd90_ms'] for r in rows],\n}\nassert answer=={\n    'captured_s2_beats':3,\n    'di_ms':[256.0,204.35,152.69],\n    'apd90_ms':[288.38,280.57,266.71],\n}\noutdir=root/'original'\noutdir.mkdir(exist_ok=True)\nwith (outdir/'figure.csv').open('w',newline='') as f:\n    w=csv.writer(f)\n    w.writerow(['beat','di_ms','apd90_ms'])\n    for r in rows:\n        w.writerow([r['beat'],f\"{r['di_ms']:.2f}\",f\"{r['apd90_ms']:.2f}\"])\n(root/'answer.json').write_text(json.dumps(answer,indent=2)+'\\n')\nfor p in [src,restitution]:\n    print(p.relative_to(root),hashlib.sha256(p.read_bytes()).hexdigest())\nprint(json.dumps(answer,indent=2))\nPY\nls -l answer.json original/figure.csv && cat answer.json && cat original/figure.csv",
+      "timeout": 10
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv, json, math\nfrom pathlib import Path\nroot=Path.cwd()\nanswer=json.loads((root/'answer.json').read_text())\nwith (root/'original/figure.csv').open(newline='') as f:\n    rows=list(csv.DictReader(f))\nassert [int(r['beat']) for r in rows]==[9,13,17]\ndi=[float(r['di_ms']) for r in rows]\napd=[float(r['apd90_ms']) for r in rows]\nassert di==answer['di_ms']\nassert apd==answer['apd90_ms']\nassert answer['captured_s2_beats']==len(rows)==3\nassert all(math.isfinite(v) and v>=0 for v in di+apd)\nassert set(answer)=={'captured_s2_beats','di_ms','apd90_ms'}\nassert all(type(v) is int for v in [answer['captured_s2_beats']])\nassert all(type(v) is list for v in [answer['di_ms'],answer['apd90_ms']])\nassert all(type(v) in (int,float) for v in di+apd)\nprint('answer.json matches figure.csv and raw selected P-row values; schema types OK')\nPY",
+      "timeout": 10
+    }
+  }
+]

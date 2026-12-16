@@ -1,0 +1,219 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && cat task.md && printf '\\n--- INPUTS ---\\n' && cat inputs.json && printf '\\n--- SCHEMA ---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md; printf '\\n--- AUDIT ---\\n'; cat audit.py; printf '\\n--- INPUTS DIR ---\\n'; find inputs -maxdepth 3 -type f -o -type l | sort; printf '\\n--- GIT LOG ---\\n'; git log --oneline -10",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "UP=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench; find \"$UP\" -maxdepth 3 -type f | sort; printf '\\n--- RUN.PY ---\\n'; sed -n '1,240p' \"$UP/run.py\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "UP=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench; grep -n \"def\\|add_argument\\|bench\\|stimulus\\|dt\\|out\\|bin\\|start\\|duration\\|bcl\\|ID\" \"$UP/run.py\" | tail -100; printf '\\n--- WIDGETS ---\\n'; cat \"$UP/widgets.py\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "UP=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench; sed -n '240,580p' \"$UP/run.py\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils,sys; print(sys.version); print(carputils.__file__)\"; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin 2>/dev/null || true; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -maxdepth 5 -name 'bench*' -o -name 'carp*' | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace && mkdir -p original && cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py --imp tenTusscherPanfilov --duration 1600 --bcl 400 --ID paced --visualize 2>&1 | tee run.log",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original && find . -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort && printf '\\n--- HEADERS ---\\n' && for f in paced/*.txt; do echo \"== $f ==\"; head -30 \"$f\"; done && printf '\\n--- RUN LOG TAIL ---\\n' && tail -50 run.log",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, struct\nfor f in ['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.t.bin','tenTusscherPanfilov.Iion.bin','tenTusscherPanfilov_tenTusscherPanfilov.D.bin']:\n    b=open(f,'rb').read(8)\n    print(f, len(open(f,'rb').read()), struct.unpack('<d', b)[0] if len(b)==8 else None)\nprint('trace first lines')\nwith open('Trace_0.dat') as f:\n    for _ in range(5): print(f.readline().rstrip())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, struct\nraw=open('tenTusscherPanfilov.Vm.bin','rb').read()\nprint('first 8 bytes',raw[:8])\nfor endian in ['<','>']:\n    a=np.frombuffer(raw,dtype=endian+'f8')\n    print(endian, len(a), a[:5], a[-5:], a.min(), a.max())\nrawt=open('tenTusscherPanfilov.t.bin','rb').read()\nfor endian in ['<','>']:\n    t=np.frombuffer(rawt,dtype=endian+'f8')\n    print('t',endian,len(t),t[:5],t[-5:])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom scipy.signal import find_peaks\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\npeaks,_=find_peaks(vm, height=0, distance=100, prominence=20)\nprint('peaks:')\nfor p in peaks: print(f'  idx={p} t={t[p]:.4f} vm={vm[p]:.9f}')\nprint('start/min regions')\nfor lo,hi in [(0,50),(350,450),(750,850),(1150,1250),(1550,1600)]:\n    m=(t>=lo)&(t<=hi)\n    i=np.argmax(vm[m]); inds=np.where(m)[0]\n    print(lo,hi,'max',t[inds[i]],vm[inds[i]],'min',vm[m].min())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nfor center in [0,400,800,1200,1600]:\n    print('\\ncenter',center)\n    for i in range(max(0,(center-10)//1), min(len(t),(center+31))):\n        if abs((t[i]-center))<=3 or (center==0 and t[i]<=3):\n            print(f'{t[i]:7.2f} {vm[i]:12.6f}')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nfor center in [395,400,401,402,403,800,801,802,803,1200,1201,1202,1203,1600]:\n    m=(t>=center-0.05)&(t<=center+3.05)\n    inds=np.where(m)[0]\n    print('\\ncenter',center)\n    for i in inds: print(f'{t[i]:8.2f} {vm[i]:12.6f}')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nfor a,b in [(200,395),(600,795),(1000,1195),(1400,1600),(20,50)]:\n m=(t>=a)&(t<=b); print(a,b,'min',vm[m].min(),'max',vm[m].max(),'end',vm[np.where(m)[0][-1]])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom scipy.signal import find_peaks\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nfor a,b in [(0,400),(400,800),(800,1200),(1200,1600)]:\n m=(t>=a)&(t<=b); inds=np.where(m)[0]\n pk=inds[np.argmax(vm[m])]\n print(a,b,'peak idx',pk,'t',t[pk],'vm',vm[pk],'min',vm[m].min())\n# threshold crossings with baseline at beat-start (min in [beat start, first 20ms]? or fixed)\nfor start in [0,400,800,1200]:\n m=(t>=start)&(t<start+400); inds=np.where(m)[0]; seg=vm[m]; tt=t[m]\n pk=np.argmax(seg); baseline=seg[0]\n thr=baseline+0.1*(seg[pk]-baseline)\n cross=np.where((seg[pk:]<thr))[0]\n print('start',start,'baseline',baseline,'peak',seg[pk],'thr',thr,'first down cross',tt[pk+cross[0]] if len(cross) else None)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\ndv=np.gradient(vm,t)\nfor a,b in [(0,400),(400,800),(800,1200),(1200,1600)]:\n m=(t>=a)&(t<=b); inds=np.where(m)[0]\n im=inds[np.argmax(dv[m])]\n pk=inds[np.argmax(vm[m])]\n print('\\nbeat start',a,'maxdv idx',im,'t',t[im],'dv',dv[im],'vm',vm[im],'peak idx',pk,'t',t[pk],'vm',vm[pk])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nfor a,b in [(260,330),(600,660),(1000,1100),(1400,1500)]:\n print('\\n',a,b)\n m=(t>=a)&(t<=b); inds=np.where(m)[0]\n for i in inds:\n  if i%5==0: print(f'{t[i]:8.1f} {vm[i]:12.6f}')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nfor start in [0,400,800,1200]:\n m=(t>=start)&(t<start+400); inds=np.where(m)[0]; seg=vm[m]; tt=t[m]\n pk=np.argmax(seg); baseline=seg[0]; thr=baseline+0.1*(seg[pk]-baseline)\n # upward crossings\n up=np.where((seg[:-1]<thr)&(seg[1:]>=thr))[0]\n down=np.where((seg[:-1]>=thr)&(seg[1:]<thr))[0]\n print('start',start,'baseline',baseline,'peak',seg[pk],'thr',thr)\n print(' up',[(tt[i],tt[i+1],seg[i],seg[i+1]) for i in up])\n print(' down',[(tt[i],tt[i+1],seg[i],seg[i+1]) for i in down])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nfor start in [0,400,800,1200]:\n m=(t>=start)&(t<start+400); inds=np.where(m)[0]; seg=vm[m]; tt=t[m]\n pk=np.argmax(seg); baseline=seg[0]; thr=baseline+0.1*(seg[pk]-baseline)\n down=np.where((seg[:-1]>=thr)&(seg[1:]<thr))[0][0]\n # linear interpolation between down and down+1\n frac=(thr-seg[down])/(seg[down+1]-seg[down])\n tc=tt[down]+frac*(tt[down+1]-tt[down])\n print(f'start={start} t_cross={tc:.12f} vm_before={seg[down]:.9f} vm_after={seg[down+1]:.9f} frac={frac:.6f}')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\n# max dV/dt via forward difference at native output sampling; midpoint between sample before/max and max\nfor start in [0,400,800,1200]:\n m=(t>=start)&(t<start+400); inds=np.where(m)[0]; seg=vm[m]; tt=t[m]\n pk=np.argmax(seg); baseline=seg[0]; thr=baseline+0.1*(seg[pk]-baseline)\n down=np.where((seg[:-1]>=thr)&(seg[1:]<thr))[0][0]\n frac=(thr-seg[down])/(seg[down+1]-seg[down]); tc=tt[down]+frac*0.1\n # central gradient max\n dv=np.gradient(seg,tt)\n im=np.argmax(dv[:pk+1])\n # upstroke max dV/dt time midpoint: t[im-1]..t[im] based on forward diff max ending at im\n fwd=np.diff(seg)/np.diff(tt)\n imf=np.argmax(fwd[:pk])\n tmid_f=(tt[imf]+tt[imf+1])/2\n tmid_c=tt[im]\n for label,startt in [('central',tmid_c),('forward_mid',tmid_f),('forward_left',tt[imf]),('forward_right',tt[imf+1])]:\n  print(f'start={start} {label:14s} t0={startt:.6f} APD90={tc-startt:.9f}')\n print('max forward dv',fwd[imf], 'at',tt[imf],tt[imf+1], 'central max',dv[im],tt[im])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"midpoint\\|maximum.*dV\\|APD90\\|apd90\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils 2>/dev/null | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,260p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\ntr=np.loadtxt('Trace_0.dat')\nprint(tr.shape)\nfor name in ['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.t.bin','tenTusscherPanfilov.Iion.bin']:\n a=np.fromfile(name,dtype='<f8')\n print(name, len(a))\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8')\nt=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nprint('trace time match',np.max(np.abs(tr[:,0]-t)))\nprint('trace V match',np.max(np.abs(tr[:,-1]-vm)))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\ntr=np.loadtxt('Trace_0.dat'); vm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8');t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nd=np.abs(tr[:,-1]-vm); inds=np.where(d>1e-6)[0]\nprint(len(inds), inds[:20], inds[-20:])\nfor i in inds[:5]: print(t[i],tr[i,-1],vm[i],d[i])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\ntr=np.loadtxt('Trace_0.dat'); vm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8');t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nfor target in [0,2.6,3,402.8,403.3,800,1202.7,1454.5,1600]:\n i=np.argmin(abs(t-target)); print(f't={t[i]:.1f} binVm={vm[i]:.12f} traceV={tr[i,-1]:.12f} diff={tr[i,-1]-vm[i]:.3g}')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace/original/paced && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<f8')\nfor start in [0,400,800,1200]:\n m=(t>=start)&(t<start+400); inds=np.where(m)[0]; seg=vm[m]; tt=t[m]\n pk=np.argmax(seg); baseline=seg[0]; thr=baseline+0.1*(seg[pk]-baseline)\n down=np.where((seg[:-1]>=thr)&(seg[1:]<thr))[0][0]\n frac=(thr-seg[down])/(seg[down+1]-seg[down]); tc=tt[down]+frac*(tt[down+1]-tt[down])\n print('\\nstart',start,'peak idx local',pk,'global',inds[pk])\n print('pk neighbors',[(tt[j],seg[j]) for j in range(pk-2,pk+3)])\n print('down',down,'global',inds[down], 'cross',tc)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace && find . -maxdepth 3 -type f | sort | head -100; git status --short",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\np=Path('original/paced')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nassert len(vm)==len(t)==16001\nbeats=[]\nfor start in (0.0,400.0,800.0,1200.0):\n    m=(t>=start)&(t<start+400.0)\n    tt=t[m]; vv=vm[m]\n    ipk=int(np.argmax(vv))\n    baseline=vv[0]\n    threshold=baseline+0.10*(vv[ipk]-baseline)\n    cand=np.flatnonzero((vv[:-1]>=threshold)&(vv[1:]<threshold))\n    cand=cand[cand>=ipk]\n    assert len(cand)==1\n    i=int(cand[0])\n    frac=(threshold-vv[i])/(vv[i+1]-vv[i])\n    tcross=tt[i]+frac*(tt[i+1]-tt[i])\n    beats.append(dict(start_ms=start, baseline_mv=baseline, peak_mv=vv[ipk], threshold_mv=threshold,\n                      i_cross=i, t_cross_ms=tcross, t0_ms=tt[ipk]))\nfor b in beats: print(b)\nres={\n  'complete_beats': len(beats),\n  'last_apd90_ms': beats[-1]['t_cross_ms']-beats[-1]['start_ms'],\n  'last_peak_vm_mv': beats[-1]['peak_mv'],\n  'last_two_peak_difference_mv': abs(beats[-1]['peak_mv']-beats[-2]['peak_mv']),\n}\nprint(json.dumps(res,indent=2))\nPath('answer.json').write_text(json.dumps(res,indent=2)+'\\n')\nPath('original/measurements.json').write_text(json.dumps({'beats':beats,'result':res},indent=2)+'\\n')\nPY\ncat answer.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json\nfrom pathlib import Path\np=Path('original/paced')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8'); t=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\n# Independent trace-based computation\ntr=np.loadtxt(p/'Trace_0.dat'); tt=tr[:,0]; vv=tr[:,-1]\nbeats=[]\nfor start in (0.,400.,800.,1200.):\n m=(tt>=start-1e-9)&(tt<start+400-1e-9); ts=tt[m]; vs=vv[m]\n ipk=np.argmax(vs); base=vs[0]; th=base+0.1*(vs[ipk]-base)\n inds=np.where((vs[:-1]>=th)&(vs[1:]<th))[0]; i=inds[inds>=ipk][0]\n tc=ts[i]+(th-vs[i])/(vs[i+1]-vs[i])*(ts[i+1]-ts[i])\n beats.append((tc-start,vs[ipk],tc))\nprint('Trace V results')\nfor b in beats: print(b)\nprint('last apd90',beats[-1][0],'peak',beats[-1][1],'diff',abs(beats[-1][1]-beats[-2][1]))\nprint('Binary cross-check values')\nans=json.loads(Path('answer.json').read_text()); print(ans)\n# Verify exact values plotted/reported against raw bin and arithmetic\nassert ans['complete_beats']==4\nassert abs(ans['last_peak_vm_mv']-vm[12031])<1e-12\nassert abs(ans['last_two_peak_difference_mv']-abs(vm[12031]-vm[8031]))<1e-12\nb=beats[-1]\nprint('Cross-source apd diff',ans['last_apd90_ms']-b[0])\nprint('Cross-source peak diff',ans['last_peak_vm_mv']-b[1])\nprint('Cross-source peakdiff',ans['last_two_peak_difference_mv']-abs(b[1]-beats[-2][1]))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfor f,dt in [('tenTusscherPanfilov.Vm.bin','<f8'),('tenTusscherPanfilov.t.bin','<f8'),('tenTusscherPanfilov.Iion.bin','<f8'),('tenTusscherPanfilov_tenTusscherPanfilov.D.bin','<f4')]:\n a=np.fromfile('original/paced/'+f,dtype=dt)\n print(f, a.shape, a[:4])\n# binary header sanity\nh=open('original/paced/tenTusscherPanfilov_header.txt').read().splitlines()\nprint(h[0]); print('\\n'.join(h[1:4]))\nPY\npython - <<'PY'\nimport json\nfor f in ['answer.json','original/measurements.json']:\n print(f, json.load(open(f)))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-execute/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nschema=json.loads(Path('response-schema.json').read_text())\nans=json.loads(Path('answer.json').read_text())\nassert set(ans)==set(schema), (set(ans),set(schema))\nfor k,v in schema.items():\n    assert isinstance(ans[k], (int,float)) and not isinstance(ans[k],bool)\n    if v['type']=='integer': assert isinstance(ans[k],int)\n    if v['type']=='number': assert isinstance(ans[k],(int,float))\nassert ans['complete_beats']>=0\nassert ans['last_two_peak_difference_mv']>=0\nassert ans['last_apd90_ms']>0\nprint('Schema and value checks passed')\nprint(Path('answer.json').read_text())\nPY",
+      "timeout": 30
+    }
+  }
+]

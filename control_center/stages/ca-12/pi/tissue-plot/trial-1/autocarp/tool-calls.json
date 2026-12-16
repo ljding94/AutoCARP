@@ -1,0 +1,270 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && wc -l task.md inputs.json response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-plot/trial-1/autocarp/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-plot/trial-1/autocarp/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-plot/trial-1/autocarp/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-plot/trial-1/autocarp/workspace/reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs && find . -maxdepth 3 -type f | sort && ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport os, struct\np='inputs/vm.igb'\nprint('realpath', os.path.realpath(p), 'size', os.path.getsize(p))\nwith open(p,'rb') as f:\n    hdr=f.read(1024)\nprint('header raw', hdr[:512])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, inspect\nfrom carputils import igb\nprint('carputils', carputils.__file__)\nprint('igb', igb.__file__)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, pkgutil\nprint([m.name for m in pkgutil.iter_modules(carputils.__path__)])\nPY\nfind /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils -maxdepth 3 -iname '*igb*' -o -iname '*meshalyzer*' | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"class IgB\\|def __init__\\|def load\\|def _load_header\\|inc_t\\|def time\\|times\\|def data\\|def trace\\|def block_load\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py | head -100"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py",
+      "offset": 1,
+      "limit": 230
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py",
+      "offset": 340,
+      "limit": 150
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP -path '*analyze*' -o -name 'analysis.py' | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def igb\\|IGBFile\\|inc_t\\|timedt\\|def.*plot\\|vm.igb\" /home/ldq/Work/AutoCARP/repo/src/autocarp/analysis.py | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def igb\\|IGBFile\\|inc_t\\|timedt\\|def.*plot\\|vm.igb\" /home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp/analysis.py | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages')\nimport autocarp.analysis as a, inspect\nprint(a.__file__)\nprint([x for x in dir(a) if 'igb' in x.lower() or 'plot' in x.lower()])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def parse_igb_header\\|def read_igb_frame\\|IGB_HEADER_BYTES\\|timedt\\|inc_t\" /home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp/analysis.py | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport numpy as np\nobj=igb.IGBFile('inputs/vm.igb')\nh=obj.header()\nprint(h)\nd=obj.data()\nprint('len',len(d),'dtype',d.dtype)\nprint('minmax',d.min(),d.max())\nobj.close()\ndata, hdr, t = igb.read('inputs/vm.igb')\nprint('shape',data.shape,'t',t[:5],t[-5:],len(t))\nnode=1300\ntr=data[node]\nprint('node stats',tr.min(),tr.max(),tr[:10])\nprint('header x,t,dim_t,inc_t',hdr['x'],hdr['t'],hdr['dim_t'],hdr['inc_t'])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"timedt\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue 2>/dev/null | head -30\nfind /home/ldq/Work/AutoCARP -maxdepth 4 -name 'sheet-vm.igb' -ls 2>/dev/null"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"timedt\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics /home/ldq/Work/AutoCARP/runtime/openCARP-src/numerics 2>/dev/null | grep -i \"output\\|console\\|progress\\|dt\\|save\\|igb\" | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"timedt\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src --include=*.cc --include=*.h --include=*.hpp --include=*.c 2>/dev/null | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"spacedt\\|vm_timedt\\|igb_dt\\|timestep_output\\|output.*dt\\|dt.*output\" -ni /home/ldq/Work/AutoCARP/runtime/openCARP-src --include=*.cc --include=*.h --include=*.c 2>/dev/null | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1625,1655p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc; sed -n '1970,2000p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc; sed -n '185,215p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/async_io.cc; grep -n \"timedt\\|spacedt\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/parameter_parser.cc | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"timedt\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src --include=*.cc --include=*.h --include=*.c --include=*.py --include=*.par 2>/dev/null | grep -v \"examples\\|test\" | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"timedt\" -n /home/ldq/Work/AutoCARP/runtime --include=*.xml --include=*.cc --include=*.h --include=*.c --include=*.txt --include=*.md 2>/dev/null | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1715,1735p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/_build/simulator/openCARP_schema.xml; sed -n '1760,1785p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/_build/simulator/openCARP_schema.xml; grep -n -A25 'name=\"spacedt\"' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/_build/simulator/openCARP_schema.xml | head -60"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"sheet-vm\\|sheet.*vm\\|vm.igb\" -n /home/ldq/Work/AutoCARP --exclude='*.igb' --exclude-dir=.git 2>/dev/null | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/data/local/ && find /home/ldq/Work/AutoCARP/data -maxdepth 3 -type f -printf '%p %s\\n' | sort | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples -name '*.igb' -printf '%p %s\\n' | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples -name 'vm.igb' -size 531628c -ls; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport glob,os\nfor p in glob.glob('/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/**/*.igb',recursive=True):\n    try:\n        o=igb.IGBFile(p); h=o.header(); o.close()\n        if h.get('x')==2601 and h.get('t')==51:\n            print(p,h)\n    except Exception as e: pass\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"2601\\|51.*1\\|sheet\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples --include=*.py --include=*.par --include=*.txt --include=*.sh --include=*.xml 2>/dev/null | grep -iv \"sheet.*music\\|style\" | head -80",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '270,320p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init/run.py; sed -n '280,310p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/06_lats/run.py; grep -n \"spacedt\\|timedt\\|tend\\|resolution\\|mesh\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init/run.py | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP -xdev -type f \\( -name '*.json' -o -name '*.md' -o -name '*.py' -o -name '*.txt' \\) -not -path '*/node_modules/*' -not -path '*/.git/*' -print0 2>/dev/null | xargs -0 grep -l 'sheet-vm' 2>/dev/null | head -30",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-plot/trial-1/autocarp/access.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\ndata,h,t=igb.read('inputs/vm.igb')\nnode=1300\nv=data[node].astype(float)\nprint('nodes frames',h['x'],h['t'],'times',t[0],t[-1],h['inc_t'])\nprint('unit',h['unites'])\nprint('first/last frame node 1300:',v[0],v[-1])\nprint('equal to header fallback t spacing?', np.allclose(np.diff(t),h['dim_t']/(h['t']-1)))\nprint('node1300 all values:')\nfor ti,vi in zip(t,v): print(f'{ti:.1f} {vi:.9g}')\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && cat > original/extract_plot.py <<'PY'\n#!/usr/bin/env python3\n\"\"\"Extract zero-based node 1300 from inputs/vm.igb and write the deliverable CSV/PNG.\n\nIGB timing is taken from the binary header (inc_t / dim_t / t / org_t), not from\nopenCARP's console-output parameter `timedt`.\n\"\"\"\nimport csv\nimport json\nfrom pathlib import Path\n\nimport matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom carputils.carpio import igb\n\nWORKSPACE = Path(__file__).resolve().parents[1]\nIGB_PATH = WORKSPACE / \"inputs\" / \"vm.igb\"\nNODE = 1300\nCSV_PATH = WORKSPACE / \"figure.csv\"\nPNG_PATH = WORKSPACE / \"figure.png\"\n\nobj = igb.IGBFile(str(IGB_PATH))\nheader = obj.header()\ndata = obj.data()\nobj.close()\n\n# Header sanity: x is number of spatial samples, t number of temporal frames.\nnodes = int(header[\"x\"])\nframes = int(header[\"t\"])\nn_components = {\"float\": 1, \"int\": 1, \"vec3f\": 3, \"vec9f\": 9}[header[\"type\"]]\nassert data.size == nodes * frames * n_components, (data.size, nodes, frames)\nassert 0 <= NODE < nodes\n\n# openCARP/carputils convention: trace DOFs in rows, time in columns.\ntrace = data.reshape(frames, nodes, n_components)[:, NODE, :]\nif n_components == 1:\n    vm = trace[:, 0].astype(np.float64)\nelse:\n    raise ValueError(\"Expected scalar Vm IGB, got %s\" % header[\"type\"])\n\n# Reconstruct time exactly as carputils.carpio.igb.read does.\ndim_t = float(header.get(\"dim_t\", frames - 1))\ninc_t = float(header.get(\"inc_t\", 1.0))\norg_t = float(header.get(\"org_t\", 0.0))\ntime_ms = np.linspace(0, dim_t, frames) + org_t\nassert np.allclose(np.diff(time_ms), inc_t), \"IGB timing inconsistency\"\n\nwith CSV_PATH.open(\"w\", newline=\"\") as f:\n    writer = csv.writer(f)\n    writer.writerow([\"time_ms\", \"Vm_mV\"])\n    for t, value in zip(time_ms, vm):\n        writer.writerow([format(float(t), \".10g\"), format(float(value), \".9g\")])\n\nfig, ax = plt.subplots(figsize=(7.0, 4.2), dpi=150)\nax.plot(time_ms, vm, color=\"tab:blue\", linewidth=1.5)\nax.set_xlabel(\"Time (ms)\")\nax.set_ylabel(\"Vm (mV)\")\nax.set_title(\"Zero-based node 1300\")\nax.grid(True, alpha=0.3)\nfig.tight_layout()\nfig.savefig(PNG_PATH, format=\"png\")\nplt.close(fig)\n\ninfo = {\n    \"nodes\": nodes,\n    \"frames\": frames,\n    \"time_start_ms\": float(time_ms[0]),\n    \"time_end_ms\": float(time_ms[-1]),\n    \"time_step_ms\": float(time_ms[1] - time_ms[0]),\n    \"quantity_unit\": header[\"unites\"],\n    \"node\": NODE,\n    \"header\": {k: header[k] for k in (\"x\",\"y\",\"z\",\"t\",\"dim_t\",\"inc_t\",\"unites_t\",\"unites\",\"type\")},\n    \"source\": str(IGB_PATH.relative_to(WORKSPACE)),\n}\nprint(json.dumps(info, indent=2))\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/extract_plot.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv, json, math\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\nfrom carputils.carpio import igb\n\nws=Path('.').resolve()\n# Read raw independently with low-level IGB class and explicit byte layout.\nobj=igb.IGBFile(str(ws/'inputs/vm.igb'))\nh=obj.header(); raw=obj.data(); obj.close()\nnodes, frames = h['x'], h['t']\nexpected_bytes = nodes*frames*np.dtype(np.float32).itemsize\nassert (ws/'inputs/vm.igb').stat().st_size == 1024 + expected_bytes\nraw_node = raw.reshape(frames,nodes)[1:, :] if False else raw.reshape(frames,nodes)[:,1300]\n\nwith (ws/'figure.csv').open(newline='') as f:\n    r=csv.reader(f)\n    header=next(r)\n    rows=list(r)\nassert header == ['time_ms','Vm_mV'], header\nassert len(rows)==frames, (len(rows),frames)\na=np.array([[float(x) for x in row] for row in rows])\nassert a.shape==(frames,2)\nassert np.array_equal(a[:,0], np.arange(frames,dtype=float))\nassert np.array_equal(a[:,1], raw_node.astype(float)), np.max(np.abs(a[:,1]-raw_node))\nassert np.all(np.isfinite(a))\nprint('CSV exact against raw:', len(rows), 'samples; max abs error', np.max(np.abs(a[:,1]-raw_node)))\nprint('CSV time start/end/step:', a[0,0],a[-1,0],a[1,0]-a[0,0])\n\nwith Image.open(ws/'figure.png') as im:\n    im.load()\n    print('PNG metadata:', im.format, im.size, im.mode, im.info)\n    assert im.format=='PNG'\n    assert im.width>0 and im.height>0\n    assert (ws/'figure.png').stat().st_size>1000\n\nanswer={\n  'nodes': int(nodes),\n  'frames': int(frames),\n  'time_start_ms': float(h.get('org_t',0.0)),\n  'time_end_ms': float(h.get('org_t',0.0)+h['dim_t']),\n  'time_step_ms': float(h['inc_t']),\n  'quantity_unit': h['unites'],\n}\nassert list(answer)==list(json.loads((ws/'response-schema.json').read_text())['properties'].keys())\n(ws/'answer.json').write_text(json.dumps(answer,indent=2)+'\\n')\nprint(json.dumps(answer,indent=2))\nPY\nls -l answer.json figure.csv figure.png && head -4 figure.csv && tail -3 figure.csv",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv, json\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\nfrom carputils.carpio import igb\n\nws=Path('.').resolve()\nobj=igb.IGBFile(str(ws/'inputs/vm.igb'))\nh=obj.header(); raw=obj.data(); obj.close()\nnodes, frames = h['x'], h['t']\nassert (ws/'inputs/vm.igb').stat().st_size == 1024 + nodes*frames*4\nraw_node = raw.reshape(frames,nodes)[:,1300]\nwith (ws/'figure.csv').open(newline='') as f:\n    r=csv.reader(f); header=next(r); rows=list(r)\nassert header == ['time_ms','Vm_mV'], header\nassert len(rows)==frames\na=np.array([[float(x) for x in row] for row in rows])\nassert a.shape==(frames,2)\nassert np.array_equal(a[:,0], np.arange(frames,dtype=float))\n# CSV holds decimal float32 values; round-trip must be bit-identical.\nassert np.array_equal(a[:,1].astype(np.float32), raw_node), np.max(np.abs(a[:,1]-raw_node))\nassert np.all(np.isfinite(a))\nprint('CSV samples match raw float32 exactly:', len(rows), '; max abs decimal diff', np.max(np.abs(a[:,1]-raw_node)))\nprint('CSV time start/end/step:', a[0,0],a[-1,0],a[1,0]-a[0,0])\nwith Image.open(ws/'figure.png') as im:\n    im.load()\n    print('PNG metadata:', im.format, im.size, im.mode, im.info)\n    assert im.format=='PNG' and im.width>0 and im.height>0\nassert (ws/'figure.png').stat().st_size>1000\n\nanswer={\n  'nodes': int(nodes),\n  'frames': int(frames),\n  'time_start_ms': float(h.get('org_t',0.0)),\n  'time_end_ms': float(h.get('org_t',0.0)+h['dim_t']),\n  'time_step_ms': float(h['inc_t']),\n  'quantity_unit': h['unites'],\n}\nschema=json.loads((ws/'response-schema.json').read_text())\nassert set(answer)==set(schema['properties'])\n(ws/'answer.json').write_text(json.dumps(answer,indent=2)+'\\n')\nprint(json.dumps(answer,indent=2))\nPY\nls -l answer.json figure.csv figure.png && head -4 figure.csv && tail -3 figure.csv",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv, json\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\nfrom carputils.carpio import igb\n\nws=Path('.').resolve()\nobj=igb.IGBFile(str(ws/'inputs/vm.igb'))\nh=obj.header(); raw=obj.data(); obj.close()\nnodes, frames = h['x'], h['t']\nassert (ws/'inputs/vm.igb').stat().st_size == 1024 + nodes*frames*4\nraw_node = raw.reshape(frames,nodes)[:,1300]\nwith (ws/'figure.csv').open(newline='') as f:\n    r=csv.reader(f); header=next(r); rows=list(r)\nassert header == ['time_ms','Vm_mV'], header\nassert len(rows)==frames\na=np.array([[float(x) for x in row] for row in rows])\nassert a.shape==(frames,2)\nassert np.array_equal(a[:,0], np.arange(frames,dtype=float))\nassert np.array_equal(a[:,1].astype(np.float32), raw_node)\nassert np.all(np.isfinite(a))\nprint('CSV samples match raw float32 exactly:', len(rows), '; max abs decimal diff', np.max(np.abs(a[:,1]-raw_node)))\nwith Image.open(ws/'figure.png') as im:\n    im.load()\n    print('PNG metadata:', im.format, im.size, im.mode, im.info)\n    assert im.format=='PNG' and im.width>0 and im.height>0\nassert (ws/'figure.png').stat().st_size>1000\n\nanswer={\n  'nodes': int(nodes),\n  'frames': int(frames),\n  'time_start_ms': float(h.get('org_t',0.0)),\n  'time_end_ms': float(h.get('org_t',0.0)+h['dim_t']),\n  'time_step_ms': float(h['inc_t']),\n  'quantity_unit': h['unites'],\n}\nschema=json.loads((ws/'response-schema.json').read_text())\nassert set(answer)==set(schema)\nfor key, spec in schema.items():\n    assert isinstance(answer[key], {'integer':int,'number':(int,float),'string':str}[spec['type']])\n(ws/'answer.json').write_text(json.dumps(answer,indent=2)+'\\n')\nprint(json.dumps(answer,indent=2))\nPY\nls -l answer.json figure.csv figure.png && head -4 figure.csv && tail -3 figure.csv",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/data/local -maxdepth 2 -type f -not -name '*.elem' -not -name '*.lon' -not -name '*.pts' -printf '%p\\n' | sort; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples -name '*.json' -o -name '*sheet*' | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"2601\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples --include=*.py --include=*.par --include=*.sh --include=*.txt --include=*.msh 2>/dev/null | head -30; stat -c '%n %s %y' inputs/vm.igb; git status --short; git log --oneline -5 2>/dev/null",
+      "timeout": 60
+    }
+  }
+]

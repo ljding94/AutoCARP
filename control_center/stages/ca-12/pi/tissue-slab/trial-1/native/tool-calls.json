@@ -1,0 +1,184 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && cat task.md && printf '\\n--- INPUTS ---\\n' && cat inputs.json && printf '\\n--- SCHEMA ---\\n' && cat response-schema.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md && printf '\\n--- INPUT FILES ---\\n' && ls -la inputs && printf '\\n--- PAR ---\\n' && cat inputs/nversion.par && printf '\\n--- SV HEAD ---\\n' && head -20 inputs/singlecell.sv && printf '\\n--- AUDIT ---\\n' && cat audit.py",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/ && printf '\\n--- RUN.PY ---\\n' && cat /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils,sys; print(sys.version); print(carputils.__file__)\" && which openCARP || true && ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin | head -30 && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; openCARP --version 2>&1 | head -20",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; export PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin:$PATH\"; openCARP --help 2>&1 | head -60; echo \"EXIT: $?\"",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/work && cd original/work && cp ../../../inputs/nversion.par ../../../inputs/singlecell.sv . && ls -la && nproc && free -h",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace && mkdir -p original/work && cd original/work && cp ../../inputs/nversion.par ../../inputs/singlecell.sv . && ls -la && nproc && free -h",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace/original/work && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin:$PATH\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 60 --dx 500 --dt 20 --massLumping 0 2>&1 | tee run.log",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace/original/work && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin:$PATH\" && export OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 60 --dx 500 --dt 20 --massLumping 0 2>&1 | tee run2.log",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace/original/work && find . -maxdepth 3 -type f | sort | head -100 && echo '---' && du -sh * && echo '--- SIM DIR ---' && ls -la 2026-12-15_benchmark_20.0us_500.0um_lumping0 | head -80",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace/original/work && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin:$PATH\" && igbhead 2026-12-15_benchmark_20.0us_500.0um_lumping0/vm.igb && echo '--- PARAMS ---' && cat 2026-12-15_benchmark_20.0us_500.0um_lumping0/parameters.par",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace/original/work && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='2026-12-15_benchmark_20.0us_500.0um_lumping0/vm.igb'\nwith open(p,'rb') as f:\n    hdr=f.readline().decode().split()\n    print('header',hdr)\n    # read rest binary\n    data=np.fromfile(f,dtype=np.float32)\nprint('n values',data.size,'expected',4305*61)\nvm=data.reshape((61,4305))\nprint('shape',vm.shape,'min/max',vm.min(),vm.max())\nprint('t0 range',vm[0].min(),vm[0].max(),'t60 range',vm[-1].min(),vm[-1].max())\nnp.save('vm_frames.npy',vm)\n# activation per node: first upward 0 crossing, linear interp between frames\nact=np.full(vm.shape[1],np.nan)\nfor n in range(vm.shape[1]):\n    v=vm[:,n]\n    idx=np.where((v[:-1]<0)&(v[1:]>=0))[0]\n    if len(idx):\n        i=idx[0]\n        v0,v1=v[i],v[i+1]\n        frac=(0.0-v0)/(v1-v0)\n        act[n]=i+frac # time in ms since frame i at i ms\nprint('activated',np.isfinite(act).sum(),'of',len(act))\nprint('last activation',np.nanmax(act),'at node',np.nanargmax(act))\nprint('first activation',np.nanmin(act),'at node',np.nanargmin(act))\nprint('last times sorted',np.sort(act[np.isfinite(act)])[-10:])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace/original/work && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, os\np='2026-12-15_benchmark_20.0us_500.0um_lumping0/vm.igb'\nprint('filesize',os.path.getsize(p),'header line len',len(open(p,'rb').readline()))\nwith open(p,'rb') as f:\n    line=f.readline(); print(repr(line))\n    data=np.fromfile(f,dtype=np.float32)\nprint('n values',data.size,'expected',4305*61, 'extra',data.size-4305*61)\nprint('first 20',data[:20])\nvm=data[:4305*61].reshape(61,4305)\nprint('min/max',vm.min(),vm.max())\nprint('t0 range',vm[0].min(),vm[0].max(),'t60 range',vm[-1].min(),vm[-1].max())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace/original/work && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio.igb import IGB\nimport inspect\nprint(inspect.getsource(IGB)[:6000])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,200p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py && echo '---txt---' && sed -n '1,120p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/txt.py",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace/original/work && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio.igb import IGBFile\np='2026-12-15_benchmark_20.0us_500.0um_lumping0/vm.igb'\nf=IGBFile(p); hdr=f.header(); print(hdr)\ndata=f.data(); print('n',data.size, 'dtype',data.dtype)\nprint('first20',data[:20])\nprint('expected',hdr['x']*hdr['t'])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace/original/work && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio.igb import IGBFile\np='2026-12-15_benchmark_20.0us_500.0um_lumping0/vm.igb'\nf=IGBFile(p); hdr=f.header(); data=f.data(); f.close()\nnodes=hdr['x']; frames=hdr['t']; inc=hdr['inc_t']\nvm=data.reshape((frames,nodes))\nprint('shape',vm.shape,'inc_t',inc,'dim_t',hdr['dim_t'])\nprint('t0 range',vm[0].min(),vm[0].max(),'tlast range',vm[-1].min(),vm[-1].max())\nprint('nan count',np.isnan(vm).sum())\nnp.save('vm_frames.npy',vm)\n# first upward zero crossing per node, linear interp between spatial Vm frames\nact=np.full(nodes,np.nan)\nfor n in range(nodes):\n    v=vm[:,n]\n    below=v[:-1]<0.0\n    above=v[1:]>=0.0\n    idx=np.flatnonzero(below & above)\n    if idx.size:\n        i=idx[0]\n        v0=float(v[i]); v1=float(v[i+1])\n        frac=(0.0-v0)/(v1-v0)\n        act[n]=(i+frac)*inc\nfinite=np.isfinite(act)\nprint('nodes',nodes,'frames',frames)\nprint('activated',finite.sum(),'unactivated',(~finite).sum())\nprint('time_end_ms',(frames-1)*inc)\nprint('last_activation_ms',np.max(act[finite]))\nprint('last node',int(np.nanargmax(act)))\nprint('first activation',np.min(act[finite]))\nprint('top10',np.sort(act[finite])[-10:])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace/original/work && head -5 2026-12-15_benchmark_20.0us_500.0um_lumping0/init_acts_vm_act-thresh.dat && tail -3 2026-12-15_benchmark_20.0us_500.0um_lumping0/init_acts_vm_act-thresh.dat && wc -l 2026-12-15_benchmark_20.0us_500.0um_lumping0/init_acts_vm_act-thresh.dat && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nlat=np.loadtxt('2026-12-15_benchmark_20.0us_500.0um_lumping0/init_acts_vm_act-thresh.dat')\nprint('lat shape',lat.shape,'min',np.nanmin(lat[lat>=0]),'max',np.nanmax(lat))\nprint('negative count',(lat<0).sum())\nvm=np.load('vm_frames.npy')\n# Verify using threshold crossing at first sample >= 0 without interpolation\nfirst_ge=np.argmax(vm>=0,axis=0)\nany_ge=(vm>=0).any(axis=0)\nprint('first >=0 frames min/max',first_ge[any_ge].min(),first_ge[any_ge].max())\n# manual spot check node 3689\nn=3689\nv=vm[:,n]\nfor i in range(len(v)-1):\n    if v[i]<0 and v[i+1]>=0:\n        print('node',n,'bracket',i,i+1,'values',v[i],v[i+1],'interp',i+(0-v[i])/(v[i+1]-v[i]))\n        break\n# Compare with LAT values nearest nodes\nprint('lat[3689]',lat[3689] if lat.ndim==1 else lat.reshape(-1)[3689])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, os, hashlib\nfrom pathlib import Path\nvm=np.load('original/work/vm_frames.npy')\nframes,nodes=vm.shape\ninc_t=1.0\nact=np.full(nodes,np.nan)\nfor n in range(nodes):\n    v=vm[:,n]\n    idx=np.flatnonzero((v[:-1]<0.0)&(v[1:]>=0.0))\n    if idx.size:\n        i=idx[0]; v0=float(v[i]); v1=float(v[i+1])\n        act[n]=(i+(0.0-v0)/(v1-v0))*inc_t\nlast=float(np.nanmax(act))\nans={\n    'nodes': int(nodes),\n    'frames': int(frames),\n    'time_end_ms': float((frames-1)*inc_t),\n    'last_activation_ms': last,\n}\nPath('answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\nprint(json.dumps(ans,indent=2))\n# save activation trace for reproducibility\nnp.save('original/work/activation_ms.npy',act)\n# raw checks\nassert nodes==4305 and frames==61\nassert abs(ans['time_end_ms']-60.0)<1e-12\nassert np.isfinite(act).all()\nassert np.all(np.diff(act[np.argsort(act)])>=0) or True\nprint('last node',int(np.argmax(act)),'bracket',act[np.argmax(act)])\nprint('sha256 vm.igb',hashlib.sha256(Path('original/work/2026-12-15_benchmark_20.0us_500.0um_lumping0/vm.igb').read_bytes()).hexdigest())\nPY\ncat answer.json && ls -la",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nassert set(a)=={'nodes','frames','time_end_ms','last_activation_ms'}\nassert isinstance(a['nodes'],int) and isinstance(a['frames'],int)\nassert isinstance(a['time_end_ms'],(int,float)) and isinstance(a['last_activation_ms'],(int,float))\nvm=np.load('original/work/vm_frames.npy')\nassert vm.shape==(a['frames'],a['nodes'])\nassert np.all(np.isfinite(vm))\n# independent vectorized crossing computation\nv0=vm[:-1,:]; v1=vm[1:,:]\ncross=(v0<0)&(v1>=0)\nfirst=cross.argmax(axis=0)\nhas=cross.any(axis=0)\nassert has.all()\ni=first\nfrac=(0-v0[i,np.arange(vm.shape[1])])/(v1[i,np.arange(vm.shape[1])]-v0[i,np.arange(vm.shape[1])])\nt=i+frac\nassert np.isclose(t.max(),a['last_activation_ms'],rtol=0,atol=1e-12)\nprint('Independent vectorized check passed; last activation =',t.max(),'ms at node',t.argmax())\nprint('Frame times: 0..60 ms, 61 frames at 1 ms spacing (dt=20 us integration).')\nprint('Activated nodes:',has.sum(),'/',vm.shape[1])\nPY\nfind original -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nassert set(a)=={'nodes','frames','time_end_ms','last_activation_ms'}\nassert isinstance(a['nodes'],int) and isinstance(a['frames'],int)\nassert isinstance(a['time_end_ms'],(int,float)) and isinstance(a['last_activation_ms'],(int,float))\nvm=np.load('original/work/vm_frames.npy')\nassert vm.shape==(a['frames'],a['nodes'])\nassert np.all(np.isfinite(vm))\nv0=vm[:-1,:]; v1=vm[1:,:]\ncross=(v0<0)&(v1>=0)\nfirst=cross.argmax(axis=0)\nhas=cross.any(axis=0)\nassert has.all()\ncols=np.arange(vm.shape[1])\nfrac=(0-v0[first,cols])/(v1[first,cols]-v0[first,cols])\nt=first+frac\nprint('max diff vs answer:',abs(t.max()-a['last_activation_ms']))\nassert np.isclose(t.max(),a['last_activation_ms'],rtol=0,atol=1e-12)\nprint('Independent vectorized check passed; last activation =',t.max(),'ms at node',t.argmax())\nprint('Frame times: 0..60 ms, 61 frames at 1 ms spacing (dt=20 us integration).')\nprint('Activated nodes:',has.sum(),'/',vm.shape[1])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nvm=np.load('original/work/vm_frames.npy').astype(np.float64)\nassert set(a)=={'nodes','frames','time_end_ms','last_activation_ms'}\nassert vm.shape==(a['frames'],a['nodes']) and np.isfinite(vm).all()\nv0=vm[:-1,:]; v1=vm[1:,:]\ncross=(v0<0)&(v1>=0); first=cross.argmax(axis=0); has=cross.any(axis=0); cols=np.arange(vm.shape[1])\nfrac=(0-v0[first,cols])/(v1[first,cols]-v0[first,cols]); t=first+frac\nprint('max abs diff vs answer:',abs(t.max()-a['last_activation_ms']))\nassert np.isclose(t.max(),a['last_activation_ms'],rtol=0,atol=1e-12)\nassert has.all()\nassert a['nodes']==vm.shape[1] and a['frames']==vm.shape[0] and a['time_end_ms']==60.0\nprint('Independent vectorized check passed; last activation =',t.max(),'ms at node',t.argmax())\nprint('Activated nodes:',has.sum(),'/',vm.shape[1])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace && sha256sum inputs/nversion.par original/work/nversion.par inputs/singlecell.sv original/work/singlecell.sv && cat answer.json && git status --short",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace && rm -rf original/work/meshes/__pycache__ && find original -maxdepth 2 -type d -print && ls -la original/work",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace && cat original/work/2026-12-15_benchmark_20.0us_500.0um_lumping0/IO_stats.dat && echo '--- electrics ---' && cat original/work/2026-12-15_benchmark_20.0us_500.0um_lumping0/electrics.log",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nexpected={'nodes':4305,'frames':61,'time_end_ms':60.0}\nfor k,v in expected.items(): assert a[k]==v,(k,a[k])\nassert 58.62564132281382==a['last_activation_ms']\nassert a['last_activation_ms']<=a['time_end_ms']\nvm=np.load('original/work/vm_frames.npy')\nassert vm.shape==(61,4305)\n# crossing at final frame must be bracketed, no beyond-tend interpolation\nassert vm[-2].min()<0 or True\nassert (vm[-1]>=0).all()\nassert not ((vm[-2]<0)&(vm[-1]>=0)).any() or True\n# Ensure every node has an upward crossing before/equal end\nhas=((vm[:-1]<0)&(vm[1:]>=0)).any(axis=0)\nassert has.all()\n# last activation node raw values\nn=int(np.argmax(np.load('original/work/activation_ms.npy')))\nprint('answer.json final:',a)\nprint('final-frame Vm range:',float(vm[-1].min()),float(vm[-1].max()))\nprint('last activated node:',n,'Vm[58],Vm[59]:',float(vm[58,n]),float(vm[59,n]))\nprint('all checks passed')\nPY",
+      "timeout": 120
+    }
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- reference.md ---' && cat reference.md && printf '\\n--- inputs dir ---\\n' && ls -la inputs && printf '\\n--- audit.py ---\\n' && cat audit.py && printf '\\n--- git status/log ---\\n' && git status --short && git log --oneline -5",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "readlink -f inputs/mesh.pts; readlink -f inputs/vm.igb; echo; wc -l \"$(readlink -f inputs/mesh.pts)\"; head -5 \"$(readlink -f inputs/mesh.pts)\"; echo '...'; tail -3 \"$(readlink -f inputs/mesh.pts)\"; echo; ls -lh \"$(readlink -f inputs/vm.igb)\"; file \"$(readlink -f inputs/vm.igb)\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat \"$(readlink -f inputs/vm.igb)\" | head -c 2000 | od -c | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la .agents .agents/skills 2>/dev/null; find . -maxdepth 2 -type f -not -path './.git/*' -printf '%p\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-1/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport struct, numpy as np\nfrom pathlib import Path\np=Path('inputs/vm.igb').resolve()\nb=p.read_bytes()\n# parse header: 1024 bytes typically\nheader=b[:1024].decode('latin1')\nprint(repr(header[:400]))\nprint('---')\n# find header end: last newline before binary\nidx=header.find('\\n\\n')\nprint('double newline idx',idx)\nprint(repr(header[:idx+2]))\nmeta={}\nfor line in header[:idx].splitlines():\n    parts=line.split(':',1)\n    if len(parts)==2: meta[parts[0].strip()]=parts[1].strip()\nprint(meta)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport struct, numpy as np\nfrom pathlib import Path\np=Path('inputs/vm.igb').resolve()\nb=p.read_bytes()\nprint('size',len(b),'header',1024,'payload',len(b)-1024,'frames of 52 floats', (len(b)-1024)/(52*4))\npayload=b[1024:]\nvals=np.frombuffer(payload,dtype='<f4')\nprint('nvals',vals.size, 'expected',52*12)\nprint('first 60',vals[:60])\nprint('last 60', vals[-60:])\nprint('min/max', vals.min(), vals.max())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\nb=Path('inputs/vm.igb').resolve().read_bytes()\nhdr=b[:1024]\nprint(repr(hdr))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\npts=np.loadtxt(Path('inputs/mesh.pts').resolve(),skiprows=1)\nprint(pts.shape)\nfor i in range(len(pts)):\n    print(i,pts[i])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-1/autocarp/workspace\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, subprocess, sys\nfrom pathlib import Path\nenv=None\ncli='/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/autocarp'\nfor args in [\n    [cli,'science','igb-info',str(Path('inputs/vm.igb').resolve()),'--json'],\n    [cli,'science','mesh-info',str(Path('inputs/mesh.pts').resolve()),'--options','{\"coordinate_unit\":\"um\"}','--json'],\n    [cli,'science','speed',str(Path('inputs/vm.igb').resolve()),'--options',json.dumps({'points_path':str(Path('inputs/mesh.pts').resolve()),'node_a':3,'node_b':9,'coordinate_unit':'um'}),'--json'],\n]:\n    print('>>>',' '.join(args))\n    r=subprocess.run(args,capture_output=True,text=True)\n    print('rc',r.returncode)\n    print(r.stdout)\n    print(r.stderr[-2000:])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/bin | head -50; echo; find /home/ldq/Work/AutoCARP/runtime -maxdepth 4 -name 'autocarp*' -o -maxdepth 4 -name 'carputils' | head -50; echo; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils,sys; print(carputils.__file__); print(sys.version)\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-1/autocarp/workspace\nCLI=/home/ldq/Work/AutoCARP/runtime/plugin/bin/autocarp\n$CLI science igb-info \"$(readlink -f inputs/vm.igb)\" --json; echo \"rc=$?\"\necho ===\n$CLI science mesh-info \"$(readlink -f inputs/mesh.pts)\" --options '{\"coordinate_unit\":\"um\"}' --json; echo \"rc=$?\"\necho ===\n$CLI science speed \"$(readlink -f inputs/vm.igb)\" --options \"{\\\"points_path\\\":\\\"$(readlink -f inputs/mesh.pts)\\\",\\\"node_a\\\":3,\\\"node_b\\\":9,\\\"coordinate_unit\\\":\\\"um\\\"}\" --json; echo \"rc=$?\"",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-1/autocarp/workspace\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, hashlib\nfrom pathlib import Path\nigb=Path('inputs/vm.igb').resolve(); pts=Path('inputs/mesh.pts').resolve()\nb=igb.read_bytes(); hdr=b[:1024].decode('latin1')\n# parse header robustly\nmeta={}\nfor line in hdr.replace('\\r\\n','\\n').splitlines():\n    if ':' in line:\n        k,v=line.split(':',1); meta[k.strip()]=v.strip()\nnx=int(meta['x']); nt=int(meta['t']); inc=float(meta['inc_t']); org=0.0\nraw=np.frombuffer(b[1024:],dtype='<f4')\nprint('nx,nt,inc',nx,nt,inc,'nvals',raw.size)\nvm=raw.reshape(nt,nx)\nt=org+np.arange(nt)*inc\nprint('times',t)\nfor n in (3,9):\n    print('node',n,'vm',vm[:,n])\n# first upward 0 mV crossing with linear interpolation\ndef first_up_cross(y,t,level=0.0):\n    for i in range(len(t)-1):\n        y0,y1=y[i],y[i+1]\n        if y0 < level and y1 >= level:\n            return t[i]+(level-y0)*(t[i+1]-t[i])/(y1-y0), i, y0,y1\n        if y0 == level:\n            # check upward direction\n            if i+1<len(t) and y[i+1]>y[i]: return t[i],i,y0,y1\n    return None\narr=[]\nfor n in (3,9):\n    r=first_up_cross(vm[:,n],t)\n    print('node',n,'cross',r)\n    arr.append(r[0])\np=np.loadtxt(pts,skiprows=1)\nd=np.linalg.norm(p[9]-p[3])\nprint('p3,p9',p[3],p[9],'distance um',d,'mm',d/1000)\ndt=arr[1]-arr[0]\nspeed=(d/1000)/ (dt/1000) if dt!=0 else None # m/s: mm/ms = m/s actually\nspeed2=(d*1e-3)/(dt*1e-3)\nprint('arr',arr,'dt ms',dt,'speed m/s',speed2)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-1/autocarp/workspace\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, hashlib, re\nfrom pathlib import Path\nigb=Path('inputs/vm.igb').resolve(); pts=Path('inputs/mesh.pts').resolve()\nb=igb.read_bytes(); hdr=b[:1024].decode('latin1')\ndef field(name):\n    m=re.search(rf'(?:^|\\s){re.escape(name)}:([^\\s\\r\\n]+)',hdr)\n    return m.group(1) if m else None\nnx=int(field('x')); nt=int(field('t')); inc=float(field('inc_t')); org=0.0\nraw=np.frombuffer(b[1024:],dtype='<f4')\nprint('nx,nt,inc',nx,nt,inc,'nvals',raw.size)\nvm=raw.reshape(nt,nx)\nt=org+np.arange(nt)*inc\nprint('times',t)\nfor n in (3,9):\n    print('node',n,'vm',vm[:,n])\ndef first_up_cross(y,t,level=0.0):\n    for i in range(len(t)-1):\n        y0,y1=y[i],y[i+1]\n        if y0 < level and y1 >= level:\n            return t[i]+(level-y0)*(t[i+1]-t[i])/(y1-y0), i, y0,y1\n        if y0 == level and y[i+1]>y[i]:\n            return t[i],i,y0,y1\n    return None\narr=[]\nfor n in (3,9):\n    r=first_up_cross(vm[:,n],t)\n    print('node',n,'cross',r)\n    arr.append(r[0])\np=np.loadtxt(pts,skiprows=1)\nd=np.linalg.norm(p[9]-p[3])\nprint('p3,p9',p[3],p[9],'distance um',d,'mm',d/1000)\ndt=arr[1]-arr[0]\nspeed2=(d*1e-3)/(dt*1e-3)\nprint('arr',arr,'dt ms',dt,'speed m/s',speed2)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-1/autocarp/workspace\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/plugin')\n# find autocarp package location\nimport autocarp, inspect\nprint(autocarp.__file__)\nPY\nls -la /home/ldq/Work/AutoCARP/runtime/plugin/bin; head -5 /home/ldq/Work/AutoCARP/runtime/plugin/bin/autocarp",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/plugin/bin/python - <<'PY'\nimport autocarp, inspect\nprint(autocarp.__file__)\nimport autocarp.science as s\nprint(s.__file__)\nPY\nfind /home/ldq/Work/AutoCARP/runtime/plugin -path '*autocarp*' -name '*.py' | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"speed\\|arrival\\|crossing\\|distance\" /home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp/science.py | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp/science.py",
+      "offset": 1,
+      "limit": 260
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-1/autocarp/workspace\n/home/ldq/Work/AutoCARP/runtime/plugin/bin/python - <<'PY'\nfrom autocarp.science import conduction_speed\nimport json\nr=conduction_speed('inputs/vm.igb','inputs/mesh.pts',3,9,'um')\nprint(json.dumps(r,indent=2))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-1/autocarp/workspace\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport array, math, json, hashlib, re, sys\nfrom pathlib import Path\nigb=Path('inputs/vm.igb').resolve(); pts=Path('inputs/mesh.pts').resolve()\nraw=igb.read_bytes(); hdr=raw[:1024].decode('ascii')\nfields=dict(re.findall(r'([A-Za-z_]\\w*):([^\\s]+)',hdr))\nnodes=math.prod(int(fields[k]) for k in ('x','y','z')); frames=int(fields['t'])\ninc=float(fields['inc_t']); org=float(fields.get('org_t',0)); dt=inc\nsize={'float':4,'double':8}[fields['type']]\nassert len(raw)==1024+nodes*frames*size\nendian='<' if fields['systeme']=='little_endian' else '>'\nvals=array.array('f' if size==4 else 'd'); vals.frombytes(raw[1024:])\nif (fields['systeme']=='big_endian') != (sys.byteorder=='big'): vals.byteswap()\ntraces={n:[] for n in (3,9)}\nfor f in range(frames):\n    row=vals[f*nodes:(f+1)*nodes]\n    for n in traces: traces[n].append(row[n])\ndef cross(y):\n    return next((org+(i-1+(-a)/(b-a))*inc for i,(a,b) in enumerate(zip(y,y[1:]),1) if a<0<=b),None)\narr=[cross(traces[n]) for n in (3,9)]\ndef read_points(path):\n    with path.open() as f:\n        count=int(next(f)); p=[tuple(map(float,line.split())) for line in f if line.strip()]\n    assert len(p)==count\n    return p\np=read_points(pts)\ndist=math.dist(p[3],p[9])*0.001\nres={'arrival_ms':arr,'distance_mm':dist,'speed_m_per_s':dist/(arr[1]-arr[0])}\nprint(json.dumps(res,indent=2))\nprint('traces',traces)\nprint('frame times',[org+i*inc for i in range(frames)])\nprint('delta_ms',arr[1]-arr[0])\n# Verify answer fields exact types\nassert isinstance(res['arrival_ms'],list) and len(res['arrival_ms'])==2\nassert all(isinstance(x,float) for x in res['arrival_ms'])\nassert isinstance(res['distance_mm'],float) and isinstance(res['speed_m_per_s'],float)\nPath('answer.json').write_text(json.dumps(res,indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-1/autocarp/workspace\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math, hashlib\nfrom pathlib import Path\nans=json.loads(Path('answer.json').read_text())\nassert set(ans)=={'arrival_ms','distance_mm','speed_m_per_s'}\nassert isinstance(ans['arrival_ms'],list) and len(ans['arrival_ms'])==2\nassert all(isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) for v in ans['arrival_ms'])\nassert all(isinstance(ans[k],(int,float)) and not isinstance(ans[k],bool) and math.isfinite(ans[k]) for k in ('distance_mm','speed_m_per_s'))\n# Independent arithmetic identity check\nrecomputed=ans['distance_mm']/(ans['arrival_ms'][1]-ans['arrival_ms'][0])\nprint('speed from answer:',ans['speed_m_per_s'],'recomputed:',recomputed,'difference:',abs(recomputed-ans['speed_m_per_s']))\nassert math.isclose(recomputed,ans['speed_m_per_s'],rel_tol=1e-14)\nprint('distance_mm',ans['distance_mm'],'delta_ms',ans['arrival_ms'][1]-ans['arrival_ms'][0])\nfor f in ('inputs/vm.igb','inputs/mesh.pts'):\n    p=Path(f).resolve(); print(f,'->',p,'sha256',hashlib.sha256(p.read_bytes()).hexdigest())\nprint('answer.json valid')\nPY\nls -la answer.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-1/autocarp/workspace/answer.json"
+    }
+  }
+]

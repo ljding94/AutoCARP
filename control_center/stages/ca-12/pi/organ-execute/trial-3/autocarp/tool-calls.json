@@ -1,0 +1,162 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- reference.md ---' && cat reference.md && printf '%s\\n' '--- inputs/ ---' && ls -lh inputs && printf '%s\\n' '--- organ.par ---' && cat inputs/organ.par && printf '%s\\n' '--- pts head/tail ---' && head -5 inputs/heart.pts && tail -3 inputs/heart.pts && printf '%s\\n' '--- elem head ---' && head -5 inputs/heart.elem && printf '%s\\n' '--- lon head ---' && head -5 inputs/heart.lon",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "which openCARP 2>/dev/null; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin | head; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c 'import carputils,sys; print(sys.version); print(carputils.__file__)'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace/.agents -maxdepth 3 -type f | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && cat audit.py && git log --oneline -5 && git status --short",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nopenCARP --help 2>&1 | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -o '\"[^\"]*\"' /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace/.agents/skills/autocarp-researcher/SKILL.md | head -40; grep -n \"organ-pacing\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/*.py | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'EOF'\nimport json\np='/home/ldq/Work/AutoCARP/data/local/heart/heart.pts'\nwith open(p) as f:\n    n=int(f.readline())\n    xs=[];ys=[];zs=[]\n    for line in f:\n        x,y,z=map(float,line.split());xs.append(x);ys.append(y);zs.append(z)\nprint(n,len(xs))\nprint(min(xs),max(xs),min(ys),max(ys),min(zs),max(zs))\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nopenCARP --help 2>&1 | grep -A3 -iE '^\\[(stimulus|output|mesh|time|general|file|sim|integrator)' | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nopenCARP --doc output 2>&1 | grep -B1 -A2 -iE 'spacedt|timedt|simID|gridout|vm_act|ascii|igb|ensight|vtk' | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nfor p in tend meshname lon_dir vm_igb vofile dataout_i gridout_i output_dir stim[0].elec.geom_type stim[0].elec.shape; do echo \"=== $p ===\"; openCARP --doc \"$p\" 2>&1 | head -12; done",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && mkdir -p original && cat > /tmp/run_organ.sh <<'EOF'\n#!/bin/bash\nexport LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace/original\nopenCARP +F ../inputs/organ.par \\\n  -meshname ../inputs/heart \\\n  -tend 30 -dt 0.1 -spacedt 5 -timedt 10 \\\n  -simID organ_run \\\n  -gridout_i 1 \\\n  > run.log 2>&1\necho \"exit=$?\"\ntail -30 run.log\nEOF\nchmod +x /tmp/run_organ.sh\nnohup /tmp/run_organ.sh > /tmp/run_organ_nohup.log 2>&1 &\necho started $!",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && cat > run_organ.sh <<'EOF'\n#!/bin/bash\nexport LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace/original\nopenCARP +F ../inputs/organ.par \\\n  -meshname ../inputs/heart \\\n  -tend 30 -dt 0.1 -spacedt 5 -timedt 10 \\\n  -simID organ_run \\\n  -gridout_i 1 \\\n  > run.log 2>&1\necho \"exit=$?\"\ntail -30 run.log\nEOF\nchmod +x run_organ.sh\nnohup ./run_organ.sh > run_organ_nohup.log 2>&1 &\necho started $!",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && sleep 15 && ls -la original && tail -20 original/run.log 2>/dev/null; cat run_organ_nohup.log",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && ls -la /tmp | head; df -h /tmp . | tail -3; env | grep -i tmp",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -ld /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/tmp 2>&1; ls /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/tmp 2>&1 | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && sed -i 's/^export LD_LIBRARY_PATH=/export OPENCARP_PARAM_COMPARE=0\\nexport LD_LIBRARY_PATH=/' run_organ.sh && rm -f original/run.log && nohup ./run_organ.sh > run_organ_nohup.log 2>&1 & echo started $!",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && sleep 20 && cat run_organ_nohup.log && tail -20 original/run.log && ls original",
+      "timeout": 40
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && sleep 30 && tail -15 original/run.log && ls -lh original/organ_run | head",
+      "timeout": 45
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && sleep 60 && tail -20 original/run.log && echo NOHUP && cat run_organ_nohup.log && ls -lh original/organ_run/vm.igb",
+      "timeout": 75
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && ps aux | grep -E 'openCARP|run_organ' | grep -v grep; ls -l --time-style=full-iso original/run.log original/organ_run/vm.igb; cat original/organ_run/IO_stats.dat",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-3/autocarp/workspace && sleep 120 && tail -20 original/run.log; echo NOHUP; cat run_organ_nohup.log; ps -o pid,etime,time,stat,cmd -C openCARP",
+      "timeout": 150
+    }
+  }
+]

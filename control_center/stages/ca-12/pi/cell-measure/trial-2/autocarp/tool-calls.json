@@ -1,0 +1,116 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find . -maxdepth 3 -type f -not -path './.agents/*' | sort && echo '---' && ls -la inputs/cell && echo '---' && cat inputs/cell/*_header.txt 2>/dev/null",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell/pacing | head -30; echo '---'; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import numpy as np; print(np.__version__)\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell/pacing/ | head -30 && find /home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell/pacing/ -maxdepth 2 -type f | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -5 Trace_0.dat; echo '...'; tail -3 Trace_0.dat; echo '--- sv'; head -5 pacing_tenTusscherPanfilov_bcl_500_ms_dur_2000_ms.sv",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell/pacing && head -5 Trace_0.dat && echo '...' && tail -3 Trace_0.dat && echo '--- sv' && cat pacing_tenTusscherPanfilov_bcl_500_ms_dur_2000_ms.sv && echo '--- trace header' && cat tenTusscherPanfilov_trace_header.txt",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\np='/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell/pacing/tenTusscherPanfilov.'\nt=np.fromfile(p+'t.bin',dtype='<f8')\nvm=np.fromfile(p+'Vm.bin',dtype='<f8')\nprint(len(t), t[:5], t[-5:], 'dt', np.unique(np.round(np.diff(t),6))[:10])\nprint('vm range', vm.min(), vm.max())\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\np='/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell/pacing/tenTusscherPanfilov.'\nt=np.fromfile(p+'t.bin',dtype='<f8'); vm=np.fromfile(p+'Vm.bin',dtype='<f8')\n# rough beats: threshold crossing upward -60\nabove=vm>-60\nrises=np.where((~above[:-1])&(above[1:]))[0]+1\nprint('upcross -60 idx',rises, 'times',t[rises])\n# peaks per 500 ms windows starting at 0\nfor k in range(4):\n    m=(t>=k*500)&(t<(k+1)*500)\n    i=np.where(m)[0][np.argmax(vm[m])]\n    print(k, 'peak idx',i,'t',t[i],'vm',vm[i], 'vmin',vm[m].min(), 'end', vm[m][-1])\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\np='/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell/pacing/tenTusscherPanfilov.'\nt=np.fromfile(p+'t.bin',dtype='<f8'); vm=np.fromfile(p+'Vm.bin',dtype='<f8')\ndv=np.diff(vm)/np.diff(t)\n# show min/max dv per beat region\nfor k in range(4):\n    m=(t[:-1]>=k*500)&(t[:-1]<(k+1)*500)\n    idx=np.where(m)[0]\n    print(k,'min dv',dv[m].min(),'at',t[idx[np.argmin(dv[m])]],'max dv',dv[m].max(),'at',t[idx[np.argmax(dv[m])]])\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-2/autocarp/workspace/original && cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-2/autocarp/workspace && cat > original/analyze.py <<'EOF'\nimport json\nfrom pathlib import Path\nimport numpy as np\n\nroot = Path(__file__).resolve().parents[1]\ncell = root / 'inputs' / 'cell'\np = cell / 'tenTusscherPanfilov.'\nt = np.fromfile(str(p) + 't.bin', dtype='<f8')\nvm = np.fromfile(str(p) + 'Vm.bin', dtype='<f8')\nassert len(t) == len(vm) == 20001\nassert np.all(np.diff(t) > 0)\n\n# Identify beats by upward crossings of a depolarized threshold.\nabove = vm > -60.0\nup = np.flatnonzero(~above[:-1] & above[1:]) + 1\n\nbeats = []\nfor start in up:\n    # Beat-start baseline is Vm at the last sample at/before the upstroke crossing.\n    baseline = vm[start - 1]\n    # Maximum-dV/dt midpoint: interpolate Vm at the midpoint of the max-slope sample interval.\n    dvdt = np.diff(vm) / np.diff(t)\n    search_end = min(start + 100, len(vm) - 1)\n    j = start + int(np.argmax(dvdt[start:search_end]))\n    t_mid = 0.5 * (t[j] + t[j + 1])\n    vm_mid = 0.5 * (vm[j] + vm[j + 1])\n    v90 = vm_mid - 0.9 * (vm_mid - baseline)\n    # First downward 90% repolarization crossing after the midpoint.\n    below = vm < v90\n    crossings = np.flatnonzero(~below[:-1] & below[1:] & (np.arange(len(vm) - 1) >= j))\n    if len(crossings) == 0:\n        continue\n    k = int(crossings[0])\n    # Linear interpolation of threshold crossing time.\n    frac = (vm[k] - v90) / (vm[k] - vm[k + 1])\n    t_cross = t[k] + frac * (t[k + 1] - t[k])\n    beats.append({\n        'start_index': int(start),\n        'peak_index': int(start + np.argmax(vm[start:start + 400])),\n        't_up_ms': float(t[start]),\n        'baseline_mv': float(baseline),\n        'max_dvdt_mv_per_ms': float(dvdt[j]),\n        't_mid_ms': float(t_mid),\n        'vm_mid_mv': float(vm_mid),\n        'v90_mv': float(v90),\n        'peak_vm_mv': float(np.max(vm[start:start + 400])),\n        't_repol_ms': float(t_cross),\n        'apd90_ms': float(t_cross - t_mid),\n    })\n    if len(beats) == 1 and start + 400 > len(vm):\n        break\n\n# A complete beat must include its full APD90 repolarization before the record ends.\ncomplete = [b for b in beats if b['t_repol_ms'] <= t[-1]]\nassert len(complete) == 4, complete\nlast = complete[-1]\nprev = complete[-2]\nresult = {\n    'complete_beats': len(complete),\n    'last_apd90_ms': last['apd90_ms'],\n    'last_peak_vm_mv': last['peak_vm_mv'],\n    'last_two_peak_difference_mv': abs(last['peak_vm_mv'] - prev['peak_vm_mv']),\n}\n(root / 'original' / 'beat_details.json').write_text(json.dumps({'beats': beats, 'result': result}, indent=2) + '\\n')\n(root / 'answer.json').write_text(json.dumps(result, indent=2) + '\\n')\nprint(json.dumps(result, indent=2))\nEOF\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/analyze.py",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat original/beat_details.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\np='/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell/pacing/tenTusscherPanfilov.'\nt=np.fromfile(p+'t.bin',dtype='<f8'); vm=np.fromfile(p+'Vm.bin',dtype='<f8')\nfor s in [20,5019,10019,15019]:\n    b=vm[s-1]\n    j=s+np.argmax(np.diff(vm)[s:s+100])\n    tm=(t[j]+t[j+1])/2; vm_mid=(vm[j]+vm[j+1])/2\n    v90=vm_mid-0.9*(vm_mid-b)\n    k=j\n    while k+1<len(vm) and vm[k+1]>=v90: k+=1\n    tc=t[k]+(vm[k]-v90)/(vm[k]-vm[k+1])*(t[k+1]-t[k])\n    print(s, 'base',b,'v90',v90,'peak',vm[s:s+400].max(),'apd',tc-tm)\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat answer.json && echo '--- files' && find . -maxdepth 2 -type f -not -path './.git/*' | sort",
+      "timeout": 30
+    }
+  }
+]

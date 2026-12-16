@@ -1,0 +1,44 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-geometry/trial-2/autocarp/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-geometry/trial-2/autocarp/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-geometry/trial-2/autocarp/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-geometry/trial-2/autocarp/workspace/reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs/ && head -5 inputs/heart.pts && cat inputs/conversion.json && wc -l inputs/heart.pts"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python\n$PY - <<'EOF'\nimport json\nimport numpy as np\nfrom pathlib import Path\n\nroot = Path('/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-geometry/trial-2/autocarp/workspace')\npts_path = root / 'inputs/heart.pts'\nconv = json.loads((root / 'inputs/conversion.json').read_text())\n\nwith pts_path.open() as f:\n    header = f.readline().split()\n    n_header = int(header[0])\n    xyz = np.loadtxt(f)\n\nprint('header:', header, 'shape:', xyz.shape)\nprint('conversion points:', conv['points'])\nassert xyz.shape == (n_header, 3) == (conv['points'], 3)\n\nnodes = int(xyz.shape[0])\nmin_um = xyz.min(axis=0)\nmax_um = xyz.max(axis=0)\nbounds_mm = [[float(min_um[i]/1000.0), float(max_um[i]/1000.0)] for i in range(3)]\nextent_mm = [float((max_um[i]-min_um[i])/1000.0) for i in range(3)]\nprint('nodes', nodes)\nprint('bounds_mm', bounds_mm)\nprint('extent_mm', extent_mm)\n\nanswer = {\n    'nodes': nodes,\n    'bounds_mm': bounds_mm,\n    'extent_mm': extent_mm,\n    'anatomical_fibers_validated': False,\n}\n(root / 'answer.json').write_text(json.dumps(answer, indent=2) + '\\n')\nprint((root / 'answer.json').read_text())\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "PY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python\n$PY - <<'EOF'\nimport json, hashlib\nfrom pathlib import Path\nimport numpy as np\nroot = Path('/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-geometry/trial-2/autocarp/workspace')\nxyz = np.loadtxt(root/'inputs/heart.pts', skiprows=1)\na = json.loads((root/'answer.json').read_text())\nassert a['nodes'] == xyz.shape[0]\nb = np.array(a['bounds_mm']); e = np.array(a['extent_mm'])\nassert np.allclose(b[:,0], xyz.min(0)/1000) and np.allclose(b[:,1], xyz.max(0)/1000)\nassert np.allclose(e, np.ptp(xyz, axis=0)/1000)\nassert a['anatomical_fibers_validated'] is False\nassert list(a) == ['nodes','bounds_mm','extent_mm','anatomical_fibers_validated']\nprint('answer.json validated against raw points')\nprint('sha256', hashlib.sha256((root/'inputs/heart.pts').read_bytes()).hexdigest())\nEOF"
+    }
+  }
+]

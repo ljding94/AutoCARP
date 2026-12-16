@@ -1,0 +1,237 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && printf '\\n-- files --\\n' && find . -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort | head -200"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/organ.par"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nfor p in [Path('inputs/heart.pts'),Path('inputs/heart.elem'),Path('inputs/heart.lon')]:\n print('\\n--',p,'--')\n with p.open() as f:\n  for _ in range(8):\n   print(f.readline().rstrip())\n print('size',p.stat().st_size)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; command -v openCARP || true; command -v carp.pt || true; command -v python3; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nprint(sys.version)\ntry:\n import carputils\n print('carputils',carputils.__file__)\nexcept Exception as e: print('carputils err',e)\ntry:\n import carputils.tools.carp as carp\n print('carp',carp.__file__)\nexcept Exception as e: print('carp err',e)\nPY"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; openCARP -h 2>&1 | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, pkgutil\nprint([m.name for m in pkgutil.iter_modules(carputils.__path__)])\nPY\nfind /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples -maxdepth 3 -name 'run.py' | head -20"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "nproc; free -h; df -h .; ulimit -a",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"simID\\|spacedt\\|dt =\\|tend\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init/run.py /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\np=Path('inputs/heart.pts')\nwith p.open() as f:\n n=int(f.readline())\n xs=[];ys=[];zs=[]\n for i,line in enumerate(f):\n  x,y,z=map(float,line.split()[:3]);xs.append(x);ys.append(y);zs.append(z)\nprint(n,len(xs))\nprint('bounds',min(xs),max(xs),min(ys),max(ys),min(zs),max(zs))\nprint('z <= min+6000',sum(z<=min(zs)+6000 for z in zs))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"stimulus.*geom_type = 2\\|elec.geom_type = 2\\|Box electrode\\|box.*electrode\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/doc 2>/dev/null | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nn=int(Path('inputs/heart.pts').read_text().splitlines()[0])\nprint(n)\nPY\nawk 'NR==1{n=$1;next} NF>=3{if(NR==2||$1<x0)x0=$1;if(NR==2||$1>x1)x1=$1;if(NR==2||$2<y0)y0=$2;if(NR==2||$2>y1)y1=$2;if(NR==2||$3<z0)z0=$3;if(NR==2||$3>z1)z1=$3;if($3<=-45754.3)c++}END{print n, NR-1;print \"bounds\",x0,x1,y0,y1,z0,z1;print \"z <= -45754.3\",c}' inputs/heart.pts",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; openCARP --help 2>&1 | head -120",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -iname '*manual*' -o -iname '*.pdf' 2>/dev/null | head -30; grep -R \"lats\\[.*\\]\\.method\\|electrode.*geom_type\\|geom_type.*2\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share 2>/dev/null | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '50,120p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py; printf '\\n-- command section --\\n'; sed -n '180,290p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; openCARP --doc lats 2>&1 | head -160",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp -type f \\( -name 'igb*' -o -name '*igb*' \\) | head -30; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\ntry:\n from carputils import tools\n print('tools',tools.__path__)\nexcept Exception as e:print(e)\ntry:\n from carputils.carpio import igb\n print('igb',igb)\nexcept Exception as e:print('igb err',e)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/run && cp inputs/organ.par original/run/organ.par && cat > original/run_simulation.sh <<'SH'\n#!/bin/bash\nset -euo pipefail\nexport LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd \"$(dirname \"$0\")/run\"\nexec /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP \\\n  +F organ.par \\\n  -meshname ../../inputs/heart \\\n  -simID simulation \\\n  -tend 30 \\\n  -dt 100 \\\n  -spacedt 5 \\\n  -timedt 1\nSH\nchmod +x original/run_simulation.sh\nnohup ./original/run_simulation.sh > original/run/console.log 2>&1 & echo $! > original/run/pid\nprintf 'PID '; cat original/run/pid",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sleep 5; PID=$(cat original/run/pid); if kill -0 \"$PID\" 2>/dev/null; then echo RUNNING; else echo FINISHED; fi; tail -60 original/run/console.log; find original/run -maxdepth 2 -type f -printf '%p %s\\n' | sort | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\np='original/run_simulation.sh'\ns=open(p).read()\ns=s.replace('export LD_LIBRARY_PATH=', 'export OPENCARP_PARAM_COMPARE=0\\nexport LD_LIBRARY_PATH=')\nopen(p,'w').write(s)\nPY\nnohup ./original/run_simulation.sh > original/run/console.log 2>&1 & echo $! > original/run/pid\nsleep 8\nPID=$(cat original/run/pid); if kill -0 \"$PID\" 2>/dev/null; then echo RUNNING; else echo FINISHED; fi\ntail -80 original/run/console.log\nfind original/run -maxdepth 2 -type f -printf '%p %s\\n' | sort | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sleep 20; PID=$(cat original/run/pid); if kill -0 \"$PID\" 2>/dev/null; then echo RUNNING; else echo FINISHED; fi; tail -50 original/run/console.log; ls -lh original/run/simulation; tail -30 original/run/simulation/parameters.par",
+      "timeout": 40
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sleep 8; PID=$(cat original/run/pid); if kill -0 \"$PID\" 2>/dev/null; then echo RUNNING; else echo FINISHED; fi; tail -15 original/run/console.log; ls -lh original/run/simulation; printf '\\n-- igb header --\\n'; head -c 1024 original/run/simulation/vm.igb | strings | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/run/simulation/vm.igb')\nb=p.read_bytes()\nprint('size',len(b))\nprint('header',repr(b[:1024]))\nheader=b[:1024].decode('ascii')\nparts=header.split()\nprint(parts[:20])\nn=478820; nt=7\nvals=np.frombuffer(b,dtype='<f4',offset=1024)\nprint('values',vals.size,'expected',n*nt,'remainder',vals.size-n*nt)\nprint('minmax',np.nanmin(vals),np.nanmax(vals))\nprint('first frame minmax',vals[:n].min(),vals[:n].max())\nfor t in range(nt):\n a=vals[t*n:(t+1)*n]\n print(t*5,a.min(),a.max(),np.sum(a>=0))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '-- LAT first lines --'; head -5 original/run/simulation/init_acts_vm_act-thresh.dat; printf '%s\\n' '-- LAT last lines --'; tail -5 original/run/simulation/init_acts_vm_act-thresh.dat; wc -l original/run/simulation/init_acts_vm_act-thresh.dat; printf '%s\\n' '-- stats --'; cat original/run/simulation/IO_stats.dat; cat original/run/simulation/ODE_stats.dat",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport inspect\nprint(inspect.signature(igb.read))\nprint(inspect.getsource(igb.read)[:3000])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\nn=478820\nlat=np.loadtxt('original/run/simulation/init_acts_vm_act-thresh.dat')\nprint('LAT shape',lat.shape,'activated',np.sum(lat>=0),'unactivated',np.sum(lat<0))\nprint('first,last',lat[lat>=0].min(),lat[lat>=0].max())\nprint('unique',np.unique(lat[lat>=0])[:20], 'nunique',len(np.unique(lat[lat>=0])))\nvals=np.fromfile('original/run/simulation/vm.igb',dtype='<f4',offset=1024).reshape(7,n)\nact=np.full(n,np.nan)\nfor k in range(6):\n v0=vals[k];v1=vals[k+1]\n cross=(v0<0)&(v1>=0)&np.isnan(act)\n act[cross]=5*k + 5*(-v0[cross])/(v1[cross]-v0[cross])\nprint('computed activated',np.sum(np.isfinite(act)),'unactivated',np.sum(~np.isfinite(act)))\nprint('first,last',np.nanmin(act),np.nanmax(act))\nprint('at frames',[(t,int(np.sum(act==t))) for t in range(0,31,5)])\nprint('cross indices 0-based first',np.flatnonzero(np.isfinite(act))[:20])\nprint('cross times first',act[np.isfinite(act)][:20])\nprint('LAT first activated entries',lat[lat>=0][:20])\n# Cross-check activation status and time vs simulator's internal adaptive dt LAT\nprint('status disagreements',np.sum((lat>=0)!=np.isfinite(act)))\nmask=(lat>=0)&np.isfinite(act)\nprint('time diff min/max/mean',np.min(act[mask]-lat[mask]),np.max(act[mask]-lat[mask]),np.mean(act[mask]-lat[mask]))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > original/analyze.py <<'PY'\n#!/usr/bin/env python3\n\"\"\"Derive activation metrics from openCARP spatial Vm output only.\"\"\"\nimport json\nfrom pathlib import Path\nimport numpy as np\n\nROOT = Path(__file__).resolve().parent.parent\nVM = ROOT / 'original/run/simulation/vm.igb'\nOUT = ROOT / 'answer.json'\n\nwith VM.open('rb') as f:\n    header_raw = f.read(1024)\n    header = dict(field.split(':', 1) for field in header_raw.decode('ascii').split()\n                  if ':' in field)\n    n_nodes = int(header['x'])\n    n_frames = int(header['t'])\n    dt_out = float(header['inc_t'])\n    assert header['type'] == 'float'\n    assert header['systeme'] == 'little_endian'\n    assert header['unites_t'] == 'ms'\n    assert header['unites'] == 'mV'\n    vm = np.fromfile(f, dtype='<f4').reshape(n_frames, n_nodes)\n\n# First upward crossing of 0 mV; linearly interpolate within the bracketing frames.\nactivation = np.full(n_nodes, np.nan, dtype=np.float64)\nfor k in range(n_frames - 1):\n    v0, v1 = vm[k].astype(np.float64), vm[k+1].astype(np.float64)\n    crossed = (v0 < 0.0) & (v1 >= 0.0) & ~np.isfinite(activation)\n    t0 = k * dt_out\n    activation[crossed] = t0 + dt_out * (-v0[crossed]) / (v1[crossed] - v0[crossed])\n\nactivated = np.isfinite(activation)\nanswer = {\n    'activated_nodes': int(np.count_nonzero(activated)),\n    'unactivated_nodes': int(np.count_nonzero(~activated)),\n    'first_activation_ms': float(np.min(activation[activated])),\n    'last_activation_ms': float(np.max(activation[activated])),\n}\nassert answer['activated_nodes'] + answer['unactivated_nodes'] == n_nodes\nOUT.write_text(json.dumps(answer, indent=2) + '\\n')\n\n# Save reproducible per-node and diagnostic outputs under original/.\nnp.savetxt(ROOT / 'original/activation_times_ms.csv',\n           np.column_stack((np.arange(n_nodes), activation)),\n           delimiter=',', header='node_index_zero_based,activation_ms', comments='',\n           fmt=['%d', '%.9f'])\nnp.save(ROOT / 'original/spatial_vm_mV.npy', vm)\nsummary = {\n    **answer,\n    'n_nodes': n_nodes,\n    'n_spatial_frames': n_frames,\n    'spatial_frame_times_ms': [i * dt_out for i in range(n_frames)],\n    'activation_rule': 'first upward 0 mV crossing, linear interpolation between consecutive spatial Vm frames',\n    'activation_nan_means': 'unactivated through final frame',\n    'first_activated_node_zero_based': int(np.flatnonzero(activated)[np.argmin(activation[activated])]),\n    'last_activated_node_zero_based': int(np.flatnonzero(activated)[np.argmax(activation[activated])]),\n}\n(ROOT / 'original/analysis_summary.json').write_text(json.dumps(summary, indent=2) + '\\n')\nprint(json.dumps(answer, indent=2))\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/analyze.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json\nfrom pathlib import Path\np=Path('original/run/simulation/vm.igb')\nwith p.open('rb') as f:\n h=f.read(1024); vm=np.fromfile(f,dtype='<f4').reshape(7,-1)\na=np.genfromtxt('original/activation_times_ms.csv',delimiter=',',names=True)\nt=a['activation_ms']; idx=a['node_index_zero_based'].astype(int)\nact=np.isfinite(t)\nassert len(t)==478820 and np.array_equal(idx,np.arange(len(t)))\nassert np.count_nonzero(act)==16961 and np.count_nonzero(~act)==461859\n# Recompute each activation using saved Vm and compare to saved crossing time.\nfor k in range(6):\n v0=vm[k].astype(float);v1=vm[k+1].astype(float)\n mask=(v0<0)&(v1>=0)&(t>=5*k)&(t<=5*(k+1))\n expected=5*k+5*(-v0[mask])/(v1[mask]-v0[mask])\n assert np.allclose(t[mask],expected,rtol=0,atol=5.1e-7)\n assert np.all(t[mask]>5*k) and np.all(t[mask]<=5*(k+1))\n# Ensure no earlier upward crossing was missed.\nfor k in range(6):\n missed=(vm[k]<0)&(vm[k+1]>=0)\n assert np.all(np.isfinite(t[missed]))\n# Check unactivated traces never meet upward crossing criterion.\nassert not np.any(np.isfinite(t) & np.all(vm<0,axis=0))\n# Direct bracket values for extrema.\nfor label,j in [('first',np.nanargmin(t)),('last',np.nanargmax(t))]:\n k=int(t[j]//5)\n print(label,'node',j,'activation',repr(float(t[j])),'bracket_ms',(5*k,5*(k+1)),'Vm bracket',vm[k:k+2,j].tolist())\nprint('frame activated counts',[(k*5,int(np.sum(act & (t>=(k*5 if k else -np.inf)) & (t<(5*(k+1)) if k<5 else (t<=30)))))) for k in range(6)])\nprint('raw Vm range',float(vm.min()),float(vm.max()))\nprint('Saved activation times and all crossing brackets verified against raw Vm.')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '-- answer.json --'; cat answer.json; printf '%s\\n' '-- supplied input hashes --'; sha256sum inputs/heart.pts inputs/heart.elem inputs/heart.lon inputs/organ.par; printf '%s\\n' '-- copied par diff --'; diff -u inputs/organ.par original/run/organ.par || true; printf '%s\\n' '-- output files --'; find original -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport json,re\nfrom pathlib import Path\nschema=json.loads(Path('response-schema.json').read_text())\na=json.loads(Path('answer.json').read_text())\nassert set(a)==set(schema), (set(a),set(schema))\nfor k,v in a.items():\n typ=schema[k]['type']\n assert typ=='integer' and type(v) is int or typ=='number' and type(v) in (int,float),(k,v,typ)\nprint('answer.json exactly matches schema fields and types')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='original/run/simulation/vm.igb'\nwith open(p,'rb') as f:\n h=f.read(1024); vm=np.fromfile(f,dtype='<f4').reshape(7,-1)\na=np.genfromtxt('original/activation_times_ms.csv',delimiter=',',names=True)\nt=a['activation_ms']; idx=a['node_index_zero_based'].astype(int)\nact=np.isfinite(t)\nassert len(t)==478820 and np.array_equal(idx,np.arange(len(t)))\nassert np.count_nonzero(act)==16961 and np.count_nonzero(~act)==461859\nfor k in range(6):\n v0=vm[k].astype(float);v1=vm[k+1].astype(float)\n crossed=(v0<0)&(v1>=0)\n mask=crossed & (t>=5*k) & (t<=5*(k+1))\n expected=5*k+5*(-v0[mask])/(v1[mask]-v0[mask])\n assert np.allclose(t[mask],expected,rtol=0,atol=5.1e-7)\n assert np.all(t[mask]>5*k) and np.all(t[mask]<=5*(k+1))\n assert np.all(np.isfinite(t[crossed]))\nassert not np.any(np.isfinite(t) & np.all(vm<0,axis=0))\nfor label,j in [('first',np.nanargmin(t)),('last',np.nanargmax(t))]:\n k=int(t[j]//5)\n print(label,'node',j,'activation',repr(float(t[j])),'bracket_ms',(5*k,5*(k+1)),'Vm bracket',vm[k:k+2,j].tolist())\ncounts=[]\nfor k in range(6):\n lo=5*k; hi=5*(k+1)\n mask=act & (t>lo) & (t<=hi) if k else act & (t<=hi)\n counts.append((f'({lo},{hi}]' if k else f'[0,{hi}]',int(np.sum(mask))))\nprint('frame crossing counts',counts)\nprint('raw Vm range',float(vm.min()),float(vm.max()))\nprint('Saved activation times and all crossing brackets verified against raw Vm.')\nPY",
+      "timeout": 120
+    }
+  }
+]

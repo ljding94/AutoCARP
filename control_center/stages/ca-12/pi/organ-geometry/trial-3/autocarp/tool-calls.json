@@ -1,0 +1,81 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/conversion.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs && head -n 5 inputs/heart.pts && wc -l inputs/heart.pts && ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "which python3 && python3 -c \"import numpy as np; p=np.loadtxt('inputs/heart.pts'); print(p.shape); print(p.min(0), p.max(0)); print((p.max(0)-p.min(0)))\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np = np.loadtxt('inputs/heart.pts')\nprint('shape', p.shape)\nlo = p.min(axis=0) / 1000.0\nhi = p.max(axis=0) / 1000.0\nprint('bounds_mm', [[float(a), float(b)] for a,b in zip(lo,hi)])\nprint('extent_mm', (hi-lo).tolist())\nprint('unique_nodes', np.unique(p, axis=0).shape[0])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 1 -type f -o -type l | sort; find . -maxdepth 2 -iname '*elem*' -o -iname '*.elem' -o -iname '*.lon' | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np = np.loadtxt('inputs/heart.pts', skiprows=1)\nprint('shape', p.shape)\nlo = p.min(axis=0) / 1000.0\nhi = p.max(axis=0) / 1000.0\nprint('bounds_mm')\nfor a,b in zip(lo,hi): print([float(a), float(b)])\nprint('extent_mm', (hi-lo).tolist())\nprint('unique_nodes', np.unique(p, axis=0).shape[0])\nprint('first/last', p[0], p[-1])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "answer.json",
+      "content": "{\n  \"nodes\": 478820,\n  \"bounds_mm\": [\n    [-77.619, 31.4408],\n    [-43.5193, 55.6549],\n    [-51.7533, 48.2541]\n  ],\n  \"extent_mm\": [109.0598, 99.1742, 100.0074],\n  \"anatomical_fibers_validated\": false\n}\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, hashlib\nwith open('answer.json') as f: a=json.load(f)\np=np.loadtxt('inputs/heart.pts', skiprows=1)\nassert a['nodes']==p.shape[0]\nassert np.allclose(np.array(a['bounds_mm']), np.column_stack((p.min(0),p.max(0)))/1000)\nassert np.allclose(a['extent_mm'], np.ptp(p,axis=0)/1000)\nassert a['anatomical_fibers_validated'] is False\nassert set(a)=={'nodes','bounds_mm','extent_mm','anatomical_fibers_validated'}\nprint('answer.json verified against raw points')\nprint('sha256', hashlib.sha256(open('inputs/heart.pts','rb').read()).hexdigest())\nPY",
+      "timeout": 120
+    }
+  }
+]

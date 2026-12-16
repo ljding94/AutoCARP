@@ -1,0 +1,190 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat task.md && printf '\\n---INPUTS---\\n' && cat inputs.json && printf '\\n---SCHEMA---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && printf '\\n---TREE---\\n' && find . -maxdepth 3 -type f | sort | head -200",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md 2>/dev/null || true; printf '\\n---INPUT PAR---\\n'; cat inputs/nversion.par; printf '\\n---SV---\\n'; cat inputs/singlecell.sv",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf 'PATH=%s\\n' \"$PATH\"; command -v python python3 carpentry sim_niederer bench carputils openCARP || true; env | sort | grep -i -E 'carp|sim|python'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/ && find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution -maxdepth 2 -type f | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, inspect, os\nprint(carputils.__file__)\ntry:\n import carputils.examples.niederer as n\n print(n.__file__)\nexcept Exception as e: print('niederer import err', e)\nPY\nfind /home/ldq/Work/AutoCARP/runtime/carputils-python -iname '*niederer*' -o -iname '*resolution*' | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/; cmp inputs/nversion.par /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par && echo PAR_IDENTICAL; cmp inputs/singlecell.sv /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/singlecell.sv && echo SV_IDENTICAL",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, inspect\nsys.path.insert(0, '/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution')\nfrom carputils import tools, mesh\nprint(inspect.signature(tools.standard_parser().parse_args))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, os, inspect, tempfile, urllib.parse\nsys.path.insert(0, '/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution')\nfrom carputils import tools, mesh\nfrom carputils import carpio\nprint(carpio.__file__)\nprint(open('/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py').read()[:12000])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/workspace_run && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py original/workspace_run/run.py && cp inputs/nversion.par inputs/singlecell.sv original/workspace_run/ && cd original/workspace_run && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python run.py --tend 60 --dx 500 --dt 20 --massLumping 0 2>&1 | tee run.log",
+      "timeout": 3600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-2/native/workspace/original/workspace_run -maxdepth 4 -type f | sort; printf '\\n--- logs ---\\n'; find /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-slab/trial-2/native/workspace/original/workspace_run -name '*.log' -o -name '*.out' -o -name '*.err' | xargs -r -n1 sh -c 'echo ===$0; tail -50 \"$0\"'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && OPENCARP_PARAM_COMPARE=0 LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher -size[0] 2.0 -size[1] 0.7 -size[2] 0.3 -center[0] 1.0 -center[1] 0.35 -center[2] 0.15 -resolution[0] 500.0 -resolution[1] 500.0 -resolution[2] 500.0 -mesh /tmp/testmesh/block -Elem3D 0 -fibers.rotEndo 0.0 -fibers.rotEpi 0.0 -fibers.sheetEndo 90.0 -fibers.sheetEpi 90.0 -periodic 0 -periodic_tag 1234 -perturb 0.0 -first_reg 1; echo EXIT=$?; find /tmp/testmesh -maxdepth 3 -type f 2>/dev/null | head",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && mkdir -p meshes/test && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher -size[0] 2.0 -size[1] 0.7 -size[2] 0.3 -center[0] 1.0 -center[1] 0.35 -center[2] 0.15 -resolution[0] 500.0 -resolution[1] 500.0 -resolution[2] 500.0 -mesh meshes/test/block -Elem3D 0 -fibers.rotEndo 0.0 -fibers.rotEpi 0.0 -fibers.sheetEndo 90.0 -fibers.sheetEpi 90.0 -periodic 0 -periodic_tag 1234 -perturb 0.0 -first_reg 1; echo EXIT=$?; find meshes/test -type f -maxdepth 1 -ls | head",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && rm -rf meshes && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python run.py --tend 60 --dx 500 --dt 20 --massLumping 0 2>&1 | tee run.log",
+      "timeout": 3600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && find . -maxdepth 3 -type f | sort | sed -n '1,200p'; printf '\\n--- sim dir ---\\n'; ls -lah 2026-12-15_benchmark_20.0us_500.0um_lumping0; printf '\\n--- settings? ---\\n'; find . -name '*.xml' -o -name '*.hdr' -o -name '*.vec' | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run/2026-12-15_benchmark_20.0us_500.0um_lumping0 && head -20 vm.igb | strings | head -20; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/igbhead vm.igb 2>&1 | head -50; printf '\\n--- acts head ---\\n'; head -5 init_acts_vm_act-thresh.dat; wc -l init_acts_vm_act-thresh.dat",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run/2026-12-15_benchmark_20.0us_500.0um_lumping0 && cat parameters.par; printf '\\n--- electrics ---\\n'; cat electrics.log",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, sys\nfrom carputils.carpio import igb\np='2026-12-15_benchmark_20.0us_500.0um_lumping0/'\nd,h,t=igb.read(p+'vm.igb')\nprint('shape',d.shape,'header',h)\nprint('t',t[:5],t[-5:],len(t))\nprint('dtype',d.dtype,'min/max',d.min(),d.max())\n# node count and frames\nnodes=h['x']; frames=h['t']\n# time_end_ms actual final time\ntime_end=float(t[-1])\n# first upward 0 mV crossing interpolated between spatial Vm frames\n# data shape (nodes, frames)\nvm=d\nlast=-np.inf; n_cross=0; no_cross=0\nfirst_times=np.full(nodes,np.nan)\nfor i in range(nodes):\n    v=vm[i]\n    # upward crossing where v[:-1] < 0 <= v[1:] (strictly handle equality)\n    idx=np.where((v[:-1] < 0.0) & (v[1:] >= 0.0))[0]\n    if len(idx)==0:\n        # also crossing from <=0 to >0\n        idx=np.where((v[:-1] <= 0.0) & (v[1:] > 0.0))[0]\n    if len(idx):\n        k=idx[0]\n        v0,v1=v[k],v[k+1]\n        frac=(0.0-v0)/(v1-v0)\n        tc=t[k]+frac*(t[k+1]-t[k])\n        first_times[i]=tc\n        n_cross+=1\n        if tc>last: last=tc\n    else:\n        no_cross+=1\nprint('nodes',nodes,'frames',frames,'time_end',time_end,'last',last)\nprint('cross count',n_cross,'no cross',no_cross,'nan',np.isnan(first_times).sum())\nprint('max first',np.nanmax(first_times),'min',np.nanmin(first_times))\n# compare to activation file\nact=np.loadtxt(p+'init_acts_vm_act-thresh.dat')\nprint('act shape',act.shape,'min/max',np.nanmin(act),np.nanmax(act),'nans',np.isnan(act).sum())\ndiff=first_times-act\nprint('diff stats',np.nanmin(diff),np.nanmax(diff),np.nanmean(diff),np.nanmedian(diff))\nfor i in [0,1,2,3,4,100,1000,2000,3000,4304]:\n    print(i, first_times[i], act[i], diff[i], vm[i,:5])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nfrom carputils.carpio.txt import open as txt_open\np='2026-12-15_benchmark_20.0us_500.0um_lumping0/'\nd,h,t=igb.read(p+'vm.igb')\nact=txt_open(p+'init_acts_vm_act-thresh.dat').data()\nfor i in [0,1,2,3,4,100,1000,2000,3000,4304]:\n    v=d[i]\n    k=np.argmin(np.abs(v))\n    print('node',i,'peak frame',k,'t',t[k],'v',v[k], 'act',act[i])\nprint('header t',h['t'],'dim_t',h['dim_t'],'inc_t',h['inc_t'])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\np='2026-12-15_benchmark_20.0us_500.0um_lumping0/'\nd,h,t=igb.read(p+'vm.igb')\nfor i in [4,100,1000,2000,3000,4304]:\n    v=d[i]\n    ids=np.where((v[:-1]<0)&(v[1:]>=0))[0]\n    k=ids[0]\n    print('node',i,'cross frames',k,k+1,'t',t[k],t[k+1],'v',v[k],v[k+1], 'interp', t[k]+(0-v[k])/(v[k+1]-v[k])*(t[k+1]-t[k]))\n    print('  around:', [(int(j),float(t[j]),float(v[j])) for j in range(max(0,k-2),min(len(v),k+4))])\n# recompute all and save analysis\nnodes, frames = d.shape\nfirst=np.full(nodes,np.nan)\nfor i in range(nodes):\n    v=d[i]\n    ids=np.where((v[:-1]<0)&(v[1:]>=0))[0]\n    if len(ids):\n        k=ids[0]; first[i]=t[k]+(0-v[k])/(v[k+1]-v[k])*(t[k+1]-t[k])\nprint('last',np.nanmax(first),'argmax',np.nanargmax(first))\nprint('nodes with crossings after 58ms',np.sum(first>=58))\nprint('top10', sorted(first)[-10:])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, hashlib, os\nfrom carputils.carpio import igb\np='2026-12-15_benchmark_20.0us_500.0um_lumping0/'\nd,h,t=igb.read(p+'vm.igb')\nnodes,frames=d.shape\n# first upward zero-mV crossing linearly interpolated between spatial Vm frames\nfirst=np.full(nodes,np.nan)\nfor i in range(nodes):\n    v=d[i]\n    idx=np.flatnonzero((v[:-1] < 0.0) & (v[1:] >= 0.0))\n    if idx.size:\n        k=idx[0]\n        first[i]=t[k] - v[k]*(t[k+1]-t[k])/(v[k+1]-v[k])\nlast=float(np.nanmax(first))\nos.makedirs('analysis',exist_ok=True)\nnp.savetxt('analysis/activation_first_upward_0mV_ms.csv', first, fmt='%.10f', header='node,activation_ms', comments='')\n# Above header comma not valid; rewrite properly with indices\nwith open('analysis/activation_first_upward_0mV_ms.csv','w') as f:\n    f.write('node,activation_ms\\n')\n    for i,x in enumerate(first): f.write(f'{i},{x:.10f}\\n')\nsummary={\n 'nodes': int(nodes),\n 'frames': int(frames),\n 'time_end_ms': float(t[-1]),\n 'last_activation_ms': last,\n 'nodes_with_detected_crossing': int(np.isfinite(first).sum()),\n 'crossing_frame_interval_ms': [int(np.flatnonzero((d[np.nanargmax(first),:-1]<0)&(d[np.nanargmax(first),1:]>=0))[0]), int(np.flatnonzero((d[np.nanargmax(first),:-1]<0)&(d[np.nanargmax(first),1:]>=0))[0])+1],\n 'last_node_index': int(np.nanargmax(first)),\n 'mesh': 'meshes/2026-12-15_UeqjdCLJVX/block',\n 'simID': '2026-12-15_benchmark_20.0us_500.0um_lumping0',\n 'input_files': {'nversion.par': 'nversion.par', 'singlecell.sv':'singlecell.sv'},\n}\nwith open('analysis/summary.json','w') as f: json.dump(summary,f,indent=2)\nprint(json.dumps(summary,indent=2))\nPY\nls -la analysis && head -3 analysis/activation_first_upward_0mV_ms.csv",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > answer.json <<'EOF'\n{\n  \"nodes\": 4305,\n  \"frames\": 61,\n  \"time_end_ms\": 60.0,\n  \"last_activation_ms\": 58.62564129751368\n}\nEOF\ncat answer.json\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom carputils.carpio import igb\nans=json.load(open('answer.json'))\nd,h,t=igb.read('original/workspace_run/2026-12-15_benchmark_20.0us_500.0um_lumping0/vm.igb')\nassert set(ans)=={'nodes','frames','time_end_ms','last_activation_ms'}\nassert ans['nodes']==d.shape[0]==h['x']\nassert ans['frames']==d.shape[1]==h['t']\nassert ans['time_end_ms']==float(t[-1])\nprint('Answer fields verified against raw vm.igb; size:', d.size, 'samples')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && sha256sum nversion.par singlecell.sv /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/singlecell.sv; grep -E '^(tend|dt|mass_lumping|meshname|imp_region\\[0\\]\\.im_sv_init)' 2026-12-15_benchmark_20.0us_500.0um_lumping0/parameters.par; find . -maxdepth 2 -type f | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nfrom carputils.carpio.txt import open as txt_open\np='2026-12-15_benchmark_20.0us_500.0um_lumping0/'\nd,h,t=igb.read(p+'vm.igb')\nact=txt_open(p+'init_acts_vm_act-thresh.dat').data()\n# reconstruct first crossing\nfirst=np.array([t[k]-v[k]*(t[k+1]-t[k])/(v[k+1]-v[k]) if len(k:=np.flatnonzero((v[:-1]<0)&(v[1:]>=0))) else np.nan for v in d])\ndelta=first-act\nprint('first crossing vs openCARP act: max abs diff',np.max(np.abs(delta)))\nprint('expected because act uses 20 us crossing; our frames 1 ms. Report does not use act file.')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/workspace_run && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nfrom carputils.carpio.txt import open as txt_open\np='2026-12-15_benchmark_20.0us_500.0um_lumping0/'\nd,h,t=igb.read(p+'vm.igb')\nact=txt_open(p+'init_acts_vm_act-thresh.dat').data()\nfirst=np.full(d.shape[0],np.nan)\nfor i,v in enumerate(d):\n    ids=np.flatnonzero((v[:-1]<0)&(v[1:]>=0))\n    if len(ids):\n        k=ids[0]\n        first[i]=t[k]-v[k]*(t[k+1]-t[k])/(v[k+1]-v[k])\ndelta=first-act\nprint('first crossing vs openCARP act: max abs diff',np.nanmax(np.abs(delta)))\nprint('Report uses frame-interpolated crossing from vm.igb, not act file.')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json, os\nans=json.load(open('answer.json'))\nrequired={'nodes':'integer','frames':'integer','time_end_ms':'number','last_activation_ms':'number'}\nassert set(ans)==set(required)\nfor k,t in required.items():\n    assert (isinstance(ans[k],int) and not isinstance(ans[k],bool)) if t=='integer' else isinstance(ans[k],(int,float))\nprint('schema types OK')\nprint('answer:',ans)\nPY\nls -l answer.json original/workspace_run/2026-12-15_benchmark_20.0us_500.0um_lumping0/vm.igb original/workspace_run/2026-12-15_benchmark_20.0us_500.0um_lumping0/parameters.par",
+      "timeout": 30
+    }
+  }
+]

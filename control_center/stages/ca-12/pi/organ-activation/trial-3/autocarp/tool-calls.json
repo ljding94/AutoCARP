@@ -1,0 +1,94 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-activation/trial-3/autocarp/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-activation/trial-3/autocarp/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-activation/trial-3/autocarp/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-activation/trial-3/autocarp/workspace/reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-activation/trial-3/autocarp/workspace/inputs/study.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && ls -la inputs && find . -maxdepth 2 -name 'AGENTS.md' -o -maxdepth 2 -name '*.md' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la .agents/skills/autocarp-science/ && wc -l .agents/skills/autocarp-science/SKILL.md",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"\nimport os\np='inputs/vm.igb'\nprint('size', os.path.getsize(p))\nwith open(p,'rb') as f:\n    hdr=f.read(1024)\nprint(repr(hdr[:512]))\n\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-activation/trial-3/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, numpy as np\np='inputs/vm.igb'\nwith open(p,'rb') as f:\n    header=f.read(1024).decode('ascii')\nprint(repr(header[:256]))\nprint('numpy', np.__version__)\n# parse header\nimport re\ndef get(k):\n    m=re.search(rf'{k}:([^\\s]+)', header)\n    return m.group(1) if m else None\nprint({k:get(k) for k in ['x','y','z','t','type','systeme','dim_x','dim_t','inc_t','unites_x','unites_t','unites']})\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, re, json, hashlib, os\np='inputs/vm.igb'\nwith open(p,'rb') as f:\n    hdr=f.read(1024).decode('ascii')\ndef get(k):\n    m=re.search(rf'{k}:([^\\s]+)', hdr); return m.group(1)\nn=int(get('x')); nt=int(get('t')); inc=float(get('inc_t'))\nraw=np.fromfile(p, dtype='<f4', offset=1024)\nprint('values', raw.size, 'expected', n*nt, 'remainder', raw.size%(n*nt))\nvm=raw[:n*nt].reshape(nt,n)\nprint('shape',vm.shape,'range',float(vm.min()),float(vm.max()))\nprint('frame means',vm.mean(axis=1))\nprint('frame mins',vm.min(axis=1))\nprint('frame maxs',vm.max(axis=1))\nprint('sha256', hashlib.sha256(open(p,'rb').read()).hexdigest())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, re, json, os\np='inputs/vm.igb'\nwith open(p,'rb') as f: hdr=f.read(1024).decode('ascii')\ndef get(k):\n    m=re.search(rf'{k}:([^\\s]+)',hdr); return m.group(1)\nn=int(get('x')); nt=int(get('t')); inc=float(get('inc_t'))\n# org_t from header? print complete meaningful header\nprint(repr(hdr[:hdr.find(' \\r\\n', hdr.find('unites:'))+3]))\nvm=np.fromfile(p,dtype='<f4',offset=1024).reshape(nt,n)\nt=np.arange(nt)*inc\nabove=vm>=0.0\nfirst_idx=np.where(above.any(axis=0), above.argmax(axis=0), -1)\nact=first_idx>0\n# nodes first frame >=0 count as active at t=0 (not upward crossing observed)\nfirst0=first_idx==0\nprint('first frame >=0',int(first0.sum()))\nprint('first crossing after frame0',int(act.sum()))\nprint('never >=0',int((first_idx<0).sum()))\nidx=first_idx[act]\nt0=t[idx-1]; t1=t[idx]\nv0=vm[idx-1, np.where(act)[0]]; v1=vm[idx, np.where(act)[0]]\n# linear interpolation crossing\ntc=t0+(0.0-v0)*(t1-t0)/(v1-v0)\nprint('activated (upward crossing after t0)',len(tc))\nprint('first',tc.min(),'last',tc.max())\nprint('first idx counts',np.unique(idx,return_counts=True))\nprint('unactivated',n-len(tc))\n# Also count nodes starting at/above 0 as activated (not crossing) for sensitivity\nif first0.any():\n    print('WARNING initial active nodes', np.where(first0)[0][:10], vm[0,first0][:10])\n# any nonmonotonic multi crossings\nprint('total frames >=0 per node min/max', above.sum(axis=0).min(), above.sum(axis=0).max())\n# save simple result\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, re, os, hashlib\np='inputs/vm.igb'\nwith open(p,'rb') as f: hdr=f.read(1024).decode('ascii')\ndef get(k):\n    m=re.search(rf'{k}:([^\\s]+)',hdr); return m.group(1)\nn=int(get('x')); nt=int(get('t')); inc=float(get('inc_t'))\nvm=np.fromfile(p,dtype='<f4',offset=1024).reshape(nt,n)\nt=np.arange(nt,dtype=float)*inc\nabove=vm>=0.0\nfirst=above.argmax(axis=0)\nactive=(first>0) & above.any(axis=0)\nids=np.flatnonzero(active); k=first[ids]\nv0=vm[k-1,ids].astype(float); v1=vm[k,ids].astype(float)\n# robust formula: t0 + (0-v0)*(dt)/(v1-v0), with v0<0 and v1>=0\nassert np.all(v0<0) and np.all(v1>=0) and np.all(v1>v0)\ntc=t[k-1] - v0*(t[k]-t[k-1])/(v1-v0)\n# alternative equivalent formula check\ntc2=t[k] - v1*(t[k]-t[k-1])/(v1-v0)\nassert np.allclose(tc,tc2,rtol=0,atol=1e-12)\nres={\n 'activated_nodes': int(active.sum()),\n 'unactivated_nodes': int(n-active.sum()),\n 'first_activation_ms': float(tc.min()),\n 'last_activation_ms': float(tc.max()),\n}\nprint(json.dumps(res,indent=2))\nprint('frame counts',dict(zip(*np.unique(k,return_counts=True))))\nprint('min idx',ids[tc.argmin()], 'max idx',ids[tc.argmax()])\nprint('min interp', tc.min(), 'max interp',tc.max())\nprint('header n,nt,inc_t',n,nt,inc)\nprint('source bytes',os.path.getsize(p),'sha256',hashlib.sha256(open(p,'rb').read()).hexdigest())\nwith open('answer.json','w') as f: json.dump(res,f,indent=2); f.write('\\n')\nPY\ncat answer.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\ns=json.loads(Path('response-schema.json').read_text())\nassert set(a)==set(s), (set(a), set(s))\nfor k,v in s.items():\n    x=a[k]\n    assert type(x) is (int if v['type']=='integer' else float), (k,type(x))\n    if isinstance(x,float): assert math.isfinite(x)\nassert a['activated_nodes']+a['unactivated_nodes']==478820\nassert a['first_activation_ms']<=a['last_activation_ms']\nprint('answer.json schema and internal checks passed')\nPY\nls -l answer.json && git status --short",
+      "timeout": 30
+    }
+  }
+]

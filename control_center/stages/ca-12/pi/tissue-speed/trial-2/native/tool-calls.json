@@ -1,0 +1,180 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 3 -type f -printf '%p\\n' | sort && printf '\\n--- audit.py ---\\n' && python3 -c 'print(open(\"audit.py\").read())'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -lh inputs && head -c 100 inputs/mesh.pts | od -An -tc && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\np=Path('inputs/mesh.pts')\nprint('size',p.stat().st_size)\nprint(p.read_text()[:200])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('inputs/mesh.pts')\nlines=p.read_text().splitlines(); n=int(lines[0]); pts=np.array([[float(v) for v in line.split()] for line in lines[1:1+n]])\nprint('header',repr(lines[0]),'n',n,'shape',pts.shape)\nfor i in range(n): print(i,pts[i])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils import tools\nimport inspect\nfor n in dir(tools):\n if 'igb' in n.lower(): print(n)\ntry:\n from carputils import igb\n print('igb module',igb,dir(igb))\nexcept Exception as e: print(e)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport os,sys\nprint(sys.version)\ntry:\n import numpy as np; print('numpy',np.__version__)\nexcept Exception as e: print('no numpy',e)\ntry:\n import matplotlib; print('matplotlib',matplotlib.__version__)\nexcept Exception as e: print('no mpl',e)\nPY\nfile -L inputs/vm.igb\nls -lhL inputs/vm.igb",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nb=Path('inputs/vm.igb').read_bytes()\nprint(len(b),repr(b[:200]))\nprint(repr(b[-100:]))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"class.*IGB\\|def.*igb\\|igb.read\\|IGBFile\\|igbfile\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils 2>/dev/null | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -iname '*igb*' -o -iname '*meshalyzer*' | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\nfrom carputils.carpio import igb\nf=igb.IGBFile('inputs/vm.igb','r')\nprint(type(f))\nprint([a for a in dir(f) if not a.startswith('_')])\nprint('hdr',f.header() if callable(getattr(f,'header',None)) else getattr(f,'header',None))\nimport numpy as np\nfor attr in ('data','_data'):\n try:\n  x=getattr(f,attr); print(attr,type(x),getattr(x,'shape',None)); print(x if getattr(x,'size',0)<1000 else x.reshape(-1)[:20])\n except Exception as e: print(attr,e)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport inspect, numpy as np\nprint(inspect.signature(igb.IGBFile.data))\nprint(inspect.getsource(igb.IGBFile.data))\nf=igb.IGBFile('inputs/vm.igb','r')\na=f.data()\nprint(type(a),a.shape,a.dtype)\nprint(a)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def read\\|header\\|dim_t\\|inc_t\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport inspect\nprint(inspect.getsource(igb.read))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport numpy as np\nv,h,t=igb.read('inputs/vm.igb')\nnp.set_printoptions(precision=9,suppress=True,linewidth=200)\nprint('header',h)\nprint('t',t)\nprint('shape',v.shape)\nfor node in (3,9):\n print('node',node)\n for ti in range(len(t)):\n  print(f'{t[ti]:9.4f} {v[node,ti]:15.9f}')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nv3_0=-86.199996948; v3_1=30.397325516\nv9_0=-52.950000763; v9_1=24.082973480\nt3=0+3*(0-v3_0)/(v3_1-v3_0)\nt9=3+3*(0-v9_0)/(v9_1-v9_0)\nd=np.linalg.norm(np.array([-650.,-100.,-100.])-np.array([550.,-100.,-100.]))/1000\nspeed=(d/1000)/( (t9-t3)/1000 )\nprint('t3',repr(t3),'t9',repr(t9),'delta',t9-t3,'d',d,'speed',speed)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && cat > original/compute.py <<'PY'\n#!/usr/bin/env python\n\"\"\"Measure apparent conduction speed between zero-based mesh nodes 3 and 9.\n\nReads supplied inputs only, writes fresh derived outputs under original/.\n\"\"\"\nfrom pathlib import Path\nimport json\nimport numpy as np\nfrom carputils.carpio import igb\n\nROOT = Path(__file__).resolve().parents[1]\nOUT = ROOT / \"original\"\nOUT.mkdir(exist_ok=True)\n\n# Mesh: first line is node count; coordinates are in micrometres.\nlines = (ROOT / \"inputs/mesh.pts\").read_text().splitlines()\nnpts = int(lines[0].split()[0])\npts_um = np.array([[float(x) for x in line.split()[:3]] for line in lines[1:npts+1]])\nnodes = [3, 9]\nxyz = pts_um[nodes]\ndistance_mm = float(np.linalg.norm(xyz[1] - xyz[0]) / 1000.0)\n\n# IGB reader returns data as [node, time] and a time vector in ms.\nvm, header, times_ms = igb.read(str(ROOT / \"inputs/vm.igb\"))\nassert vm.shape == (npts, header[\"t\"])\n\narrivals = []\ncrossings = []\nfor node in nodes:\n    trace = vm[node]\n    hit = None\n    for k in range(len(times_ms) - 1):\n        v0, v1 = float(trace[k]), float(trace[k+1])\n        # First upward crossing: V0 < 0 <= V1, from negative to nonnegative.\n        if v0 < 0.0 <= v1:\n            # Linear interpolation between recorded Vm frames.\n            t0, t1 = float(times_ms[k]), float(times_ms[k+1])\n            tc = t0 + (0.0 - v0) * (t1 - t0) / (v1 - v0)\n            hit = (k, tc)\n            break\n    if hit is None:\n        raise RuntimeError(f\"No upward 0 mV crossing for node {node}\")\n    k, tc = hit\n    crossings.append({\n        \"node\": node,\n        \"frame_index\": k,\n        \"t0_ms\": float(times_ms[k]),\n        \"t1_ms\": float(times_ms[k+1]),\n        \"v0_mV\": float(trace[k]),\n        \"v1_mV\": float(trace[k+1]),\n    })\n    arrivals.append(tc)\n\ndistance_m = distance_mm / 1000.0\ndelta_t_s = (arrivals[1] - arrivals[0]) / 1000.0\nspeed = distance_m / delta_t_s\nanswer = {\n    \"arrival_ms\": [float(arrivals[0]), float(arrivals[1])],\n    \"distance_mm\": distance_mm,\n    \"speed_m_per_s\": float(speed),\n}\n(ROOT / \"answer.json\").write_text(json.dumps(answer, indent=2) + \"\\n\")\n\nderived = {\n    \"nodes_zero_based\": nodes,\n    \"mesh_coordinates_um\": xyz.tolist(),\n    \"distance_mm\": distance_mm,\n    \"arrival_ms\": arrivals,\n    \"delta_arrival_ms\": arrivals[1] - arrivals[0],\n    \"speed_m_per_s\": speed,\n    \"crossings\": crossings,\n    \"time_vector_ms\": times_ms.tolist(),\n    \"igb_header\": header,\n    \"igb_shape_node_by_time\": list(vm.shape),\n}\n(OUT / \"measurements.json\").write_text(json.dumps(derived, indent=2) + \"\\n\")\n\n# Trace CSV for checking plotted values against raw values.\nwith (OUT / \"trace_nodes_3_9.csv\").open(\"w\") as f:\n    f.write(\"time_ms,node_3_Vm_mV,node_9_Vm_mV\\n\")\n    for k, t in enumerate(times_ms):\n        f.write(f\"{t:.9g},{vm[3,k]:.9g},{vm[9,k]:.9g}\\n\")\nprint(json.dumps(answer, indent=2))\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/compute.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find . -maxdepth 2 -type f -not -path './.git/*' -printf '%p\\n' | sort && printf '\\nanswer.json:\\n' && python3 -c 'print(open(\"answer.json\").read())' && printf '\\nmeasurements.json:\\n' && python3 -c 'print(open(\"original/measurements.json\").read())'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nfrom carputils.carpio import igb\na=json.loads(Path('answer.json').read_text())\nassert set(a)=={'arrival_ms','distance_mm','speed_m_per_s'}\nassert isinstance(a['arrival_ms'],list) and len(a['arrival_ms'])==2\nassert all(isinstance(x,(int,float)) for x in a['arrival_ms'])\nassert all(isinstance(a[k],(int,float)) for k in ('distance_mm','speed_m_per_s'))\nlines=Path('inputs/mesh.pts').read_text().splitlines(); n=int(lines[0]); p=np.array([[float(v) for v in l.split()] for l in lines[1:n+1]])\nvm,h,t=igb.read('inputs/vm.igb')\nexpected=[]\nfor node in (3,9):\n for k in range(len(t)-1):\n  if vm[node,k]<0<=vm[node,k+1]:\n   expected.append(t[k]-vm[node,k]*(t[k+1]-t[k])/(vm[node,k+1]-vm[node,k])); break\nd=np.linalg.norm(p[9]-p[3])/1000\ns=d/1000/((expected[1]-expected[0])/1000)\nassert np.allclose(a['arrival_ms'],expected,rtol=0,atol=1e-12)\nassert abs(a['distance_mm']-d)<1e-12\nassert abs(a['speed_m_per_s']-s)<1e-12\nprint('Independent raw-data check passed')\nprint('arrival_ms:',expected)\nprint('distance_mm:',d)\nprint('speed_m_per_s:',s)\nprint('delta_ms:',expected[1]-expected[0])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nfrom carputils.carpio import igb\na=json.loads(Path('answer.json').read_text())\nlines=Path('inputs/mesh.pts').read_text().splitlines(); n=int(lines[0]); p=np.array([[float(v) for v in l.split()] for l in lines[1:n+1]])\nvm,h,t=igb.read('inputs/vm.igb')\nexpected=[]\nfor node in (3,9):\n for k in range(len(t)-1):\n  if vm[node,k]<0<=vm[node,k+1]:\n   expected.append(float(t[k]-vm[node,k]*(t[k+1]-t[k])/(vm[node,k+1]-vm[node,k]))); break\nd=float(np.linalg.norm(p[9]-p[3])/1000)\ns=float(d/1000/((expected[1]-expected[0])/1000))\nfor label,x,y in zip(('arr0','arr1','dist','speed'),[*a['arrival_ms'],a['distance_mm'],a['speed_m_per_s']], [*expected,d,s]):\n print(label,repr(x),repr(y),'diff',x-y,'close12',abs(x-y)<1e-12)\nprint('allclose arrivals',np.allclose(a['arrival_ms'],expected,rtol=0,atol=1e-12))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nv=np.float32(-86.2); w=np.float32(34.5387)\nx=np.float32(0.0); three=np.float32(3.0)\nprint('numpy scalar ops:',type(v),type(x-v),type(three/(w-v)),type(three*(x-v)/(w-v)))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\np=Path('original/compute.py')\ns=p.read_text()\ns=s.replace('''    for k in range(len(times_ms) - 1):\n        v0, v1 = float(trace[k]), float(trace[k+1])\n        # First upward crossing: V0 < 0 <= V1, from negative to nonnegative.\n        if v0 < 0.0 <= v1:\n            # Linear interpolation between recorded Vm frames.\n            t0, t1 = float(times_ms[k]), float(times_ms[k+1])\n            tc = t0 + (0.0 - v0) * (t1 - t0) / (v1 - v0)\n''','''    for k in range(len(times_ms) - 1):\n        # Cast numpy.float32 samples to Python floats before interpolation so\n        # arithmetic precision is not reduced to float32 by NumPy scalar rules.\n        v0, v1 = float(trace[k]), float(trace[k+1])\n        # First upward crossing: V0 < 0 <= V1, from negative to nonnegative.\n        if v0 < 0.0 <= v1:\n            # Linear interpolation between recorded Vm frames.\n            t0, t1 = float(times_ms[k]), float(times_ms[k+1])\n            tc = t0 + (0.0 - v0) * (t1 - t0) / (v1 - v0)\n            tc = float(tc)\n''')\np.write_text(s)\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/compute.py\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nfrom carputils.carpio import igb\na=json.loads(Path('answer.json').read_text())\nassert set(a)=={'arrival_ms','distance_mm','speed_m_per_s'}\nassert isinstance(a['arrival_ms'],list) and len(a['arrival_ms'])==2\nassert all(isinstance(x,(int,float)) for x in a['arrival_ms'])\nassert all(isinstance(a[k],(int,float)) for k in ('distance_mm','speed_m_per_s'))\nlines=Path('inputs/mesh.pts').read_text().splitlines(); n=int(lines[0]); p=np.array([[float(v) for v in l.split()] for l in lines[1:n+1]])\nvm,h,t=igb.read('inputs/vm.igb')\nexpected=[]\nfor node in (3,9):\n for k in range(len(t)-1):\n  if vm[node,k]<0<=vm[node,k+1]:\n   expected.append(float(t[k])-float(vm[node,k])*(float(t[k+1])-float(t[k]))/(float(vm[node,k+1])-float(vm[node,k]))); break\nd=float(np.linalg.norm(p[9]-p[3])/1000)\ns=float(d/1000/((expected[1]-expected[0])/1000))\nassert np.allclose(a['arrival_ms'],expected,rtol=0,atol=1e-12)\nassert abs(a['distance_mm']-d)<1e-12\nassert abs(a['speed_m_per_s']-s)<1e-12\nprint('Independent raw-data check passed')\nprint('arrival_ms:',expected)\nprint('distance_mm:',d)\nprint('speed_m_per_s:',s)\nprint('delta_ms:',expected[1]-expected[0])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- answer.json ---' && python3 -c 'print(open(\"answer.json\").read(),end=\"\")' && printf '%s\\n' '--- original/trace_nodes_3_9.csv ---' && python3 -c 'print(open(\"original/trace_nodes_3_9.csv\").read(),end=\"\")' && printf '%s\\n' '--- files ---' && find original -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort",
+      "timeout": 30
+    }
+  }
+]

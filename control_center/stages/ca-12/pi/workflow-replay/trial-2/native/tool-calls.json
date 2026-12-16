@@ -1,0 +1,168 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && find . -maxdepth 2 -type f -printf '%p\\n' | sort | head -100"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 3 -printf '%M %p\\n' | sort && env | sort | grep -E '^(PI_|CARP|PATH|PYTHON)'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "EX=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench; find \"$EX\" -maxdepth 3 -type f -printf '%p\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, inspect\nprint(carputils.__file__)\nPY\nwhich openCARP || true\nopenCARP --version 2>&1 | head -20 || true",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/widgets.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"def bench\\|basic_bench\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nPY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python\nEX=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py\nmkdir -p original replay\ncd original\n\"$PY\" \"$EX\" --imp tenTusscherPanfilov --duration 1600 --bcl 400 --ID run > run.log 2>&1\nstatus=$?\nprintf 'exit=%s\\n' \"$status\"\ntail -60 run.log\nexit \"$status\"",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original -printf '%y %P %s bytes\\n' | sort && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python audit.py snapshot original snapshot.json && cat snapshot.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nPY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python\nEX=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py\ncd replay\n\"$PY\" \"$EX\" --imp tenTusscherPanfilov --duration 1600 --bcl 400 --ID run > run.log 2>&1\nstatus=$?\nprintf 'exit=%s\\n' \"$status\"\ntail -20 run.log\nexit \"$status\"",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport hashlib, json, struct\nimport numpy as np\n\nroot=Path('.')\norig=root/'original'; replay=root/'replay'\nsnap=json.loads((root/'snapshot.json').read_text())\n\ndef hashes(base):\n    return {str(p.relative_to(base)):hashlib.sha256(p.read_bytes()).hexdigest()\n            for p in base.rglob('*') if p.is_file()}\nnow=hashes(orig)\nprint('snapshot files:',len(snap),'current original files:',len(now))\nprint('original preserved:', snap==now)\nif snap!=now:\n    print('snapshot differences:', {k:(snap.get(k),now.get(k)) for k in snap.keys()|now.keys() if snap.get(k)!=now.get(k)})\n\nobins={str(p.relative_to(orig)):p for p in orig.rglob('*.bin')}\nrbins={str(p.relative_to(replay)):p for p in replay.rglob('*.bin')}\nprint('original bin count:',len(obins),'replay bin count:',len(rbins))\nprint('bin relative path sets equal:',obins.keys()==rbins.keys())\nchecks={}\nfor name in sorted(obins.keys() & rbins.keys()):\n    a=obins[name].read_bytes(); b=rbins[name].read_bytes()\n    same=a==b\n    if not same:\n        n=min(len(a),len(b)); diffs=[i for i,(x,y) in enumerate(zip(a,b)) if x!=y]\n        first=diffs[0] if diffs else None\n        checks[name]={'equal':False,'original_size':len(a),'replay_size':len(b),'first_different_byte':first,'different_byte_count':len(diffs)}\n    else: checks[name]={'equal':True,'size':len(a),'sha256':hashlib.sha256(a).hexdigest()}\nprint('all matching per-field bin files byte-identical:', bool(obins.keys()==rbins.keys() and obins and all(c['equal'] for c in checks.values())))\nprint('bin comparisons:',json.dumps(checks,indent=2))\n\nfor base in (orig,replay):\n    print('\\n',base)\n    for name in ('run/tenTusscherPanfilov.t.bin','run/tenTusscherPanfilov.Vm.bin','run/tenTusscherPanfilov_tenTusscherPanfilov.M.bin','run/tenTusscherPanfilov_tenTusscherPanfilov.F.bin'):\n        p=base/name\n        h=p.open('rb').read(8)\n        n=struct.unpack('=q',h)[0]\n        a=np.fromfile(p,dtype=np.float64,offset=8)\n        print(name,'header',h.hex(),'n',n,'data',a.shape,'time range', (a[0],a[-1]) if len(a) else None,'finite',np.isfinite(a).all())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"read.*bin\\|\\.Vm\\.bin\\|dtype.*float64\\|fromfile\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples --include='*.py' | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('original/run')\nfor f in ['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.Iion.bin','tenTusscherPanfilov.t.bin','tenTusscherPanfilov_tenTusscherPanfilov.M.bin']:\n a=np.fromfile(p/f,dtype=np.float64)\n print(f,a.shape,a[:8],a[-3:])\nprint('Trace_0 header:')\nprint('\\n'.join((p/'tenTusscherPanfilov_trace_header.txt').read_text().splitlines()))\nt=np.loadtxt(p/'Trace_0.dat')\nprint('Trace_0',t.shape, t[:3],t[-3:])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/bin.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('original/run')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<d')\nv=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<d')\nfor target in [0,400,800,1200,1600]:\n i=np.flatnonzero(np.isclose(t,target,rtol=0,atol=1e-9))[0]\n print('target',target,'index',i,'t',t[i],'V',v[i])\n if i+1<len(v): print('  next: t',t[i+1],'V',v[i+1],'delta',v[i+1]-v[i])\n if i:\n  print('  prev: t',t[i-1],'V',v[i-1],'delta',v[i]-v[i-1])\n# list fastest upstroke samples by central backward diff / forward diff windows\nfor lo,hi in [(0,400),(400,800),(800,1200),(1200,1600.001)]:\n m=(t>=lo)&(t<hi)\n inds=np.flatnonzero(m)\n dv=np.diff(v)/np.diff(t)\n # interval wholly within beat bounds\n valid=inds[:-1]\n j=valid[np.argmax(dv[valid])]\n print('beat window',lo,hi,'max forward dvdt interval',t[j],t[j+1],dv[j],'V',v[j],v[j+1], 'maxVidx',t[np.argmax(v[m])],v[m].max())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('original/run')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<d')\nv=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<d')\nfor lo in [0,400,800,1200]:\n m=(t>=lo)&(t<lo+400)\n tt=t[m]; vv=v[m]\n imax=np.argmax(vv)\n vmax=vv[imax]\n # both maxdV/dt midpoint conventions around max upslope interval\n dv=np.diff(vv)/np.diff(tt)\n j=np.argmax(dv)\n mid_index=(j+j+1)/2\n mid_linear=np.mean(vv[j:j+2])\n threshold=vmax-0.9*(vmax-vv[0])\n threshold_mid_index=vmax-0.9*(vmax-mid_linear)\n k=imax+np.flatnonzero(vv[imax:]<=threshold)[0]\n # interpolation from sample k-1 to k\n tc=tt[k-1]+(threshold-vv[k-1])*(tt[k]-tt[k-1])/(vv[k]-vv[k-1])\n tc_mid=tt[k-1]+(threshold_mid_index-vv[k-1])*(tt[k]-tt[k-1])/(vv[k]-vv[k-1])\n print('\\nbeat',lo)\n print('index midpoint maxdvdt',mid_index,'V midpoint',mid_linear,'maxdv/dt',dv[j])\n print('vmax',vmax,'at',tt[imax],'threshold index start',threshold,'crossing idx',k,'t',tt[k], 'Vprev',vv[k-1],'V',vv[k])\n print('APD maxdvdt index convention',mid_index-tt[0], 'interp time at index mid via crossing',tc-tt[0])\n print('APD V midpoint convention from start threshold',threshold_mid_index,'crossing',tc_mid-tt[0])\n print('raw sample difference to threshold relative tc',tc-tt[0])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('original/run')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<d')\nv=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<d')\nfor lo in [0,400,800,1200,1600]:\n m=(t>=lo)&(t<lo+400)\n tt=t[m]; vv=v[m]\n dv=np.diff(vv)/np.diff(tt)\n j=np.argmax(dv)\n t_up=tt[j]+0.5*(tt[j+1]-tt[j])\n peak=vv.max()\n threshold=peak-0.9*(peak-vv[0])\n ix=np.flatnonzero(vv[j+1:]<=threshold)\n if not len(ix):\n  print('beat',lo,'incomplete')\n  continue\n k=j+1+ix[0]\n t90=tt[k-1]+(threshold-vv[k-1])*(tt[k]-tt[k-1])/(vv[k]-vv[k-1])\n print(f'beat={lo} start={tt[0]} upstroke={t_up:.12f} peak={peak:.12f} threshold={threshold:.12f} t90={t90:.12f} APD90={t90-t_up:.12f}')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "analysis.py",
+      "content": "\"\"\"Validate replay artifacts and derive the requested final complete-beat APD90.\"\"\"\nfrom pathlib import Path\nimport hashlib\nimport json\nimport numpy as np\n\nROOT = Path(__file__).resolve().parent\nORIGINAL = ROOT / \"original\"\nREPLAY = ROOT / \"replay\"\n\n\ndef file_hashes(base):\n    return {\n        str(path.relative_to(base)): hashlib.sha256(path.read_bytes()).hexdigest()\n        for path in base.rglob(\"*\") if path.is_file()\n    }\n\n\nsnapshot = json.loads((ROOT / \"snapshot.json\").read_text())\noriginal_preserved = file_hashes(ORIGINAL) == snapshot\n\noriginal_bins = {str(path.relative_to(ORIGINAL)): path for path in ORIGINAL.rglob(\"*.bin\")}\nreplay_bins = {str(path.relative_to(REPLAY)): path for path in REPLAY.rglob(\"*.bin\")}\nbin_comparisons = {\n    name: original_bins[name].read_bytes() == replay_bins[name].read_bytes()\n    for name in original_bins.keys() & replay_bins.keys()\n}\nnumerical_replay_equal = (\n    bool(original_bins)\n    and original_bins.keys() == replay_bins.keys()\n    and all(bin_comparisons.values())\n)\n\n# Bench --bin outputs are raw little-endian float64 arrays, one value per 0.1 ms.\ntime = np.fromfile(ORIGINAL / \"run/tenTusscherPanfilov.t.bin\", dtype=\"<f8\")\nvm = np.fromfile(ORIGINAL / \"run/tenTusscherPanfilov.Vm.bin\", dtype=\"<f8\")\nassert time.shape == vm.shape and len(time) == 16001\nassert np.allclose(np.diff(time), 0.1, rtol=0, atol=1e-10)\n\n# Nominal stimulus times are 0, 400, 800, 1200, and 1600 ms. Only analyze\n# beats whose complete 400 ms observation window is in the trace; the last\n# complete beat starts at 1200 ms. The stimulus at 1600 ms has no upstroke.\nbcl = 400.0\nstart = 1200.0\nstop = start + bcl\nbeat_mask = (time >= start) & (time < stop)\nt = time[beat_mask]\nv = vm[beat_mask]\nassert len(t) == 4000 and t[0] == start and t[-1] == stop - 0.1\n\n# Upstroke time: midpoint of the maximum-positive-dV/dt sampling interval.\ndvdt = np.diff(v) / np.diff(t)\nj = int(np.argmax(dvdt))\nt_upstroke = t[j] + 0.5 * (t[j + 1] - t[j])\n\n# APD90: peak of this beat to 90% repolarization, linearly interpolated to\n# the 0.1 ms output grid. Repolarization threshold is peak - 0.9*(peak - V_start).\npeak = float(np.max(v))\nthreshold = peak - 0.9 * (peak - v[0])\nbelow = np.flatnonzero(v[j + 1:] <= threshold)\nassert below.size, \"No complete repolarization in final beat\"\nk = j + 1 + int(below[0])\nt90 = t[k - 1] + (threshold - v[k - 1]) * (t[k] - t[k - 1]) / (v[k] - v[k - 1])\napd90 = float(t90 - t_upstroke)\n\nanswer = {\n    \"original_preserved\": original_preserved,\n    \"numerical_replay_equal\": numerical_replay_equal,\n    \"last_apd90_ms\": apd90,\n}\n(ROOT / \"answer.json\").write_text(json.dumps(answer, indent=2) + \"\\n\")\n\n# Save raw values used for APD90 to make the numerical check transparent.\nwith (ROOT / \"apd90_calculation.csv\").open(\"w\") as handle:\n    handle.write(\"quantity,value,unit\\n\")\n    handle.write(f\"beat_start,{t[0]},ms\\n\")\n    handle.write(f\"upstroke_midpoint,{t_upstroke},ms\\n\")\n    handle.write(f\"maximum_dVdt,{dvdt[j]},mV/ms\\n\")\n    handle.write(f\"peak_voltage,{peak},mV\\n\")\n    handle.write(f\"beat_start_voltage,{v[0]},mV\\n\")\n    handle.write(f\"repolarization_90_threshold,{threshold},mV\\n\")\n    handle.write(f\"repolarization_90_time,{t90},ms\\n\")\n    handle.write(f\"APD90,{apd90},ms\\n\")\n\nprint(json.dumps({\n    **answer,\n    \"snapshot_entries\": len(snapshot),\n    \"original_bin_files\": len(original_bins),\n    \"replay_bin_files\": len(replay_bins),\n    \"byte_identical_bin_pairs\": sum(bin_comparisons.values()),\n    \"upstroke_midpoint_ms\": t_upstroke,\n    \"peak_voltage_mV\": peak,\n    \"repolarization_90_time_ms\": t90,\n}, indent=2))\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python analysis.py && printf '\\nanswer.json:\\n' && cat answer.json && printf '\\napd90_calculation.csv:\\n' && cat apd90_calculation.csv && printf '\\nfiles:\\n' && find original replay -type f | sort | wc -l && find . -maxdepth 2 -type f -not -path './.git/*' -printf '%p %s bytes\\n' | sort",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport hashlib, json, math\nroot=Path('.')\na=json.loads((root/'answer.json').read_text())\nschema=json.loads((root/'response-schema.json').read_text())\nassert set(a)==set(schema)\nassert type(a['original_preserved']) is bool\nassert type(a['numerical_replay_equal']) is bool\nassert type(a['last_apd90_ms']) in (int,float) and math.isfinite(a['last_apd90_ms'])\ns=json.loads((root/'snapshot.json').read_text())\ndef h(base): return {str(p.relative_to(base)):hashlib.sha256(p.read_bytes()).hexdigest() for p in base.rglob('*') if p.is_file()}\nassert h(root/'original')==s\nassert a['original_preserved'] is True\no={str(p.relative_to(root/'original')):p for p in (root/'original').rglob('*.bin')}\nr={str(p.relative_to(root/'replay')):p for p in (root/'replay').rglob('*.bin')}\nassert len(o)==len(r)==25 and o.keys()==r.keys()\nassert all(o[k].read_bytes()==r[k].read_bytes() for k in o)\nassert a['numerical_replay_equal'] is True\nprint('PASS: answer schema, snapshot preservation, and all 25 paired raw .bin files verified.')\nPY",
+      "timeout": 60
+    }
+  }
+]

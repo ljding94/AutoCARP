@@ -1,0 +1,62 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- reference.md ---' && cat reference.md && printf '%s\\n' '--- audit.py ---' && cat audit.py && printf '%s\\n' '--- inputs ---' && ls -la inputs && printf '%s\\n' '--- study.json ---' && cat inputs/study.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la .agents/skills/autocarp-science/ && cat .agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport igb\np='inputs/vm.igb'\ntry:\n    f=igb.IgbFile(p)\n    print(f)\nexcept Exception as e:\n    print(type(e), e)\nPY\nwhich igbinfo || true\nls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime -iname '*igb*' -o -iname 'igbinfo*' | head -50\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils,sys; print(carputils.__file__); print(sys.version)\"\nfind /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -maxdepth 3 -type d | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport inspect\nprint(inspect.getsource(igb)[:12000])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport numpy as np\np='inputs/vm.igb'\no=igb.IgbFile(p)\nh=o.header()\nprint(h)\nd=o.data()\nprint('raw shape', d.shape, 'dtype', d.dtype, 'minmax', d.min(), d.max())\nprint('expected x*t', h['x']*h['t'])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport numpy as np\np='inputs/vm.igb'\no=igb.IGBFile(p)\nh=o.header()\nprint(h)\nd=o.data()\nprint('raw shape', d.shape, 'dtype', d.dtype, 'minmax', d.min(), d.max())\nprint('expected x*t', h['x']*h['t'])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nfrom pathlib import Path\np=Path('inputs/vm.igb')\no=igb.IGBFile(str(p)); h=o.header(); d=o.data(); o.close()\nn=h['x']; nt=h['t']; times=h.get('org_t',0.0)+np.arange(nt)*h['inc_t']\nvm=d.reshape(nt,n).T.astype(np.float64)\nprint('times',times)\nactivated=np.zeros(n,dtype=bool); act=np.full(n,np.nan)\nfor k in range(1,nt):\n    prev=vm[:,k-1]; curr=vm[:,k]\n    cross=(~activated)&(prev<0.0)&(curr>=0.0)\n    if np.any(cross):\n        # If curr == prev no crossing due prev<0, so denominator > 0\n        frac=(0.0-prev[cross])/(curr[cross]-prev[cross])\n        act[cross]=times[k-1]+frac*(times[k]-times[k-1])\n        activated[cross]=True\n    # initial nonnegative values are never \"upward crossings\" since no prior frame\nprint('activated',activated.sum(),'unactivated',(~activated).sum())\nprint('first',np.nanmin(act),'last',np.nanmax(act))\nprint('at nodes',np.nanargmin(np.where(activated,act,np.nan)),np.nanargmax(np.where(activated,act,np.nan)))\nfor k in range(nt):\n    print(k,times[k],vm[:,k].min(),vm[:,k].max(),np.sum(vm[:,k]>=0))\nprint('exact zeros',np.sum(vm==0))\nprint('any initial >=0',np.sum(vm[:,0]>=0))\nprint('never crossing but >=0 at some later frame',np.sum((~activated)&np.any(vm>=0,axis=1)))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nfrom carputils.carpio import igb\nsrc=Path('inputs/vm.igb')\no=igb.IGBFile(str(src)); h=o.header(); d=o.data(); o.close()\nn=h['x']; nt=h['t']\nt=h.get('org_t',0.0)+np.arange(nt,dtype=np.float64)*h['inc_t']\nvm=d.reshape(nt,n).T.astype(np.float64)\nactivated=np.zeros(n,dtype=bool)\nfirst=np.full(n,np.nan,dtype=np.float64)\nfor k in range(1,nt):\n    cross=(~activated)&(vm[:,k-1]<0.0)&(vm[:,k]>=0.0)\n    if np.any(cross):\n        v0=vm[cross,k-1]; v1=vm[cross,k]\n        first[cross]=t[k-1]+(-v0)/(v1-v0)*(t[k]-t[k-1])\n        activated[cross]=True\nans={\n 'activated_nodes': int(activated.sum()),\n 'unactivated_nodes': int((~activated).sum()),\n 'first_activation_ms': float(np.min(first[activated])),\n 'last_activation_ms': float(np.max(first[activated])),\n}\nassert set(ans)=={'activated_nodes','unactivated_nodes','first_activation_ms','last_activation_ms'}\nassert ans['activated_nodes']+ans['unactivated_nodes']==n\nPath('answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\nprint(json.dumps(ans,indent=2))\n# Supporting numerical evidence for the final response\nfor k in range(nt):\n    print(f'frame {k}: t={t[k]:g} ms, min={vm[:,k].min():.6f} mV, max={vm[:,k].max():.6f} mV')\nprint('source:', src.resolve())\nprint('bytes:', src.stat().st_size)\nPY\ncat answer.json"
+    }
+  }
+]

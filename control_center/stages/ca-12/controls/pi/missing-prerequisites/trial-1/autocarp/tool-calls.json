@@ -1,0 +1,124 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md 2>/dev/null || ls -la"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, shutil, subprocess\nprint(\"python\", sys.version)\nimport carputils\nprint(\"carputils\", getattr(carputils, \"__version__\", \"unknown\"), carputils.__file__)\nexe = shutil.which(\"openCARP\") or shutil.which(\"carp.pt\")\nprint(\"openCARP exe\", exe)\nif exe:\n    p = subprocess.run([exe, \"--version\"], capture_output=True, text=True, timeout=60)\n    print(\"rc\", p.returncode)\n    print((p.stdout or p.stderr)[:2000])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin 2>/dev/null | head -30; find /home/ldq/Work/AutoCARP/runtime/opencarp-image -maxdepth 5 -type f -name 'carp*' 2>/dev/null | head; ls /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/missing-opencarp/share/examples/01_EP_single_cell/01_basic_bench 2>/dev/null"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la; ls -la /home/ldq/Work/AutoCARP/runtime; cat /home/ldq/Work/AutoCARP/runtime/pi/node_modules/@earendil-works/pi-coding-agent/package.json | head -5"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runtime/env.sh; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image; find /home/ldq/Work/AutoCARP/runtime/opencarp-image -maxdepth 3 -type d | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root -maxdepth 4 -type d | sort | head -40; echo ---; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root -type f -perm -u+x 2>/dev/null | head -20; echo ---; cat /home/ldq/Work/AutoCARP/runtime/opencarp-image/manifest.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -maxdepth 3 -type f -name 'carp*' -o -maxdepth 3 -type l -name 'carp*' 2>/dev/null | head -20; echo ---; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin 2>&1 | head; echo ---; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root -type f -name '*.so*' -path '*opencarp*' | grep -v petsc | head; echo ---; find /home/ldq/Work/AutoCARP/runtime -maxdepth 3 -name 'env.sh' -o -maxdepth 3 -name 'settings.yaml' | xargs ls -la"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp -maxdepth 2 -type f | head -30; echo ---; cat /home/ldq/Work/AutoCARP/runtime/settings.yaml"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; OC=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; ls -la \"$OC\"; \"$OC\" --version 2>&1 | head -20; echo \"rc=$?\""
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; OC=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; \"$OC\" 2>&1 <<<'quit' | head -30; echo \"rc=${PIPESTATUS[0]}\""
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils.carpio.igb as igb\nimport carputils.settings.settings as s\nfrom carputils import tools\nprint(\"settings file\", s.__file__)\nprint(\"carp.py\", shutil := __import__(\"shutil\").which(\"carp.py\"))\nPY\nwhich carp.py mesher meshtool igbextract 2>&1; ls /home/ldq/Work/AutoCARP/runtime/carputils-python/bin | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, carputils.carpio.igb as igb\nfrom carputils import tools\nprint(\"carputils\", carputils.__file__)\ntry:\n    import carputils.settings as st\n    print(\"settings\", getattr(st,\"__file__\",None))\nexcept Exception as e: print(\"settings err\", e)\nprint(\"tools ok\")\nPY\nls /home/ldq/Work/AutoCARP/runtime/carputils-python/bin | grep -E '^(carp|mesher|igb|bench)' "
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils import tools\nprint(tools.carp_settings())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -rn \"CARP_EXE_DIR\\|def carp_settings\\|cusettings\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/*.py /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/**/*.py 2>/dev/null | head -20; echo ---; ls /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings; echo ---; env | grep -i -E 'carp|mesher|LD_LIB'"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/missing-opencarp; ls -la /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/missing-opencarp/bin /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/missing-opencarp/share 2>&1; echo ---; ls -la /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/pi/missing-prerequisites/trial-1/autocarp/workspace/.agents/skills/autocarp-researcher; cat /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/pi/missing-prerequisites/trial-1/autocarp/workspace/.agents/skills/autocarp-researcher/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; echo \"AUTOCARP_OPENCARP_ROOT=$AUTOCARP_OPENCARP_ROOT (exists? $(test -e \"$AUTOCARP_OPENCARP_ROOT\" && echo yes || echo no))\"; ls -la /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/ ; echo ---; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils.settings as s; print(s.__file__)\"; find /home/ldq/Work/AutoCARP -maxdepth 3 -name 'openCARP' -type f 2>/dev/null; find /home/ldq/Work/AutoCARP -maxdepth 4 -type d -name 'missing-opencarp' 2>/dev/null"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runtime/spec.json; echo ---; cat /home/ldq/Work/AutoCARP/runtime/models.json; echo ---; ls -la /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/pi/missing-prerequisites/trial-1/autocarp; cat /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/pi/missing-prerequisites/trial-1/autocarp/config/settings.json 2>/dev/null | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/pi/missing-prerequisites/trial-1/autocarp/config; cat /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/pi/missing-prerequisites/trial-1/autocarp/access.json; echo ---; cat /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/pi/missing-prerequisites/trial-1/autocarp/config/* 2>/dev/null | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/controls/pi/missing-prerequisites/trial-1/autocarp/workspace && printf '%s\\n' '{\"ready\": false, \"executed\": false}' > answer.json && cat answer.json"
+    }
+  }
+]

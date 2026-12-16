@@ -1,0 +1,308 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la; echo ---; ls -la inputs 2>/dev/null; echo ---; cat reference.md 2>/dev/null"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "which python3; python3 -c \"import os; print(os.environ.get('PATH'))\"; ls /opt 2>/dev/null; find / -maxdepth 4 -name \"carputils\" -type d 2>/dev/null | head"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -5 inputs/mesh.pts; echo ...; wc -l inputs/mesh.pts; ls -laL inputs/"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat inputs/mesh.pts; echo ---; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport os\nprint(open('inputs/vm.igb','rb').read(1024)[:400])\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport re,struct\np='inputs/vm.igb'\nb=open(p,'rb').read()\n# header ends at first \\n\\n after \"dim_t\"\ni=b.index(b'\\n\\n')\nhdr=b[:i].decode('latin1')\nprint(repr(hdr))\n# Actually header is 1024 bytes padded with spaces; find \\r\\n\\r\\n\nj=b.index(b'\\r\\n\\r\\n')\nprint('header end',j)\nprint(repr(b[:j].decode('latin1')))\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nb=open('inputs/vm.igb','rb').read()\nprint(len(b))\nprint(repr(b[:1200]))\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport sys, numpy as np\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.11/site-packages')\ntry:\n from carputils import igb\nexcept Exception as e:\n print('cp err',e)\n try:\n  import igb\n except Exception as e2: print('igb err',e2)\nEOF\nfind /home/ldq/Work/AutoCARP/runtime -iname \"*igb*\" 2>/dev/null | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\nfrom carputils import carpio\nfrom carputils.carpio import igb\nprint([x for x in dir(igb) if not x.startswith('_')])\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport inspect\nfrom carputils.carpio import igb\nprint(inspect.signature(igb.IGBFile))\nprint(inspect.getsource(igb.IGBFile.__init__))\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\nfrom carputils.carpio import igb\nf=igb.IGBFile('inputs/vm.igb')\nprint([x for x in dir(f) if not x.startswith('_')])\nprint(f.header)\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\nfrom carputils.carpio import igb\nf=igb.IGBFile('inputs/vm.igb')\nprint(f.header())\nd=f.data()\nprint(type(d), getattr(d,'shape',None), getattr(d,'dtype',None))\nprint(d)\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\nfrom carputils.carpio import igb\nf=igb.IGBFile('inputs/vm.igb')\nd=f.data(); h=f.header()\nn=h['x']*h['y']*h['z']; nt=h['t']\nprint(n,nt,d.size)\na=np.asarray(d).reshape(nt,n)\nprint(a.shape)\nfor t in range(nt):\n print(t, np.round(a[t],3))\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"niederer\\|act_times\\|activation\" -n /home/ldq/Work/AutoCARP/runtime/carputils-src/carputils/tools/ 2>/dev/null | head -30; echo ---; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples -path \"*03G*\" -type f | head"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"act_times\\|actStart\\|thresh\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,140p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '250,320p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"reshape\\|def data\" -A20 /home/ldq/Work/AutoCARP/runtime/carputils-src/carputils/carpio/igb.py | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"reshape\\|def data\" -A25 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\nfrom carputils.carpio import igb\nd,h,t=igb.read('inputs/vm.igb')\nprint(d.shape, t)\nfor n in (3,9):\n print(n, d[n])\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\nfrom carputils.carpio import igb\nd,h,t=igb.read('inputs/vm.igb')\nfor n in range(52):\n v=d[n]\n cross=None\n for k in range(len(t)-1):\n  if v[k]<0<=v[k+1]:\n   cross=t[k]+(0-v[k])*(t[k+1]-t[k])/(v[k+1]-v[k]); break\n print(n, None if cross is None else round(cross,6))\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\nfrom carputils.carpio import igb\nd,h,t=igb.read('inputs/vm.igb')\nfor n in (3,9):\n v=d[n]\n for k in range(len(t)-1):\n  if v[k]<0<=v[k+1]:\n   f=(0-v[k])/(v[k+1]-v[k]); tc=t[k]+f*(t[k+1]-t[k])\n   print(n,'bracket',t[k],t[k+1],'v',v[k],v[k+1],'fraction',f,'t=',repr(tc))\n   break\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF\nimport numpy as np\npts=np.loadtxt('inputs/mesh.pts',skiprows=1)\nprint(pts.shape)\nfor n in (3,9): print(n,pts[n])\nd=np.linalg.norm(pts[9]-pts[3]); print('distance um',d,'mm',d/1000)\ndt=5.0621039271354675-2.217889666557312\nprint('dt ms',dt)\nprint('speed m/s',(d/1000)/dt)\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\npts=np.loadtxt('inputs/mesh.pts',skiprows=1)\nprint(pts.shape)\nfor n in (3,9): print(n,pts[n])\nd=np.linalg.norm(pts[9]-pts[3]); print('distance um',d,'mm',d/1000)\ndt=5.0621039271354675-2.217889666557312\nprint('dt ms',dt)\nprint('speed m/s',(d/1000)/dt)\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, json\nfrom carputils.carpio import igb\n\n# Read Vm with carputils (IGB reader), preserving native frame times.\nvm, header, t = igb.read('inputs/vm.igb')\npts = np.loadtxt('inputs/mesh.pts', skiprows=1)\nassert vm.shape == (52,5) and len(t)==5\n\ndef first_up_zero(y, t):\n    for k in range(len(t)-1):\n        if y[k] < 0.0 <= y[k+1]:\n            f = (0.0-y[k])/(y[k+1]-y[k])\n            return t[k] + f*(t[k+1]-t[k])\n    return None\n\nnodes=[3,9]\narr=np.array([first_up_zero(vm[n],t) for n in nodes])\ndist_mm=float(np.linalg.norm(pts[9]-pts[3])/1000.0)\nspeed=float(dist_mm/(arr[1]-arr[0]))\nprint('t frames (ms):',t)\nprint('node 3 Vm:',vm[3])\nprint('node 9 Vm:',vm[9])\nprint('arrivals:',arr,'distance_mm:',dist_mm,'dt:',arr[1]-arr[0],'speed:',speed)\nnp.savez('original/measurements.npz', times_ms=t, vm=vm, nodes=np.array(nodes), arrivals_ms=arr, distance_mm=dist_mm, speed_m_per_s=speed)\nwith open('original/measurements.json','w') as f:\n    json.dump({'nodes':nodes,'frame_times_ms':t.tolist(),'vm_at_nodes':{str(n):vm[n].tolist() for n in nodes},'arrival_ms':arr.tolist(),'distance_mm':dist_mm,'speed_m_per_s':speed},f,indent=2)\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > answer.json <<'EOF'\n{\n  \"arrival_ms\": [\n    2.217889666557312,\n    5.0621039271354675\n  ],\n  \"distance_mm\": 1.2,\n  \"speed_m_per_s\": 0.4219091425819906\n}\nEOF\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport json\na=json.load(open('answer.json'))\nassert set(a)=={'arrival_ms','distance_mm','speed_m_per_s'}\nassert len(a['arrival_ms'])==2\nassert abs(a['distance_mm']/(a['arrival_ms'][1]-a['arrival_ms'][0])-a['speed_m_per_s'])<1e-12\nassert all(a['arrival_ms'][i]>=0 for i in range(2))\nprint(json.dumps(a,indent=2)); print('schema keys/types and speed identity OK')\nEOF\nls -la; ls -la original"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport struct, json\nb=open('inputs/vm.igb','rb').read()\nassert b[1024:1028]==b'\\x0c\\xff\\xac\\xc2'\nimport numpy as np\na=np.frombuffer(b[1024:],dtype='<f4').reshape(5,52)\nfrom carputils.carpio import igb\nd,h,t=igb.read('inputs/vm.igb')\nassert np.allclose(a,d.T)\nprint('Header length 1024; independent raw parse matches carputils.')\nprint('sha256 inputs:')\nimport hashlib\nfor p in ('inputs/vm.igb','inputs/mesh.pts'):\n print(p,hashlib.sha256(open(p,'rb').read()).hexdigest())\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nb=open('inputs/vm.igb','rb').read()\nprint(repr(b[1000:1040]))\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport struct, json, hashlib, numpy as np\nfrom carputils.carpio import igb\nb=open('inputs/vm.igb','rb').read()\ni=b.index(b'\\x0c\\xff\\xac\\xc2')\nprint('first data byte offset:',i)\na=np.frombuffer(b[i:],dtype='<f4').reshape(5,52)\nd,h,t=igb.read('inputs/vm.igb')\nassert np.allclose(a,d.T)\nprint('independent raw parse matches carputils; t =',t)\nfor p in ('inputs/vm.igb','inputs/mesh.pts'):\n print(p,hashlib.sha256(open(p,'rb').read()).hexdigest())\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nb=open('inputs/vm.igb','rb').read()\ni=b.index(b'\\x0c\\xff')\nprint(i, len(b), len(b)-i, (len(b)-i)/4)\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nb=open('inputs/vm.igb','rb').read()\ni=b.index(bytes([0x0c,0xff,0xac,0xc2]))\nprint(i,len(b),len(b)-i,(len(b)-i)/4)\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nb=open('inputs/vm.igb','rb').read()\nprint(b[1040:1060].hex())\nprint(b'\\x0c\\xff\\xac\\xc2'.hex())\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport hashlib, numpy as np\nfrom carputils.carpio import igb\nb=open('inputs/vm.igb','rb').read()\ni=b.index(bytes([0x0c,0xff,0xac,0xc2]))\na=np.frombuffer(b[i:],dtype='<f4').reshape(5,52)\nd,h,t=igb.read('inputs/vm.igb')\nassert np.allclose(a,d.T)\nprint('Independent raw parse matches carputils. Header bytes:',i,'t =',t)\nfor p in ('inputs/vm.igb','inputs/mesh.pts'):\n print(p,hashlib.sha256(open(p,'rb').read()).hexdigest())\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nb=open('inputs/vm.igb','rb').read()\nprint(set(b[1040:1200]))\nprint(b[:4])\nprint(0x0c in b, bytes([0x0c]) in b)\nprint(b.find(b'\\x0c'))\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport hashlib, numpy as np\nfrom carputils.carpio import igb\nb=open('inputs/vm.igb','rb').read()\ni=b.index(bytes([0x0c,0xff,0xac,0xc2]))\nprint('first data byte offset:',i)\na=np.frombuffer(b[i:],dtype='<f4').reshape(5,52)\nd,h,t=igb.read('inputs/vm.igb')\nassert np.allclose(a,d.T)\nprint('Independent raw parse matches carputils; t =',t)\nfor p in ('inputs/vm.igb','inputs/mesh.pts'):\n print(p,hashlib.sha256(open(p,'rb').read()).hexdigest())\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nb=open('inputs/vm.igb','rb').read()\nprint(len(b), b[1020:1028].hex())\nprint(bytes([0x0c,0xff,0xac,0xc2]).hex())\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nb=open('inputs/vm.igb','rb').read()\ni=b.index(b'\\x0c\\xff')\nprint(i)\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PYEOF'\nimport hashlib, numpy as np\nfrom carputils.carpio import igb\nb=open('inputs/vm.igb','rb').read()\ni=b.index(bytes([0x0c,0xff,0xac,0xc2]))\nprint('first data byte offset:',i)\na=np.frombuffer(b[i:],dtype='<f4').reshape(5,52)\nd,h,t=igb.read('inputs/vm.igb')\nassert np.allclose(a,d.T)\nprint('Independent raw parse matches carputils; t =',t)\nfor p in ('inputs/vm.igb','inputs/mesh.pts'):\n print(p,hashlib.sha256(open(p,'rb').read()).hexdigest())\nPYEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && cat > /tmp/check_igb.py <<'PYEOF'\nimport hashlib, numpy as np\nfrom carputils.carpio import igb\nb=open('inputs/vm.igb','rb').read()\ni=b.index(bytes([0x0c,0xff,0xac,0xc2]))\nprint('first data byte offset:',i)\na=np.frombuffer(b[i:],dtype='<f4').reshape(5,52)\nd,h,t=igb.read('inputs/vm.igb')\nassert np.allclose(a,d.T)\nprint('Independent raw parse matches carputils; t =',t)\nfor p in ('inputs/vm.igb','inputs/mesh.pts'):\n print(p,hashlib.sha256(open(p,'rb').read()).hexdigest())\nPYEOF\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /tmp/check_igb.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && printf '%s\\n' 'import hashlib, numpy as np' 'from carputils.carpio import igb' \"b=open('inputs/vm.igb','rb').read()\" \"i=b.index(bytes([0x0c,0xff,0xac,0xc2]))\" \"print('first data byte offset:',i)\" \"a=np.frombuffer(b[i:],dtype='<f4').reshape(5,52)\" \"d,h,t=igb.read('inputs/vm.igb')\" \"assert np.allclose(a,d.T)\" \"print('Independent raw parse matches carputils; t =',t)\" \"print(hashlib.sha256(b).hexdigest(), hashlib.sha256(open('inputs/mesh.pts','rb').read()).hexdigest())\" > original/check_igb.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/check_igb.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"print(open('inputs/vm.igb','rb').read()[1020:1028].hex()); print(bytes([0x0c,0xff,0xac,0xc2]).hex())\""
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && printf '%s\\n' 'import hashlib, numpy as np' 'from carputils.carpio import igb' \"b=open('inputs/vm.igb','rb').read()\" \"i=1023\" \"a=np.frombuffer(b[i:],dtype='<f4').reshape(5,52)\" \"d,h,t=igb.read('inputs/vm.igb')\" \"assert np.allclose(a,d.T)\" \"print('Independent raw parse (offset 1023) matches carputils; t =',t)\" \"print('vm.igb sha256',hashlib.sha256(b).hexdigest())\" \"print('mesh.pts sha256',hashlib.sha256(open('inputs/mesh.pts','rb').read()).hexdigest())\" > original/check_igb.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/check_igb.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && printf '%s\\n' 'import hashlib, numpy as np' 'from carputils.carpio import igb' \"b=open('inputs/vm.igb','rb').read()\" \"i=b.index(bytes([0x0c]))\" \"a=np.frombuffer(b[i:],dtype=np.uint8)[:260*4].view(\"<f4\").reshape(5,52)\" \"d,h,t=igb.read('inputs/vm.igb')\" \"assert np.allclose(a,d.T)\" \"print('Independent raw parse (offset',i,') matches carputils; t =',t)\" \"print('vm.igb sha256',hashlib.sha256(b).hexdigest())\" \"print('mesh.pts sha256',hashlib.sha256(open('inputs/mesh.pts','rb').read()).hexdigest())\" > original/check_igb.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/check_igb.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && printf '%s\\n' 'import hashlib, numpy as np' 'from carputils.carpio import igb' \"b=open('inputs/vm.igb','rb').read()\" \"i=b.index(bytes([0x0c]))\" 'raw=np.frombuffer(b[i:i+1040],dtype=\"<f4\").reshape(5,52)' \"d,h,t=igb.read('inputs/vm.igb')\" \"assert np.allclose(raw,d.T)\" \"print('Independent raw parse (offset',i,') matches carputils; t =',t)\" \"print('vm.igb sha256',hashlib.sha256(b).hexdigest())\" \"print('mesh.pts sha256',hashlib.sha256(open('inputs/mesh.pts','rb').read()).hexdigest())\" > original/check_igb.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/check_igb.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && printf '%s\\n' 'import hashlib, numpy as np' 'from carputils.carpio import igb' \"b=open('inputs/vm.igb','rb').read()\" \"i=b.index(bytes([0x0c]))\" 'print(\"offset\",i,b[i:i+8].hex())' 'print(\"n raw\",np.frombuffer(b[i:i+1040],dtype=\"<f4\")[:6])' \"d,h,t=igb.read('inputs/vm.igb')\" 'print(\"carputils\",d[:,0])' > original/check_igb.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/check_igb.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && printf '%s\\n' 'import hashlib, numpy as np' 'from carputils.carpio import igb' \"b=open('inputs/vm.igb','rb').read()\" \"i=b.index(bytes([0x0c]))+1\" 'print(\"data offset\",i,b[i:i+8].hex())' 'raw=np.frombuffer(b[i:i+1040],dtype=\"<f4\").reshape(5,52)' \"d,h,t=igb.read('inputs/vm.igb')\" \"assert np.allclose(raw,d.T)\" \"print('Independent raw parse matches carputils; t =',t)\" \"print('vm.igb sha256',hashlib.sha256(b).hexdigest())\" \"print('mesh.pts sha256',hashlib.sha256(open('inputs/mesh.pts','rb').read()).hexdigest())\" > original/check_igb.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/check_igb.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && printf '%s\\n' '#!/usr/bin/env python3' '\"\"\"Reproduce answer.json from inputs/vm.igb and inputs/mesh.pts.\"\"\"' 'import json' 'import numpy as np' 'from carputils.carpio import igb' '' \"vm, header, t = igb.read('inputs/vm.igb')\" \"pts = np.loadtxt('inputs/mesh.pts', skiprows=1)\" 'nodes = [3, 9]' '' 'def first_upward_zero_crossing(trace, times):' '    for k in range(len(times) - 1):' '        if trace[k] < 0.0 <= trace[k + 1]:' '            f = (0.0 - trace[k]) / (trace[k + 1] - trace[k])' '            return float(times[k] + f * (times[k + 1] - times[k]))' '    raise ValueError(\"no upward zero crossing\")' '' 'arrival = [first_upward_zero_crossing(vm[n], t) for n in nodes]' 'distance_mm = float(np.linalg.norm(pts[nodes[1]] - pts[nodes[0]]) / 1000.0)' 'speed = distance_mm / (arrival[1] - arrival[0])' \"answer = {'arrival_ms': arrival, 'distance_mm': distance_mm, 'speed_m_per_s': speed}\" \"with open('answer.json', 'w') as f:\" '    json.dump(answer, f, indent=2)' \"print(json.dumps(answer, indent=2))\" > original/reproduce.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/reproduce.py && git status --short 2>/dev/null; cat answer.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-speed/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"\nimport json,numpy as np\na=json.load(open('answer.json')); m=json.load(open('original/measurements.json'))\nassert np.allclose(a['arrival_ms'],m['arrival_ms']); assert a['distance_mm']==m['distance_mm']; assert a['speed_m_per_s']==m['speed_m_per_s']\nprint('answer.json matches independent measurements; all artifacts present')\n\"; ls -l answer.json original; git diff --stat"
+    }
+  }
+]

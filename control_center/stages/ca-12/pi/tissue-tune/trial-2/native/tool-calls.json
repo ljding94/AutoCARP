@@ -1,0 +1,170 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md; printf '\\n--- audit.py ---\\n'; cat audit.py; printf '\\n--- inputs dir ---\\n'; find inputs -maxdepth 3 -type f -o -type l | sort | head -100; printf '\\n--- git log ---\\n'; git log --oneline -10",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "P=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV; ls -la \"$P\"; find \"$P\" -maxdepth 3 -type f | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils,sys; print(sys.version); print(carputils.__file__)\"; which openCARP || true; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin 2>/dev/null | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "P=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py; grep -n \"def \\|add_argument\\|default\\|results.dat\\|gi\\|ge\\|resolution\\|converge\\|speed\" \"$P\" | head -160",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "P=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py; sed -n '490,760p' \"$P\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime -name 'tuneCV*' -o -name '*tuneCV*' | head -30; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"from carputils import settings; print(settings.execs.TUNECV)\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "P=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py; sed -n '120,160p' \"$P\"; printf '\\n--- tuneCV --help ---\\n'; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV --help 2>&1 | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py original/tuneCV_run.py && cd original && cat > run_tunecv.sh <<'EOF'\n#!/bin/bash\nexport LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nexec /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py --resolution 200 --velocity 0.55 --converge 1 \"$@\"\nEOF\nchmod +x run_tunecv.sh\nnohup ./run_tunecv.sh > tunecv_stdout.log 2>&1 &\necho \"PID=$!\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sleep 20; cd original && tail -50 tunecv_stdout.log; echo '--- files ---'; find . -maxdepth 3 | sort | head -80; ps -p 1678558 -o pid,etime,cmd || true",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -5 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/bin/tuneCV; head -5 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV; ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/ | head -30; cat /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && rm -rf 2026-12-15_tuneCV_200.0_conv && cat > run_tunecv.sh <<'EOF'\n#!/bin/bash\nexport LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nexport PATH=\"/home/ldq/Work/AutoCARP/runtime/carputils-python/bin:$PATH\"\nexport PYTHONPATH=\"/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages${PYTHONPATH:+:$PYTHONPATH}\"\nexec /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py --resolution 200 --velocity 0.55 --converge 1 \"$@\"\nEOF\nchmod +x run_tunecv.sh\nnohup ./run_tunecv.sh > tunecv_stdout.log 2>&1 &\necho \"PID=$!\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sleep 30; cd original && tail -60 tunecv_stdout.log; echo '--- tree ---'; find . -maxdepth 3 | sort | head -100; ps -p 1678738 -o pid,etime,cmd || true",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && grep -n -i \"error\\|fail\\|denied\\|cannot\\|no such\\|usage\" tuneCV.log | head -60; echo '--- tail ---'; tail -80 tuneCV.log; echo '--- mesh dir ---'; find meshes -maxdepth 3 -ls | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && rm -rf meshes tuneCV.log tunecv_stdout.log 2026-12-15_tuneCV_200.0_conv && cat > run_tunecv.sh <<'EOF'\n#!/bin/bash\nexport LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nexport PATH=\"/home/ldq/Work/AutoCARP/runtime/carputils-python/bin:$PATH\"\nexport PYTHONPATH=\"/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages${PYTHONPATH:+:$PYTHONPATH}\"\nexport OPENCARP_PARAM_COMPARE=0\nexec /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py --resolution 200 --velocity 0.55 --converge 1 \"$@\"\nEOF\nchmod +x run_tunecv.sh\nnohup ./run_tunecv.sh > tunecv_stdout.log 2>&1 &\necho \"PID=$!\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sleep 30; cd original && tail -30 tunecv_stdout.log; echo '---'; ps -p 1678979 -o pid,etime,cmd || true; find . -maxdepth 2 -type f | sort | head -40",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && echo '--- results.dat ---'; cat results.dat; echo '--- tune.json ---'; cat tune.json; echo '--- table.dat ---'; cat table.dat; echo; ls -la; echo '--- logs tail ---'; tail -20 tunecv_stdout.log",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && find 2026-12-15_tuneCV_200.0_conv -maxdepth 3 -ls | head -60; echo '--- imp final dir ---'; ls -la imp_tenTusscherPanfilov_vel_0.55_dx_200.0; echo '--- mesh files ---'; find meshes -type f | sort | xargs -r ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && cat > verify_results.py <<'EOF'\nfrom pathlib import Path\nimport json, math, re\nroot = Path(__file__).resolve().parent\nraw = (root/'results.dat').read_text().split()\nspeed, gi, ge, gm = map(float, raw)\ntune = json.loads((root/'tune.json').read_text())\nassert speed == tune['results']['vel']\nassert gi == tune['results']['gi']\nassert ge == tune['results']['ge']\nassert math.isclose(gm, tune['results']['gm'], rel_tol=0, abs_tol=5.1e-6)\nassert math.isclose(gm, gi*ge/(gi+ge), rel_tol=0, abs_tol=5.1e-6)\nlog = (root/'tunecv_stdout.log').read_text()\nassert 'Conduction velocity: 0.5500 m/s [gi=0.1252, ge=0.4499, gm=0.0980]' in log\nassert len(list(root.glob('imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_*'))) == 3\nans = {\n    'speed_m_per_s': speed,\n    'intracellular_conductivity_S_per_m': gi,\n    'extracellular_conductivity_S_per_m': ge,\n}\n(root.parent/'answer.json').write_text(json.dumps(ans, indent=2) + '\\n')\nprint(json.dumps(ans, indent=2))\nprint('target_abs_error_m_per_s:', abs(speed-0.55))\nprint('gm_harmonic_check_S_per_m:', gi*ge/(gi+ge))\nprint('iterations:', len(list(root.glob('imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_*'))))\nEOF\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python verify_results.py && echo '--- answer.json ---' && cat ../answer.json && python3 -c \"import json; s=json.load(open('response-schema.json')); a=json.load(open('answer.json')); assert set(a)==set(s); assert all(type(a[k]) in (int,float) for k in s); print('schema keys/types OK')\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nfrom pathlib import Path\nimport json\nr=list(map(float,Path('results.dat').read_text().split()))\nt=json.loads(Path('tune.json').read_text())['results']\nprint(r)\nprint(t)\nfor a,b in zip(r,[t['vel'],t['gi'],t['ge'],t['gm']]): print(a,b,a-b)\nEOF",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && python3 - <<'EOF'\nfrom pathlib import Path\np=Path('verify_results.py')\ns=p.read_text()\ns=s.replace(\"assert speed == tune['results']['vel']\\nassert gi == tune['results']['gi']\\nassert ge == tune['results']['ge']\\nassert math.isclose(gm, tune['results']['gm'], rel_tol=0, abs_tol=5.1e-6)\",\"assert math.isclose(speed, tune['results']['vel'], rel_tol=0, abs_tol=5.1e-6)\\nassert math.isclose(gi, tune['results']['gi'], rel_tol=0, abs_tol=5.1e-6)\\nassert math.isclose(ge, tune['results']['ge'], rel_tol=0, abs_tol=5.1e-6)\\nassert math.isclose(gm, tune['results']['gm'], rel_tol=0, abs_tol=5.1e-6)\")\np.write_text(s)\nEOF\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python verify_results.py && echo '--- answer.json ---' && cat ../answer.json && python3 -c \"import json; s=json.load(open('response-schema.json')); a=json.load(open('answer.json')); assert set(a)==set(s); assert all(type(a[k]) in (int,float) for k in s); print('schema keys/types OK')\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && sed -i 's/abs_tol=5\\.1e-6/abs_tol=5.1e-5/g' verify_results.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python verify_results.py && echo '--- answer.json ---' && cat ../answer.json && python3 -c \"import json; s=json.load(open('response-schema.json')); a=json.load(open('answer.json')); assert set(a)==set(s); assert all(type(a[k]) in (int,float) for k in s); print('schema keys/types OK')\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 -c \"import json; s=json.load(open('response-schema.json')); a=json.load(open('answer.json')); assert set(a)==set(s); assert all(type(a[k]) in (int,float) and not isinstance(a[k],bool) for k in s); print('schema keys/types OK:', a)\"; echo '--- artifacts ---'; find original -maxdepth 2 -type f | sort; echo '--- disk ---'; du -sh original",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && awk 'END{print \"results.dat fields:\", NF}' results.dat && cat results.dat && grep -E \"Conduction velocity\" tunecv_stdout.log && ls -d imp_*_It_* | sort",
+      "timeout": 30
+    }
+  }
+]

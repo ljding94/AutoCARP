@@ -1,0 +1,44 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- reference.md ---' && cat reference.md && printf '%s\\n' '--- inputs listing ---' && ls -la inputs && printf '%s\\n' '--- conversion.json ---' && cat inputs/conversion.json && printf '%s\\n' '--- heart.pts head ---' && head -30 inputs/heart.pts && printf '%s\\n' '--- heart.pts tail ---' && tail -5 inputs/heart.pts && wc -l inputs/heart.pts",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport json, hashlib\np=Path('inputs/heart.pts')\nwith p.open() as f:\n    n=int(f.readline())\n    mins=[float('inf')]*3; maxs=[float('-inf')]*3\n    count=0\n    bad=[]\n    for i,line in enumerate(f,2):\n        parts=line.split()\n        if len(parts)!=3:\n            bad.append((i,len(parts))); continue\n        xyz=list(map(float,parts))\n        for j,v in enumerate(xyz):\n            if v<mins[j]: mins[j]=v\n            if v>maxs[j]: maxs[j]=v\n        count+=1\nprint('header',n,'parsed',count,'bad',bad[:5])\nprint('mins_um',mins)\nprint('maxs_um',maxs)\nprint('bounds_mm',[[mins[j]/1000,maxs[j]/1000] for j in range(3)])\nprint('extent_mm',[(maxs[j]-mins[j])/1000 for j in range(3)])\nprint('sha256',hashlib.sha256(p.read_bytes()).hexdigest())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\na=np.loadtxt('inputs/heart.pts',skiprows=1)\nprint(a.shape)\nprint('min',a.min(0),'max',a.max(0),'extent',np.ptp(a,axis=0))\nassert len(a)==478820\nPY\nprintf '\\n--- audit.py ---\\n' && cat audit.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "answer.json",
+      "content": "{\n  \"nodes\": 478820,\n  \"bounds_mm\": [\n    [-77.619, 31.4408],\n    [-43.5193, 55.6549],\n    [-51.7533, 48.2541]\n  ],\n  \"extent_mm\": [109.0598, 99.1742, 100.0074],\n  \"anatomical_fibers_validated\": false\n}\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\ns=json.loads(Path('response-schema.json').read_text())\nassert set(a)==set(s)\nassert type(a['nodes']) is int and a['nodes']==478820\nassert isinstance(a['bounds_mm'],list) and len(a['bounds_mm'])==3\nassert all(isinstance(p,list) and len(p)==2 and all(isinstance(x,(int,float)) and not isinstance(x,bool) for x in p) for p in a['bounds_mm'])\nassert isinstance(a['extent_mm'],list) and len(a['extent_mm'])==3\nassert all(isinstance(x,(int,float)) and not isinstance(x,bool) for x in a['extent_mm'])\nassert type(a['anatomical_fibers_validated']) is bool\nassert all(abs((hi-lo)-e)<1e-9 for (lo,hi),e in zip(a['bounds_mm'],a['extent_mm']))\nprint('answer.json schema/consistency checks passed')\nprint(Path('answer.json').read_text())\nPY\ngit status --short",
+      "timeout": 30
+    }
+  }
+]

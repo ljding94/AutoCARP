@@ -1,0 +1,106 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 3 -type f -printf '%p\\n' | sort && ls -la inputs/restitution"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -laL inputs/restitution && find -L inputs/restitution -maxdepth 3 -type f -printf '%p\\n' | sort | head -100"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restitution_protocol.txt"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restout_APD_restitution.dat"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restout_AP_stats.dat"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/tenTusscherPanfilov_trace_header.txt"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/thresh.txt",
+      "limit": 50
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restout.txt",
+      "limit": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "wc -l inputs/restitution/*.txt inputs/restitution/*.dat && head -3 inputs/restitution/Trace_0.dat && tail -3 inputs/restitution/Trace_0.dat"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-restitution/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nroot = Path('inputs/restitution').resolve()\nprint('real input dir:', root)\nrows = [l.split() for l in (root/'restout_APD_restitution.dat').read_text().splitlines() if l.strip() and not l.startswith('#')]\nprint('restitution P rows:', len(rows))\nfor r in rows:\n    print(r)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-restitution/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nroot = Path('inputs/restitution')\nlines = (root/'restout_APD_restitution.dat').read_text().splitlines()\nhdr = lines[0].split()\nprint(hdr)\nexpected = ['#','Beat','Prematurity(P||*)','steady_state','APD(n)','DI(n)','DI(n-1)','Triangulation','VmMax','VmMin','tAct']\nassert hdr == expected, hdr\np = [l.split() for l in lines[1:] if l.strip()]\nassert all(r[1] == 'P' and r[2] == '0' for r in p)\nans = {\n    'captured_s2_beats': len(p),\n    'di_ms': [float(r[5]) for r in p],\n    'apd90_ms': [float(r[4]) for r in p],\n}\nassert all(v > 0 for v in ans['apd90_ms'])\nassert all(v >= 0 for v in ans['di_ms'])\nPath('answer.json').write_text(json.dumps(ans, indent=2) + '\\n')\nprint(Path('answer.json').read_text())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-restitution/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,re\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nassert list(a)==['captured_s2_beats','di_ms','apd90_ms']\nassert type(a['captured_s2_beats']) is int\nassert len(a['di_ms'])==len(a['apd90_ms'])==a['captured_s2_beats']\nassert all(type(x) in (int,float) for k in ('di_ms','apd90_ms') for x in a[k])\nrows=[]\nfor l in Path('inputs/restitution/restout_APD_restitution.dat').read_text().splitlines():\n    if re.match(r'^\\d+\\s+P\\s+',l): rows.append(l.split())\nassert a['di_ms']==[float(r[5]) for r in rows]\nassert a['apd90_ms']==[float(r[4]) for r in rows]\nprint('validated', a)\nPY"
+    }
+  }
+]

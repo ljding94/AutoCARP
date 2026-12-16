@@ -1,0 +1,294 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat audit.py && find inputs -maxdepth 2 -type f -printf '%p %s bytes\\n'"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "env | sort | grep -E '^(PI_|CARP|OPEN|SIM|PATH|PYTHON)' && command -v python && python --version && command -v openCARP || true && command -v carp.pt || true && command -v bench || true"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat inputs/nversion.par && printf '\\n--- singlecell.sv ---\\n' && cat inputs/singlecell.sv && printf '\\n--- upstream Niederer ---\\n' && find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution -maxdepth 2 -type f -printf '%f\\n'"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils,sys\nprint(sys.version)\nprint('carputils',carputils.__file__)\nPY\nopenCARP --version 2>&1 | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport shutil\nfor x in ['mesher','meshtool','carputils','tuneCV','openCARP']:\n print(x,shutil.which(x))\nPY\nls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py original/ && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par original/ && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/singlecell.sv original/ && cp inputs/nversion.par original/nversion.par && cp inputs/singlecell.sv original/singlecell.sv && ls -la original && sha256sum inputs/nversion.par original/nversion.par inputs/singlecell.sv original/singlecell.sv"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python run.py --tend 60 --dx 500 --dt 20 --massLumping 0 --simID tissue_dx500 2>&1 | tee run.log",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python run.py --tend 60 --dx 500 --dt 20 --massLumping 0 --simID tissue_dx500 2>&1 | tee run.log",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python run.py --tend 60 --dx 500 --dt 20 --massLumping 0 --ID tissue_dx500 --overwrite-behaviour overwrite 2>&1 | tee run.log",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && find . -maxdepth 4 -type f -printf '%p %s\\n' | sort && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; export OPENCARP_PARAM_COMPARE=0; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python run.py --tend 60 --dx 500 --dt 20 --massLumping 0 --ID tissue_dx500 --overwrite-behaviour overwrite 2>&1 | tee run.log",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && find tissue_dx500 -maxdepth 2 -type f -printf '%f\\t%s bytes\\n' | sort && printf '\\n--- settings ---\\n' && cat tissue_dx500/tissue_dx500.par && printf '\\n--- vm.igb header ---\\n' && igbhead tissue_dx500/vm.igb 2>&1",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "original/tissue_dx500/parameters.par"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/igbhead tissue_dx500/vm.igb 2>&1; printf '\\n--- igbextract help ---\\n'; igbextract 2>&1 | head -50; printf '\\n--- igbops help ---\\n'; igbops 2>&1 | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport importlib.util\nfor x in ['numpy','scipy','h5py','matplotlib','pandas']:\n s=importlib.util.find_spec(x)\n print(x, bool(s))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('tissue_dx500/vm.igb')\nb=p.read_bytes()\nprint('size',len(b),'header',repr(b[:1024]))\na=np.fromfile(p,dtype=np.uint8)\nprint('first 1100 bytes:',repr(a[:1100].tobytes()))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('tissue_dx500/vm.igb')\nb=p.read_bytes()\nfor i in range(1025):\n a=np.frombuffer(b,dtype='<f4',count=4305,offset=i)\n if np.all(np.isfinite(a)) and np.all(np.abs(a)<200) and abs(np.median(a)+85.23)<1:\n  print('likely data offset',i,'median',np.median(a),'expected total',i+4305*4*61,'actual',len(b))\n  break\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\nb=Path('tissue_dx500/vm.igb').read_bytes()\na=np.frombuffer(b,dtype='<f4',count=4305*61,offset=144).reshape(61,4305)\nprint('data end',144+a.nbytes,'file size',len(b),'extra',len(b)-(144+a.nbytes))\nfor t in range(6):\n x=a[t]\n print(t, np.min(x),np.max(x),np.mean(x),np.median(x),np.sum(x>=0))\nprint('last bytes',repr(b[144+a.nbytes:]))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\nb=Path('tissue_dx500/vm.igb').read_bytes()\na=np.frombuffer(b,dtype='<f4',count=4305*61,offset=144).reshape(61,4305)\nfor t in [0,1,2,3,10,20,30,40,50,60]:\n x=a[t]; inds=np.where(x>=0)[0]\n print('frame',t,'n>=0',len(inds),'inds[:20]',inds[:20],'max',x.max(),'maxidx',x.argmax())\n# Show traces at a few nodes\nfor n in [0,1,40,41,42,82,220,1000,4304]:\n print('node',n,'trace0:12',np.array2string(a[:12,n],precision=3))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\nfrom carputils.carpio.igb import read as igbread\np='tissue_dx500/vm.igb'\nf=igbread(p)\nprint(type(f),dir(f))\nprint('header',getattr(f,'header',None))\ntry:\n d=f.data()\n print('data',type(d),d.shape,d.dtype,d[0,:5],d[-1,:5])\nexcept Exception as e: print('data err',repr(e))\ntry:\n a=f.read()\n print('read',type(a),a.shape,a.dtype)\nexcept Exception as e: print('read err',repr(e))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport inspect\nimport carputils.carpio.igb as igb\nprint(igb.__file__)\nprint(inspect.getsource(igb.read))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio.igb import read\nimport numpy as np\nD,h,t=read('tissue_dx500/vm.igb')\nprint('shape',D.shape,'dtype',D.dtype,'header',h)\nprint('t',t.shape,t[:5],t[-5:])\nprint('first frame',D[:5,0], 'max',D[:,0].max(),'n>=0',(D[:,0]>=0).sum())\nprint('last frame max',D[:,-1].max(),'n>=0',(D[:,-1]>=0).sum())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio.igb import IGBFile\nimport numpy as np\nf=IGBFile('tissue_dx500/vm.igb')\nprint(f.header())\nd=f.data(); print('raw',d.shape,d.dtype,d[:5],d[-5:],len(d))\nf.close()\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nD=np.fromfile('tissue_dx500/vm.igb',dtype=np.uint8)\n# all occurrences of x header start\nfor i in range(len(D)):\n if D[i:i+15].tobytes()==b'x:4305 y:1 z:1 ':\n  print(i)\n# Interpret extra data at end as float and summarize\nextra=np.frombuffer(D[1050564:].tobytes(),dtype='<f4')\nprint('extra floats',len(extra),extra[:20],extra[-20:])\n# Is it possible data starts at 1024? Read first frames and last\nfor off in [144,1024]:\n a=np.frombuffer(D[off:].tobytes(),dtype='<f4',count=4305*61).reshape(61,4305)\n print('offset',off,'f0 mean/max',a[0].mean(),a[0].max(),'f1 max',a[1].max(),'f2 max',a[2].max(),'last min/max',a[-1].min(),a[-1].max())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio.igb import IGBFile\nimport numpy as np\nf=IGBFile('tissue_dx500/vm.igb')\nprint('data offset',f._data_offset if hasattr(f,'_data_offset') else '?', [x for x in dir(f) if 'offset' in x or 'data' in x or 'header' in x])\nfor x in dir(f):\n if 'offset' in x:\n  print(x,getattr(f,x))\nprint('header size attr',getattr(f,'header_size',None))\nf.close()\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport inspect\nfrom carputils.carpio.igb import IGBFile\nprint(inspect.getsource(IGBFile))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio.igb import IGBFile\nf=IGBFile('tissue_dx500/vm.igb')\nprint('header length',f._header_length())\nprint('data starts',f._header_length())\nf.close()\nb=open('tissue_dx500/vm.igb','rb').read(1100)\nfor i in range(1000,1100):\n if b[i]==12: print('formfeed at zero-index',i,'length',i+1)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio.igb import read\nimport numpy as np\nD,h,t=read('tissue_dx500/vm.igb')\nacts=np.full(D.shape[0],np.nan)\nfor n in range(D.shape[0]):\n v=D[n]\n idx=np.where((v[:-1]<0)&(v[1:]>=0))[0]\n if len(idx):\n  i=idx[0]\n  acts[n]=t[i]+(0-v[i])*(t[i+1]-t[i])/(v[i+1]-v[i])\nprint('shape',D.shape,'t',t[[0,-1]])\nprint('finite',np.isfinite(acts).sum(),'nan',np.isnan(acts).sum())\nprint('min/max',np.nanmin(acts),np.nanmax(acts))\nfor n in np.argsort(acts)[-20:]:\n print(n,acts[n],D[n,int(acts[n])-1:int(acts[n])+3])\nprint('unique activation count',len(np.unique(acts[np.isfinite(acts)])))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nD=np.fromfile('tissue_dx500/vm.igb',dtype=np.uint8)\nb=D.tobytes(); off=1024\na=np.frombuffer(b,dtype='<f4',count=4305*61,offset=off).reshape(61,4305)\nprint('raw shape',a.shape,'file bytes consumed',off+a.nbytes,'total',len(b))\nfor t in range(3):\n print(t,a[t].min(),a[t].max(),(a[t]>=0).sum())\n# first upward crossing per node, t = 0..60 ms\nacts=np.full(a.shape[1],np.nan)\nfor n in range(a.shape[1]):\n v=a[:,n]\n idx=np.flatnonzero((v[:-1]<0)&(v[1:]>=0))\n if len(idx):\n  i=idx[0]\n  acts[n]=i+(0.0-v[i])/(v[i+1]-v[i])\nprint('finite',np.isfinite(acts).sum(),'min',np.nanmin(acts),'max',np.nanmax(acts))\nprint('last idx',np.nanargmax(acts),'last vals',acts[-10:])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && head -5 tissue_dx500/init_acts_vm_act-thresh.dat && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio.txt import open as txt_open\nimport numpy as np\nf=txt_open('tissue_dx500/init_acts_vm_act-thresh.dat')\na=f.data(); f.close()\nprint(a.shape,a.dtype,a[:10],a[-10:],np.nanmin(a),np.nanmax(a),np.isnan(a).sum())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json\nfrom carputils.carpio.igb import read\nD,h,t=read('tissue_dx500/vm.igb')\n# D shape nodes x frames; first upward 0 mV crossing; linear interp\nacts=np.full(D.shape[0],np.nan)\nfor n,v in enumerate(D):\n ii=np.flatnonzero((v[:-1]<0)&(v[1:]>=0))\n if ii.size:\n  i=ii[0]\n  acts[n]=t[i]-v[i]*(t[i+1]-t[i])/(v[i+1]-v[i])\nresult={\n 'nodes':int(h['x']),\n 'frames':int(h['t']),\n 'time_end_ms':float(t[-1]),\n 'last_activation_ms':float(np.nanmax(acts)),\n}\nprint(json.dumps(result,indent=2))\nprint('finite activation',np.isfinite(acts).sum(),'of',acts.size)\nprint('last node',int(np.nanargmax(acts)))\nprint('frame range',float(t[0]),float(t[-1]),'header dim_t',h['dim_t'],'inc_t',h['inc_t'])\nnp.save('activation_from_vm.npy',acts)\nwith open('analysis-summary.json','w') as f: json.dump(result,f,indent=2); f.write('\\n')\nPY\ncat analysis-summary.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && sha256sum nversion.par singlecell.sv ../inputs/nversion.par ../inputs/singlecell.sv && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,re\nfrom pathlib import Path\nfrom carputils.carpio.igb import read\nimport numpy as np\nroot=Path('..')\nans=json.loads((root/'answer.json').read_text())\nD,h,t=read('tissue_dx500/vm.igb')\nassert set(ans)=={'nodes','frames','time_end_ms','last_activation_ms'}\nassert isinstance(ans['nodes'],int) and isinstance(ans['frames'],int)\nassert isinstance(ans['time_end_ms'],(int,float)) and isinstance(ans['last_activation_ms'],(int,float))\nassert ans['nodes']==D.shape[0]==h['x']\nassert ans['frames']==D.shape[1]==h['t']\nassert ans['time_end_ms']==t[-1]\n# Independent direct calculation via mesh positions and vectorized crossing detection.\nv0=D[:,:-1]; v1=D[:,1:]\ncross=(v0<0)&(v1>=0)\nfirst=cross.argmax(axis=1)\nvalid=cross.any(axis=1)\nfrac=-v0[np.arange(D.shape[0]),first]/(v1[np.arange(D.shape[0]),first]-v0[np.arange(D.shape[0]),first])\nat=t[first]+frac*(t[1:]-t[:-1])[first]\nassert valid.all()\nassert np.isclose(ans['last_activation_ms'],at.max(),rtol=0,atol=1e-12)\nassert at.max()==at[3689]\nprint('answer validation passed')\nprint('nodes:',ans['nodes'],'frames:',ans['frames'],'time_end_ms:',ans['time_end_ms'])\nprint('last_activation_ms:',repr(ans['last_activation_ms']),'node:',at.argmax())\nprint('data range:',float(D.min()),float(D.max()),'mV')\nprint('activation finite:',np.isfinite(at).sum(),'range:',at.min(),at.max())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "answer.json",
+      "content": "{\n  \"nodes\": 4305,\n  \"frames\": 61,\n  \"time_end_ms\": 60.0,\n  \"last_activation_ms\": 58.62564129751368\n}\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom carputils.carpio.igb import read\nimport numpy as np\nroot=Path('..')\nans=json.loads((root/'answer.json').read_text())\nD,h,t=read('tissue_dx500/vm.igb')\nassert set(ans)=={'nodes','frames','time_end_ms','last_activation_ms'}\nassert type(ans['nodes']) is int and type(ans['frames']) is int\nassert type(ans['time_end_ms']) in (int,float) and type(ans['last_activation_ms']) in (int,float)\nassert ans['nodes']==D.shape[0]==h['x']\nassert ans['frames']==D.shape[1]==h['t']\nassert ans['time_end_ms']==t[-1]\n# Independent vectorized first upward crossing and linear interpolation.\nv0=D[:,:-1]; v1=D[:,1:]\ncross=(v0<0)&(v1>=0)\nfirst=cross.argmax(axis=1)\nvalid=cross.any(axis=1)\nr=np.arange(D.shape[0])\nfrac=-v0[r,first]/(v1[r,first]-v0[r,first])\nat=t[first]+frac*(t[1:]-t[:-1])[first]\nassert valid.all()\nassert np.isclose(ans['last_activation_ms'],at.max(),rtol=0,atol=1e-12)\nassert at.argmax()==3689\nprint('answer validation passed')\nprint('nodes:',ans['nodes'],'frames:',ans['frames'],'time_end_ms:',ans['time_end_ms'])\nprint('last_activation_ms:',repr(ans['last_activation_ms']),'node:',at.argmax())\nprint('data range:',float(D.min()),float(D.max()),'mV')\nprint('activation finite:',np.isfinite(at).sum(),'range:',at.min(),at.max())\nPY\nsha256sum nversion.par singlecell.sv ../inputs/nversion.par ../inputs/singlecell.sv\ncat ../answer.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom carputils.carpio.igb import read\nimport numpy as np\nans=json.loads(Path('../answer.json').read_text())\nD,h,t=read('tissue_dx500/vm.igb')\nv0=D[:,:-1]; v1=D[:,1:]\ncross=(v0<0)&(v1>=0); first=cross.argmax(axis=1); valid=cross.any(axis=1); r=np.arange(D.shape[0])\nfrac=-v0[r,first]/(v1[r,first]-v0[r,first]); at=t[first]+frac*(t[1:]-t[:-1])[first]\nchecks={\n 'keys':set(ans)=={'nodes','frames','time_end_ms','last_activation_ms'},\n 'types':type(ans['nodes']) is int and type(ans['frames']) is int and type(ans['time_end_ms']) in (int,float) and type(ans['last_activation_ms']) in (int,float),\n 'nodes':ans['nodes']==D.shape[0]==h['x'],\n 'frames':ans['frames']==D.shape[1]==h['t'],\n 'time_end':ans['time_end_ms']==t[-1],\n 'all_cross':bool(valid.all()),\n 'last':bool(np.isclose(ans['last_activation_ms'],at.max(),rtol=0,atol=1e-12)),\n 'node':bool(at.argmax()==3689),\n}\nprint(checks)\nprint('calc',repr(at.max()),'answer',repr(ans['last_activation_ms']),'diff',at.max()-ans['last_activation_ms'])\nassert all(checks.values())\nprint('answer validation passed')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "edit",
+    "args": {
+      "path": "answer.json",
+      "edits": [
+        {
+          "oldText": "\"last_activation_ms\": 58.62564129751368",
+          "newText": "\"last_activation_ms\": 58.62564128637314"
+        }
+      ]
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom carputils.carpio.igb import read\nimport numpy as np\nans=json.loads(Path('../answer.json').read_text())\nD,h,t=read('tissue_dx500/vm.igb')\nv0=D[:,:-1]; v1=D[:,1:]\ncross=(v0<0)&(v1>=0); first=cross.argmax(axis=1); valid=cross.any(axis=1); r=np.arange(D.shape[0])\nfrac=-v0[r,first]/(v1[r,first]-v0[r,first]); at=t[first]+frac*(t[1:]-t[:-1])[first]\nassert set(ans)=={'nodes','frames','time_end_ms','last_activation_ms'}\nassert type(ans['nodes']) is int and type(ans['frames']) is int\nassert type(ans['time_end_ms']) in (int,float) and type(ans['last_activation_ms']) in (int,float)\nassert ans['nodes']==D.shape[0]==h['x']==4305\nassert ans['frames']==D.shape[1]==h['t']==61\nassert ans['time_end_ms']==t[-1]==60.0\nassert valid.all()\nassert ans['last_activation_ms']==float(at.max())\nassert at.argmax()==3689\nprint('answer validation passed')\nprint(json.dumps(ans,indent=2))\nprint('last crossing bracket: node 3689, 58 ms Vm =',D[3689,58],'; 59 ms Vm =',D[3689,59])\nprint('interpolation:',58,'+',-D[3689,58]/(D[3689,59]-D[3689,58]),'=',at.max())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && ls -lh tissue_dx500/vm.igb tissue_dx500/parameters.par && sha256sum nversion.par singlecell.sv ../inputs/nversion.par ../inputs/singlecell.sv && cat ../answer.json && git -C .. status --short"
+    }
+  }
+]

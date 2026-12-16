@@ -1,0 +1,281 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace && find /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace -maxdepth 3 -type f | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/reference.md; echo '---'; cat /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/audit.py; echo '---'; find /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/inputs -maxdepth 5 -ls"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/inputs/cell; find -L /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/inputs/cell -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/inputs/cell/tenTusscherPanfilov_header.txt; echo '---TRACE HEADER---'; cat /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/inputs/cell/tenTusscherPanfilov_trace_header.txt; echo '---SV---'; cat /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/inputs/cell/pacing_tenTusscherPanfilov_bcl_500_ms_dur_2000_ms.sv; echo '---TRACE HEAD---'; head -5 /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/inputs/cell/Trace_0.dat; echo '---TRACE TAIL---'; tail -3 /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/inputs/cell/Trace_0.dat"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, re\nfrom pathlib import Path\np=Path('inputs/cell/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin')\nb=p.read_bytes()\nprint(len(b), len(b)/8, len(b)/4)\na8=np.frombuffer(b,dtype='<f8'); a4=np.frombuffer(b,dtype='<f4')\nprint('f8',a8[:5],a8.min(),a8.max(),a8[-5:])\nprint('f4',a4[:5],a4.min(),a4.max(),a4[-5:])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('inputs/cell/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin')\nb=p.read_bytes()\nfor desc,dtype,n,off in [('f8+zero','<f8',20001,0),('f8+end','<f8',20001,8),('f8skip0','<f8',20000,8),('f8skip_last','<f8',20000,0)]:\n a=np.frombuffer(b,dtype=dtype,count=n,offset=off)\n print(desc, a[:3],a[-3:],a.min(),a.max())\nprint('first 32 bytes',b[:32].hex())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('inputs/cell/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin')\nb=p.read_bytes()\nprint(len(b), b[:16].hex(), b[-16:].hex())\nfor n,off in [(20000,0),(20000,8)]:\n a=np.frombuffer(b,dtype='<f8',count=n,offset=off)\n print(n,off,a[:3],a[-3:],a.min(),a.max())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport struct\nfrom pathlib import Path\nb=Path('inputs/cell/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin').read_bytes()\nfor off in [0,1,2,3,4,5,6,7,8]:\n print(off, struct.unpack('<d', b[off:off+8])[0])\n# try ascii trailing\nprint(repr(b[-20:]))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('inputs/cell')\nfor name in ['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.t.bin','tenTusscherPanfilov.Iion.bin','tenTusscherPanfilov_tenTusscherPanfilov.D.bin']:\n b=(p/name).read_bytes()\n print(name,len(b),b[:8].hex(),b[-8:].hex())\n print(' f8 first/last',np.frombuffer(b,dtype='<f8',count=2), np.frombuffer(b,dtype='<f8',count=2,offset=len(b)-16))\n print(' f4 first/last',np.frombuffer(b,dtype='<f4',count=2), np.frombuffer(b,dtype='<f4',count=2,offset=len(b)-8))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nb=Path('inputs/cell/tenTusscherPanfilov_tenTusscherPanfilov.D.bin').read_bytes()\nprint(len(b), b[:16].hex(), b[-16:].hex())\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, inspect, os\nprint(os.path.dirname(inspect.getfile(carputils)))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; grep -R \"igb\\|bench.*bin\\|GlobalData_t\\|Gatetype\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/bench 2>/dev/null | head -80; find /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils -iname '*igb*' -o -iname '*bench*' | head -40"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/bin.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"header\\|dtype\\|bin\\|Trace\\|Cai\\|sv\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/bench.py | head -120"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def \\|bin\\|header\\|state\\|trace\\|sv\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/bench.py | head -200"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"class.*Bench\\|bench\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/*.py /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/*.py 2>/dev/null | head -80; ls /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"_header.txt\\|Gatetype\\|GlobalData_t\\|Trace_0.dat\\|_trace_header\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples 2>/dev/null | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,140p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/sv.py; echo '--- utilities ---'; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -name 'bin2h5*' -o -name 'sv2h5t*' -o -name 'txt2h5*' | head; grep -R \"class.*SV\\|def.*read.*header\\|parse.*header\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '140,260p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/sv.py; echo '--- bin2h5 ---'; sed -n '1,200p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/bin2h5.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '200,330p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/bin2h5.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\np=Path('inputs/cell')\nfor f in sorted(p.glob('*.bin')):\n b=f.read_bytes(); print(f.name, len(b), 'mod8',len(b)%8,'mod4',len(b)%4)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import sv\ns=sv.open_series('inputs/cell/tenTusscherPanfilov_header.txt')\nfor x in s:\n print(x._fp.name, x._dtype, len(x.data()))\ns.close()\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import sv\nimport numpy as np\ns=sv.open_series('inputs/cell/tenTusscherPanfilov_header.txt')\nd={x.varname():x.data() for x in s}; s.close()\nt=d['t']; cai=d['Cai']; vm=d['Vm']\nprint(len(t), t[:3], t[-3:], np.all(np.diff(t)>0), np.unique(np.round(np.diff(t),9))[:10])\nprint('Cai range',cai.min(),cai.max(),'firstlast',cai[0],cai[-1])\nprint('Vm range',vm.min(),vm.max())\nnp.set_printoptions(precision=9,suppress=True)\n# print coarse per 50 ms\nfor tt in np.arange(0,2001,50):\n i=np.argmin(abs(t-tt)); print(f'{t[i]:7.1f} Vm={vm[i]:10.4f} Cai={cai[i]:.9f}')\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import sv\ns=sv.open_series('inputs/cell/tenTusscherPanfilov_header.txt'); d={x.varname():x.data() for x in s}; s.close()\nt=d['t']; cai=d['Cai']; vm=d['Vm']; np.set_printoptions(precision=10,suppress=True)\n# threshold upward Vm crossings, detect beats\nth=-40\nabove=vm>th\nrises=np.where((~above[:-1]) & above[1:])[0]+1\nfalls=np.where((above[:-1]) & (~above[1:]))[0]+1\nprint('rises',[(int(i),t[i],vm[i]) for i in rises])\nprint('falls',[(int(i),t[i]) for i in falls])\nprint('start/end', t[0],t[-1])\n# Details peaks/minima per interval\nfor j,r in enumerate(rises):\n e=falls[j] if j<len(falls) else len(t)-1\n seg=slice(r,e+1)\n ip=r+np.argmax(cai[seg]); im=r+np.argmin(cai[seg])\n print(j,'stim',t[r],'end',t[e], 'peak',t[ip],cai[ip],'min',t[im],cai[im])\n# global extrema last 500 ms\nfor lo,hi in [(1500,2000),(1504.2,2000),(1504.2,2000.0),(1500,1999.9)]:\n m=(t>=lo)&(t<=hi); inds=np.where(m)[0]; ip=inds[np.argmax(cai[m])]; im=inds[np.argmin(cai[m])]\n print(lo,hi,'peak',t[ip],cai[ip],'min',t[im],cai[im])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import sv\ns=sv.open_series('inputs/cell/tenTusscherPanfilov_header.txt'); d={x.varname():x.data() for x in s}; s.close()\nt=d['t']; cai=d['Cai']; np.set_printoptions(precision=12,suppress=True)\nfor lo,hi in [(1000,1500),(1500,2000),(500,1000),(0,500)]:\n m=(t>=lo)&(t<hi); inds=np.where(m)[0]\n ip=inds[np.argmax(cai[m])]; im=inds[np.argmin(cai[m])]\n print(lo,hi,'peak t',t[ip],'cai',repr(float(cai[ip])),'min t',t[im],'cai',repr(float(cai[im])))\nprint('last 2 peaks diff',abs(cai[(t>=1500)&(t<2000)].max()-cai[(t>=1000)&(t<1500)].max()))\n# extrema with exact adjacent values\nfor target in [1536.8,1196.7,695.5,223.9]:\n i=np.argmin(abs(t-target)); print(t[i-2:i+3],cai[i-2:i+3])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import sv\ns=sv.open_series('inputs/cell/tenTusscherPanfilov_header.txt'); d={x.varname():x.data() for x in s}; s.close()\nt=d['t']; cai=d['Cai']; np.set_printoptions(precision=12,suppress=True)\nfor lo,hi in [(1000,1500),(1500,2000),(500,1000),(0,500)]:\n m=(t>lo)&(t<=hi); inds=np.where(m)[0]\n ip=inds[np.argmax(cai[m])]; im=inds[np.argmin(cai[m])]\n print(lo,hi,'peak t',t[ip],'cai',repr(float(cai[ip])),'min t',t[im],'cai',repr(float(cai[im])))\nfor i in [0,1,2,3,4,24,25,26,4999,5000,5001,9999,10000,10001,15000,15001,19999,20000]:\n print(i,t[i],repr(float(cai[i])))\n# derivative changes to locate local minima\nmins=np.where((cai[1:-1]<cai[:-2])&(cai[1:-1]<=cai[2:]))[0]+1\nmaxs=np.where((cai[1:-1]>cai[:-2])&(cai[1:-1]>=cai[2:]))[0]+1\nprint('local minima',[(t[i],cai[i]) for i in mins])\nprint('local maxima',[(t[i],cai[i]) for i in maxs])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '400,520p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py; grep -R \"stim\\|curr\\|duration\\|bcl\\|dt\\|tend\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '510,540p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py; grep -R \"numstim\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share 2>/dev/null | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"last_peak\\|last_two\\|peak.*difference\\|Cai.*peak\\|find_peaks\" -n /home/ldq/Work/AutoCARP 2>/dev/null | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp/science.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, json\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages')\nfrom autocarp.science import cell_metrics\nr=cell_metrics('inputs/cell/tenTusscherPanfilov_header.txt',500,'Cai')\nprint(json.dumps(r,indent=2))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\n# Independent raw reader: honor header widths, endianness, verify sizes & trace cross-check.\nimport numpy as np, hashlib\nfrom pathlib import Path\np=Path('inputs/cell')\nlines=(p/'tenTusscherPanfilov_header.txt').read_text().splitlines()\nbig=lines[0].split()[0]=='1'; print('bigendian:',big)\nfields={}\nfor line in lines[1:]:\n    fn,typ,w,n=line.split(); w=int(w); n=int(n)\n    raw=(p/fn).read_bytes(); assert len(raw)==w*n,(fn,len(raw),w*n)\n    dt=np.dtype(('>f' if big else '<f') if w==4 else ('>d' if big else '<d'))\n    a=np.frombuffer(raw,dtype=dt)\n    fields[fn.removesuffix('.bin').split('.')[-1]]=a\n    print(f'{fn:65s} {typ:12s} width={w} count={n} size_ok')\nt=fields['t']; c=fields['Cai']\nassert len(t)==len(c)==20001 and np.all(np.diff(t)>0)\n# Complete BCL beats starting at 0\ncomplete=int((t[-1]-t[0])//500)\nbeats=[]\nfor b in range(complete):\n    m=(t>=b*500)&(t<(b+1)*500)\n    tb=t[m]; cb=c[m]\n    beats.append((b+1,float(cb.max()),float(tb[cb.argmax()]),float(cb.min()),float(tb[cb.argmin()])))\nprint('beats (n, peak, t_peak, min, t_min):')\nfor x in beats: print(x)\nlast=beats[-1]; prev=beats[-2]\nprint('last_peak_cai_um =',repr(last[1]))\nprint('last_minimum_cai_um =',repr(last[3]))\nprint('last_two_peak_difference_cai_um =',repr(abs(last[1]-prev[1])))\n# direct indexing cross-check: last complete beat = [1500,2000)\nassert last[1]==c[(t>=1500)&(t<2000)].max()\nassert prev[1]==c[(t>=1000)&(t<1500)].max()\nassert last[3]==c[(t>=1500)&(t<2000)].min()\n# Cross-check Cai against Trace_0.dat exported Cai column\ntr=np.loadtxt(p/'Trace_0.dat')\nprint('Trace shape',tr.shape,'Cai column max abs diff',np.max(np.abs(tr[:,3]-c)))\nprint('Trace time max abs diff',np.max(np.abs(tr[:,0]-t)))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; cat inputs/cell/tenTusscherPanfilov_trace_header.txt | nl -ba; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import sv\ns=sv.open_series('inputs/cell/tenTusscherPanfilov_header.txt'); d={x.varname():x.data() for x in s}; s.close()\ntr=np.loadtxt('inputs/cell/Trace_0.dat')\nfor col in range(1,tr.shape[1]):\n diffs=[(k,float(np.max(np.abs(tr[:,col]-v)))) for k,v in d.items()]\n diffs.sort(key=lambda x:x[1])\n print(col,diffs[:2])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import sv\ns=sv.open_series('inputs/cell/tenTusscherPanfilov_header.txt'); d={x.varname():x.data() for x in s}; s.close()\ntr=np.loadtxt('inputs/cell/Trace_0.dat')\nfor col,k in [(3,'Cai'),(16,'Vm')]:\n diff=tr[:,col]-d[k]\n print(k,'max abs',abs(diff).max(),'end',d[k][-1],tr[-1,col])\n for tt in [0,223.9,500,1536.8,1999.9,2000]:\n  i=np.argmin(abs(d['t']-tt)); print(d['t'][i],d[k][i],tr[i,col],diff[i])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; grep -R \"Trace.*1e-3\\|1e-3.*Trace\\|1000.*Cai\\|Cai.*1000\\|traces.*mM\\|uM\" -n /home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench 2>/dev/null | head -80; grep -R \"Cai\" -n /home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; cat inputs/cell/pacing_tenTusscherPanfilov_bcl_500_ms_dur_2000_ms.sv | nl -ba; echo '--- skills ---'; cat .agents/skills/autocarp-science/SKILL.md 2>/dev/null | head -200; echo '--- researcher ---'; cat .agents/skills/autocarp-researcher/SKILL.md 2>/dev/null | head -200"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; PATH=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin:$PATH autocarp science --help 2>&1 | head -80; which autocarp; ls -la /home/ldq/Work/AutoCARP/runtime/plugin/bin 2>/dev/null | head"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; mkdir -p original && /home/ldq/Work/AutoCARP/runtime/plugin/bin/autocarp science cell-metrics inputs/cell/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":500,\"quantity\":\"Cai\"}' --json > original/cell_metrics_cai.json && cat original/cell_metrics_cai.json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/plugin/bin/autocarp science plot inputs/cell/tenTusscherPanfilov_header.txt --options '{\"quantity\":\"Cai\",\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace/original/cai_pacing\"}' --json > original/plot_result.json 2>original/plot_stderr.txt; echo rc=$?; cat original/plot_result.json; cat original/plot_stderr.txt; ls -la original",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; head -3 original/cai_pacing.csv; cat original/cai_pacing.json; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image\nim=Image.open('original/cai_pacing.png')\nprint('format',im.format,'size',im.size,'mode',im.mode)\nprint('info',im.info)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; cp original/cai_pacing.png original/figure.png; cp original/cai_pacing.csv original/figure.csv; cp original/cai_pacing.json original/figure.json; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, hashlib\nfrom pathlib import Path\n# Verify figure.csv exactly matches raw Cai.bin and t.bin\nfrom carputils.carpio import sv\ns=sv.open_series('inputs/cell/tenTusscherPanfilov_header.txt'); d={x.varname():x.data() for x in s}; s.close()\na=np.loadtxt('original/figure.csv',delimiter=',',skiprows=1)\nprint('shape',a.shape,'time exact',np.array_equal(a[:,0],d['t']),'cai exact',np.array_equal(a[:,1],d['Cai']))\nprint('time maxdiff',np.max(np.abs(a[:,0]-d['t'])),'cai maxdiff',np.max(np.abs(a[:,1]-d['Cai'])))\n# Verify plotted extrema/beat values from figure.csv\nt=a[:,0];c=a[:,1]\nbeats=[]\nfor b in range(int(t[-1]//500)):\n m=(t>=b*500)&(t<(b+1)*500); cb=c[m];tb=t[m]\n beats.append({'beat':b+1,'peak':float(cb.max()),'peak_time_ms':float(tb[cb.argmax()]),'minimum':float(cb.min())})\nprint(json.dumps(beats,indent=1))\nprint('last peak',repr(beats[-1]['peak']),'last min',repr(beats[-1]['minimum']),'diff',repr(abs(beats[-1]['peak']-beats[-2]['peak'])))\nfor f in ['original/figure.png','original/figure.csv','original/cai_pacing.png','original/cai_pacing.csv']:\n p=Path(f);print(f,p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nanswer={\n  \"last_peak_cai_um\": 0.1683129420361503,\n  \"last_minimum_cai_um\": 0.0818636937646775,\n  \"last_two_peak_difference_cai_um\": 0.01740519343676558\n}\nassert set(answer)==set(json.loads(Path('response-schema.json').read_text()))\nassert all(type(v) in (int,float) for v in answer.values())\nassert answer['last_two_peak_difference_cai_um']>=0\nassert abs(answer['last_two_peak_difference_cai_um']-abs(answer['last_peak_cai_um']-0.15090774859938472))<1e-18\nPath('answer.json').write_text(json.dumps(answer,indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nPY\nls -la answer.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; git status --short; find original -maxdepth 1 -type f -printf '%f %s\\n' | sort; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,math\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nassert list(a)==['last_peak_cai_um','last_minimum_cai_um','last_two_peak_difference_cai_um']\nassert all(isinstance(v,(int,float)) and math.isfinite(v) for v in a.values())\nassert a['last_two_peak_difference_cai_um']>=0\nprint('answer schema/type/finite/nonnegative checks passed')\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-2/autocarp/workspace; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\n# Confirm final artifacts in requested locations\nprint('answer',Path('answer.json').exists(),Path('answer.json').read_text())\nfor f in ['original/figure.png','original/figure.csv','original/cell_metrics_cai.json']:\n print(f,Path(f).exists(),Path(f).stat().st_size)\nPY"
+    }
+  }
+]

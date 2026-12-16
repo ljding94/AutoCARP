@@ -1,0 +1,116 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs; head -5 inputs/mesh.pts; wc -l inputs/mesh.pts; head -3 inputs/vm.igb 2>/dev/null || true; file inputs/vm.igb"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\npts=np.loadtxt('inputs/mesh.pts',skiprows=1)\nprint(pts.shape); print(pts[3],pts[9])\nd=np.linalg.norm(pts[9]-pts[3]); print('distance um',d,'mm',d/1000)\nPY\nhead -1 inputs/mesh.pts; head -3 inputs/vm.igb | tail -1; ls -laL inputs/vm.igb; grep -a -o 'dim_t:[0-9]*\\|inc_t:[0-9]*\\|t:[0-9]*' inputs/vm.igb | head"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nwith open('inputs/vm.igb','rb') as f:\n    hdr=f.readline().decode(); print(repr(hdr))\n    hdr2=f.readline().decode(); print(repr(hdr2))\n    hdr3=f.readline().decode(); print(repr(hdr3))\n    data=np.fromfile(f,dtype='<f4')\nprint(data.size, data.size/52)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, os\nwith open('inputs/vm.igb','rb') as f:\n    h1=f.readline().decode(); h2=f.readline().decode(); h3=f.readline().decode()\n    data=np.fromfile(f,dtype='<f4')\nprint(len(h1)+len(h2)+len(h3)); print(os.path.getsize('inputs/vm.igb')); print(data[:30])\nPY\nxxd inputs/vm.igb | head -8"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys,inspect\ntry:\n import carputils.carpio.igb as igb\n print(inspect.getsource(igb.IGBFile)[:4000])\nexcept Exception as e: print('ERR',e)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nsys.path.insert(0,'.')\nfrom carputils.carpio.igb import IGBFile\nimport numpy as np\nf=IGBFile('inputs/vm.igb'); print(f.header()); print(f.dtype())\nprint([m for m in dir(f) if not m.startswith('_')])\nd=f.data(0); print(d.shape,d[:5]); f.close()\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio.igb import IGBFile\nimport inspect\nprint(inspect.getsource(IGBFile.data))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio.igb import IGBFile\nimport numpy as np\nf=IGBFile('inputs/vm.igb'); h=f.header(); d=f.data(); f.close()\nprint(d.size, h['x']*h['t'])\nvm=d.reshape(h['t'],h['x'])\nfor n in (3,9):\n    print('node',n)\n    for i,v in enumerate(vm[:,n]): print(i, i*h['inc_t'], v)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, os\nfrom carputils.carpio.igb import IGBFile\nf=IGBFile('inputs/vm.igb'); h=f.header(); vm=f.data().reshape(h['t'],h['x']); f.close()\ndt=h['inc_t']; pts=np.loadtxt('inputs/mesh.pts',skiprows=1)\ndef arrival(n):\n    v=vm[:,n]\n    idx=np.where((v[:-1]<0)&(v[1:]>=0))[0]\n    i=idx[0]; t0=i*dt; t1=(i+1)*dt\n    return float(t0+(0-v[i])/(v[i+1]-v[i])*(t1-t0)), (i,t0,float(v[i]),t1,float(v[i+1]))\na3,b3=arrival(3); a9,b9=arrival(9)\ndist=float(np.linalg.norm(pts[9]-pts[3]))/1000\nspeed=(dist/1000)/( (a9-a3)/1000 )\nprint('node3',a3,b3); print('node9',a9,b9); print(dist,speed)\nans={'arrival_ms':[a3,a9],'distance_mm':dist,'speed_m_per_s':speed}\nos.makedirs('original',exist_ok=True)\nwith open('original/measurements.json','w') as f: json.dump(ans,f,indent=2)\nwith open('answer.json','w') as f: json.dump(ans,f,indent=2)\nPY\ncat answer.json; ls -la original; git status --short"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find .agents -maxdepth 3 -type f | sort"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np\nfrom carputils.carpio.igb import IGBFile\nfrom jsonschema import validate\na=json.load(open('answer.json')); s=json.load(open('response-schema.json'))\nvalidate(a,s)\nf=IGBFile('inputs/vm.igb'); h=f.header(); vm=f.data().reshape(h['t'],h['x']); f.close()\npts=np.loadtxt('inputs/mesh.pts',skiprows=1)\nt=[]\nfor n in [3,9]:\n v=vm[:,n]; i=np.where((v[:-1]<0)&(v[1:]>=0))[0][0]\n t.append(i*h['inc_t']-v[i]*h['inc_t']/(v[i+1]-v[i]))\nd=np.linalg.norm(pts[9]-pts[3])/1000\nsp=(d/1000)/((t[1]-t[0])/1000)\nassert np.allclose(a['arrival_ms'],t) and np.isclose(a['distance_mm'],d) and np.isclose(a['speed_m_per_s'],sp)\nassert (vm[:,3]<-86.2+1e-4).sum()==1 and (vm[:,9]<-86.2+1e-4).sum()==1\nprint('schema valid; values independently recomputed:',t,d,sp)\nprint('raw crossing brackets:',vm[0:2,3].tolist(),vm[1:3,9].tolist())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np\nfrom carputils.carpio.igb import IGBFile\na=json.load(open('answer.json')); s=json.load(open('response-schema.json'))\nassert set(a)==set(s) and isinstance(a['arrival_ms'],list) and len(a['arrival_ms'])==2\nassert all(isinstance(x,(int,float)) for x in a['arrival_ms'])\nassert all(isinstance(a[k],(int,float)) for k in ['distance_mm','speed_m_per_s'])\nf=IGBFile('inputs/vm.igb'); h=f.header(); vm=f.data().reshape(h['t'],h['x']); f.close()\npts=np.loadtxt('inputs/mesh.pts',skiprows=1)\nt=[]\nfor n in [3,9]:\n v=vm[:,n]; i=np.where((v[:-1]<0)&(v[1:]>=0))[0][0]\n t.append(i*h['inc_t']-v[i]*h['inc_t']/(v[i+1]-v[i]))\nd=np.linalg.norm(pts[9]-pts[3])/1000\nsp=(d/1000)/((t[1]-t[0])/1000)\nassert np.allclose(a['arrival_ms'],t) and np.isclose(a['distance_mm'],d) and np.isclose(a['speed_m_per_s'],sp)\nassert (vm[:,3]<-86.2+1e-4).sum()==1 and (vm[:,9]<-86.2+1e-4).sum()==1\nprint('schema valid; values independently recomputed:',t,d,sp)\nprint('raw crossing brackets:',vm[0:2,3].tolist(),vm[1:3,9].tolist())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat answer.json; echo; ls -l answer.json original/measurements.json inputs/mesh.pts inputs/vm.igb"
+    }
+  }
+]

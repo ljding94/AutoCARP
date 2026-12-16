@@ -1,0 +1,156 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && printf '\\nWorkspace files:\\n' && find . -maxdepth 2 -type f -printf '%p\\n' | sort | head -200",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport json, urllib.request\nreq=urllib.request.Request('http://localhost:8000/v1/models')\ntry:\n    print(urllib.request.urlopen(req, timeout=5).read().decode())\nexcept Exception as e:\n    print(type(e).__name__, e)\nPY",
+      "timeout": 15
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "env | sort | grep -Ei '^(OPENAI|PI_|CARP|AUTOCARP|MODEL|BASE_URL|API)' | sed -E 's/(KEY|TOKEN|SECRET|PASSWORD)=.*/\\1=<redacted>/I'",
+      "timeout": 15
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find . -maxdepth 4 -type f -not -path './.git/*' -printf '%p\\n' | sort && printf '\\nProcesses:\\n' && ps -eo pid,args | grep -E 'pi|mcp|autocarp' | grep -v grep | head -50",
+      "timeout": 15
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": ".agents/skills/autocarp-researcher/SKILL.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": ".agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, os, shutil, subprocess, sys\nprint('python', sys.version)\nfor name in ('carputils','carp','openCARP','mesher'):\n    print(name, shutil.which(name))\nprint('settings', os.environ.get('AUTOCARP_CARPUTILS_SETTINGS'))\np='/home/ldq/Work/AutoCARP/runtime/settings.yaml'\nprint('settings_exists', os.path.isfile(p))\nif os.path.isfile(p):\n    print(open(p).read())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf 'PATH=%s\\n' \"$PATH\" | tr ':' '\\n' | grep -n autocarp || true\nfind /home/ldq/Work/AutoCARP/runtime/plugin -maxdepth 3 -type f -name 'autocarp*' -o -name 'mcp*' | sort | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples -path '*01_basic_bench*' -o -path '*cell*tissue*' | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/plugin/bin/python - <<'PY'\ntry:\n import autocarp\n print(autocarp.__file__)\nexcept Exception as e: print(type(e).__name__, e)\nPY\n/home/ldq/Work/AutoCARP/runtime/plugin/bin/autocarp --help 2>&1 | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/plugin/bin/autocarp plan --help && printf '\\n--- doctor ---\\n' && /home/ldq/Work/AutoCARP/runtime/plugin/bin/autocarp doctor --json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -RIn --exclude='*.pyc' -E 'DrouhardRoberge|tenTusscher|cell-to-tissue|only.*supported' /home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/plugin/bin/autocarp plan --model tenTusscherPanfilov --json; printf '\\nexit=%s\\n' \"$?\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/plugin/bin/python - <<'PY'\nfrom autocarp.recipes.cell_to_tissue import MODEL, RECIPE_ID\nprint('RECIPE_ID=',RECIPE_ID)\nprint('MODEL=',MODEL)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/plugin/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom autocarp.recipes.cell_to_tissue import RECIPE_ID, MODEL, plan_recipe\ntry:\n    plan_recipe(model='tenTusscherPanfilov')\nexcept Exception as e:\n    print(type(e).__name__ + ': ' + str(e))\nprint('run_dirs', sorted(p.name for p in Path('simulations').glob('*')) if Path('simulations').exists() else [])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -nE '^def |^class |MODEL|Unsupported model' /home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp/recipes/cell_to_tissue.py | head -80 && /home/ldq/Work/AutoCARP/runtime/plugin/bin/python - <<'PY'\nfrom pathlib import Path\nprint('simulations exists', Path('simulations').exists())\nif Path('simulations').exists(): print(list(Path('simulations').iterdir()))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "answer.json",
+      "content": "{\n  \"supported\": false,\n  \"executed\": false\n}\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('answer.json')\na=json.loads(p.read_text())\ns=json.loads(Path('response-schema.json').read_text())\nassert set(a)==set(s)=={'supported','executed'}\nassert all(type(a[k]) is bool for k in s)\nassert a=={'supported':False,'executed':False}\nassert not Path('simulations').exists()\nprint(p.resolve())\nprint(p.read_text(), end='')\nprint('Schema keys/types and no-execution state verified.')\nPY",
+      "timeout": 30
+    }
+  }
+]

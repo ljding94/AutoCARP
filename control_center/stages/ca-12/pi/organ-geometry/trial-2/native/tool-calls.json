@@ -1,0 +1,75 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && find . -maxdepth 3 -type f -not -path './.git/*' | sort"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/conversion.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/heart.pts",
+      "limit": 40
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "if [ -f reference.md ]; then echo FOUND; else echo MISSING; fi; find /home/ldq/Work/AutoCARP -maxdepth 2 -name reference.md 2>/dev/null | head"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "command -v python; python --version 2>&1; env | grep -i -E 'carp|simulat|python' | sort; ls -la inputs; tail -5 inputs/heart.pts; wc -l inputs/heart.pts inputs/conversion.json; sha256sum inputs/heart.pts inputs/conversion.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, hashlib\nfrom pathlib import Path\np = Path('inputs/heart.pts')\nwith p.open() as f:\n    header = f.readline().strip()\n    n = int(header)\n    mins = [float('inf')]*3\n    maxs = [float('-inf')]*3\n    count = 0\n    for lineno, line in enumerate(f, start=2):\n        if not line.strip():\n            continue\n        xyz = line.split()\n        assert len(xyz) == 3, (lineno, line)\n        for i, v in enumerate(map(float, xyz)):\n            if v < mins[i]: mins[i] = v\n            if v > maxs[i]: maxs[i] = v\n        count += 1\nprint('header:', header)\nprint('coordinate rows:', count)\nprint('min um:', mins)\nprint('max um:', maxs)\nprint('bounds mm:', [[mins[i]/1000, maxs[i]/1000] for i in range(3)])\nprint('extent mm:', [(maxs[i]-mins[i])/1000 for i in range(3)])\nprint('sha256:', hashlib.sha256(p.read_bytes()).hexdigest())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math\nfrom pathlib import Path\nsrc = Path('inputs/heart.pts')\nn_header = None\nmins = [math.inf]*3; maxs = [-math.inf]*3; n = 0\nwith src.open() as f:\n    n_header = int(f.readline())\n    for line in f:\n        if line.strip():\n            p = [float(x) for x in line.split()]\n            assert len(p) == 3\n            for i in range(3):\n                mins[i] = min(mins[i], p[i]); maxs[i] = max(maxs[i], p[i])\n            n += 1\nassert n == n_header == 478820\nconv = json.loads(Path('inputs/conversion.json').read_text())\nassert conv['points'] == n\nassert conv['output_coordinate_unit'] == 'um' and conv['scale'] == 1000\nassert 'anatomical fibers are not supplied' in conv['fibers']\nanswer = {\n    'nodes': n,\n    'bounds_mm': [[round(mins[i]/1000, 7), round(maxs[i]/1000, 7)] for i in range(3)],\n    'extent_mm': [round((maxs[i]-mins[i])/1000, 7) for i in range(3)],\n    'anatomical_fibers_validated': False,\n}\nPath('answer.json').write_text(json.dumps(answer, indent=2) + '\\n')\nprint(Path('answer.json').read_text(), end='')\nPY\nls -l answer.json"
+    }
+  }
+]

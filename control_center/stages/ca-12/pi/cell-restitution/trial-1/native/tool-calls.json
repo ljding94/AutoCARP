@@ -1,0 +1,163 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort && git status --short && env | grep -E '^(PI|OPEN|CARP|PYTHON)' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs/restitution && find inputs/restitution -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find -L inputs/restitution -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort | head -100 && ls -laL inputs/restitution",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restout_APD_restitution.dat"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restitution_protocol.txt"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/tenTusscherPanfilov_trace_header.txt"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -8 inputs/restitution/restout.txt; echo ---; head -8 inputs/restitution/restout_AP_stats.dat; echo ---; head -5 inputs/restitution/Trace_0.dat; echo ---; head -10 inputs/restitution/thresh.txt",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat inputs/restitution/restout_APD_restitution.dat; echo ---; cat inputs/restitution/restout_AP_stats.dat",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/ && find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution -maxdepth 2 -type f -printf '%f\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py",
+      "limit": 300
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py",
+      "offset": 300,
+      "limit": 200
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, re\nfrom pathlib import Path\np=Path('inputs/restitution/restout_APD_restitution.dat')\nlines=p.read_text().splitlines()\nhdr=lines[0].lstrip('#').split()\nprint('header:',hdr)\nrows=[]\nfor line in lines[1:]:\n    if not line.strip() or line.startswith('#'): continue\n    f=line.split()\n    rows.append(f)\n    print(f[0], f[1], 'APD',f[3], 'DI(n)',f[4], 'DI(n-1)',f[5])\nP=[r for r in rows if r[1]=='P']\nprint('P rows:',len(P))\nprint('DI(n-1):',[float(r[5]) for r in P])\nprint('APD90:',[float(r[3]) for r in P])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"thresh\" -n inputs/restitution/restout_APD_restitution.dat inputs/restitution/restout_AP_stats.dat; echo \"exit=$?\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('inputs/restitution/Trace_0.dat')\na=np.loadtxt(p)\nprint('Trace shape',a.shape)\nt=a[:,0]; vm=a[:,-1]\nprint('t range',t[0],t[-1],'dt median',np.median(np.diff(t)))\n# threshold crossing upward (activation) and APD90 via max upstroke to 90% repolarization\nth=-40.0\n# detect contiguous segments where Vm > -40\nabove=vm>th\nrising=np.where((~above[:-1]) & (above[1:]))[0]+1\nprint('activations',len(rising), t[rising])\n# use baseline min per beat and peak\npeaks=[]\nfor i in rising:\n    # peak in next 20 ms\n    j=np.where((t>=t[i])&(t<=t[i]+20))[0]\n    k=j[np.argmax(vm[j])]\n    peaks.append(k)\nprint('peak times',t[peaks], 'peaks',vm[peaks])\nfor k in peaks:\n    vmax=vm[k]; vmin=np.min(vm[k:k+500]) if k+500<len(vm) else np.min(vm[k:])\n    target=vmax-0.9*(vmax-(-85.0))\n    # first crossing below target after peak within 500 ms\n    idx=np.where((np.arange(len(vm))>k)&(vm<=target))[0]\n    idx=idx[idx<k+1000]\n    if len(idx):\n        e=idx[0]\n        print('peak',t[k],'APD90 approx',t[e]-t[k], 'target',target,'end',t[e])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nrows=[]\nfor line in Path('inputs/restitution/restout_APD_restitution.dat').read_text().splitlines():\n    if not line.strip() or line.startswith('#'): continue\n    f=line.split()\n    if f[1]=='P':\n        rows.append((int(f[0]),float(f[5]),float(f[3])))\nanswer={\n  'captured_s2_beats': len(rows),\n  'di_ms': [r[1] for r in rows],\n  'apd90_ms': [r[2] for r in rows]\n}\nPath('answer.json').write_text(json.dumps(answer,indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nPY\nls -l answer.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat answer.json && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom jsonschema import validate\nans=json.loads(Path('answer.json').read_text())\nschema=json.loads(Path('response-schema.json').read_text())\nvalidate(ans,schema)\nassert ans['captured_s2_beats']==len(ans['di_ms'])==len(ans['apd90_ms'])\nassert all(isinstance(x,(int,float)) and x>=0 for k in ('di_ms','apd90_ms') for x in ans[k])\nprint('schema and length checks passed')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,re\nfrom pathlib import Path\nans=json.loads(Path('answer.json').read_text())\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(ans)==set(schema)\nassert type(ans['captured_s2_beats']) is int\nassert all(type(ans[k]) is list for k in ('di_ms','apd90_ms'))\nassert all(type(x) in (int,float) for k in ('di_ms','apd90_ms') for x in ans[k])\n# Rebuild independently from raw supplied table and compare exact decimals.\np_lines=[]\nfor line in Path('inputs/restitution/restout_APD_restitution.dat').read_text().splitlines():\n    if line.startswith('#') or not line.strip(): continue\n    f=line.split()\n    if f[1]=='P': p_lines.append(f)\nassert ans['captured_s2_beats']==len(p_lines)==3\nassert ans['di_ms']==[float(f[5]) for f in p_lines]\nassert ans['apd90_ms']==[float(f[3]) for f in p_lines]\nassert len(ans['di_ms'])==len(ans['apd90_ms'])\nprint('manual schema validation and exact source-column checks passed')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "git status --short; find . -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort",
+      "timeout": 30
+    }
+  }
+]

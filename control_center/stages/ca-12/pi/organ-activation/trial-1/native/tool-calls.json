@@ -1,0 +1,103 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort && echo '---' && cat inputs/study.json && echo '---' && cat audit.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport os,sys\nprint(sys.version)\nfor k in sorted(os.environ):\n    if 'CARP' in k or 'SIM' in k or 'PYTHON' in k:\n        print(k, os.environ[k])\nPY\nwhich python; which openCARP || true; which carp.pt 2>/dev/null || true; which igbextract || true; which igbinfo || true",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs && find . -maxdepth 3 -type f -not -path './.git/*' -printf '%p %s\\n' | sort",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nprint(sys.version)\ntry:\n import carputils\n print('carputils', carputils.__file__)\nexcept Exception as e: print('carputils err',e)\ntry:\n import numpy as np\n print('numpy',np.__version__)\nexcept Exception as e: print('numpy err',e)\ntry:\n import carputils.carpio.igb as igb\n print('igb ok',igb)\nexcept Exception as e: print('igb err',repr(e))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -lL inputs/vm.igb inputs/study.json && file -L inputs/vm.igb && head -c 1024 inputs/vm.igb | strings | head -30",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport inspect\nfrom carputils.carpio import igb\nprint(inspect.getsource(igb)[:20000])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\np='inputs/vm.igb'\nd,h,t=igb.read(p)\nprint('shape',d.shape,'dtype',d.dtype)\nprint('header',h)\nprint('t',t)\nprint('range',np.nanmin(d),np.nanmax(d))\nfor i,ti in enumerate(t):\n    a=d[:,i]\n    print(i,ti,float(a.min()),float(a.max()),int(np.sum(a>=0)),int(np.sum(~np.isfinite(a))))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nd,h,t=igb.read('inputs/vm.igb')\n# first upward 0 mV crossing with linear interpolation between recorded frames\ncross=np.full(d.shape[0], np.nan)\nfor i in range(1,len(t)):\n    prev=d[:,i-1]; cur=d[:,i]\n    hit=np.isnan(cross) & (prev<0) & (cur>=0)\n    frac=(0-prev[hit])/(cur[hit]-prev[hit])\n    cross[hit]=t[i-1]+frac*(t[i]-t[i-1])\nact=np.isfinite(cross)\nprint('activated',act.sum(),'unactivated',(~act).sum())\nprint('first',np.nanmin(cross),'last',np.nanmax(cross))\nvals,counts=np.unique(np.round(cross[act],6),return_counts=True)\nprint('unique crossing times',len(vals))\nprint(list(zip(vals[:20],counts[:20])))\nprint('quantiles',np.quantile(cross[act],[0,.01,.1,.5,.9,.99,1]))\n# starts at 0 exactly or above then below etc\nprint('first frame >=0',np.sum(d[:,0]>=0))\n# all close cases\nfor threshold in [0, -1e-6]:\n    pass\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\np=Path('original/analyze.py')\np.write_text('''import json\\nfrom pathlib import Path\\nimport numpy as np\\nfrom carputils.carpio import igb\\n\\nroot = Path(__file__).resolve().parents[1]\\ndata, header, times = igb.read(str(root / \"inputs\" / \"vm.igb\"))\\nactivation = np.full(data.shape[0], np.nan, dtype=np.float64)\\nfor j in range(1, len(times)):\\n    before, after = data[:, j-1], data[:, j]\\n    hit = np.isnan(activation) & (before < 0.0) & (after >= 0.0)\\n    activation[hit] = times[j-1] + (-before[hit]) * (times[j] - times[j-1]) / (after[hit] - before[hit])\\nactivated = np.isfinite(activation)\\nanswer = {\\n    \"activated_nodes\": int(np.count_nonzero(activated)),\\n    \"unactivated_nodes\": int(activation.size - np.count_nonzero(activated)),\\n    \"first_activation_ms\": float(np.min(activation[activated])),\\n    \"last_activation_ms\": float(np.max(activation[activated])),\\n}\\n(root / \"answer.json\").write_text(json.dumps(answer, indent=2) + \"\\\\n\")\\nprint(json.dumps(answer, indent=2))\\nprint(\"frames\", len(times), \"nodes\", data.shape[0], \"duration_ms\", times[-1])\\n''')\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/analyze.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math\nfrom pathlib import Path\nimport numpy as np\nfrom carputils.carpio import igb\nans=json.loads(Path('answer.json').read_text())\nd,h,t=igb.read('inputs/vm.igb')\nassert d.shape==(478820,7) and h['x']==478820 and h['t']==7 and h['inc_t']==5.0\nassert d.shape[0]==ans['activated_nodes']+ans['unactivated_nodes']\nassert np.all(d[:,0]<0)\n# Independent row-wise computation\ntimes=[]\nfor row in d:\n    cross=None\n    for j in range(1,len(t)):\n        if row[j-1]<0<=row[j]:\n            cross=t[j-1]-row[j-1]*(t[j]-t[j-1])/(row[j]-row[j-1])\n            break\n    if cross is not None: times.append(cross)\nassert len(times)==ans['activated_nodes']\nassert math.isclose(min(times),ans['first_activation_ms'],rel_tol=0,abs_tol=1e-12)\nassert math.isclose(max(times),ans['last_activation_ms'],rel_tol=0,abs_tol=1e-12)\nassert all(0 <= x <= 30 for x in times)\nprint('Independent verification passed:',len(times),'crossings; range',min(times),max(times))\nprint(Path('answer.json').read_text())\nPY\nls -la answer.json original/analyze.py && git status --short",
+      "timeout": 120
+    }
+  }
+]

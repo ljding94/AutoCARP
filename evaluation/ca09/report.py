@@ -19,6 +19,7 @@ def build_report(root):
     from reportlab.lib import colors
     root=Path(root);summary=json.loads((root/'summary.json').read_text());protocol=summary['protocol'];cases=summary['cases']
     hosts=list(protocol['hosts']);arms=protocol['arms'];tasks=protocol['tasks']
+    host_label='host' if len(hosts)==1 else 'hosts'
     planned=len(hosts)*len(arms)*len(tasks)*protocol['trials']
     status=json.loads((root/'run-status.json').read_text()) if (root/'run-status.json').exists() else {}
     if len(cases)!=planned or status.get('state')=='interrupted':
@@ -83,7 +84,7 @@ def build_report(root):
     def para(text,style='BodyText'):story.append(Paragraph(escape(text),styles[style]));story.append(Spacer(1,3*mm))
     prefix='UNSCORED PREFLIGHT · ' if protocol.get('preflight') else ''
     para(prefix+'AutoCARP versus native agents','Title')
-    para(f"{len(tasks)} tasks · {len(hosts)} hosts · {protocol['trials']} repetitions · local Ergo",'Heading2')
+    para(f"{len(tasks)} tasks · {len(hosts)} {host_label} · {protocol['trials']} repetitions · local Ergo",'Heading2')
     for contrast in contrasts:para(contrast)
     para('Same host/model and general tools within each pair, identical scientific inputs and reference material, pre-provisioned simulator, fresh profiles, alternating order, and zero manual assistance during scored attempts.')
     story.append(Image(str(root/'comparison.png'),width=174*mm,height=61*mm))
@@ -116,6 +117,7 @@ def build_report(root):
     para('This compares the complete AutoCARP bundle with native tools. Component ablations were not run. Repeated tasks on one local model and machine provide descriptive evidence, not a population-wide efficacy estimate. Timing includes failures and timeouts at the fixed budget.')
     if (root/'review-notes.json').exists():
         review=json.loads((root/'review-notes.json').read_text())
+        story.append(PageBreak());para('Post-run review','Title')
         for note in review.get('notes',[]):para(note)
     def page(canvas,doc):canvas.setFont('Helvetica',8);canvas.drawRightString(192*mm,10*mm,f'AutoCARP native-agent benchmark · {doc.page}')
     SimpleDocTemplate(str(root/'report.pdf'),pagesize=A4,leftMargin=18*mm,rightMargin=18*mm,topMargin=16*mm,bottomMargin=16*mm,title=prefix+'AutoCARP native-agent benchmark',author='AutoCARP evaluation').build(story,onFirstPage=page,onLaterPages=page)
@@ -137,7 +139,7 @@ def build_report(root):
     group_rows=''.join(f'<tr><th>{escape(s["host"])} / {LABELS[s["arm"]]}</th><td>{s["passed"]}/{s["total"]}</td><td>{s["measurements_accepted"]}/{s["total"]}</td><td>{s["sessions_completed"]}/{s["total"]}</td><td>{s["timeouts"]}</td></tr>' for s in stats)
     (root/'index.html').write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{prefix}AutoCARP benchmark</title>
 <style>body{{font:16px/1.55 system-ui;background:#f5f7f4;color:#20343f;margin:0}}main{{max-width:1150px;padding:2rem 1rem;margin:auto}}img{{width:100%;height:auto}}details{{background:white;border:1px solid #cbd6d1;border-radius:8px;padding:.8rem;margin:.6rem 0;overflow-wrap:anywhere}}summary{{cursor:pointer}}a{{color:#185d73}}select{{font:inherit;padding:.4rem}}.table-scroll{{overflow-x:auto;max-width:100%}}table{{border-collapse:collapse;min-width:620px;width:100%}}th,td{{padding:.6rem;text-align:left;border-bottom:1px solid #cbd6d1}}</style><main>
-<h1>{prefix}AutoCARP versus native agents</h1><p>{len(tasks)} tasks · {len(hosts)} hosts · {protocol['trials']} repetitions · local Ergo</p>
+<h1>{prefix}AutoCARP versus native agents</h1><p>{len(tasks)} tasks · {len(hosts)} {host_label} · {protocol['trials']} repetitions · local Ergo</p>
 {''.join(f'<p>{escape(c)}</p>' for c in contrasts)}
 <p><a href="report.pdf">Download report.pdf</a> · <a href="protocol.json">Frozen protocol</a> · <a href="summary.json">All outcomes</a></p>
 <img src="comparison.png" alt="Measured task acceptance and elapsed times"><img src="coverage.png" alt="Acceptance for every task and host">

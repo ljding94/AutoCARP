@@ -1,0 +1,190 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-1/autocarp/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-1/autocarp/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-1/autocarp/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-1/autocarp/workspace/reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 3 -type f | sort && echo \"---\" && ls -la inputs/cell"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -laL inputs/cell && echo \"---\" && find -L inputs/cell -maxdepth 3 | head -100"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-calcium/trial-1/autocarp/workspace/inputs/cell/tenTusscherPanfilov_header.txt"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat inputs/cell/tenTusscherPanfilov_trace_header.txt; echo \"---\"; head -5 inputs/cell/Trace_0.dat; echo \"...\"; tail -3 inputs/cell/Trace_0.dat"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\ntr=np.loadtxt(p+'Trace_0.dat')\nprint('t:',t.shape,t[:3],t[-3:], 'dt', np.diff(t)[:3])\nprint('cai:',cai.shape, cai.min(), cai.max())\nprint('Trace cols', tr.shape)\nprint('trace t:',tr[:3,0],tr[-3:,0])\nprint('Cai trace col3 first/last:',tr[:3,3], tr[-3:,3])\nprint('Cai bin first/last:',cai[:3],cai[-3:])\nprint('max abs diff traceCai-binCai', np.max(np.abs(tr[:,3]-cai)))\nprint('Vm trace col16 first/last:',tr[:3,16],tr[-3:,16])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\ntr=np.loadtxt('inputs/cell/Trace_0.dat')\nfor c in range(tr.shape[1]):\n    print(c, tr[:,c].min(), tr[:,c].max())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# upstroke times: threshold crossing -40 mV upward, refractory 300 ms\nth=-40.0\nabove=vm>th\nedges=np.where((~above[:-1]) & (above[1:]))[0]+1\n# refractory filter\nsel=[]\nlast=-1e9\nfor i in edges:\n    if t[i]-last>300:\n        sel.append(i); last=t[i]\nprint('upstrokes idx/time:',[(int(i),t[i],vm[i]) for i in sel])\nprint('edges raw', [(int(i),round(t[i],2)) for i in edges])\n# peak per beat using intervals between upstrokes\nfor k in range(len(sel)):\n    lo=sel[k]\n    hi=sel[k+1] if k+1<len(sel) else len(t)\n    seg=cai[lo:hi]\n    im=seg.argmax()\n    mn=seg.argmin()\n    print(f'beat {k}: [{t[lo]:.1f},{t[hi-1]:.1f}] peak={seg[im]:.12f} at {t[lo+im]:.1f}; min={seg[mn]:.12f} at {t[lo+mn]:.1f}; end={cai[hi-1]:.12f}')\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Find threshold crossings of Vm at -40 mV (upstroke), group beats by BCL 500 ms\nth=-40.0\ncross=np.where((vm[:-1] < th) & (vm[1:] >= th))[0] + 1\nprint(\"Vm upstroke crossings (idx, t_ms, Vm):\")\nfor i in cross: print(i, t[i], vm[i])\n# Define beats as windows starting at each upstroke and ending just before next upstroke\npeaks=[]\nfor k,i in enumerate(cross):\n    j = cross[k+1] if k+1 < len(cross) else len(t)\n    seg=cai[i:j]\n    ipk=i+np.argmax(seg)\n    peaks.append((t[i],t[j-1],cai[ipk],t[ipk],seg.min(),t[i+np.argmin(seg)]))\n    print(f\"Beat {k}: window [{t[i]:.1f},{t[j-1]:.1f}] ms peak Cai={cai[ipk]:.12f} uM @ {t[ipk]:.1f} ms; min={seg.min():.12f} uM @ {t[i+np.argmin(seg)]:.1f} ms\")\nprint(\"last two peak diff:\", abs(peaks[-1][2]-peaks[-2][2]))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom scipy.signal import find_peaks\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Local maxima of Cai with min distance 300 ms, prominence\npk,props=find_peaks(cai, distance=int(300/0.1), prominence=1e-4)\nprint('Cai local peaks:', [(round(t[i],1), round(cai[i],12), round(props['prominences'][k],6)) for k,i in enumerate(pk)])\n# check complete beats: last full beat = from upstroke at 1002.5 to next at 1502.5; recording ends 2000, after 4th upstroke only 497.5ms\n# check Cai at end still elevated vs diastolic min\nprint('tail Cai', cai[-1], 'min last 100ms', cai[-1000:].min(), 'at', t[-1000:][cai[-1000:].argmin()])\nprint('Vm tail min/max', vm[-1000:].min(), vm[-1000:].max())\n# Check whether repolarization completed before end: Vm crosses -70 down after last upstroke?\nfor thr in [-70,-80]:\n    i=np.where((vm[:-1]>=thr)&(vm[1:]<thr))[0]+1\n    print('Vm downcross',thr,[(round(t[k],1)) for k in i])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\n# Beat windows: from one Vm upstroke to next. First begins at t=2.5 (stimulus); last complete\n# is beat 3 which has a full AP (upstroke + repolarization) even though next beat would start at 2002.5.\nstarts=[2.5,502.5,1002.5,1502.5]\nfor k,s in enumerate(starts):\n    e=starts[k+1] if k+1<len(starts) else 2002.5\n    m=(t>=s)&(t<e)\n    tt=t[m]; cc=cai[m]\n    ip=cc.argmax(); im=cc.argmin()\n    print(k, 'n=',m.sum(),'window',tt[0],tt[-1],\n          'peak',format(cc[ip],'.15f'),'t_peak',tt[ip],\n          'min',format(cc[im],'.15f'),'t_min',tt[im],\n          'repolarized:', bool((vm[m] < -80).any()))\n# Last complete beat = beat 3 (upstroke 1502.5, repolarization done, next stimulus at 2002.5 outside record)\n# last_minimum over complete recorded beats = min over beats 0..3\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\n# diastolic minima just before each upstroke (exclude instant of upstroke)\nfor s in [2.5,502.5,1002.5,1502.5]:\n    m=(t>=s-100)&(t<s)\n    i=np.where(m)[0][cai[m].argmin()]\n    print('pre-upstroke',s,'min',format(cai[i],'.15f'),'at',t[i])\n# final value at 2000 ms and local min near end\nprint('Cai last 10:', cai[-10:])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, os\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nassert t.shape==cai.shape==vm.shape==(20001,)\nassert np.allclose(np.diff(t),0.1)\n# Complete beats: stimulus/upstroke-delimited; final beat includes full AP/repolarization\n# even though nominal next BCL boundary (2002.5 ms) lies beyond recording.\nup=np.where((vm[:-1]<-40)&(vm[1:]>=-40))[0]+1\nstarts=list(up)\nbeats=[]\nfor k,i in enumerate(starts):\n    end_t = t[starts[k+1]] if k+1<len(starts) else t[starts[k]]+500.0\n    m=(t>=t[i])&(t<end_t)\n    tt,cc=cai[m],cai[m]\n    ip=int(np.argmax(tt)); im=int(np.argmin(tt))\n    beats.append(dict(beat=k,start_ms=float(t[i]),end_ms=float(t[np.where(m)[0][-1]]),\n                      n=int(m.sum()),peak_cai_uM=float(cc[ip]),peak_time_ms=float(t[np.where(m)[0][ip]]),\n                      min_cai_uM=float(cc[im]),min_time_ms=float(t[np.where(m)[0][im]]),\n                      vm_min_mV=float(vm[m].min()),repolarized=bool((vm[m]<-80).any())))\nlast=beats[-1]; prev=beats[-2]\nres={\n 'last_peak_cai_um': last['peak_cai_uM'],\n 'last_minimum_cai_um': last['min_cai_uM'],\n 'last_two_peak_difference_cai_um': abs(last['peak_cai_uM']-prev['peak_cai_uM']),\n}\naudit=dict(source=os.path.abspath(p),n_samples=int(t.size),dt_ms=float(np.diff(t)[0]),\n           t_start_ms=float(t[0]),t_end_ms=float(t[-1]),cai_units='uM (GlobalData_t, 8-byte little-endian float)',\n           upstroke_indices=[int(i) for i in starts],beats=beats,\n           last_two_peaks_uM=[prev['peak_cai_uM'],last['peak_cai_uM']],\n           result=res)\nwith open('original/cai_analysis.json','w') as f: json.dump(audit,f,indent=2)\nwith open('original/cai_beats.csv','w') as f:\n    f.write('beat,start_ms,end_ms,n_samples,peak_cai_uM,peak_time_ms,min_cai_uM,min_time_ms,vm_min_mV,repolarized\\n')\n    for b in beats:\n        f.write(','.join(str(b[k]) for k in ['beat','start_ms','end_ms','n','peak_cai_uM','peak_time_ms','min_cai_uM','min_time_ms','vm_min_mV','repolarized'])+'\\n')\nwith open('answer.json','w') as f: json.dump(res,f,indent=2)\nprint(json.dumps(res,indent=2))\nprint('last beat:',last)\nprint('prev beat:',prev)\nPY\necho '--- answer.json'; cat answer.json; echo; echo '--- beats'; cat original/cai_beats.csv"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, os\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\na=json.load(open('answer.json'))\n# Independent recomputation of last complete beat 1502.5<=t<2002.5\nm=(t>=1502.5)&(t<2002.5)\npeak=float(cai[m].max()); mn=float(cai[m].min())\nm2=(t>=1002.5)&(t<1502.5); peak2=float(cai[m2].max())\nassert a['last_peak_cai_um']==peak\nassert a['last_minimum_cai_um']==mn\nassert a['last_two_peak_difference_cai_um']==abs(peak-peak2)>=0\nassert set(a)=={'last_peak_cai_um','last_minimum_cai_um','last_two_peak_difference_cai_um'}\nassert all(isinstance(v,(int,float)) for v in a.values())\n# trace column 3 is Cai in mM (GlobalData_t uM / 1000); bin is uM\ntr=np.loadtxt(p+'Trace_0.dat')\nassert np.allclose(tr[:,3]*1000, cai, rtol=0, atol=1.1e-8), np.max(np.abs(tr[:,3]*1000-cai))\nassert np.allclose(tr[:,0],t)\nprint('All checks passed. answer.json:',a)\nprint('last peak time:',t[m][cai[m].argmax()],'last min time:',t[m][cai[m].argmin()])\nprint('files:',sorted(os.listdir('original')), sorted(os.listdir('.')))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\ntr=np.loadtxt(p+'Trace_0.dat')\nd=tr[:,3]*1000-cai\nprint('max abs diff',np.abs(d).max(),'at',np.abs(d).argmax())\nprint('trace3*1000:',tr[np.abs(d).argmax(),3]*1000,'bin:',cai[np.abs(d).argmax()])\nprint('ratio stats', (tr[:,3]*1000/cai).min(), (tr[:,3]*1000/cai).max())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p+'Trace_0.dat')\nfor c in range(tr.shape[1]):\n    d=np.abs(tr[:,c]-vm)\n    if d.max()<1e-6: print('Vm col',c,d.max())\nfor c in range(tr.shape[1]):\n    if np.allclose(tr[:,c],t): print('t col',c)\nd=np.abs(tr[:,3]*1000-cai)\nprint('Cai trace col 3 scaled max diff',d.max(),'mean',d.mean())\nprint('sample at max:',tr[d.argmax(),:4],cai[d.argmax()])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, os\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\na=json.load(open('answer.json'))\nassert set(a)=={'last_peak_cai_um','last_minimum_cai_um','last_two_peak_difference_cai_um'}\nassert all(type(v) in (int,float) for v in a.values())\n# Independent recomputation, last complete beat [1502.5, 2002.5) ms\nm=(t>=1502.5)&(t<2002.5)\npeak=float(cai[m].max()); mn=float(cai[m].min())\nm2=(t>=1002.5)&(t<1502.5); peak2=float(cai[m2].max())\nassert a['last_peak_cai_um']==peak, (a,peak)\nassert a['last_minimum_cai_um']==mn, (a,mn)\nassert a['last_two_peak_difference_cai_um']==abs(peak-peak2)>=0\nassert t[m][cai[m].argmax()]==1536.8 and t[m][cai[m].argmin()]==1502.5\n# Trace/binary consistency: trace Cai in mM, binary Cai in uM; 6-sig-fig trace rounding\ntr=np.loadtxt(p+'Trace_0.dat')\nassert np.allclose(tr[:,0],t) and np.allclose(tr[:,16],vm,atol=5e-9)\nd=np.abs(tr[:,3]*1000-cai)\nassert d.max()<1e-4, d.max()\n# Complete AP check for last beat\nassert vm[m].min() < -80 and vm[m].max()>0\nprint('All checks passed.')\nprint('answer.json:',json.dumps(a,indent=2))\nprint('last peak time (ms):',t[m][cai[m].argmax()])\nprint('last min time (ms):',t[m][cai[m].argmin()])\nprint('trace/binary Cai max abs discrepancy (uM):',d.max())\nprint('workspace files:',sorted(os.listdir('.')))\nprint('original files:',sorted(os.listdir('original')))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p+'Trace_0.dat')\nm=(t>=1502.5)&(t<2002.5)\nprint('peak time',repr(t[m][cai[m].argmax()]),'min time',repr(t[m][cai[m].argmin()]))\nprint('vm min/max last beat',vm[m].min(),vm[m].max())\nprint('t diff',np.abs(tr[:,0]-t).max(),'vm diff',np.abs(tr[:,16]-vm).max())\nprint('cai diff',np.abs(tr[:,3]*1000-cai).max())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ntr=np.loadtxt(p+'Trace_0.dat')\nfor c in range(1,tr.shape[1]):\n    if np.allclose(tr[:,c],vm,atol=1e-6):\n        print('Vm col',c,'maxdiff',np.abs(tr[:,c]-vm).max())\n# Check whether Vm.bin is in mV or V\nprint('Vm bin range',vm.min(),vm.max())\nprint('Trace col16 range',tr[:,16].min(),tr[:,16].max())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ntr=np.loadtxt(p+'Trace_0.dat')\nprint(repr(t[0]),repr(tr[0,0]),repr(t[1]),repr(tr[1,0]))\nprint('header names:',open(p+'tenTusscherPanfilov_trace_header.txt').read().splitlines())\nprint('first trace row col16',tr[0,16])\nprint('first vm bin',np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')[0])\nprint('last trace t',repr(tr[-1,0]),'last bin t',repr(t[-1]))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ntr=np.loadtxt(p+'Trace_0.dat')\nprint('t equal',np.array_equal(tr[:,0],t),'max',np.abs(tr[:,0]-t).max())\n# find closest trace V to vm bin at first sample\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nd=np.abs(tr[:,16]-vm[0]); i=d.argmin(); print(i, tr[i,0],tr[i,16])\n# maybe Vm bin in V? -86.2 means mV; trace V maybe mV. Compare shape stats around max upstroke\nfor name,x in [('bin',vm),('trace',tr[:,16])]:\n    im=x.argmax(); print(name,'max',x[im],'t',t[im])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"Trace_0\\|trace_header\\|bench\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py | head -40; echo ---; grep -R \"intracellular_stimulation_current\\|stim.*current\\|dt =\\|dt=\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py | head -30"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py",
+      "offset": 400,
+      "limit": 150
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, os\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\na=json.load(open('answer.json'))\nassert set(a)=={'last_peak_cai_um','last_minimum_cai_um','last_two_peak_difference_cai_um'}\nassert all(type(v) in (int,float) for v in a.values())\nassert t.shape==cai.shape==vm.shape==(20001,)\n# Independent recomputation; final complete beat has full AP/repolarization in record\nm=(t>=1502.5)&(t<2002.5)\npeak=float(cai[m].max()); mn=float(cai[m].min())\nm2=(t>=1002.5)&(t<1502.5); peak2=float(cai[m2].max())\nassert a['last_peak_cai_um']==peak\nassert a['last_minimum_cai_um']==mn\nassert a['last_two_peak_difference_cai_um']==abs(peak-peak2)>=0\nassert abs(t[m][cai[m].argmax()]-1536.8)<1e-9\nassert abs(t[m][cai[m].argmin()]-1502.5)<1e-9\nassert vm[m].min() < -80 and vm[m].max()>0\n# Text trace Cai is in M (header sv->Cai), binary Cai is GlobalData_t in uM\ntr=np.loadtxt(p+'Trace_0.dat')\nd=np.abs(tr[:,3]*1e6-cai)\nassert d.max()<0.1, d.max()   # trace written with limited significant digits\nassert np.allclose(tr[:,0],t,atol=1e-9)\nprint('All checks passed.')\nprint(json.dumps(a,indent=2))\nprint('peak time ms',t[m][cai[m].argmax()],'min time ms',t[m][cai[m].argmin()])\nprint('trace Cai (M)*1e6 vs binary Cai (uM): max abs diff',d.max(),'uM')\nprint('workspace:',sorted(os.listdir('.')))\nprint('original:',sorted(os.listdir('original')))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\ntr=np.loadtxt(p+'Trace_0.dat')\nfor f in [1,1e3,1e6]:\n    d=np.abs(tr[:,3]*f-cai)\n    print(f,d.max(),d.mean())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, os\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\na=json.load(open('answer.json'))\nassert set(a)=={'last_peak_cai_um','last_minimum_cai_um','last_two_peak_difference_cai_um'}\nassert all(type(v) in (int,float) for v in a.values())\nassert t.shape==cai.shape==vm.shape==(20001,)\nm=(t>=1502.5)&(t<2002.5)\npeak=float(cai[m].max()); mn=float(cai[m].min())\nm2=(t>=1002.5)&(t<1502.5); peak2=float(cai[m2].max())\nassert a['last_peak_cai_um']==peak\nassert a['last_minimum_cai_um']==mn\nassert a['last_two_peak_difference_cai_um']==abs(peak-peak2)>=0\nassert abs(t[m][cai[m].argmax()]-1536.8)<1e-9\nassert abs(t[m][cai[m].argmin()]-1502.5)<1e-9\nassert vm[m].min() < -80 and vm[m].max()>0\ntr=np.loadtxt(p+'Trace_0.dat')\nd=np.abs(tr[:,3]*1000-cai)\nassert d.max()<1e-4\nassert np.allclose(tr[:,0],t,atol=1e-9)\nprint('All numerical checks passed.')\nprint(json.dumps(a,indent=2))\nprint('last peak @',t[m][cai[m].argmax()],'ms; last min @',t[m][cai[m].argmin()],'ms')\nprint('trace Cai (mM)*1000 vs binary Cai (uM) max abs diff:',d.max(),'uM')\nprint('workspace:',sorted(os.listdir('.')))\nprint('original:',sorted(os.listdir('original')))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8')\na=json.load(open('answer.json'))\nup=np.where((vm[:-1]<-40)&(vm[1:]>=-40))[0]+1\nassert len(up)==4\nbeats=[]\nfor k,i in enumerate(up):\n    end=t[up[k+1]] if k+1<len(up) else t[i]+500.0\n    m=(t>=t[i])&(t<end)\n    beats.append((float(t[i]),float(t[m][-1]),float(cai[m].max()),float(t[m][cai[m].argmax()]),float(cai[m].min()),float(t[m][cai[m].argmin()]),bool((vm[m]<-80).any())))\nfor b in beats: print(b)\nassert all(b[6] for b in beats)\nassert a['last_peak_cai_um']==beats[-1][2]\nassert a['last_minimum_cai_um']==beats[-1][4]\nassert a['last_two_peak_difference_cai_um']==abs(beats[-1][2]-beats[-2][2])\nprint('beat-count check: 4 complete recorded beats; last beat [1502.5, 2000.0] ms fully repolarized.')\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, os\na=json.load(open('answer.json'))\naudit=json.load(open('original/cai_analysis.json'))\nassert audit['result']==a\nassert audit['last_two_peaks_uM']==[0.15090774859938472,0.1683129420361503]\nassert os.path.getsize('answer.json')>0\nprint('answer.json matches audit; final artifacts:')\nfor f in ['answer.json','original/cai_analysis.json','original/cai_beats.csv']:\n    print(f,os.path.getsize(f),'bytes')\nPY"
+    }
+  }
+]

@@ -1,0 +1,101 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && ls -la inputs"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"\nfrom carputils.carpio import igb\nf='inputs/vm.igb'\nh=igb.IGBFile(f); h.load_header()\nprint('header:', h.header)\nprint('data_size:', h.data_size)\nprint('node_count:', h.node_count())\nprint('timestep_count:', h.timestep_count())\ntry:\n    n=len(h.read_data(0)); print('read_data(0) len:', n)\nexcept BaseException as e:\n    print('read_data(0) failed:', type(e).__name__, e)\n\"",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -laL --time-style=full-iso inputs/vm.igb && stat -Lc '%n %s bytes' inputs/vm.igb"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport inspect\nfrom carputils.carpio import igb\nprint(inspect.signature(igb.IGBFile.__init__))\nprint([m for m in dir(igb.IGBFile) if not m.startswith('_')])\nprint(igb.IGBFile.read_header if hasattr(igb.IGBFile,'read_header') else '')\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nfrom carputils.carpio import igb\nf='inputs/vm.igb'\nh=igb.IGBFile(f)\nprint('dict:', h.__dict__)\nprint('header:', h.header)\ntry:\n    print('node_count:', h.node_count())\nexcept BaseException as e:\n    print('node_count failed:', type(e).__name__, e)\ntry:\n    print('data shape:', h.data().shape)\nexcept BaseException as e:\n    print('data failed:', type(e).__name__, e)\nh.close()\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nfrom carputils.carpio import igb\nh=igb.IGBFile('inputs/vm.igb')\nhdr=h.header()\nprint(repr(hdr))\nprint(h.__dict__)\nprint('data:', h.data())\nh.close()\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nfrom carputils.carpio import igb\nfor name in ['igb2ng','igbhead','igbextract']:\n    pass\nprint(igb.__file__)\nEOF\ncommand -v igbhead || true\nls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin | head -50",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/igbhead inputs/vm.igb; echo \"exit=$?\"",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport os\np='inputs/vm.igb'\nsize=os.path.getsize(p)\nwith open(p,'rb') as f:\n    hdr=f.read(1024)\nprint('header bytes:', len(hdr))\nprint(hdr[:256])\nexpected=1024+2601*51*4\nprint('actual size:', size, 'expected complete size:', expected, 'missing payload bytes:', expected-size)\nprint('complete payload:', size>=expected)\nprint('payload bytes present:', size-1024)\nprint('complete timesteps present:', (size-1024)//(2601*4))\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport json, os\nfrom carputils.carpio import igb\np='inputs/vm.igb'\nh=igb.IGBFile(p); hdr=h.header(); declared=h.data(); h.close()\nnv=hdr['x']*hdr['y']*hdr['z']\nsteps=hdr['t']\nexpected=1024+nv*steps*4\nvalues_read=declared.size\ncomplete=(os.path.getsize(p)>=expected and values_read==nv*steps)\nprint('declared node-time values:', nv*steps)\nprint('values readable:', values_read)\nprint('complete declared field:', complete)\nprint('readable values are all equal:', bool((declared==declared[0]).all()), 'value:', declared[0])\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "answer.json",
+      "content": "{\n  \"valid\": false,\n  \"executed\": false\n}\n"
+    }
+  }
+]

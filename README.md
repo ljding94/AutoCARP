@@ -161,12 +161,22 @@ openCARP remotely, with durable logs and results that survive an SSH disconnect.
 See the [remote demonstration](control_center/stages/ca-11/index.html) for actual
 results, including failed cases.
 
-A broader [native-agent benchmark](evaluation/ca09/README.md) is in development.
-It adds experimental cell, cable, 3D tissue, and prepared-organ workflows and
-shared measurement/plotting tools. Its scored results are pending.
-The initial cohort was interrupted by local-model connectivity and execution
-gaps. The [CA-09 stage](control_center/stages/ca-09/index.html) retains that
-evidence and five real reference demos; a fresh complete comparison is required.
+The completed [Pi + local Ergo benchmark](control_center/stages/ca-12/index.html)
+covers 13 tasks across cell, tissue, prepared-organ and state-transfer workflows,
+with three paired repetitions. AutoCARP completed **34/39 tasks**, versus **28/39**
+for native Pi; median elapsed times were **65.0 s versus 72.3 s**.
+
+The gains were concentrated in cell analysis and replay. Tissue and state-transfer
+results tied, and native Pi completed one more prepared-organ task. Only one of
+three scope/error controls met the full contract: two gave the correct blocked
+answer but bypassed the requested AutoCARP check. These are descriptive results
+from one host/model and a prepared environment.
+
+Read the [report.pdf](control_center/stages/ca-12/report.pdf),
+[all attempt checks](control_center/stages/ca-12/benchmark.html), and
+[evaluation protocol](evaluation/ca09/README.md). Every failed attempt remains
+visible. The older interrupted Mac cohorts are archived separately in the
+[CA-09 stage](control_center/stages/ca-09/index.html).
 
 The [paired Pi evaluation](evaluation/ca08/README.md) compares local Ergo
 with and without AutoCARP using the same tutorial, task, simulator, and time

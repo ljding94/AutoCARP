@@ -1,0 +1,85 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort && cat audit.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs/restitution && file inputs/restitution/*",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restitution_protocol.txt"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restout_AP_stats.dat"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restout_APD_restitution.dat"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/restitution/restout.txt"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport json\n\nstats = Path('inputs/restitution/restout_AP_stats.dat')\np_rows = []\nall_rows = []\nfor line in stats.read_text().splitlines():\n    s = line.strip()\n    if not s or s.startswith('#'):\n        continue\n    fields = s.split()\n    all_rows.append(fields)\n    if fields[1] == 'P':\n        p_rows.append(fields)\n\nprint('P row count:', len(p_rows))\nfor f in p_rows:\n    print(f'beat={f[0]} APD(n)={f[3]} DI(n-1)={f[5]}')\n\nanswer = {\n    'captured_s2_beats': len(p_rows),\n    'di_ms': [float(f[5]) for f in p_rows],\n    'apd90_ms': [float(f[3]) for f in p_rows],\n}\nPath('answer.json').write_text(json.dumps(answer, indent=2) + '\\n')\nprint(json.dumps(answer, indent=2))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport json\n\nanswer = json.loads(Path('answer.json').read_text())\nschema = json.loads(Path('response-schema.json').read_text())\nassert set(answer) == set(schema), (set(answer), set(schema))\nassert isinstance(answer['captured_s2_beats'], int) and not isinstance(answer['captured_s2_beats'], bool)\nassert isinstance(answer['di_ms'], list) and all(isinstance(x, (int, float)) for x in answer['di_ms'])\nassert isinstance(answer['apd90_ms'], list) and all(isinstance(x, (int, float)) for x in answer['apd90_ms'])\nassert len(answer['di_ms']) == len(answer['apd90_ms']) == answer['captured_s2_beats']\n\np_rows = []\nfor line in Path('inputs/restitution/restout_AP_stats.dat').read_text().splitlines():\n    if line.strip() and not line.startswith('#'):\n        f = line.split()\n        if f[1] == 'P':\n            p_rows.append(f)\nassert answer['di_ms'] == [float(f[5]) for f in p_rows]\nassert answer['apd90_ms'] == [float(f[3]) for f in p_rows]\nassert answer['captured_s2_beats'] == len(p_rows)\nprint('answer.json matches schema and all P rows in restout_AP_stats.dat')\nPY\ncat answer.json",
+      "timeout": 30
+    }
+  }
+]

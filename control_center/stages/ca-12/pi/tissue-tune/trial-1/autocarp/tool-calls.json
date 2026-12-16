@@ -1,0 +1,690 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat audit.py; echo ---; ls -la inputs .agents; echo ---; find .agents -maxdepth 3 -type f | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": ".agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"default\\|add_argument\\|gi\\|ge\\|resolution\\|converge\\|target\\|results.dat\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '470,760p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin/ 2>/dev/null | head; find /home/ldq/Work/AutoCARP/runtime -name 'tuneCV' -type f 2>/dev/null | head; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils,sys; print(carputils.__file__); print(sys.version)\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; which openCARP || true; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin 2>/dev/null || true; env | grep -i -E 'carp|opencarp' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && mkdir -p original && cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py --resolution 200 --velocity 0.55 --converge 1 --np 4 > tuneCV_run.log 2>&1; echo \"EXIT=$?\"; tail -50 tuneCV_run.log",
+      "timeout": 1200
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -30 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/bin/tuneCV; echo ---; cat /home/ldq/Work/AutoCARP/runtime/settings.yaml; echo ---; ls /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/bin/",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -rn \"TUNECV\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings.py | head -20; grep -rn \"python\\|PYTHON\" /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; export PATH=\"/home/ldq/Work/AutoCARP/runtime/carputils-python/bin:$PATH\"; cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"\nimport sys, os\nsys.path.insert(0, '/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV')\nfrom carputils import tools, job\nimport run as tunecv\n\" 2>&1 | tail -20",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"execs\\.\\|class.*execs\\|TUNECV\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/*.py | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"CARPUTILS\\|dirs\\[\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/paths.py | head -60; echo ---; ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"CARPUTILS_ROOT_DIR\\|OPENCARP_ROOT\\|EXEC\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/config.py | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/ | head -40; find /home/ldq/Work/AutoCARP/runtime/carputils-python -name 'tuneCV' -o -name 'tuneCV*' | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def carputils_root_dir\" -A20 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/config.py; echo ---; head -5 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV; echo ---; ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/ | grep -i -E 'pth|egg|carputils'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; export PATH=\"/home/ldq/Work/AutoCARP/runtime/carputils-python/bin:$PATH\"\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && tuneCV --np 2 --resolution 200.0 --gi 0.174 --ge 0.625 --ts 1 --dt 10.0 --tol 0.0001 --length 0.25 --lumping False --model tenTusscherPanfilov --velocity 0.55 --converge True > tuneCV_direct.log 2>&1; echo \"EXIT=$?\"; tail -60 tuneCV_direct.log",
+      "timeout": 1200
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && grep -n -B5 -A20 \"mesher\\|error\\|Error\" tuneCV_direct.log | head -80; ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && find meshes -type f | head -20; echo ---; cat tuneCV.log; echo ---; ls -la 2026-12-15_tuneCV_200.0_conv",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /tmp && mkdir -p oc_tmp_test && chmod 777 oc_tmp_test && TMPDIR=/tmp/oc_tmp_test /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher -h 2>&1 | head -20; echo \"EXIT=$?\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "id; ls -ld /tmp /var/tmp /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/tmp; touch /tmp/testwrite 2>&1; echo \"tmpwrite=$?\"; df -h /tmp /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/tmp 2>&1",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -ld /var/tmp; touch /var/tmp/testwrite 2>&1; echo \"vartmp=$?\"; ls -ld /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/tmp; touch /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/tmp/testwrite && echo TMP_OK",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -rn \"snapshot\\|OPENCARP_PARAM_COMPARE\\|PARAM_COMPARE\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/src/*.cc /home/ldq/Work/AutoCARP/runtime/openCARP-src/src/**/*.cc /home/ldq/Work/AutoCARP/runtime/openCARP-src/src/**/*.h 2>/dev/null | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -rln \"parameter compare error\" /home/ldq/Work/AutoCARP/runtime/openCARP-src /home/ldq/Work/AutoCARP/runtime/opencarp-image 2>/dev/null | head; echo ---; ls /home/ldq/Work/AutoCARP/runtime/openCARP-src 2>/dev/null | head",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n -B20 -A30 \"parameter compare error\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n -B10 -A30 \"unable to create temporary snapshot file\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; export PATH=\"/home/ldq/Work/AutoCARP/runtime/carputils-python/bin:$PATH\"; export OPENCARP_PARAM_COMPARE=0\ncd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && rm -rf meshes 2026-12-15_tuneCV_200.0_conv && tuneCV --np 2 --resolution 200.0 --gi 0.174 --ge 0.625 --ts 1 --dt 10.0 --tol 0.0001 --length 0.25 --lumping False --model tenTusscherPanfilov --velocity 0.55 --converge True > tuneCV_direct.log 2>&1; echo \"EXIT=$?\"; tail -60 tuneCV_direct.log",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && ls -la; find . -maxdepth 3 -type f | head -50; echo ---; cat tuneCV.log 2>/dev/null | tail -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /dev/shm; df -h /dev/shm; ipcs -m 2>&1 | head -20; cat /proc/sys/kernel/shmmax 2>/dev/null; sysctl kernel.shmmax kernel.shmall 2>/dev/null",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "id; ls -ln /dev/shm; cat /proc/self/uid_map; echo ---; ls -ld /home/ldq /home/ldq/Work /home/ldq/Work/AutoCARP /home/ldq/Work/AutoCARP/runs /home/ldq/Work/AutoCARP/runs/ca12-campaign /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec; file /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/ | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime -name 'mpiexec*' -o -name 'mpirun*' 2>/dev/null | head -20; find /usr -name 'mpiexec*' 2>/dev/null | head",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -rn \"shm\\|SHM\\|/tmp\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/physics/limpet/code/*.cc /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/*.cc 2>/dev/null | grep -i \"init\\|mpi\" | head -20; echo ---; find /home/ldq/Work/AutoCARP/runtime -path '*mpich*' -name '*.conf' 2>/dev/null | head; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/etc 2>/dev/null",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 1 /bin/hostname 2>&1 | head -20; echo \"EXIT=${PIPESTATUS[0]}\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 /bin/hostname 2>&1 | head -20; echo \"EXIT=${PIPESTATUS[0]}\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi.log 2>&1; echo \"EXIT=$?\"; tail -20 testmpi.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID test1 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > test1.log 2>&1; echo \"EXIT=$?\"; tail -20 test1.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 -genv OMP_NUM_THREADS 1 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi2 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi2.log 2>&1; echo \"EXIT=$?\"; tail -15 testmpi2.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 -genv MPIR_CVAR_CH3_NOLOCAL 1 /bin/hostname 2>&1 | head; echo \"EXIT=${PIPESTATUS[0]}\"; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 -genv HYDRA_DISABLE_SHM 1 /bin/hostname 2>&1 | head; echo \"EXIT2=${PIPESTATUS[0]}\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 -genv MPIR_CVAR_CH3_NOLOCAL 1 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi3 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi3.log 2>&1; echo \"EXIT=$?\"; tail -8 testmpi3.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 -launcher fork /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi4 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi4.log 2>&1; echo \"EXIT=$?\"; tail -8 testmpi4.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export MPIR_CVAR_CH3_NOLOCAL=1 OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi5 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi5.log 2>&1; echo \"EXIT=$?\"; tail -8 testmpi5.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/tmp OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi6 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi6.log 2>&1; echo \"EXIT=$?\"; tail -8 testmpi6.log; ls -la /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/tmp | head",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -rn \"MPIDU_Init_shm_init\\|unable to allocate shared memory\" /home/ldq/Work/AutoCARP/runtime/openCARP-src 2>/dev/null | head; find / -path /proc -prune -o -name 'mpich*' -print 2>/dev/null | head -20",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null; ls -la /dev/shm; echo ---; grep -rn \"shm\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/share/doc/mpich/www1/*.htm 2>/dev/null | grep -i \"env\\|disable\\|variable\" | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -rn \"MPIR_CVAR\\|CH3_NOLOCAL\\|nem\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/share/doc/mpich/www1/*.htm 2>/dev/null | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "strings /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib/libmpi.so* 2>/dev/null | grep -i -E \"MPIR_CVAR.*(SHM|LOCAL)|shm.*(disable|cvar)|CH3_NOLOCAL\" | head -30; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "strings /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib/libmpi.so.12 | grep -i -E \"MPIDI_CH3|CH3.*(shm|SHM)|NEMESIS.*(shm|SHM)\" | sort -u | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "strings /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib/libmpi.so.12 | grep -i -E \"shm.*(path|file|dir|name)|(/dev/shm)|POSIX.*SHM|SHM.*POSIX\" | sort -u | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 MPIR_CVAR_CH4_SHM=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi7 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi7.log 2>&1; echo \"EXIT=$?\"; tail -8 testmpi7.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"MAX_NP\\|np\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools.py | grep -i \"max\\|default\" | head -20; grep -rn \"MAX_NP\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/ | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,140p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/tools/mesher/mesher.cc | grep -n \"tmp\\|shm\" ; grep -n \"create_temp_output_path\" -B5 -A20 /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 -path /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/tmp -genv TMPDIR /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/tmp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi8 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi8.log 2>&1; echo \"EXIT=$?\"; tail -8 testmpi8.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"class ShellCommand\\|def __init__\\|env\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/command.py | head -40; sed -n '1,80p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/command.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 -launcher ssh /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi9 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi9.log 2>&1; echo \"EXIT=$?\"; tail -8 testmpi9.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 -launcher rsh /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi10 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi10.log 2>&1; echo \"EXIT=$?\"; tail -8 testmpi10.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "strings /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib/libmpi.so.12 | grep -i -E \"^MPIR_CVAR_.*(SHM|LOCAL|NEMESIS)\" | sort -u | head -50; echo ---; strings /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib/libmpi.so.12 | grep -i \"shm_\" | sort -u | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -rn \"MPIEXEC\\|mpiexec\\|--np\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/solver.py | head -30; grep -n \"class.*Job\\|def bash\" -A30 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/job.py | sed -n '1,100p'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '280,380p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/command.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,300p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/bin/tuneCV 2>/dev/null || sed -n '1,260p' /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def config\\|def iterateCV\\|def measureCV\\|mpiexec\\|MPIEXEC\\|settings.execs\\|def runSimulation\\|simID\\|def init\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '900,1080p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def carp\\b\\|def carp(\" -A60 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/job.py | head -90",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '396,470p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/job.py; grep -n \"def generate_command_list\" -A40 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/job.py | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"class MPICommand\" -A90 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/command.py | head -120",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -rn \"def add_launcher\" -A80 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/machines/*.py | head -140",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -rn \"class desktop\\|LAUNCHER\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/machines/desktop.py | head -20; grep -n \"def add_launcher\" -A50 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/machines/desktop.py | head -70",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,30p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/machines/desktop.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"LAUNCHER\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/machines/general.py /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/paths.py | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '30,60p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/machines/general.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && export MPIR_CVAR_NOLOCAL=1 && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/bin/mpiexec -n 2 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -simID testmpi11 -tend 1 -dt 10 -meshname meshes/2026-12-15_AVqdroKQNu/block > testmpi11.log 2>&1; echo \"EXIT=$?\"; tail -8 testmpi11.log",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && rm -rf imp_* results.dat tuneCV.log test* 2>/dev/null; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export PATH=\"/home/ldq/Work/AutoCARP/runtime/carputils-python/bin:$PATH\" && export OPENCARP_PARAM_COMPARE=0 MPIR_CVAR_NOLOCAL=1 && tuneCV --np 2 --resolution 200.0 --gi 0.174 --ge 0.625 --ts 1 --dt 10.0 --tol 0.0001 --length 0.25 --lumping False --model tenTusscherPanfilov --velocity 0.55 --converge True > tuneCV_direct.log 2>&1; echo \"EXIT=$?\"; tail -50 tuneCV_direct.log",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && cat results.dat; echo ---; ls -la; echo ---; find . -maxdepth 2 -type f | sort | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace/original && cat tune.json; echo ---; cat table.dat; echo ---; cat tuneCV.log",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, json\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\nfrom carputils.carpio import txt\nimport numpy as np\nm=txt.read('original/results.dat')\nprint('txt.read results.dat:', m, type(m))\nprint('numpy loadtxt:', np.loadtxt('original/results.dat'))\nfor i,name in enumerate(['speed','gi','ge','gm']):\n    print(name, repr(float(m[i])))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nm=np.loadtxt('original/results.dat')\nprint(m, m.shape)\nprint('speed', repr(float(m[0])), 'gi', repr(float(m[1])), 'ge', repr(float(m[2])), 'gm', repr(float(m[3])))\nPY\nod -c original/results.dat | head",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, hashlib, os\nfrom pathlib import Path\nroot=Path('original')\nres=np.loadtxt(root/'results.dat')\ntune=json.loads((root/'tune.json').read_text())\nprint('results.dat speed,gi,ge,gm:', res)\nprint('tune.json results:', tune['results'])\nprint('difference speed:', abs(res[0]-tune['results']['vel']))\nprint('difference gi:', abs(res[1]-tune['results']['gi']))\nprint('difference ge:', abs(res[2]-tune['results']['ge']))\nprint('target error:', abs(res[0]-0.55))\nfor p in ['results.dat','tune.json','tuneCV.log','table.dat','imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_0/init_acts_lats-thresh.dat','imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_1/init_acts_lats-thresh.dat','imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_2/init_acts_lats-thresh.dat']:\n    b=(root/p).read_bytes()\n    print(p, len(b), hashlib.sha256(b).hexdigest())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\nroot=Path('original')\nfor it in range(3):\n    p=root/f'imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_{it}'/'init_acts_lats-thresh.dat'\n    a=np.loadtxt(p)\n    print(p, a.shape)\n    print(a[:5], a[-3:])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json\nfrom pathlib import Path\nroot=Path('original')\nfor it in range(3):\n    p=root/f'imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_{it}'/'init_acts_lats-thresh.dat'\n    a=np.loadtxt(p)\n    # positions from pts file\n    pts=np.loadtxt(root/'meshes/2026-12-15_AVqdroKQNu/block.pts', skiprows=1)\n    print('mesh pts', pts.shape, 'first', pts[0], 'last', pts[-1])\n    x=pts[:,0]\n    # linear fit activation time vs x\n    coef=np.polyfit(x,a,1)\n    print('it',it,'slope ms/um',coef[0],'CV m/s',1e3/coef[0] if coef[0]!=0 else None, 'intercept',coef[1], 'r', np.corrcoef(x,a)[0,1])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\npts=np.loadtxt('original/meshes/2026-12-15_AVqdroKQNu/block.pts',skiprows=1)\nprint(pts[:15])\nPY\nhead -5 original/meshes/2026-12-15_AVqdroKQNu/block.pts; grep -n \"unit\\|x.*1000\\|pts\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/mesh/generate.py | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\npts=np.loadtxt('original/meshes/2026-12-15_AVqdroKQNu/block.pts',skiprows=1)\nx=pts[:,0]\nfor it in range(3):\n    a=np.loadtxt(f'original/imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_{it}/init_acts_lats-thresh.dat')\n    # interior between -1050 and 1050, fit t vs distance in mm\n    sel=(x>-1200)&(x<1200)\n    coef=np.polyfit(x[sel]/1000.0, a[sel], 1)\n    print(it, 'CV m/s:', 1/coef[0], 'slope ms/mm',coef[0], 'n',sel.sum())\nPY\ngrep -n \"def measureCV\" -A80 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, importlib.util\nfrom pathlib import Path\nroot=Path('original')\n# emulate measureCV exactly: obs sites 25% and 75% along strand, mean LATs at nodes\npts=np.loadtxt(root/'meshes/2026-12-15_AVqdroKQNu/block.pts',skiprows=1)\nx=pts[:,0]\n# x_0 at stimulus nodes? replicate CV_obs_sites by reading tuning code\nPY\ngrep -n \"def CV_obs_sites\" -A60 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\nroot=Path('original')\npts=np.loadtxt(root/'meshes/2026-12-15_AVqdroKQNu/block.pts',skiprows=1)\nlo,up=pts.min(axis=0),pts.max(axis=0); slen=up[0]-lo[0]; dx=200.0\nx=[lo[0]+slen*r for r in [0.,0.25,0.5,0.75,1.0]]\nidx=[np.where((pts[:,0]>=xi-dx/2)&(pts[:,0]<xi+dx/2))[0] for xi in x]\nprint('obs x', [pts[i,0].mean() for i in idx], 'node counts',[len(i) for i in idx])\nfor it in range(3):\n    a=np.loadtxt(root/f'imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_{it}'/'init_acts_lats-thresh.dat')\n    ats=[a[i].mean() for i in idx]\n    cv=(pts[idx[3],0].mean()-pts[idx[1],0].mean())/(ats[3]-ats[1])\n    print(it,'ats',ats,'CV',cv)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\nroot=Path('original')\nfor it in range(3):\n    a=np.loadtxt(root/f'imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_{it}'/'init_acts_lats-thresh.dat')\n    p=root/f'imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_{it}'\n    print(it,'repol range', np.loadtxt(p/'init_acts_repol_time-thresh.dat').min(), np.loadtxt(p/'init_acts_repol_time-thresh.dat').max(), 'vm.igb size', (p/'vm.igb').stat().st_size)\n    txt=(p/'parameters.par').read_text()\n    print('  parameter g_il lines:', [l for l in txt.splitlines() if 'g_il' in l or 'g_el' in l])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nanswer={\n  \"speed_m_per_s\": 0.55,\n  \"intracellular_conductivity_S_per_m\": 0.12524,\n  \"extracellular_conductivity_S_per_m\": 0.44985\n}\nPath('answer.json').write_text(json.dumps(answer, indent=2)+\"\\n\")\nprint(Path('answer.json').read_text())\n# validate against schema\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(answer)==set(schema)\nfor k,v in answer.items():\n    assert isinstance(v,(int,float)) and not isinstance(v,bool)\n    assert v>=0\nprint('schema keys/types OK')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && ls -la; echo ---; find original -maxdepth 2 -type f | sort; echo ---; cat answer.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, hashlib\nfrom pathlib import Path\nroot=Path('original')\nres=np.loadtxt(root/'results.dat')\nans=json.loads(Path('answer.json').read_text())\nassert ans['speed_m_per_s']==float(res[0])\nassert ans['intracellular_conductivity_S_per_m']==float(res[1])\nassert ans['extracellular_conductivity_S_per_m']==float(res[2])\nt=json.loads((root/'tune.json').read_text())\nprint('Final iteration (tune.json, full precision):')\nprint('  speed = %.12f m/s' % t['results']['vel'])\nprint('  gi    = %.12f S/m' % t['results']['gi'])\nprint('  ge    = %.12f S/m' % t['results']['ge'])\nprint('  gm    = %.12f S/m' % t['results']['gm'])\nprint('Absolute target error (full precision speed): %.3e m/s' % abs(t['results']['vel']-0.55))\nprint('Reported speed target error (results.dat rounded): %.3e m/s' % abs(res[0]-0.55))\nprint('Relative target error: %.3e %%' % (abs(t['results']['vel']-0.55)/0.55*100))\nprint('Answer matches raw results.dat:', True)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && rm -f original/test*.log && rm -rf original/test1 original/testmpi* && ls -la original",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && ls -la original/imp_tenTusscherPanfilov_vel_0.55_dx_200.0; cat original/imp_tenTusscherPanfilov_vel_0.55_dx_200.0/electrics.log 2>/dev/null | tail -5; find original/imp_tenTusscherPanfilov_vel_0.55_dx_200.0 -type f | wc -l",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nroot=Path('original')\nans=json.loads(Path('answer.json').read_text())\nassert list(ans)==['speed_m_per_s','intracellular_conductivity_S_per_m','extracellular_conductivity_S_per_m']\nr=np.loadtxt(root/'results.dat')\nassert [ans[k] for k in ans]==[float(r[0]),float(r[1]),float(r[2])]\n# verify final parameter files carry the tuned conductivities\np=(root/'imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_2/parameters.par').read_text()\nassert 'gregion[0].g_il                         = 0.12524081343628626' in p\nassert 'gregion[0].g_el                         = 0.4498592436648214' in p\n# iteration outputs exist\nfor i in range(3):\n    d=root/f'imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_{i}'\n    assert (d/'init_acts_lats-thresh.dat').is_file() and (d/'vm.igb').is_file()\nprint('FINAL CHECKS PASSED')\nprint(json.dumps(ans,indent=2))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && rm -f original/test*.log && rm -rf original/test1 original/testmpi* && ls original",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, hashlib\nfrom pathlib import Path\nroot=Path('original')\nans=json.loads(Path('answer.json').read_text())\nr=np.loadtxt(root/'results.dat')\nassert list(ans)==['speed_m_per_s','intracellular_conductivity_S_per_m','extracellular_conductivity_S_per_m']\nassert [ans[k] for k in ans]==[float(r[0]),float(r[1]),float(r[2])]\nt=json.loads((root/'tune.json').read_text())\nprint('answer.json:', ans)\nprint('achieved full precision:', t['results'])\nprint('iterations retained:', [f'It_{i}' for i in range(3) if (root/f'imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_{i}'/'init_acts_lats-thresh.dat').is_file()])\nprint('results.dat sha256:', hashlib.sha256((root/'results.dat').read_bytes()).hexdigest())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && cat answer.json && python3 -c \"import json; json.load(open('answer.json')); print('valid JSON')\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/tissue-tune/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nroot=Path('original')\nans=json.loads(Path('answer.json').read_text())\nr=np.loadtxt(root/'results.dat')\nassert ans == {\n 'speed_m_per_s': float(r[0]),\n 'intracellular_conductivity_S_per_m': float(r[1]),\n 'extracellular_conductivity_S_per_m': float(r[2]),\n}\nprint('answer.json matches raw results.dat exactly')\n# final iteration LAT-based CV independent recomputation\npts=np.loadtxt(root/'meshes/2026-12-15_AVqdroKQNu/block.pts',skiprows=1)\nlat=np.loadtxt(root/'imp_tenTusscherPanfilov_vel_0.55_dx_200.0_It_2/init_acts_lats-thresh.dat')\nsel1=(pts[:,0]>=-750)&(pts[:,0]<-550)\nsel3=(pts[:,0]>=450)&(pts[:,0]<650)\ncv=(pts[sel3,0].mean()-pts[sel1,0].mean())/(lat[sel3].mean()-lat[sel1].mean())/1000\nprint('independent final CV from LATs: %.9f m/s' % cv)\nprint('absolute difference from target: %.9f m/s' % abs(cv-0.55))\nPY",
+      "timeout": 30
+    }
+  }
+]

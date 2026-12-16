@@ -1,0 +1,409 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort && printf '\\nSimulator Python: ' && command -v python && python -V",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "env | grep -E '^(PI_|VIRTUAL_ENV|PATH=)' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs/cell && find -L inputs/cell -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, importlib.util\nprint(sys.version)\nfor m in ('carputils','numpy','scipy','matplotlib'):\n    spec=importlib.util.find_spec(m)\n    print(m, spec.origin if spec else None)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell -maxdepth 3 -type f \\( -iname '*bench*' -o -name '*.py' -o -name '*.par' \\) | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/inputs/cell/tenTusscherPanfilov_header.txt"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils import tools, bench\nimport inspect\nfrom carputils.bench import Bench\nfor x in (tools.read_bench_bin, bench.ap, bench.ap.AP, bench.ap.APD, Bench.apd):\n    try:\n        print('\\n###', x)\n        print(inspect.getsource(x))\n    except Exception as e: print(type(e).__name__, e)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport inspect\nfrom carputils import bench, tools\nprint(inspect.getsource(tools.read_bench_bin))\nprint('\\n### bench module file',bench.__file__)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('inputs/cell/tenTusscherPanfilov.t.bin')\nb=p.read_bytes()\nprint('header',b[:8], 'first doubles',np.frombuffer(b[8:88],dtype='<f8'))\nfor fn in ['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.t.bin']:\n d=np.fromfile(Path('inputs/cell')/fn,dtype='<f8',offset=8)\n print(fn,len(d),d[:8],d[-8:],d.min(),d.max())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"def.*APD\\|max.*dV\\|dVdt\\|upstroke\\|repol\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8',offset=8)\nv=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8',offset=8)\nd=np.diff(v)/np.diff(t)\nprint('n',len(t),'dt unique approx',np.unique(np.round(np.diff(t),8))[:20])\nfor th in [0,10,20]:\n inds=np.where((v[:-1]<th)&(v[1:]>=th))[0]\n print('upcross',th,[(int(i),float(t[i]+(th-v[i])*(t[i+1]-t[i])/(v[i+1]-v[i]))) for i in inds])\n# max dvdt sample indices\nfor i in np.argsort(d)[-15:][::-1]:\n print('dvdt',i,t[i],t[i+1],d[i],v[i],v[i+1])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"read.*bench.*bin\\|bench.*bin\\|np.fromfile\\|offset=8\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples --include='*.py' | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -type f \\( -iname '*apd*' -o -iname '*repol*' -o -iname '*bench*' \\) | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/bin.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP -type f \\( -iname '*apd*' -o -iname '*repol*' -o -iname '*trace*' \\) | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"max.*dvdt\\|max.*dV\\|dVdt\\|dvdt\\|APD90\\|APD_90\\|APD.*repol\\|repol.*APD\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils --include='*.cc' --include='*.h' --include='*.py' --include='*.m' | head -150",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ap_analyzer.cc"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ap_analyzer.h"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8',offset=8)\nv=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8',offset=8)\nfor start in (0,500,1000,1500):\n m=(t>=start)&(t<start+500)\n tt=t[m]; vv=v[m]\n imax=np.argmax(vv)\n print('window',start,'n',len(tt),'baseline',vv[0], 'peak',vv[imax], 'tpeak',tt[imax], 'vend',vv[-1])\n # post-peak crossing 90% baseline-repol: v = baseline + .1*(peak-baseline)\n target=vv[0]+0.1*(vv[imax]-vv[0])\n post=np.where((np.arange(len(vv))>imax)&(vv<=target))[0]\n print('target',target,'cross idx',post[:1])\n if len(post):\n  j=post[0]\n  cross=tt[j-1]+(target-vv[j-1])*(tt[j]-tt[j-1])/(vv[j]-vv[j-1])\n  print('cross',cross,'APD from peak',cross-tt[imax])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom scipy.signal import find_peaks\np='inputs/cell/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<f8',offset=8)\nv=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<f8',offset=8)\n# summary around each stimulation cycle\nfor start in range(0,2000,500):\n    m=(t>=start)&(t<start+500)\n    tt=t[m]; vv=v[m]\n    print('\\nCycle',start,'samples',len(tt),'first',tt[0],vv[0],'last',tt[-1],vv[-1])\n    # extrema with prominence\n    for typ,x in [('max',vv),('min',-vv)]:\n        ix,_=find_peaks(x,prominence=20,distance=100)\n        print(typ,[(int(i),float(tt[i]),float(vv[i])) for i in ix])\n    # top voltage sample extrema sorted time\n    ix,_=find_peaks(vv,prominence=1)\n    print('all max prom1',[(int(i),float(tt[i]),float(vv[i])) for i in ix])\n    ix,_=find_peaks(-vv,prominence=1)\n    print('all min prom1',[(int(i),float(tt[i]),float(vv[i])) for i in ix])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"numstim\\|stim.*time\\|last.*beat\\|complete.*beat\\|APD90\" -n /home/ldq/Work/AutoCARP/runs/ca12-campaign 2>/dev/null | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "git status --short && git log --oneline -5 && git ls-files",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science cell-metrics \"$PWD/inputs/cell/tenTusscherPanfilov_header.txt\" --options '{\"bcl_ms\":500,\"quantity\":\"Vm\"}' --json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "command -v autocarp && autocarp --help | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && cat > original/analyze_cell.py <<'PY'\n#!/usr/bin/env python\n\"\"\"Independent measurements for the supplied bench binary trace.\"\"\"\nimport hashlib\nimport json\nfrom pathlib import Path\n\nimport numpy as np\n\nROOT = Path(__file__).resolve().parents[1]\nSRC = ROOT / \"inputs\" / \"cell\"\nOUT = ROOT / \"original\"\nPREFIX = \"tenTusscherPanfilov\"\n\n\ndef read_bench_binary(path):\n    \"\"\"Read the 8-byte little-endian length-prefixed bench float64 format.\"\"\"\n    with path.open(\"rb\") as f:\n        header = f.read(8)\n        if len(header) != 8:\n            raise ValueError(f\"Incomplete bench header: {path}\")\n        n = int(np.frombuffer(header, dtype=\"<u8\", count=1)[0])\n        values = np.fromfile(f, dtype=\"<f8\")\n    if len(values) != n:\n        raise ValueError(f\"Expected {n} values in {path}, got {len(values)}\")\n    return values\n\n\ndef crossing_time(t, y, i, target):\n    \"\"\"Linear interpolation between samples i and i+1.\"\"\"\n    if y[i + 1] == y[i]:\n        raise ValueError(\"Cannot interpolate a flat segment\")\n    fraction = (target - y[i]) / (y[i + 1] - y[i])\n    return float(t[i] + fraction * (t[i + 1] - t[i]))\n\n\ndef sha256(path):\n    h = hashlib.sha256()\n    with path.open(\"rb\") as f:\n        for chunk in iter(lambda: f.read(1024 * 1024), b\"\"):\n            h.update(chunk)\n    return h.hexdigest()\n\n\nt = read_bench_binary(SRC / f\"{PREFIX}.t.bin\")\nvm = read_bench_binary(SRC / f\"{PREFIX}.Vm.bin\")\nassert t.shape == vm.shape\nassert np.all(np.diff(t) > 0)\n\nbcl = 500.0\nbeats = []\nfor start in np.arange(0.0, float(t[-1]), bcl):\n    stop = start + bcl\n    if stop > t[-1]:\n        break\n    indices = np.flatnonzero((t >= start) & (t < stop))\n    if len(indices) == 0:\n        continue\n    # Include the left boundary value when available; no next-beat samples.\n    left = np.flatnonzero(t <= start)\n    first = int(left[-1]) if len(left) else int(indices[0])\n    indices = np.arange(first, int(indices[-1]) + 1)\n\n    # Maximum sampled dV/dt and its midpoint, as in the standard definition.\n    slopes = np.diff(vm[indices]) / np.diff(t[indices])\n    j = int(np.argmax(slopes))\n    i0, i1 = int(indices[j]), int(indices[j + 1])\n    activation = float((t[i0] + t[i1]) / 2.0)\n    peak_i = i0 + int(np.argmax(vm[i0:indices[-1] + 1]))\n    peak = float(vm[peak_i])\n    baseline = float(vm[first])\n    target = baseline + 0.1 * (peak - baseline)\n\n    post = np.flatnonzero((np.arange(len(vm)) > peak_i) &\n                          (np.arange(len(vm)) <= indices[-1]) &\n                          (vm <= target))\n    if not len(post):\n        raise ValueError(f\"No repolarization crossing for beat starting {start}\")\n    k = int(post[0])\n    if k == 0:\n        raise ValueError(\"Crossing has no preceding sample\")\n    repol = crossing_time(t, vm, k - 1, target)\n    beats.append({\n        \"beat\": len(beats) + 1,\n        \"start_ms\": start,\n        \"baseline_mv\": baseline,\n        \"peak_vm_mv\": peak,\n        \"peak_time_ms\": float(t[peak_i]),\n        \"activation_ms\": activation,\n        \"repolarization90_ms\": repol,\n        \"apd90_ms\": repol - activation,\n        \"max_dvdt_mv_per_ms\": float(slopes[j]),\n        \"repolarization_target_mv\": float(target),\n    })\n\nlast = beats[-1]\nanswer = {\n    \"complete_beats\": len(beats),\n    \"last_apd90_ms\": last[\"apd90_ms\"],\n    \"last_peak_vm_mv\": last[\"peak_vm_mv\"],\n    \"last_two_peak_difference_mv\": abs(beats[-1][\"peak_vm_mv\"] - beats[-2][\"peak_vm_mv\"]),\n}\n(OUT / \"answer.json\").write_text(json.dumps(answer, indent=2) + \"\\n\")\n(OUT / \"beat_details.json\").write_text(json.dumps({\n    \"bcl_ms\": bcl,\n    \"sample_count\": len(t),\n    \"time_start_ms\": float(t[0]),\n    \"time_end_ms\": float(t[-1]),\n    \"apd90_definition\": \"Maximum sampled dV/dt midpoint to first post-peak downward 90% repolarization crossing; beat-start baseline; linear interpolation.\",\n    \"beats\": beats,\n    \"answer\": answer,\n    \"sources\": {\n        name: {\"path\": str(SRC / name), \"sha256\": sha256(SRC / name)}\n        for name in (f\"{PREFIX}.t.bin\", f\"{PREFIX}.Vm.bin\", f\"{PREFIX}_header.txt\")\n    },\n}, indent=2) + \"\\n\")\nprint(json.dumps(answer, indent=2))\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/analyze_cell.py",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science plot \"$PWD/inputs/cell/tenTusscherPanfilov_header.txt\" --options '{\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/original/figure\",\"quantity\":\"Vm\"}' --json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "edit",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/original/analyze_cell.py",
+      "edits": [
+        {
+          "oldText": "def read_bench_binary(path):\n    \"\"\"Read the 8-byte little-endian length-prefixed bench float64 format.\"\"\"\n    with path.open(\"rb\") as f:\n        header = f.read(8)\n        if len(header) != 8:\n            raise ValueError(f\"Incomplete bench header: {path}\")\n        n = int(np.frombuffer(header, dtype=\"<u8\", count=1)[0])\n        values = np.fromfile(f, dtype=\"<f8\")\n    if len(values) != n:\n        raise ValueError(f\"Expected {n} values in {path}, got {len(values)}\")\n    return values\n",
+          "replac\u00e9": "def read_bench_binary(path):\n    \"\"\"Read the 8-byte zero header followed by little-endian float64 data.\"\"\"\n    with path.open(\"rb\") as f:\n        header = f.read(8)\n        if len(header) != 8 or any(header):\n            raise ValueError(f\"Unexpected bench binary header in {path}: {header!r}\")\n        values = np.fromfile(f, dtype=\"<f8\")\n    if not len(values):\n        raise ValueError(f\"No data in {path}\")\n    return values\n"
+        },
+        {
+          "oldText": "assert t.shape == vm.shape\n    assert np.all(np.diff(t) > 0)\n",
+          "replac\u00e9": "assert t.shape == vm.shape\n    assert len(t) == 20001\n    assert np.all(np.diff(t) > 0)\n    assert np.allclose(np.diff(t), 0.1, rtol=0.0, atol=1e-10)\n"
+        }
+      ]
+    }
+  },
+  {
+    "name": "edit",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/original/analyze_cell.py",
+      "edits": [
+        {
+          "oldText": "def read_bench_binary(path):\n    \"\"\"Read the 8-byte little-endian length-prefixed bench float64 format.\"\"\"\n    with path.open(\"rb\") as f:\n        header = f.read(8)\n        if len(header) != 8:\n            raise ValueError(f\"Incomplete bench header: {path}\")\n        n = int(np.frombuffer(header, dtype=\"<u8\", count=1)[0])\n        values = np.fromfile(f, dtype=\"<f8\")\n    if len(values) != n:\n        raise ValueError(f\"Expected {n} values in {path}, got {len(values)}\")\n    return values\n",
+          "newText": "def read_bench_binary(path):\n    \"\"\"Read the 8-byte zero header followed by little-endian float64 data.\"\"\"\n    with path.open(\"rb\") as f:\n        header = f.read(8)\n        if len(header) != 8 or any(header):\n            raise ValueError(f\"Unexpected bench binary header in {path}: {header!r}\")\n        values = np.fromfile(f, dtype=\"<f8\")\n    if not len(values):\n        raise ValueError(f\"No data in {path}\")\n    return values\n"
+        },
+        {
+          "oldText": "assert t.shape == vm.shape\nassert np.all(np.diff(t) > 0)\n",
+          "newText": "assert t.shape == vm.shape\nassert len(t) == 20001\nassert np.all(np.diff(t) > 0)\nassert np.allclose(np.diff(t), 0.1, rtol=0.0, atol=1e-10)\n"
+        }
+      ]
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/analyze_cell.py && printf '\\nArtifacts:\\n' && ls -lh original && printf '\\nCSV head/tail:\\n' && head -3 original/figure.csv && tail -3 original/figure.csv",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('inputs/cell')\nfor name in ['tenTusscherPanfilov.t.bin','tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.Iion.bin']:\n b=(p/name).read_bytes()\n print(name,len(b),b[:24].hex(),np.frombuffer(b[:24],dtype='<f8'))\n print('first values no skip',np.fromfile(p/name,dtype='<f8')[:4])\n print('first values skip8',np.fromfile(p/name,dtype='<f8',offset=8)[:4])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"bin.*offset\\|offset.*bin\\|8.*header\\|header.*8\\|Raw.*bin\\|read_bin\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/06_visualization/01_limpetGUI/run.py /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP --include='*.py' --include='*.cc' --include='*.h' | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"bin.*8\\|8.*bin\\|write.*bin\\|fwrite.*8\\|HDR.*8\\|header.*double\\|t\\.bin\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/simulator --include='*.cc' --include='*.h' | head -150",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"sv2h5b\\|read.*header\\|_header.txt\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/carputils /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP --include='*.py' --include='*.cc' --include='*.h' | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"write.*binary\\|fwrite\\|bin\\|header\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"def.*read.*bench\\|bench.*bin\\|\\.t\\.bin\\|t\\.bin\\|Vm\\.bin\" -n /home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp /home/ldq/Work/AutoCARP/runtime/plugin/bin 2>/dev/null | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np\nfrom pathlib import Path\np=Path('inputs/cell')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nv=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nprint(len(t),t[0],t[-1],v[0],v[-1])\nfor n in [0,1,2,3]:\n s=n*500\n ix=np.where((t>=s)&(t<s+500))[0]\n im=ix[np.argmax(v[ix])]\n print(s,len(ix),v[ix[0]],t[im],v[im])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/plugin/lib/python3.12/site-packages/autocarp/science.py",
+      "offset": 1,
+      "limit": 300
+    }
+  },
+  {
+    "name": "edit",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/original/analyze_cell.py",
+      "edits": [
+        {
+          "oldText": "def read_bench_binary(path):\n    \"\"\"Read the 8-byte zero header followed by little-endian float64 data.\"\"\"\n    with path.open(\"rb\") as f:\n        header = f.read(8)\n        if len(header) != 8 or any(header):\n            raise ValueError(f\"Unexpected bench binary header in {path}: {header!r}\")\n        values = np.fromfile(f, dtype=\"<f8\")\n    if not len(values):\n        raise ValueError(f\"No data in {path}\")\n    return values\n",
+          "newText": "def read_bench_binary(path):\n    \"\"\"Read a header-declared float64 payload with no additional prefix.\"\"\"\n    values = np.fromfile(path, dtype=\"<f8\")\n    if len(values) != 20001:\n        raise ValueError(f\"Expected 20001 float64 values in {path}, got {len(values)}\")\n    if not np.all(np.isfinite(values)):\n        raise ValueError(f\"Nonfinite sample in {path}\")\n    return values\n"
+        },
+        {
+          "oldText": "    indices = np.flatnonzero((t >= start) & (t < stop))\n    if len(indices) == 0:\n        continue\n    # Include the left boundary value when available; no next-beat samples.\n    left = np.flatnonzero(t <= start)\n    first = int(left[-1]) if len(left) else int(indices[0])\n    indices = np.arange(first, int(indices[-1]) + 1)\n",
+          "newText": "    indices = np.flatnonzero((t >= start) & (t < stop))\n    if len(indices) == 0:\n        continue\n    first = int(indices[0])\n"
+        },
+        {
+          "oldText": "    beat\": len(beats) + 1,\n        \"start_ms\": start,",
+          "newText": "    beat\": len(beats) + 1,\n        \"start_ms\": start,"
+        }
+      ]
+    }
+  },
+  {
+    "name": "edit",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/original/analyze_cell.py",
+      "edits": [
+        {
+          "oldText": "def read_bench_binary(path):\n    \"\"\"Read the 8-byte zero header followed by little-endian float64 data.\"\"\"\n    with path.open(\"rb\") as f:\n        header = f.read(8)\n        if len(header) != 8 or any(header):\n            raise ValueError(f\"Unexpected bench binary header in {path}: {header!r}\")\n        values = np.fromfile(f, dtype=\"<f8\")\n    if not len(values):\n        raise ValueError(f\"No data in {path}\")\n    return values\n",
+          "newText": "def read_bench_binary(path):\n    \"\"\"Read a header-declared float64 payload with no additional prefix.\"\"\"\n    values = np.fromfile(path, dtype=\"<f8\")\n    if len(values) != 20001:\n        raise ValueError(f\"Expected 20001 float64 values in {path}, got {len(values)}\")\n    if not np.all(np.isfinite(values)):\n        raise ValueError(f\"Nonfinite sample in {path}\")\n    return values\n"
+        },
+        {
+          "oldText": "    indices = np.flatnonzero((t >= start) & (t < stop))\n    if len(indices) == 0:\n        continue\n    # Include the left boundary value when available; no next-beat samples.\n    left = np.flatnonzero(t <= start)\n    first = int(left[-1]) if len(left) else int(indices[0])\n    indices = np.arange(first, int(indices[-1]) + 1)\n",
+          "newText": "    indices = np.flatnonzero((t >= start) & (t < stop))\n    if len(indices) == 0:\n        continue\n    first = int(indices[0])\n"
+        }
+      ]
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/analyze_cell.py && printf '\\nArtifacts:\\n' && ls -lh original && printf '\\nCSV head/tail:\\n' && head -3 original/figure.csv && tail -3 original/figure.csv",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math, struct\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\nroot=Path.cwd()\na=json.loads((root/'answer.json').read_text())\ns=json.loads((root/'response-schema.json').read_text())\nassert set(a)==set(s), (set(a),set(s))\nassert type(a['complete_beats']) is int\nassert all(type(a[k]) in (int,float) and math.isfinite(a[k]) for k in s if k!='complete_beats')\nassert a['last_two_peak_difference_mv']>=0\n# Verify CSV exactly matches source binary values.\nt=np.fromfile(root/'inputs/cell/tenTusscherPanfilov.t.bin',dtype='<f8')\nv=np.fromfile(root/'inputs/cell/tenTusscherPanfilov.Vm.bin',dtype='<f8')\ncsv=np.genfromtxt(root/'original/figure.csv',delimiter=',',names=True)\nassert len(csv)==len(t)==20001\nassert np.array_equal(csv['time_ms'],t)\nassert np.array_equal(csv['Vm_mV'],v)\n# Verify image metadata without opening it for visual review.\nwith Image.open(root/'original/figure.png') as im:\n    im.verify()\nwith Image.open(root/'original/figure.png') as im:\n    print('PNG',im.format,im.size,im.mode,im.info)\npdf=(root/'original/figure.pdf').read_bytes()\nassert pdf.startswith(b'%PDF-') and b'%%EOF' in pdf[-1024:]\nprint('PDF bytes',len(pdf),'header',pdf[:8])\n# Independent formula and exact equality with auxiliary report.\nbeats=json.loads((root/'original/beat_details.json').read_text())['beats']\nassert len(beats)==a['complete_beats']\nfor b in beats:\n    assert math.isclose(b['apd90_ms'],b['repolarization90_ms']-b['activation_ms'],rel_tol=0,abs_tol=1e-12)\nassert a['last_apd90_ms']==beats[-1]['apd90_ms']\nassert a['last_peak_vm_mv']==beats[-1]['peak_vm_mv']\nassert a['last_two_peak_difference_mv']==abs(beats[-1]['peak_vm_mv']-beats[-2]['peak_vm_mv'])\nprint('answer',json.dumps(a,indent=2))\nprint('All schema, numerical, CSV, PNG, and PDF checks passed.')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science cell-metrics \"$PWD/inputs/cell/tenTusscherPanfilov_header.txt\" --options '{\"bcl_ms\":500,\"quantity\":\"Vm\"}' --json > original/autocarp_cell_metrics.json && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nr=json.loads(Path('original/autocarp_cell_metrics.json').read_text())\nexpected={'complete_beats':len(r['beats']),'last_apd90_ms':r['last_beat']['apd90_ms'],'last_peak_vm_mv':r['last_beat']['peak'],'last_two_peak_difference_mv':r['last_two_peak_difference']}\nassert a==expected,(a,expected)\nprint('Independent result exactly matches AutoCARP cell-metrics.')\nprint('Source:',r['source']['path'])\nfor f in r['field_sources']: print('Field:',f['path'],f['sha256'])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort && sha256sum inputs/cell/tenTusscherPanfilov_header.txt inputs/cell/tenTusscherPanfilov.t.bin inputs/cell/tenTusscherPanfilov.Vm.bin original/answer.json original/figure.csv original/figure.png",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cp original/answer.json answer.json && autocarp science cell-metrics \"$PWD/inputs/cell/tenTusscherPanfilov_header.txt\" --options '{\"bcl_ms\":500,\"quantity\":\"Vm\"}' --json > original/autocarp_cell_metrics.json && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\nroot=Path.cwd()\na=json.loads((root/'answer.json').read_text())\ns=json.loads((root/'response-schema.json').read_text())\nassert set(a)==set(s)\nassert type(a['complete_beats']) is int\nassert all(type(a[k]) in (int,float) and math.isfinite(a[k]) for k in s if k!='complete_beats')\nassert a['last_two_peak_difference_mv']>=0\n# Verify CSV exactly matches source binary values.\nt=np.fromfile(root/'inputs/cell/tenTusscherPanfilov.t.bin',dtype='<f8')\nv=np.fromfile(root/'inputs/cell/tenTusscherPanfilov.Vm.bin',dtype='<f8')\ncsv=np.genfromtxt(root/'original/figure.csv',delimiter=',',names=True)\nassert len(csv)==len(t)==20001\nassert np.array_equal(csv['time_ms'],t)\nassert np.array_equal(csv['Vm_mV'],v)\n# Image metadata checks only; no image display/read tool.\nwith Image.open(root/'original/figure.png') as im:\n    im.verify()\nwith Image.open(root/'original/figure.png') as im:\n    print('PNG',im.format,im.size,im.mode,im.info)\npdf=(root/'original/figure.pdf').read_bytes()\nassert pdf.startswith(b'%PDF-') and b'%%EOF' in pdf[-1024:]\nprint('PDF bytes',len(pdf),'header',pdf[:8])\nbeats=json.loads((root/'original/beat_details.json').read_text())['beats']\nassert len(beats)==a['complete_beats']\nfor b in beats:\n    assert math.isclose(b['apd90_ms'],b['repolarization90_ms']-b['activation_ms'],rel_tol=0,abs_tol=1e-12)\nassert a['last_apd90_ms']==beats[-1]['apd90_ms']\nassert a['last_peak_vm_mv']==beats[-1]['peak_vm_mv']\nassert a['last_two_peak_difference_mv']==abs(beats[-1]['peak_vm_mv']-beats[-2]['peak_vm_mv'])\n# Compare exact output with shared implementation.\nr=json.loads((root/'original/autocarp_cell_metrics.json').read_text())\nexpected={'complete_beats':len(r['beats']),'last_apd90_ms':r['last_beat']['apd90_ms'],'last_peak_vm_mv':r['last_beat']['peak'],'last_two_peak_difference_mv':r['last_two_peak_difference']}\nassert a==expected,(a,expected)\nprint('answer',json.dumps(a,indent=2))\nprint('All schema, independent numerical, shared-parser, CSV, PNG, and PDF checks passed.')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/answer.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/cell-measure/trial-3/autocarp/workspace/original/beat_details.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -l answer.json original/figure.png original/figure.csv original/beat_details.json && sha256sum answer.json && git diff --no-index original/answer.json answer.json || true",
+      "timeout": 30
+    }
+  }
+]

@@ -1,0 +1,132 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md && printf '\\n--- inputs dir ---\\n' && ls -la inputs && printf '\\n--- organ.par ---\\n' && cat inputs/organ.par",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la .agents/skills/autocarp-science/ && cat .agents/skills/autocarp-science/SKILL.md",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -5 inputs/heart.pts; wc -l inputs/heart.pts inputs/heart.elem inputs/heart.lon; head -5 inputs/heart.elem; head -3 inputs/heart.lon; which openCARP || true; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin 2>/dev/null | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "mcp__autocarp__list_studies",
+    "args": {}
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nopenCARP +F inputs/organ.par 2>&1 | head -40",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nexport OPENCARP_PARAM_COMPARE=0\nmkdir -p original/organ-run && cd original/organ-run\nopenCARP +F /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-2/autocarp/workspace/inputs/organ.par \\\n  -meshname /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-2/autocarp/workspace/inputs/heart \\\n  -tend 30 -dt 100 -spacedt 5 -timedt 10 \\\n  -simID organ 2>&1 | tee run.log | tail -40",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original/organ-run -maxdepth 3 -type f | sort | head -50; echo ---; ls -la original/organ-run original/organ-run/organ 2>/dev/null",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat original/organ-run/organ/parameters.par; echo ---; cat original/organ-run/organ/IO_stats.dat; echo ---; head -3 original/organ-run/organ/init_acts_vm_act-thresh.dat; echo ---; tail -3 original/organ-run/organ/init_acts_vm_act-thresh.dat; wc -l original/organ-run/organ/init_acts_vm_act-thresh.dat",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport os,sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.11/site-packages')\ntry:\n    import carputils\n    print('carputils',carputils.__file__)\nexcept Exception as e: print('cp err',e)\ntry:\n    import meshtool\n    print('meshtool',meshtool.__file__)\nexcept Exception as e: print('mt err',e)\ntry:\n    import igb\n    print('igb',igb.__file__)\nexcept Exception as e: print('igb err',e)\nPY\nls /home/ldq/Work/AutoCARP/runtime/carputils-python/bin | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP -iname 'igb*.py' -o -iname '*igb*' 2>/dev/null | grep -v Binary | head -30",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\nimport numpy as np\np='original/organ-run/organ/vm.igb'\nwith open(p,'rb') as f:\n    hdr=f.read(1024)\nprint(repr(hdr[:200]))\nprint(hdr.decode('latin1'))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, os, json\np='original/organ-run/organ/vm.igb'\nn=478820; nt=7\nwith open(p,'rb') as f:\n    hdr=f.read(1024)\n    data=np.fromfile(f,dtype='<f4')\nprint('total vals',data.size,'expected',n*nt, 'rem', data.size%(n*nt))\n# IGB storage: each timestep block is x fastest; t may be split: file has header then data sequential\nVm=data[:n*nt].reshape(nt,n)\nprint('shape',Vm.shape)\nfor t in range(nt):\n    a=Vm[t]\n    print(t, 'min',a.min(),'max',a.max(),'n>0',int((a>0).sum()), 'n>=-80',int((a>=-80).sum()))\n# activation crossing interpolate 0 mV upward\nact=np.full(n,np.nan)\nfor t in range(1,nt):\n    prev=Vm[t-1]; cur=Vm[t]\n    cross=(prev<=0)&(cur>0)&np.isnan(act)\n    # linear interp time between frames: frame times 0,5,...30 (org_t assumed 0)\n    frac=(0-prev[cross])/(cur[cross]-prev[cross])\n    act[cross]=(t-1)*5+frac*5\nprint('activated',np.isfinite(act).sum(),'unactivated',np.isnan(act).sum())\nprint('first',np.nanmin(act),'last',np.nanmax(act))\nprint('first nodes',np.where(np.isfinite(act)&(act==np.nanmin(act)))[0][:10])\nnp.save('original/organ-run/organ/activation_times.npy',act)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='original/organ-run/organ/vm.igb'\nn=478820; nt=7\nwith open(p,'rb') as f:\n    f.read(1024); d=np.fromfile(f,dtype='<f4')\nVm=d.reshape(nt,n)\n# also strict upward crossing (prev < 0, cur >= 0), and crossing where prev<0 cur>=0 vs prev<=0 cur>0\nfor mode in ['le_gt','lt_ge','lt_gt']:\n    act=np.full(n,np.nan)\n    for t in range(1,nt):\n        a,b=Vm[t-1],Vm[t]\n        if mode=='le_gt': m=(a<=0)&(b>0)\n        elif mode=='lt_ge': m=(a<0)&(b>=0)\n        else: m=(a<0)&(b>0)\n        m &= np.isnan(act)\n        act[m]=(t-1)*5+(0-a[m])/(b[m]-a[m])*5\n    print(mode, np.isfinite(act).sum(), np.isnan(act).sum(), np.nanmin(act), np.nanmax(act))\n# Check first frame Vm exactly uniform? min=max yes resting all nodes\n# nodes that go >0 in frame1 but were <=0 frame0\nprint('frame times verify igb header: t:7 dim_t:30 inc_t:5')\n# earliest/latest node details and counts crossing per interval\nact=np.full(n,np.nan)\nfor t in range(1,nt):\n    a,b=Vm[t-1],Vm[t]; m=(a<=0)&(b>0)&np.isnan(act)\n    act[m]=(t-1)*5+(0-a[m])/(b[m]-a[m])*5\nfor t in range(1,nt):\n    print('interval', (t-1)*5,t*5, 'new', int(((act >= (t-1)*5)&(act <= t*5)).sum()))\n# peak abs difference at first crossing node\nix=np.nanargmin(act); print('first idx',ix,'act',act[ix],'trace',Vm[:,ix])\nix2=np.nanargmax(act); print('last idx',ix2,'act',act[ix2],'trace',Vm[:,ix2])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nexport OPENCARP_PARAM_COMPARE=0\nmkdir -p original/replay && cd original/replay\nopenCARP +F /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-2/autocarp/workspace/inputs/organ.par \\\n  -meshname /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-2/autocarp/workspace/inputs/heart \\\n  -tend 30 -dt 100 -spacedt 5 -timedt 10 -simID organ > run.log 2>&1\nsha256sum organ/vm.igb /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-2/autocarp/workspace/original/organ-run/organ/vm.igb\ncmp organ/vm.igb /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-2/autocarp/workspace/original/organ-run/organ/vm.igb && echo IDENTICAL",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, hashlib, json, os\np='original/organ-run/organ/vm.igb'\nraw=open(p,'rb').read()\nprint('sha256',hashlib.sha256(raw).hexdigest(),'bytes',len(raw))\n# Verify coordinates/node count and stimulus slab geometry from pts\npts=np.loadtxt('inputs/heart.pts',skiprows=1)\nprint('pts',pts.shape,'min',pts.min(0),'max',pts.max(0))\nz=pts[:,2]\nslab=(z>=-51754.3)&(z<=-45754.3)\nprint('z range um',z.min(),z.max(),'slab nodes',slab.sum(),'thickness',z.max()-z.min())\nprint('bounds x',pts[:,0].min(),pts[:,0].max(),'y',pts[:,1].min(),pts[:,1].max())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > original/analyze_activation.py <<'PY'\n#!/usr/bin/env python\n\"\"\"Extract first upward 0 mV crossing times from spatial Vm frames.\n\nFrame times follow the AutoCARP convention t = org_t + frame * inc_t,\nwith org_t = 0 and inc_t read from the IGB header (unites_t = ms).\nBetween adjacent frames Vm is linearly interpolated; a node activates on\nits first upward crossing of threshold_mv (default 0). Nodes that never\ncross remain unactivated (NaN), never zero-time.\n\"\"\"\nimport argparse, csv, hashlib, json\nfrom pathlib import Path\nimport numpy as np\n\n\ndef read_igb_header(path):\n    with open(path, \"rb\") as f:\n        raw = f.read(1024)\n    text = raw.split(b\"\\f\")[0].decode(\"latin1\")\n    fields = {}\n    for token in text.replace(\"\\r\", \" \").replace(\"\\n\", \" \").split():\n        if \":\" in token:\n            k, v = token.split(\":\", 1)\n            fields[k] = v\n    return fields, raw\n\n\ndef load_igb(path):\n    hdr, _ = read_igb_header(path)\n    n = int(hdr[\"x\"]) * int(hdr.get(\"y\", 1)) * int(hdr.get(\"z\", 1))\n    nt = int(hdr[\"t\"])\n    dtype = {\"float\": \"<f4\", \"double\": \"<f8\"}[hdr.get(\"type\", \"float\")]\n    if hdr.get(\"systeme\", \"little_endian\") == \"big_endian\":\n        dtype = \">f4\" if dtype == \"<f4\" else \">f8\"\n    with open(path, \"rb\") as f:\n        f.read(1024)\n        data = np.fromfile(f, dtype=dtype)\n    if data.size != n * nt:\n        raise ValueError(f\"IGB payload {data.size} != {n}*{nt}\")\n    return hdr, data.reshape(nt, n)\n\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"igb\")\n    ap.add_argument(\"--threshold-mv\", type=float, default=0.0)\n    ap.add_argument(\"--org-t\", type=float, default=0.0)\n    ap.add_argument(\"--output-json\", required=True)\n    ap.add_argument(\"--output-csv\", required=True)\n    ap.add_argument(\"--output-figure\", required=True)\n    args = ap.parse_args()\n\n    hdr, vm = load_igb(args.igb)\n    inc_t = float(hdr[\"inc_t\"])\n    times = args.org_t + np.arange(vm.shape[0]) * inc_t\n    nnode = vm.shape[1]\n    act = np.full(nnode, np.nan)\n    for k in range(1, len(times)):\n        prev, cur = vm[k - 1], vm[k]\n        cross = (prev <= args.threshold_mv) & (cur > args.threshold_mv) & np.isnan(act)\n        frac = (args.threshold_mv - prev[cross]) / (cur[cross] - prev[cross])\n        act[cross] = times[k - 1] + frac * (times[k] - times[k - 1])\n    activated = np.isfinite(act)\n    result = {\n        \"source_igb\": str(Path(args.igb).resolve()),\n        \"sha256\": hashlib.sha256(Path(args.igb).read_bytes()).hexdigest(),\n        \"threshold_mv\": args.threshold_mv,\n        \"interpolation\": \"linear between adjacent spatial Vm frames\",\n        \"frame_times_ms\": times.tolist(),\n        \"node_count\": int(nnode),\n        \"activated_nodes\": int(activated.sum()),\n        \"unactivated_nodes\": int((~activated).sum()),\n        \"first_activation_ms\": float(np.min(act[activated])),\n        \"last_activation_ms\": float(np.max(act[activated])),\n    }\n    Path(args.output_json).write_text(json.dumps(result, indent=2) + \"\\n\")\n    with open(args.output_csv, \"w\", newline=\"\") as f:\n        w = csv.writer(f)\n        w.writerow([\"node_index_zero_based\", \"activation_ms\", \"status\"])\n        for i in range(nnode):\n            w.writerow([i, \"\" if not activated[i] else f\"{act[i]:.9f}\",\n                        \"activated\" if activated[i] else \"unactivated\"])\n\n    import matplotlib\n    matplotlib.use(\"Agg\")\n    import matplotlib.pyplot as plt\n    fig, ax = plt.subplots(figsize=(7, 4))\n    bins = np.arange(0, 35.01, 1.0)\n    ax.hist(act[activated], bins=bins, color=\"#3568a8\", edgecolor=\"white\")\n    ax.set(xlabel=\"First upward 0 mV crossing (ms)\", ylabel=\"Activated nodes\",\n           title=f\"Prepared organ activation (n={activated.sum()} of {nnode}; 30 ms window)\")\n    ax.set_xlim(0, 30)\n    fig.tight_layout()\n    fig.savefig(args.output_figure, dpi=150)\n    plt.close(fig)\n\n\nif __name__ == \"__main__\":\n    main()\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/analyze_activation.py \\\n  original/organ-run/organ/vm.igb \\\n  --output-json original/organ-run/activation.json \\\n  --output-csv original/organ-run/activation_times.csv \\\n  --output-figure original/organ-run/figure.png\ncat original/organ-run/activation.json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cp original/organ-run/figure.png figure.png\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image\nimport numpy as np, csv, json, hashlib\nim=Image.open('figure.png')\nprint('PNG', im.format, im.size, im.mode, 'dpi', im.info.get('dpi'))\n# Verify plotted values against raw data independently\nn=478820; nt=7\nwith open('original/organ-run/organ/vm.igb','rb') as f:\n    h=f.read(1024).decode('latin1')\n    d=np.fromfile(f,'<f4')\nvm=d.reshape(nt,n)\nact=np.full(n,np.nan)\nfor k in range(1,nt):\n    a,b=vm[k-1],vm[k]; m=(a<=0)&(b>0)&np.isnan(act)\n    act[m]=(k-1)*5+(-a[m])/(b[m]-a[m])*5\n# Compare CSV values\nrows=list(csv.DictReader(open('original/organ-run/activation_times.csv')))\nassert len(rows)==n\nerrs=[]\nfor i,r in enumerate(rows):\n    if r['status']=='activated':\n        assert np.isfinite(act[i]); errs.append(abs(float(r['activation_ms'])-act[i]))\n    else: assert not np.isfinite(act[i])\nprint('csv max abs err',max(errs),'rows',len(rows))\nprint('counts',sum(r['status']=='activated' for r in rows),sum(r['status']=='unactivated' for r in rows))\nprint('first,last',np.nanmin(act),np.nanmax(act))\n# histogram bins count check vs raw\nhist,_=np.histogram(act[np.isfinite(act)],bins=np.arange(0,35.01,1.0))\nprint('hist total',hist.sum(),'nonempty bins',int((hist>0).sum()),'max bin',hist.max())\n# answer schema\nans={\n 'activated_nodes': int(np.isfinite(act).sum()),\n 'unactivated_nodes': int(np.isnan(act).sum()),\n 'first_activation_ms': float(np.nanmin(act)),\n 'last_activation_ms': float(np.nanmax(act)),\n}\njson.dump(ans,open('answer.json','w'),indent=2)\nopen('answer.json','a').write('\\n')\nprint(json.dumps(ans,indent=2))\nPY\nls -l answer.json figure.png original/organ-run/organ/vm.igb",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/organ-run && cp organ/parameters.par ./used_parameters.par && sha256sum organ/* > SHA256SUMS.txt 2>/dev/null; cd /home/ldq/Work/AutoCARP/runs/ca12-campaign/primary/pi/organ-execute/trial-2/autocarp/workspace\nprintf '%s\\n' '--- answer.json ---'; cat answer.json\nprintf '%s\\n' '--- artifacts ---'; ls -l figure.png original/organ-run/figure.png original/organ-run/activation.json original/organ-run/activation_times.csv original/organ-run/organ/vm.igb original/organ-run/organ/parameters.par original/organ-run/used_parameters.par\nprintf '%s\\n' '--- git status ---'; git status --short",
+      "timeout": 30
+    }
+  }
+]
