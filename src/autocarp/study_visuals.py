@@ -70,15 +70,31 @@ def create_visualization(operation, path, options):
             data = np.loadtxt(path, ndmin=2)
             if data.shape[1] != 4 or not np.isfinite(data).all():
                 raise ScienceError('Invalid tuneCV calibration table')
-            x = list(range(1, len(data) + 1)); y = data[:, 0].tolist()
-            labels = ['recorded_iteration', 'speed_m_per_s']
-            ax.set(xlabel='Recorded iteration', ylabel='Conduction speed (m/s)', title='Conductivity calibration')
+            history = path.parent/'table.dat'
+            if history.is_file():
+                lines = [line.split() for line in history.read_text().splitlines() if line.strip()]
+                if not lines or 'CV' not in lines[0]:
+                    raise ScienceError('Calibration history needs an explicit CV column')
+                column = lines[0].index('CV')
+                try: y = [float(row[column]) for row in lines[1:]]
+                except (ValueError, IndexError) as error: raise ScienceError('Invalid calibration history CV values') from error
+                if not y or not all(np.isfinite(value) and value > 0 for value in y):
+                    raise ScienceError('Calibration history requires positive finite CV values')
+                x = list(range(len(y)))
+                result.update(history_source=fingerprint(history), history_rows_count=len(y), history_velocities_m_per_s=y)
+                ax.set(xlabel='Calibration iteration (zero-based)', ylabel='Conduction speed (m/s)', title='Recorded conductivity calibration history')
+                result['definition'] = 'CV column of table.dat in recorded zero-based iteration order; final conductivities come from results.dat.'
+                labels = ['calibration_iteration', 'speed_m_per_s']
+            else:
+                x = list(range(1, len(data) + 1)); y = data[:, 0].tolist()
+                labels = ['recorded_summary_row', 'speed_m_per_s']
+                ax.set(xlabel='Recorded summary row', ylabel='Conduction speed (m/s)', title='Recorded calibration result')
+                result['definition'] = 'Summary rows only; iteration history was not available.'
             if 'target_m_per_s' in options:
                 target = float(options['target_m_per_s'])
                 if not np.isfinite(target) or target <= 0: raise ScienceError('Target must be positive and finite')
                 ax.axhline(target, color='#b65638', linestyle='--', label=f'Target {target:g} m/s'); ax.legend()
                 result['target_m_per_s'] = target
-            result['definition'] = 'Recorded results.dat rows; not elapsed simulation time.'
         ax.plot(x, y, 'o-', color='#187d73', linewidth=1.5, markersize=5)
         ax.spines[['top', 'right']].set_visible(False)
         rows = list(zip(x, y))

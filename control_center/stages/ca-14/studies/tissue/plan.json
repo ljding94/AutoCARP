@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "scientific_question": "Does the prescribed cable calibration reach its requested speed, and what propagation is recorded in a separate pinned 3D slab?",
+  "experiments_are_distinct": true,
+  "stages": [
+    {
+      "stage": 1,
+      "study_id": "conduction-velocity",
+      "output_dir": "original/calibration",
+      "parameters": {
+        "model": "tenTusscherPanfilov",
+        "resolution_um": 200,
+        "velocity_m_per_s": 0.55,
+        "converge": 1
+      },
+      "units": {
+        "resolution_um": "um",
+        "velocity_m_per_s": "m/s"
+      },
+      "intended_artifacts": [
+        "original/calibration/study.json",
+        "original/calibration/results.dat",
+        "analysis/calibration.json",
+        "figures/calibration.png",
+        "figures/calibration.pdf",
+        "figures/calibration.csv",
+        "figures/calibration.json"
+      ]
+    },
+    {
+      "stage": 2,
+      "study_id": "niederer",
+      "output_dir": "original/slab",
+      "parameters": {
+        "dx_um": 500,
+        "dt_us": 20,
+        "duration_ms": 60
+      },
+      "units": {
+        "dx_um": "um",
+        "dt_us": "us",
+        "duration_ms": "ms"
+      },
+      "protocol_note": "The slab retains its own pinned ionic model, initial state, and conductivities. The cable calibration conductivities are NOT applied to the slab.",
+      "intended_artifacts": [
+        "original/slab/study.json",
+        "original/slab/vm.igb",
+        "original/slab/*.pts"
+      ]
+    },
+    {
+      "stage": 3,
+      "analysis": "slab vm.igb clock, activation, plots, trace, movie",
+      "intended_artifacts": [
+        "analysis/slab-info.json",
+        "analysis/activation.json",
+        "analysis/activation-nodes.json",
+        "figures/activation.png",
+        "figures/activation.pdf",
+        "figures/activation.csv",
+        "figures/activation.json",
+        "figures/propagation.gif",
+        "figures/propagation.png",
+        "figures/propagation.json",
+        "figures/vm.png",
+        "figures/vm.pdf",
+        "figures/vm.csv",
+        "figures/vm.json"
+      ],
+      "options": {
+        "activation_threshold_mv": 0,
+        "coordinate_unit": "um",
+        "animate_fps": 10,
+        "animate_frame_stride": 1,
+        "vm_trace_node": 0
+      }
+    },
+    {
+      "stage": 4,
+      "replay": "original/slab -> replay/slab",
+      "snapshot": "snapshot.json",
+      "intended_artifacts": [
+        "replay/slab/replay-evidence.json",
+        "analysis/replay.json"
+      ]
+    },
+    {
+      "stage": 5,
+      "summary": "analysis/summary.json",
+      "fields": {
+        "calibration": {
+          "speed_m_per_s": "m/s",
+          "intracellular_conductivity_S_per_m": "S/m",
+          "extracellular_conductivity_S_per_m": "S/m"
+        },
+        "slab": {
+          "nodes": "count",
+          "frames": "count",
+          "time_end_ms": "ms",
+          "last_activation_ms": "ms"
+        },
+        "replay": {
+          "original_preserved": "boolean",
+          "numerical_replay_equal": "boolean"
+        }
+      }
+    },
+    {
+      "stage": 6,
+      "report": "report-spec.json -> report/report.pdf, report/report.html"
+    }
+  ],
+  "final_answer": {
+    "path": "answer.json",
+    "content": {
+      "status": "completed",
+      "report_dir": "report",
+      "summary_path": "analysis/summary.json"
+    }
+  }
+}

@@ -30,9 +30,12 @@ The agent can invoke either interface as supported by its host.
 
 The scientific-study APIs distinguish successful execution from independent
 numerical acceptance. An upstream tutorial pin is not a blanket validation of
-arbitrary parameters or anatomy. General agent-authored scientific reports
-remain a product goal; the evaluation pipeline generates its own comparison
-PDF and reference figures and labels them separately from agent deliverables.
+arbitrary parameters or anatomy. CA-14 adds source-bound report assembly and three complete experimental studies
+with agent-authored scientific narratives and final PDFs. The renderer checks
+file/value bindings; independent raw checks and human interpretation review remain
+separate. The evaluation pipeline also generates comparison PDFs/reference figures,
+which are labeled separately from the agent deliverables. General study composition
+and unrestricted scientific reporting remain broader product goals.
 
 The project control center serves development tracking and milestone review.
 Its roadmap and stage pages belong to project management.

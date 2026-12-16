@@ -205,6 +205,13 @@ class ReportingTests(unittest.TestCase):
             self.build()
 
 
+    def test_symlink_output_parent_cannot_modify_an_input_tree(self):
+        link=self.spec_dir/'redirect';link.symlink_to(self.evidence,target_is_directory=True)
+        self.output=link/'new-report'
+        with self.assertRaisesRegex(ScienceError,'inside an input'):
+            self.build()
+        self.assertFalse((self.evidence/'new-report').exists())
+
 
 class RealRendererSmokeTest(unittest.TestCase):
     """Optional integration check; uses the configured reportlab Python."""

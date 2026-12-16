@@ -1,0 +1,48 @@
+{
+  "scope": "development_nonbenchmark",
+  "source_commit": "5732c4ff98be16a441540c30a3fa2ae57b87408d",
+  "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "model": "ergo-local/ergo",
+  "host": "pi",
+  "limits": {
+    "seconds": 480.0,
+    "tools": 100,
+    "repeated_calls": 5,
+    "stable_seconds": 0.5
+  },
+  "task_briefs": [
+    {
+      "id": "cell",
+      "title": "Cell pacing and captured restitution",
+      "scale": "cell",
+      "inputs": {},
+      "expected": {},
+      "prompt": "Use the installed AutoCARP plugin for execution, scientific measurement, source-bound figures,\nreplay and final report assembly. Read its autocarp-science skill. This is a complete research\nworkflow demonstration, not a native-agent comparison. Work in this fresh workspace only.\nWrite plan.json BEFORE executing: scientific question, exact parameters/units, stages and intended\nartifacts. Use the exact paths below so another session can independently inspect the results.\nUse fresh output directories. Preserve every failed attempt; do not silently rerun or substitute.\nCreate intermediate analysis JSON and figures while progressing, not just a final message.\nNever print raw simulator logs: this simulator's build metadata contains a private CI URL.\nFor state loading, use a Python string test and output a boolean only.\nThe model is text-only: do not send PNG/PDF files to the model. Inspect image metadata and source\nsidecars with Python; human visual review follows separately. Do not install packages or edit\ninstalled plugin/tutorial code. Use the configured scientific Python for auxiliary file assembly.\nSimulation/analysis exit success is distinct from independent numerical/physiological acceptance.\nFinish by writing report-spec.json (schema in the skill), then call AutoCARP create_report or\n`autocarp report report-spec.json --output ABSOLUTE/report --json`. The methods, results, limitations\nand conclusions must be YOUR study-specific interpretation of saved measurements, not copied\nreference text. Include at least three source-bound claims with units, figures and source links.\nBefore replay, run the supplied audit.py snapshot original snapshot.json with the configured Python.\nKeep snapshot.json at workspace root and never modify it.\nOutput report/report.pdf, report/report.html and portable provenance. Include each study.json and\nreplay-evidence.json as report artifacts. No hard-coded expected answers are supplied.\nWrite answer.json {\"status\":\"completed\",\"report_dir\":\"report\",\"summary_path\":\"analysis/summary.json\"}\nonly after the requested artifacts exist, then give the user a concise outcome with paths.\nDo not spend the time budget on optional styling or huge output dumps. Batch independent calls\nin one shell when useful. Report genuine blockers and preserve partial artifacts on failure.\n\nQuestion: How do the recorded action potential and calcium dynamics behave under fixed pacing,\nand what captured S2 restitution relationship is present in a separate protocol?\n1. Run cell-pacing into original/pacing: tenTusscherPanfilov, bcl_ms=400, duration_ms=1600.\n2. Analyze complete recorded Vm and Cai beats into analysis/pacing-vm.json and pacing-cai.json.\n   Plot each trace through AutoCARP into figures/vm and figures/calcium (PNG/PDF/CSV/JSON).\n3. Run apd-restitution into original/restitution with explicit tenTusscherPanfilov, bcl_ms=500,\n   prebeats=5,nbeats=3,ci_min_ms=300,ci_max_ms=500,ci_step_ms=100. Analyze the actual\n   *_APD_restitution.dat into analysis/restitution.json and plot captured P rows with\n   AutoCARP plot-restitution -> figures/restitution. Pair APD(n) with preceding DI(n-1).\n4. Replay original/pacing via replay_study into replay/pacing. Independently compare all\n   matching .bin files; retain replay/pacing/replay-evidence.json. Write analysis/replay.json\n   {\"original_preserved\":true/false,\"numerical_replay_equal\":true/false}, using actual results.\n5. Assemble analysis/summary.json with keys:\n   pacing:{complete_beats,last_apd90_ms,last_peak_vm_mv,last_peak_cai_um},\n   restitution:{captured_s2_beats,di_ms:[captured only],apd90_ms:[captured only]},\n   replay:{original_preserved,numerical_replay_equal}.\nInterpret sampled beat differences carefully; four beats and one peak difference do not prove\nfull-state convergence. Distinguish attempted from captured S2 intervals. Include three figures.\n"
+    }
+  ],
+  "reference_sha256": "4b69d195a67e914e3309e229d82c846ba33778748e44826149f15d426f876f8e",
+  "input_hashes": {},
+  "runtime_python_hashes": {
+    "lib/python3.12/site-packages/autocarp/report_document.py": "734a15c7284766e87d2eccd83866a4eb1537c88f5bdb78c964bd62370a7da981",
+    "lib/python3.12/site-packages/autocarp/analysis.py": "c6cf123df234b18bfeb27b0d554d8e413a071f609a4dba23ffb26c7f86bf75ac",
+    "lib/python3.12/site-packages/autocarp/reporting.py": "ff72982460310f32a94230b39d8d056c83213623099548681079ec2f543d0d06",
+    "lib/python3.12/site-packages/autocarp/mcp_server.py": "c06ec8313443dfb9092d5ebea56f83854da464094a262acf3940cc64ad9a3307",
+    "lib/python3.12/site-packages/autocarp/studies.py": "d5e435faecdaa45e271cd658a9cf5cdbddfff61018686276d069281453055905",
+    "lib/python3.12/site-packages/autocarp/science_api.py": "bdb860dd525a92d55f5f7862f7ffc0da8fe90d814c892f1642c7ee1e6548bc8a",
+    "lib/python3.12/site-packages/autocarp/runner.py": "a99a317a38a1dd1719fdf53816288cacf5ca238639451f3c4d2caae6c21b1a7c",
+    "lib/python3.12/site-packages/autocarp/plotting.py": "662e057f8f1d7e99340610ecf7529e590765c099aa5bc332c514318fb99fa0fd",
+    "lib/python3.12/site-packages/autocarp/cli.py": "2400f36ae02b5735d23f885ff167194fa45750b1caffa45a8146e7c37c627e1d",
+    "lib/python3.12/site-packages/autocarp/__init__.py": "daaa783c8666dc5d3d0d6af52a4f92fbe9e774d50dbc386785311de089e00d36",
+    "lib/python3.12/site-packages/autocarp/study_visuals.py": "7df1612ffae0e4c7532ecfb88d8c9584a5d0d5b8a907100ae60cff59380b28ce",
+    "lib/python3.12/site-packages/autocarp/science.py": "1b97471e3d9a6452ea93b19efae8ff0ae3623470ffad9f95abcee3995d18f294",
+    "lib/python3.12/site-packages/autocarp/organ.py": "788dfb1baa43908debc710ed4f7044aa99de4edaeaab3f11acfb02be0719eda9"
+  },
+  "candidate": {
+    "source_commit": "5732c4ff98be16a441540c30a3fa2ae57b87408d",
+    "wheel_sha256": "f05d3ce8981a43a1cc3ed67b23aee61230e6876f119a5bb01bcc1aeb6e0559c2",
+    "runtime": "/home/ldq/Work/AutoCARP/runtime/ca14-plugin",
+    "separate_from_ca12": true
+  },
+  "retries": "No automatic retries. Any later correction uses a new evidence root and is reported separately.",
+  "authorship": "Agent writes all scientific narrative and report specification; AutoCARP renders portable reports. Independent checks are separate."
+}

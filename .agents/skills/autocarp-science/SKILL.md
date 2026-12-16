@@ -90,7 +90,10 @@ New outputs require a fresh absolute `output_prefix` (without extension):
 | plot-activation | Vm IGB | points_path (.pts), coordinate_unit (um/mm), threshold_mv (default 0) |
 | animate | Vm IGB | points_path, coordinate_unit, fps (default 10), frame_stride (positive integer, default 1) |
 
-Each writes PNG/PDF/CSV/JSON; `animate` also writes GIF. Maps and movies sample up
+Each writes PNG/PDF/CSV/JSON; `animate` also writes GIF. `plot-cv` reads the
+sibling `table.dat` CV column for actual zero-based tuning iterations when
+available, recording both hashes. A lone `results.dat` is labeled a summary
+result, never an iteration history. Maps and movies sample up
 to 8,000 actual mesh nodes using a recorded seed. This is a volume point cloud,
 not an epicardial surface. Activation uses the real IGB clock and leaves nodes
 that never cross gray/unactivated. Movie playback uses saved frames only, with

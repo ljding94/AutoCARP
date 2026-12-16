@@ -360,9 +360,9 @@
     {
       "id": "CA-14",
       "title": "Complete three agent-led multiscale studies",
-      "status": "in_progress",
+      "status": "verified",
       "area": "Evidence-bound study reporting, reusable visualization and end-to-end development acceptance",
-      "summary": "Implementing cell, tissue and initialized-heart studies run by Pi with local Ergo on Spark. Each must retain intermediate figures/measurements, actual replay and an agent-authored final PDF. Independent numerical/report review remains separate from the frozen CA-12 comparison.",
+      "summary": "Three complete Pi/local Ergo studies on Spark passed independent raw checks: cell pacing/restitution, calibrated cable plus 3D slab, and compatible cell-state-initialized ventricles. Agent-written 7/8/7-page PDFs, figures, movies and replay evidence are published. Review corrected a calibration plot using actual iteration history, preserving the original report without simulation reruns.",
       "depends_on": [
         "CA-13"
       ],
@@ -375,7 +375,16 @@
       ],
       "evidence": [
         "CA-14 worktree: .worktrees/ca-14-agent-led-studies, branch ca-14/agent-led-studies.",
-        "Local Ergo roles on Spark use separate worktrees and bounded detached jobs: builder implements report assembly; reviewer reviews evidence contracts; validator prepares independent reference checks."
+        "Local Ergo roles on Spark use separate worktrees and bounded detached jobs: builder implements report assembly; reviewer reviews evidence contracts; validator prepares independent reference checks.",
+        "src/autocarp/reporting.py and report_document.py provide shared evidence-bound agent-authored HTML/PDF assembly, exposed by CLI report and MCP create_report. ReportLab 4.4.5 is the optional reports extra.",
+        "src/autocarp/study_visuals.py adds source-bound restitution/CV figures, activation maps and actual saved-frame movies through science_api and analyze_output. CV plots use real table.dat history, with source hashes; summary-only results are labeled explicitly.",
+        "evaluation/studies/{prepare,protocol,run,verify,publish,revise}.py define reusable independent reference preparation, bounded isolated agent studies, raw checks, compact publication and preserved report revisions. The three reusable agent briefs are under examples/.",
+        "Fresh actual development attempts: cell 180.581 seconds/50 tools, tissue 267.962 seconds/58 tools, organ 174.713 seconds/63 tools. All completed, used AutoCARP and passed every initial acceptance check. Exact installed candidate/evaluator: 5732c4f; separate runtime ca14-plugin, no cloud fallback or changes to frozen CA-12.",
+        "Independent checks matched raw protocols, complete Vm/Cai beats, captured restitution, calibrated speed, slab activation, actual state load/uniform initial Vm and byte-identical replay with pre-replay snapshots/original preservation. Source CSV clocks/values and supplemental activation coordinates passed.",
+        "Tissue plot review correction: actual CV 0.6473 -> 0.5509 -> 0.5500 m/s. A separately recorded 36.842-second Pi/Ergo report revision used saved data only; old PDF and all originals preserved. Independent revision checks passed; new PDF has eight pages.",
+        "control_center/stages/ca-14/index.html, results.json, review.json and studies/ publish all three reports and their intermediate source-linked artifacts; per-run raw evidence remains on Spark.",
+        "Required suite: 176 tests, 175 passed, one Linux-only skip, 23.796 seconds. Real simulator and MCP enabled. Source tests cover plot clocks, captured rows, unactivated nodes, real calibration history, evidence mismatches, booleans/arrays, paths, provenance and real PDF rendering.",
+        "All 22 delivered PDF pages plus the preserved original seven-page tissue PDF were rendered and inspected. WebKit showed loaded figures, GIFs and evidence tables over HTTP/offline at 1280 and 390 px without page overflow. Source integrity and publication link audit are in review.json."
       ]
     }
   ]

@@ -1,0 +1,70 @@
+{
+  "scientific_question": "How do the recorded action potential and calcium dynamics behave under fixed pacing, and what captured S2 restitution relationship is present in a separate protocol?",
+  "environment": {
+    "simulator_python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+    "ld_library_path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat",
+    "execution": "AutoCARP MCP run_study/analyze_output/replay_study/create_report"
+  },
+  "stages": [
+    {
+      "stage": "cell-pacing",
+      "output_dir": "original/pacing",
+      "parameters": {
+        "model": "tenTusscherPanfilov",
+        "bcl_ms": 400,
+        "duration_ms": 1600
+      },
+      "intended_artifacts": [
+        "study.json",
+        "bench_recordings header/data",
+        "analysis/pacing-vm.json",
+        "analysis/pacing-cai.json",
+        "figures/vm.png|pdf|csv|json",
+        "figures/calcium.png|pdf|csv|json"
+      ]
+    },
+    {
+      "stage": "apd-restitution",
+      "output_dir": "original/restitution",
+      "parameters": {
+        "model": "tenTusscherPanfilov",
+        "bcl_ms": 500,
+        "prebeats": 5,
+        "nbeats": 3,
+        "ci_min_ms": 300,
+        "ci_max_ms": 500,
+        "ci_step_ms": 100
+      },
+      "intended_artifacts": [
+        "study.json",
+        "*_APD_restitution.dat",
+        "analysis/restitution.json",
+        "figures/restitution.png|pdf|csv|json"
+      ]
+    },
+    {
+      "stage": "analysis",
+      "description": "Analyze complete recorded Vm and Cai beats; pair restitution APD(n) with preceding DI(n-1); distinguish attempted from captured S2 intervals",
+      "intended_artifacts": [
+        "analysis/pacing-vm.json",
+        "analysis/pacing-cai.json",
+        "analysis/restitution.json",
+        "analysis/summary.json"
+      ]
+    },
+    {
+      "stage": "replay",
+      "description": "Run audit.py snapshot original snapshot.json, replay original/pacing into replay/pacing, independently compare all matching .bin files byte-wise, retain replay-evidence.json and write analysis/replay.json"
+    },
+    {
+      "stage": "report",
+      "description": "Write report-spec.json with study-specific methods/results/limitations/conclusions and >=3 source-bound claims, then create report/report.pdf, report/report.html and provenance"
+    }
+  ],
+  "measurement_conventions": {
+    "apd90": "cell-metrics complete-beat APD90 from maximum dV/dt to linearly interpolated 90% repolarization crossing using beat-start baseline",
+    "restitution_pairing": "APD(n) paired with preceding DI(n-1), never DI(n)",
+    "peak_differences": "nonnegative absolute differences between peaks",
+    "replay": "original_preserved and numerical_replay_equal computed from actual file hashes/byte comparisons"
+  }
+}

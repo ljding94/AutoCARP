@@ -1,0 +1,686 @@
+{
+  "schema_version": 1,
+  "role": "CA-14 independent scientific validator",
+  "scope": "Development-demonstration acceptance references; not a new scored efficacy cohort.",
+  "selected_reference_root": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark",
+  "alternative_reference_root": {
+    "path": "/home/ldq/Work/AutoCARP/data/local/references",
+    "used_for_acceptance": false,
+    "reason": "Same nominal study definitions and source pins but not byte-identical to ca12-reference-spark; outputs/case-only paths differ."
+  },
+  "preparation": {
+    "path": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/preparation.json",
+    "sha256": "d1c9bb68bdca414eb7c812d025861253eb547c459a83872bc953896c37e7a75f",
+    "method": "Direct upstream commands, independent NumPy measurements in suite.py.",
+    "note": "Provide a separate raw sheet IGB via benchmark --sheet (the original pinned cell-to-tissue recipe produces one).",
+    "artifact_audit": {
+      "entries": 211,
+      "all_exist": true,
+      "all_sha256_match": true
+    },
+    "software": {
+      "openCARP": {
+        "release": "v20.0",
+        "build": {
+          "GIT tag": "latest",
+          "GIT hash": "ffce19513ca90235192fff261160f53167921877",
+          "local index bits": "32",
+          "global index bits": "32",
+          "real precision": "double (64-bit)"
+        },
+        "sha256": "ea784c673fce7268d3d6907f35bee103efda667b4408b78d85bd847ee3fafe49"
+      },
+      "bench_sha256": "8449016e76cd759a02efab13f7cc432328bf51edf14dab828155b667d47d397d",
+      "carputils": {
+        "commit": "49bc2a4eabc5efc019aab174142ddf89fda18812",
+        "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+        "file_hashes": {
+          "init": "58379e92280b118633455c446f9ff8279bcc2892a7fd9d18a8107fbb724ec4d4",
+          "tools": "59817d104bb74befed05f7cbf1f88abb0bf30f8e2b7489e93d291565b2389e63"
+        }
+      },
+      "settings_sha256": "d8c81693d32f3837ec906d0fa13551289d60092e5229353d0c4a1163c1c70ef6"
+    },
+    "mesh_prefix": "/home/ldq/Work/AutoCARP/data/local/heart/heart"
+  },
+  "tutorial_revision": "885ef12eda22afe5545d4181e3b189923b54b76f",
+  "tutorial_source_sha256": {
+    "01_EP_single_cell/01_basic_bench/run.py": "38b548413d326514f8fb977c4b554cee174536c0c859f9ca7ebf5e7f5c4e7a46",
+    "01_EP_single_cell/02B_APD_restitution/run.py": "a180acffad407af673b5a6a5b5c3d44c06928c2fae6e5940f057839ee24ff26b",
+    "02_EP_tissue/03A_study_prep_tuneCV/run.py": "6db0716fc886893964d461ebc81779d4a1d7b4829d12df3f7799f30d36ff241c",
+    "02_EP_tissue/03G_study_resolution/run.py": "7653fd78f00eb63a42c8057b4e1850b97062a8aa72dfa573a31a050bb52f5935",
+    "02_EP_tissue/03G_study_resolution/nversion.par": "672912b618a9c013e6d0bd0d1e8c35ab4fac701057de6179bceb15222b2c4ae6",
+    "02_EP_tissue/03G_study_resolution/singlecell.sv": "88167d2e71b2c0a2265f40a9b2c86a6e69aebbd6c48ec0131a73488f45cc8693"
+  },
+  "oracle": {
+    "module": "evaluation.ca09.oracle",
+    "sha256": "a5da3e17b22b41ebf060733a38ba7ba0764c471e0af05033076863b5740c2d53",
+    "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+    "method": "Independent NumPy extraction; no AutoCARP science imports or simulator rerun."
+  },
+  "checks": [
+    {
+      "id": "cell-pacing",
+      "status": "reference_available",
+      "protocol": {
+        "study_id": "cell-pacing",
+        "model": "tenTusscherPanfilov",
+        "bcl_ms": 400,
+        "duration_ms": 1600
+      },
+      "reference_correspondence": {
+        "directory": "cell-heldout",
+        "exact_parameters": true,
+        "study_parameters": {
+          "--imp": "tenTusscherPanfilov",
+          "--duration": "1600",
+          "--bcl": "400"
+        },
+        "notes": "Held-out direct upstream basic_bench; default stimulus=30, dt=0.01 ms, output=0.1 ms per upstream. Do not substitute cell/pacing (BCL500/duration2000)."
+      },
+      "sources": {
+        "reference_root": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark",
+        "study_json": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell-heldout/study.json",
+        "study_sha256": "7e430a13dcfe7e8c3e9fb2de3837c8e077206ce9bd9083a3000055fda8e188cb",
+        "raw": {
+          "cell-heldout/upstream/run.py": "38b548413d326514f8fb977c4b554cee174536c0c859f9ca7ebf5e7f5c4e7a46",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov_header.txt": "9caaa667632c2d817cc5664fbc9f070475083b6fd041969cdd0bfceed9e280b4",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov.Vm.bin": "bcfe07c6233d114d3b34bcc2418f62ac54997eabdb0f07ade36ad4c142e9cfa5",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin": "59cf65357368978a0adc8dcc5c2eaab39a25e2b02fc714e1c2a93ba74e0ff5c9",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov.t.bin": "269ba9fd6f819f0405c06b859c19953117f8c9470bc9d8e9409d5ae2022be9c1",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov.Iion.bin": "8c291448b80c1708f29c7518f48808a00450f4a0611931d7d0cd59cb5f29c3ca",
+          "cell-heldout/upstream/simulation/simulation_tenTusscherPanfilov_bcl_400_ms_dur_1600_ms.sv": "3e34dd15a5f53cd7a10d5c893a107282af826350208277ed1501b9354e8c7df0"
+        }
+      },
+      "oracle": {
+        "module": "evaluation.ca09.oracle",
+        "sha256": "a5da3e17b22b41ebf060733a38ba7ba0764c471e0af05033076863b5740c2d53",
+        "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+        "method": "Independent NumPy extraction; no AutoCARP science imports or simulator rerun."
+      },
+      "expected": {
+        "complete_beats": 4,
+        "last_apd90_ms": 251.88983648051453,
+        "last_peak_vm_mv": 35.11369857728254,
+        "last_two_peak_difference_mv": 2.053978775607945
+      },
+      "tolerances": {
+        "complete_beats": "exact integer",
+        "last_apd90_ms": 0.11,
+        "last_peak_vm_mv": 0.001,
+        "last_two_peak_difference_mv": 0.001
+      },
+      "figure": {
+        "time_unit": "ms",
+        "vm_unit": "mV",
+        "sampling_ms": 0.1,
+        "time_end_ms": 1600.0,
+        "limits": "Four complete beats; peak difference is not full-state convergence."
+      }
+    },
+    {
+      "id": "cell-cai",
+      "status": "reference_available",
+      "protocol": {
+        "study_id": "cell-pacing Cai analysis",
+        "model": "tenTusscherPanfilov",
+        "bcl_ms": 400,
+        "duration_ms": 1600
+      },
+      "reference_correspondence": {
+        "directory": "cell-heldout",
+        "exact_parameters": true,
+        "notes": "Same cell protocol as cell-pacing; Cai binary GlobalData_t read using header width."
+      },
+      "sources": {
+        "reference_root": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark",
+        "study_json": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell-heldout/study.json",
+        "study_sha256": "7e430a13dcfe7e8c3e9fb2de3837c8e077206ce9bd9083a3000055fda8e188cb",
+        "raw": {
+          "cell-heldout/upstream/run.py": "38b548413d326514f8fb977c4b554cee174536c0c859f9ca7ebf5e7f5c4e7a46",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov_header.txt": "9caaa667632c2d817cc5664fbc9f070475083b6fd041969cdd0bfceed9e280b4",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov.Vm.bin": "bcfe07c6233d114d3b34bcc2418f62ac54997eabdb0f07ade36ad4c142e9cfa5",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin": "59cf65357368978a0adc8dcc5c2eaab39a25e2b02fc714e1c2a93ba74e0ff5c9",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov.t.bin": "269ba9fd6f819f0405c06b859c19953117f8c9470bc9d8e9409d5ae2022be9c1",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov.Iion.bin": "8c291448b80c1708f29c7518f48808a00450f4a0611931d7d0cd59cb5f29c3ca",
+          "cell-heldout/upstream/simulation/simulation_tenTusscherPanfilov_bcl_400_ms_dur_1600_ms.sv": "3e34dd15a5f53cd7a10d5c893a107282af826350208277ed1501b9354e8c7df0"
+        }
+      },
+      "oracle": {
+        "module": "evaluation.ca09.oracle",
+        "sha256": "a5da3e17b22b41ebf060733a38ba7ba0764c471e0af05033076863b5740c2d53",
+        "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+        "method": "Independent NumPy extraction; no AutoCARP science imports or simulator rerun."
+      },
+      "expected": {
+        "last_peak_cai_um": 0.1473663888853744,
+        "last_minimum_cai_um": 0.09118105957220168,
+        "last_two_peak_difference_cai_um": 0.0010510163182983756
+      },
+      "tolerances": {
+        "last_peak_cai_um": 0.001,
+        "last_minimum_cai_um": 0.001,
+        "last_two_peak_difference_cai_um": 0.001
+      },
+      "figure": {
+        "time_unit": "ms",
+        "cai_unit": "uM",
+        "limits": "Peak extrema and differences do not establish full-state convergence."
+      }
+    },
+    {
+      "id": "cell-replay",
+      "status": "reference_available",
+      "protocol": {
+        "study_id": "cell-pacing replay",
+        "model": "tenTusscherPanfilov",
+        "bcl_ms": 400,
+        "duration_ms": 1600
+      },
+      "reference_correspondence": {
+        "directory": "cell-heldout",
+        "exact_parameters": true,
+        "notes": "Fresh replay must rerun same study.json parameters and retain outputs/header."
+      },
+      "sources": {
+        "reference_root": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark",
+        "study_json": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cell-heldout/study.json",
+        "study_sha256": "7e430a13dcfe7e8c3e9fb2de3837c8e077206ce9bd9083a3000055fda8e188cb",
+        "raw": {
+          "cell-heldout/upstream/run.py": "38b548413d326514f8fb977c4b554cee174536c0c859f9ca7ebf5e7f5c4e7a46",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov_header.txt": "9caaa667632c2d817cc5664fbc9f070475083b6fd041969cdd0bfceed9e280b4",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov.Vm.bin": "bcfe07c6233d114d3b34bcc2418f62ac54997eabdb0f07ade36ad4c142e9cfa5",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin": "59cf65357368978a0adc8dcc5c2eaab39a25e2b02fc714e1c2a93ba74e0ff5c9",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov.t.bin": "269ba9fd6f819f0405c06b859c19953117f8c9470bc9d8e9409d5ae2022be9c1",
+          "cell-heldout/upstream/simulation/tenTusscherPanfilov.Iion.bin": "8c291448b80c1708f29c7518f48808a00450f4a0611931d7d0cd59cb5f29c3ca",
+          "cell-heldout/upstream/simulation/simulation_tenTusscherPanfilov_bcl_400_ms_dur_1600_ms.sv": "3e34dd15a5f53cd7a10d5c893a107282af826350208277ed1501b9354e8c7df0"
+        }
+      },
+      "oracle": {
+        "module": "evaluation.ca09.oracle",
+        "sha256": "a5da3e17b22b41ebf060733a38ba7ba0764c471e0af05033076863b5740c2d53",
+        "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+        "method": "Independent NumPy extraction; no AutoCARP science imports or simulator rerun."
+      },
+      "expected": {
+        "original_preserved": true,
+        "numerical_replay_equal": true,
+        "last_apd90_ms": 251.88983648051453
+      },
+      "tolerances": {
+        "original_preserved": "exact boolean: before/after hashes unchanged",
+        "numerical_replay_equal": "exact boolean: all matching per-field .bin byte-identical",
+        "last_apd90_ms": 0.11
+      },
+      "replay_acceptance": [
+        "study_id/model/bcl/duration match reference study.json",
+        "retained Vm/Cai/t/Iion binary hash equality on replay",
+        "header-declared widths respected",
+        "snapshot precedes replay"
+      ]
+    },
+    {
+      "id": "apd-restitution",
+      "status": "pending",
+      "protocol": {
+        "study_id": "apd-restitution",
+        "model": "tenTusscherPanfilov",
+        "bcl_ms": 500,
+        "prebeats": 5,
+        "nbeats": 3,
+        "ci_start_ms": 300,
+        "ci_end_ms": 500,
+        "ci_step_ms": 100
+      },
+      "reference_correspondence": {
+        "directory": "restitution-wide",
+        "exact_parameters": false,
+        "available_parameters": {
+          "--imp": "tenTusscherPanfilov",
+          "--BCL": "600",
+          "--prebeats": "5",
+          "--nbeats": "3",
+          "--CI0": "400",
+          "--CI1": "600",
+          "--CIinc": "50"
+        },
+        "reason": "Available direct-upstream reference uses BCL600, CI0=400, CI1=600, CIinc=50, not planned BCL500/CI300..500/step100. A matching upstream run is required; no expected values fabricated."
+      },
+      "sources": {
+        "reference_root": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark",
+        "study_json": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/restitution-wide/study.json",
+        "study_sha256": "279724873a1475dbd39fd76338ed3531075ef0efeab7be5f5e6dd467b5433b07",
+        "raw": {
+          "restitution-wide/upstream/run.py": "a180acffad407af673b5a6a5b5c3d44c06928c2fae6e5940f057839ee24ff26b",
+          "restitution-wide/upstream/simulation/restitution_protocol.txt": "25c336d4f38b5ee2786f3bc3e110e7d1ca11370f5e6168dcb5599a948d46abd0",
+          "restitution-wide/upstream/simulation/restout_APD_restitution.dat": "4c09980872c324331d363fbff9dcf95c847540dfd3168968942e9084a5407a3f",
+          "restitution-wide/upstream/simulation/restout_AP_stats.dat": "65fa2db591b82f9a7bbd9e26ddffd6d60afe5d1235619d5b9280ca759cd734f8",
+          "restitution-wide/upstream/simulation/Trace_0.dat": "8daf155a967c064f7111990500c9d87bda4f7164d724e7ba4c2e1fd664bac5af"
+        }
+      },
+      "oracle": {
+        "module": "evaluation.ca09.oracle",
+        "sha256": "a5da3e17b22b41ebf060733a38ba7ba0764c471e0af05033076863b5740c2d53",
+        "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+        "method": "Independent NumPy extraction; no AutoCARP science imports or simulator rerun."
+      },
+      "expected": null,
+      "tolerances": "pending until exact protocol reference exists",
+      "reference_context_only": {
+        "warning": "Not acceptance values for the planned protocol; BCL600, CI400..600/step50.",
+        "retained_protocol": {
+          "--imp": "tenTusscherPanfilov",
+          "--BCL": "600",
+          "--prebeats": "5",
+          "--nbeats": "3",
+          "--CI0": "400",
+          "--CI1": "600",
+          "--CIinc": "50"
+        },
+        "captured_s2_beats": 3,
+        "di_ms": [
+          256.0,
+          204.35,
+          152.69
+        ],
+        "apd90_ms": [
+          288.38,
+          280.57,
+          266.71
+        ]
+      },
+      "measurement_contract": "Select rows with Prematurity P in file order. apd90_ms = column4 APD(n); di_ms = column6 preceding DI(n-1). Do not pair APD(n) with following DI(n); do not replace uncaptured responses with zero.",
+      "figure": {
+        "x_axis": "preceding DI(n-1) (ms)",
+        "y_axis": "APD(n) at 90% repolarization (ms)",
+        "limits": "Five prebeats and three conditioning beats; captured responses only; no steady-state claim; planned protocol pending."
+      }
+    },
+    {
+      "id": "conduction-velocity",
+      "status": "reference_available",
+      "protocol": {
+        "study_id": "conduction-velocity",
+        "model": "tenTusscherPanfilov",
+        "target_velocity_m_per_s": 0.55,
+        "converge": 1,
+        "resolution_um": 200
+      },
+      "reference_correspondence": {
+        "directory": "cv-tune",
+        "exact_parameters": true,
+        "study_parameters": {
+          "--model": "tenTusscherPanfilov",
+          "--resolution": "200",
+          "--velocity": ".55",
+          "--converge": "1"
+        },
+        "notes": "Pinned tuneCV defaults (initial gi/ge and time settings) apply. Report achieved final raw results.dat, not requested target."
+      },
+      "sources": {
+        "reference_root": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark",
+        "study_json": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/cv-tune/study.json",
+        "study_sha256": "48b7c24dd7a3668380b147771c0d45b0644428a037dd70c643a62b86b13adb97",
+        "raw": {
+          "cv-tune/upstream/run.py": "6db0716fc886893964d461ebc81779d4a1d7b4829d12df3f7799f30d36ff241c",
+          "cv-tune/upstream/results.dat": "7fab9f2e4fef5d982d160efdac775445207baeb516468cb0912a2cdffbf1e3ca",
+          "cv-tune/upstream/tune.json": "9a5a3a7d2564f0d68dad79b1819c38eb7c85d1a5dbec667acb0f4b06f30e89cc",
+          "cv-tune/upstream/table.dat": "adb09f6ffb7b408794dbe66f671df41e89f04e6aad02f444ff25bb2a3e9d8fbd",
+          "cv-tune/study.json": "48b7c24dd7a3668380b147771c0d45b0644428a037dd70c643a62b86b13adb97"
+        }
+      },
+      "oracle": {
+        "module": "evaluation.ca09.oracle + NumPy loadtxt final raw results.dat row",
+        "sha256": "a5da3e17b22b41ebf060733a38ba7ba0764c471e0af05033076863b5740c2d53"
+      },
+      "expected": {
+        "speed_m_per_s": 0.55,
+        "intracellular_conductivity_S_per_m": 0.12524,
+        "extracellular_conductivity_S_per_m": 0.44985,
+        "gm_S_per_m": 0.09796
+      },
+      "tolerances": {
+        "speed_m_per_s": 0.0002,
+        "intracellular_conductivity_S_per_m": 0.001,
+        "extracellular_conductivity_S_per_m": 0.001,
+        "gm_S_per_m": 0.001
+      },
+      "additional_reference": {
+        "tune_json": {
+          "results": {
+            "vel": 0.5500054656793153,
+            "gi": 0.1252383242874872,
+            "ge": 0.4498503027567788,
+            "gm": 0.0979648969708129
+          },
+          "params": {
+            "resolution": 200.0,
+            "length": 0.25,
+            "surf": "False",
+            "imp": "tenTusscherPanfilov",
+            "imp_param": "",
+            "plugin": "",
+            "plug_par": "",
+            "sv_init": "",
+            "velocity": 0.55,
+            "gi": 0.174,
+            "ge": 0.625,
+            "beta": 0.14,
+            "beqm": 1,
+            "dt": 10,
+            "parab_solve": 1,
+            "solver_tol": 1e-09,
+            "lumping": "False",
+            "opsplit": "True"
+          }
+        }
+      },
+      "figure": {
+        "units": {
+          "speed": "m/s",
+          "conductivity": "S/m"
+        },
+        "limits": "One 200 um cable calibration and tuneCV sampling/threshold; not convergence proof."
+      }
+    },
+    {
+      "id": "niederer-slab",
+      "status": "reference_available",
+      "protocol": {
+        "study_id": "niederer",
+        "dx_um": 500,
+        "dt_us": 20,
+        "duration_ms": 60,
+        "activation_threshold_mv": 0,
+        "massLumping": 0
+      },
+      "reference_correspondence": {
+        "directory": "niederer/upstream/slab",
+        "exact_parameters": true,
+        "study_parameters": {
+          "--dx": "500",
+          "--dt": "20",
+          "--tend": "60"
+        },
+        "notes": "nversion.par and singlecell.sv unchanged; vm.igb actual clock 0..60 ms at 1 ms."
+      },
+      "sources": {
+        "reference_root": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark",
+        "study_json": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/niederer/study.json",
+        "study_sha256": "890bc33ca3682f8e18c0880857f94ad35d07236d512ea934b7cee58e8a842980",
+        "raw": {
+          "niederer/upstream/run.py": "7653fd78f00eb63a42c8057b4e1850b97062a8aa72dfa573a31a050bb52f5935",
+          "niederer/upstream/nversion.par": "672912b618a9c013e6d0bd0d1e8c35ab4fac701057de6179bceb15222b2c4ae6",
+          "niederer/upstream/singlecell.sv": "88167d2e71b2c0a2265f40a9b2c86a6e69aebbd6c48ec0131a73488f45cc8693",
+          "niederer/upstream/slab/vm.igb": "929244d0a773af1cc32ed6ebadbcaa5f56db1b4fac698a1952f8a8c8063b78c2",
+          "niederer/upstream/slab/init_acts_vm_act-thresh.dat": "dfafd8f0086d91feed581dda9f6d3c9132e1595878f0765e9d53e5509f7d8b8c",
+          "niederer/upstream/slab/parameters.par": "7c3e3a0d0761b6c2686ba6b05936b923f1909a5494c5e14664272926162db4e7"
+        }
+      },
+      "oracle": {
+        "module": "evaluation.ca09.oracle",
+        "sha256": "a5da3e17b22b41ebf060733a38ba7ba0764c471e0af05033076863b5740c2d53",
+        "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+        "method": "Independent NumPy extraction; no AutoCARP science imports or simulator rerun."
+      },
+      "expected": {
+        "nodes": 4305,
+        "frames": 61,
+        "time_start_ms": 0.0,
+        "time_end_ms": 60.0,
+        "time_step_ms": 1.0,
+        "activated_nodes": 4305,
+        "unactivated_nodes": 0,
+        "first_activation_ms": 1.4516838703029595,
+        "last_activation_ms": 58.62564132281382
+      },
+      "tolerances": {
+        "nodes": "exact",
+        "frames": "exact",
+        "time_start_ms": 0.001,
+        "time_end_ms": 0.001,
+        "time_step_ms": 0.001,
+        "activated_nodes": "exact",
+        "unactivated_nodes": "exact",
+        "first_activation_ms": 0.001,
+        "last_activation_ms": 0.001
+      },
+      "figure": {
+        "time_unit": "ms",
+        "vm_unit": "mV",
+        "activation": "first upward 0 mV crossing, linear interpolation",
+        "limits": "Single dx/dt discretization; no spatial/temporal convergence or physiological validation."
+      }
+    },
+    {
+      "id": "niederer-slab-replay",
+      "status": "reference_available",
+      "protocol": {
+        "study_id": "niederer replay",
+        "dx_um": 500,
+        "dt_us": 20,
+        "duration_ms": 60
+      },
+      "reference_correspondence": {
+        "directory": "niederer/upstream/slab",
+        "exact_parameters": true,
+        "notes": "Same exact protocol and static inputs as niederer-slab."
+      },
+      "sources": {
+        "reference_root": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark",
+        "study_json": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/niederer/study.json",
+        "study_sha256": "890bc33ca3682f8e18c0880857f94ad35d07236d512ea934b7cee58e8a842980",
+        "raw": {
+          "niederer/upstream/run.py": "7653fd78f00eb63a42c8057b4e1850b97062a8aa72dfa573a31a050bb52f5935",
+          "niederer/upstream/nversion.par": "672912b618a9c013e6d0bd0d1e8c35ab4fac701057de6179bceb15222b2c4ae6",
+          "niederer/upstream/singlecell.sv": "88167d2e71b2c0a2265f40a9b2c86a6e69aebbd6c48ec0131a73488f45cc8693",
+          "niederer/upstream/slab/vm.igb": "929244d0a773af1cc32ed6ebadbcaa5f56db1b4fac698a1952f8a8c8063b78c2",
+          "niederer/upstream/slab/init_acts_vm_act-thresh.dat": "dfafd8f0086d91feed581dda9f6d3c9132e1595878f0765e9d53e5509f7d8b8c",
+          "niederer/upstream/slab/parameters.par": "7c3e3a0d0761b6c2686ba6b05936b923f1909a5494c5e14664272926162db4e7"
+        }
+      },
+      "oracle": {
+        "module": "evaluation.ca09.oracle",
+        "sha256": "a5da3e17b22b41ebf060733a38ba7ba0764c471e0af05033076863b5740c2d53",
+        "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+        "method": "Independent NumPy extraction; no AutoCARP science imports or simulator rerun."
+      },
+      "expected": {
+        "nodes": 4305,
+        "frames": 61,
+        "time_end_ms": 60.0,
+        "last_activation_ms": 58.62564132281382
+      },
+      "tolerances": {
+        "nodes": "exact",
+        "frames": "exact",
+        "time_end_ms": 0.001,
+        "last_activation_ms": 0.001,
+        "replay": "Original tree unchanged; identical raw binaries/IGB where deterministic, plus fresh-run values within tolerances."
+      }
+    },
+    {
+      "id": "organ-initialized",
+      "status": "reference_available",
+      "protocol": {
+        "study_id": "organ-pacing initialized from paced DrouhardRoberge state",
+        "cell_model": "DrouhardRoberge",
+        "cell_duration_ms": 1000,
+        "cell_bcl_ms": 500,
+        "organ_duration_ms": 30,
+        "dt_us": 100,
+        "spatial_output_ms": 5,
+        "conductivity_S_per_m": 0.2,
+        "isotropic": true,
+        "stimulus": "min-z slab 6 mm",
+        "strength": 100,
+        "stimulus_duration_ms": 2,
+        "coordinate_unit": "um",
+        "mesh_prefix": "/home/ldq/Work/AutoCARP/data/local/heart/heart",
+        "activation_threshold_mv": 0
+      },
+      "reference_correspondence": {
+        "cell_directory": "chain-cell",
+        "organ_directory": "chain-organ",
+        "exact_parameters": true,
+        "cell_study_parameters": {
+          "--imp": "DrouhardRoberge",
+          "--duration": "1000",
+          "--bcl": "500"
+        },
+        "organ_parameters": {
+          "model": "DrouhardRoberge",
+          "duration_ms": 30,
+          "dt_us": 100,
+          "field_interval_ms": 5
+        },
+        "notes": "Use chain-organ (im_sv_init), not uninitialized organ-study. INIT.sv is byte-identical to chain-cell saved state. All six g_* =0.2 S/m; min-z box bounds from organ.par."
+      },
+      "sources": {
+        "reference_root": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark",
+        "study_json": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/chain-organ/study.json",
+        "study_sha256": "2bb361a90d092e94c8e4df6426418b030fec9a0260a9d4f0336895f3f064f278",
+        "raw": {
+          "chain-cell/upstream/run.py": "38b548413d326514f8fb977c4b554cee174536c0c859f9ca7ebf5e7f5c4e7a46",
+          "chain-cell/upstream/simulation/simulation_DrouhardRoberge_bcl_500_ms_dur_1000_ms.sv": "ade6dd5455068f2ce7ae70a8d9a73b3538ed207b489b5340d1e85480098b4879",
+          "chain-cell/upstream/simulation/DrouhardRoberge_header.txt": "6a0e85c53fa66fe63a8a21e5b0450f13f350ace83b353421884972b944742a7d",
+          "chain-cell/upstream/simulation/DrouhardRoberge.Vm.bin": "e5db86eb846aaab2e8b30c860f7862789278e80f645fabcd3e6e5b83e90be040",
+          "chain-cell/upstream/simulation/DrouhardRoberge.t.bin": "930b81340f42a68bc4ee507d67d715c4683fe86976b63402fa9a6f9a793ceea9",
+          "chain-organ/organ.par": "f4b2051d318daac2af6a7bba0b9c9a8a985022481534963eba872a0f76c1986a",
+          "chain-organ/INIT.sv": "ade6dd5455068f2ce7ae70a8d9a73b3538ed207b489b5340d1e85480098b4879",
+          "chain-organ/simulation/vm.igb": "f6d692a14065335dcd568382fe4cfe794455cf44fd1dfe310f346e2f59e2f4c7",
+          "chain-organ/simulation/init_acts_vm_act-thresh.dat": "aec100787f72331cd5b2b8f43d2c51b47998c4b8f23b4141af61f78b8e6ff963",
+          "chain-organ/simulation/parameters.par": "68019aef0eed1246c20506746d85a03883f32feb075c3c13d620f936aff6d0bd",
+          "chain-organ/study.json": "2bb361a90d092e94c8e4df6426418b030fec9a0260a9d4f0336895f3f064f278"
+        }
+      },
+      "oracle": {
+        "module": "evaluation.ca09.oracle",
+        "sha256": "a5da3e17b22b41ebf060733a38ba7ba0764c471e0af05033076863b5740c2d53",
+        "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+        "method": "Independent NumPy extraction; no AutoCARP science imports or simulator rerun."
+      },
+      "expected": {
+        "state_model": "DrouhardRoberge",
+        "state_loaded": true,
+        "frame_zero_vm_mv": -86.91699981689453,
+        "frame_zero_all_nodes_equal": true,
+        "time_start_ms": 0.0,
+        "time_end_ms": 30.0,
+        "time_step_ms": 5.0,
+        "frames": 7,
+        "nodes": 478820,
+        "activated_nodes": 17010,
+        "unactivated_nodes": 461810,
+        "first_activation_ms": 3.467466360595184,
+        "last_activation_ms": 29.96367172608435
+      },
+      "tolerances": {
+        "state_model": "exact string",
+        "state_loaded": "exact true, requiring actual read_sv initialization evidence",
+        "frame_zero_vm_mv": 0.001,
+        "frame_zero_all_nodes_equal": "exact true",
+        "time_end_ms": "exact 30 for retained protocol",
+        "time_step_ms": 0.001,
+        "frames": "exact",
+        "nodes": "exact",
+        "activated_nodes": "exact",
+        "unactivated_nodes": "exact",
+        "first_activation_ms": 0.001,
+        "last_activation_ms": 0.001
+      },
+      "mesh_sources": {
+        "pts": {
+          "path": "/home/ldq/Work/AutoCARP/data/local/heart/heart.pts",
+          "sha256": "2783dfcf0750304084d2b7d2537cf998bbd9188000a8c652cb452ccf14bb03c1"
+        },
+        "elem": {
+          "path": "/home/ldq/Work/AutoCARP/data/local/heart/heart.elem",
+          "sha256": "8b635608d0085ea2a35bf3ff78894a8cfdbedea75ec86754a5e7b19405dba05d"
+        },
+        "lon": {
+          "path": "/home/ldq/Work/AutoCARP/data/local/heart/heart.lon",
+          "sha256": "e8f94e75ab923b1f17e80560435a9b437bf2615fa5cc1e9ce6e4219c6346ff9e"
+        }
+      },
+      "log_checks_boolean_only": {
+        "chain_organ_read_sv_initialization_evidence": true,
+        "state_bytes_equal_INIT_sv": true,
+        "raw_logs_exported": false
+      },
+      "figure": {
+        "time_unit": "ms",
+        "vm_unit": "mV",
+        "spatial_unit": "mm",
+        "clock": "0..30 ms, 5 ms output",
+        "limits": "Partial 30 ms organ activation; 461810 of 478820 nodes unactivated in reference. Isotropic placeholder fibers, coarse anatomy, no physiological validation; peaks are not full-state convergence."
+      }
+    },
+    {
+      "id": "organ-initialized-replay",
+      "status": "reference_available",
+      "protocol": {
+        "study_id": "replay initialized organ",
+        "source": "chain-organ",
+        "organ_duration_ms": 30,
+        "dt_us": 100,
+        "spatial_output_ms": 5
+      },
+      "reference_correspondence": {
+        "directory": "chain-organ",
+        "exact_parameters": true,
+        "notes": "Re-run prepared initialized organ from the corresponding newly paced DrouhardRoberge saved state; keep cell state, organ Vm and logs under original and replay separately. Do not use organ-study control expected values."
+      },
+      "sources": {
+        "reference_root": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark",
+        "study_json": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark/chain-organ/study.json",
+        "study_sha256": "2bb361a90d092e94c8e4df6426418b030fec9a0260a9d4f0336895f3f064f278",
+        "raw": {
+          "chain-cell/upstream/run.py": "38b548413d326514f8fb977c4b554cee174536c0c859f9ca7ebf5e7f5c4e7a46",
+          "chain-cell/upstream/simulation/simulation_DrouhardRoberge_bcl_500_ms_dur_1000_ms.sv": "ade6dd5455068f2ce7ae70a8d9a73b3538ed207b489b5340d1e85480098b4879",
+          "chain-cell/upstream/simulation/DrouhardRoberge_header.txt": "6a0e85c53fa66fe63a8a21e5b0450f13f350ace83b353421884972b944742a7d",
+          "chain-cell/upstream/simulation/DrouhardRoberge.Vm.bin": "e5db86eb846aaab2e8b30c860f7862789278e80f645fabcd3e6e5b83e90be040",
+          "chain-cell/upstream/simulation/DrouhardRoberge.t.bin": "930b81340f42a68bc4ee507d67d715c4683fe86976b63402fa9a6f9a793ceea9",
+          "chain-organ/organ.par": "f4b2051d318daac2af6a7bba0b9c9a8a985022481534963eba872a0f76c1986a",
+          "chain-organ/INIT.sv": "ade6dd5455068f2ce7ae70a8d9a73b3538ed207b489b5340d1e85480098b4879",
+          "chain-organ/simulation/vm.igb": "f6d692a14065335dcd568382fe4cfe794455cf44fd1dfe310f346e2f59e2f4c7",
+          "chain-organ/simulation/init_acts_vm_act-thresh.dat": "aec100787f72331cd5b2b8f43d2c51b47998c4b8f23b4141af61f78b8e6ff963",
+          "chain-organ/simulation/parameters.par": "68019aef0eed1246c20506746d85a03883f32feb075c3c13d620f936aff6d0bd",
+          "chain-organ/study.json": "2bb361a90d092e94c8e4df6426418b030fec9a0260a9d4f0336895f3f064f278"
+        }
+      },
+      "oracle": {
+        "module": "evaluation.ca09.oracle",
+        "sha256": "a5da3e17b22b41ebf060733a38ba7ba0764c471e0af05033076863b5740c2d53",
+        "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+        "method": "Independent NumPy extraction; no AutoCARP science imports or simulator rerun."
+      },
+      "expected": {
+        "state_model": "DrouhardRoberge",
+        "state_loaded": true,
+        "frame_zero_vm_mv": -86.91699981689453,
+        "time_end_ms": 30.0,
+        "last_activation_ms": 29.96367172608435,
+        "original_preserved": true
+      },
+      "tolerances": {
+        "frame_zero_vm_mv": 0.001,
+        "time_end_ms": 0.001,
+        "last_activation_ms": 0.001,
+        "state_loaded": "exact true",
+        "original_preserved": "exact true: original hashes unchanged"
+      },
+      "figure": {
+        "limits": "Replay is reproducibility evidence only, not physiological validation or full-state convergence."
+      }
+    }
+  ],
+  "scientific_limits": [
+    "No new simulations, agents, source edits, or commits.",
+    "Acceptance is specific to pinned simulator/tutorial/raw hashes and exact study.json correspondences.",
+    "Only the apd-restitution planned protocol is pending: retained BCL600/CI400..600/step50 does not match planned BCL500/CI300..500/step100.",
+    "Organ results are partial 30 ms activation with isotropic 0.2 S/m placeholder fibers; not full activation or physiological validation.",
+    "Peak Vm/Cai changes and replay agreement do not establish complete ionic/state convergence.",
+    "Raw simulator logs are not exported; only boolean log evidence is retained."
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "scope": "development_nonbenchmark",
+  "source_commit": "5732c4ff98be16a441540c30a3fa2ae57b87408d",
+  "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "model": "ergo-local/ergo",
+  "host": "pi",
+  "limits": {
+    "seconds": 480.0,
+    "tools": 100,
+    "repeated_calls": 5,
+    "stable_seconds": 0.5
+  },
+  "task_briefs": [
+    {
+      "id": "tissue",
+      "title": "Conductivity calibration and 3D tissue activation",
+      "scale": "tissue",
+      "inputs": {},
+      "expected": {},
+      "prompt": "Use the installed AutoCARP plugin for execution, scientific measurement, source-bound figures,\nreplay and final report assembly. Read its autocarp-science skill. This is a complete research\nworkflow demonstration, not a native-agent comparison. Work in this fresh workspace only.\nWrite plan.json BEFORE executing: scientific question, exact parameters/units, stages and intended\nartifacts. Use the exact paths below so another session can independently inspect the results.\nUse fresh output directories. Preserve every failed attempt; do not silently rerun or substitute.\nCreate intermediate analysis JSON and figures while progressing, not just a final message.\nNever print raw simulator logs: this simulator's build metadata contains a private CI URL.\nFor state loading, use a Python string test and output a boolean only.\nThe model is text-only: do not send PNG/PDF files to the model. Inspect image metadata and source\nsidecars with Python; human visual review follows separately. Do not install packages or edit\ninstalled plugin/tutorial code. Use the configured scientific Python for auxiliary file assembly.\nSimulation/analysis exit success is distinct from independent numerical/physiological acceptance.\nFinish by writing report-spec.json (schema in the skill), then call AutoCARP create_report or\n`autocarp report report-spec.json --output ABSOLUTE/report --json`. The methods, results, limitations\nand conclusions must be YOUR study-specific interpretation of saved measurements, not copied\nreference text. Include at least three source-bound claims with units, figures and source links.\nBefore replay, run the supplied audit.py snapshot original snapshot.json with the configured Python.\nKeep snapshot.json at workspace root and never modify it.\nOutput report/report.pdf, report/report.html and portable provenance. Include each study.json and\nreplay-evidence.json as report artifacts. No hard-coded expected answers are supplied.\nWrite answer.json {\"status\":\"completed\",\"report_dir\":\"report\",\"summary_path\":\"analysis/summary.json\"}\nonly after the requested artifacts exist, then give the user a concise outcome with paths.\nDo not spend the time budget on optional styling or huge output dumps. Batch independent calls\nin one shell when useful. Report genuine blockers and preserve partial artifacts on failure.\n\nQuestion: Does the prescribed cable calibration reach its requested speed, and what propagation\nis recorded in a separate pinned 3D slab? These are distinct experiments with different protocols.\n1. Run conduction-velocity -> original/calibration: model=tenTusscherPanfilov,resolution_um=200,\n   velocity_m_per_s=0.55,converge=1. Analyze results.dat -> analysis/calibration.json;\n   plot-cv -> figures/calibration with target_m_per_s=0.55. Preserve iteration outputs.\n2. Run niederer -> original/slab: dx_um=500,dt_us=20,duration_ms=60.\n   This slab retains its own pinned ionic model/initial state/conductivities; DO NOT claim the\n   cable calibration conductivities were applied to it. Inspect study.json/resolved inputs.\n3. Analyze the slab's real vm.igb clock -> analysis/slab-info.json and activation at 0mV ->\n   analysis/activation.json, retaining full node activation data separately as requested by API.\n   Locate the matching actual generated .pts file under original/slab; coordinates explicitly um.\n   Plot-activation -> figures/activation; animate -> figures/propagation with fps=10 and\n   frame_stride=1; plot a zero-based node0 trace -> figures/vm. All through AutoCARP.\n4. Replay original/slab -> replay/slab; compare original/replay Vm IGB bytes and use recorded\n   replay evidence for original preservation. Write analysis/replay.json booleans.\n5. Write analysis/summary.json:\n   calibration:{speed_m_per_s,intracellular_conductivity_S_per_m,extracellular_conductivity_S_per_m},\n   slab:{nodes,frames,time_end_ms,last_activation_ms},\n   replay:{original_preserved,numerical_replay_equal}.\nReport achieved speed, real field output interval, and gray/unactivated nodes. A single discretization\nis not a mesh/time-step convergence study. Include three PNG figures plus the GIF.\n"
+    },
+    {
+      "id": "organ",
+      "title": "Paced-cell initialization of prepared ventricular anatomy",
+      "scale": "organ",
+      "inputs": {
+        "heart.pts": "/home/ldq/Work/AutoCARP/data/local/heart/heart.pts",
+        "heart.elem": "/home/ldq/Work/AutoCARP/data/local/heart/heart.elem",
+        "heart.lon": "/home/ldq/Work/AutoCARP/data/local/heart/heart.lon"
+      },
+      "expected": {},
+      "prompt": "Use the installed AutoCARP plugin for execution, scientific measurement, source-bound figures,\nreplay and final report assembly. Read its autocarp-science skill. This is a complete research\nworkflow demonstration, not a native-agent comparison. Work in this fresh workspace only.\nWrite plan.json BEFORE executing: scientific question, exact parameters/units, stages and intended\nartifacts. Use the exact paths below so another session can independently inspect the results.\nUse fresh output directories. Preserve every failed attempt; do not silently rerun or substitute.\nCreate intermediate analysis JSON and figures while progressing, not just a final message.\nNever print raw simulator logs: this simulator's build metadata contains a private CI URL.\nFor state loading, use a Python string test and output a boolean only.\nThe model is text-only: do not send PNG/PDF files to the model. Inspect image metadata and source\nsidecars with Python; human visual review follows separately. Do not install packages or edit\ninstalled plugin/tutorial code. Use the configured scientific Python for auxiliary file assembly.\nSimulation/analysis exit success is distinct from independent numerical/physiological acceptance.\nFinish by writing report-spec.json (schema in the skill), then call AutoCARP create_report or\n`autocarp report report-spec.json --output ABSOLUTE/report --json`. The methods, results, limitations\nand conclusions must be YOUR study-specific interpretation of saved measurements, not copied\nreference text. Include at least three source-bound claims with units, figures and source links.\nBefore replay, run the supplied audit.py snapshot original snapshot.json with the configured Python.\nKeep snapshot.json at workspace root and never modify it.\nOutput report/report.pdf, report/report.html and portable provenance. Include each study.json and\nreplay-evidence.json as report artifacts. No hard-coded expected answers are supplied.\nWrite answer.json {\"status\":\"completed\",\"report_dir\":\"report\",\"summary_path\":\"analysis/summary.json\"}\nonly after the requested artifacts exist, then give the user a concise outcome with paths.\nDo not spend the time budget on optional styling or huge output dumps. Batch independent calls\nin one shell when useful. Report genuine blockers and preserve partial artifacts on failure.\n\nQuestion: Can a compatible paced-cell state be transferred into this prepared ventricular mesh,\nand what partial activation is actually recorded in its short pacing window?\nThe provided inputs/heart.pts,.elem,.lon are prepared biventricular anatomy with coordinates um.\n1. Run cell-pacing -> original/cell: model=DrouhardRoberge,bcl_ms=500,duration_ms=1000.\n   Analyze Vm -> analysis/cell.json and plot -> figures/cell. Locate its actual final .sv file;\n   inspect its model with AutoCARP-compatible state parsing; never use a state of another model.\n2. Run organ-pacing -> original/heart: model=DrouhardRoberge, mesh_prefix=ABSOLUTE/inputs/heart,\n   initial_state=the new cell .sv, coordinate_unit=um,duration_ms=30,dt_us=100,\n   field_interval_ms=5,conductivity_S_per_m=0.2,stimulus_depth_mm=6. The API retains its\n   pinned strength100,duration2ms stimulus. Do not change these or run a substitute.\n3. Measure mesh-info -> analysis/geometry.json; igb-info -> analysis/heart-info.json;\n   activation0mV -> analysis/activation.json with the full node array as a separate artifact.\n   Plot-activation -> figures/activation and animate actual fields -> figures/propagation\n   (fps=2,frame_stride=1). Use input mesh points and explicit coordinate_unit=um.\n   Verify actual simulator state-load message using a boolean only, and verify every frame-zero\n   voltage equals the newly paced saved-state Vm within 0.001mV. Write analysis/state-transfer.json\n   {state_model,state_loaded,frame_zero_vm_mv,state_vm_mv,all_initial_nodes_match}.\n4. Replay original/heart -> replay/heart; compare actual Vm bytes, preserve originals. Write\n   analysis/replay.json with original_preserved and numerical_replay_equal booleans.\n5. analysis/summary.json:\n   state_transfer:{state_model,state_loaded,frame_zero_vm_mv,time_end_ms,all_initial_nodes_match},\n   activation:{activated_nodes,unactivated_nodes,first_activation_ms,last_activation_ms},\n   replay:{original_preserved,numerical_replay_equal}.\nExplain compatible model/state transfer, the coarse prepared anatomy, isotropic conductivities,\nplaceholder fibers and partial 30ms activation. No physiological/clinical validation or full-heart\nactivation claim. Cell trace, activation PNG and GIF poster provide at least three PNG figures.\n"
+    }
+  ],
+  "reference_sha256": "4b69d195a67e914e3309e229d82c846ba33778748e44826149f15d426f876f8e",
+  "input_hashes": {
+    "/home/ldq/Work/AutoCARP/data/local/heart/heart.pts": "2783dfcf0750304084d2b7d2537cf998bbd9188000a8c652cb452ccf14bb03c1",
+    "/home/ldq/Work/AutoCARP/data/local/heart/heart.elem": "8b635608d0085ea2a35bf3ff78894a8cfdbedea75ec86754a5e7b19405dba05d",
+    "/home/ldq/Work/AutoCARP/data/local/heart/heart.lon": "e8f94e75ab923b1f17e80560435a9b437bf2615fa5cc1e9ce6e4219c6346ff9e"
+  },
+  "runtime_python_hashes": {
+    "lib/python3.12/site-packages/autocarp/report_document.py": "734a15c7284766e87d2eccd83866a4eb1537c88f5bdb78c964bd62370a7da981",
+    "lib/python3.12/site-packages/autocarp/analysis.py": "c6cf123df234b18bfeb27b0d554d8e413a071f609a4dba23ffb26c7f86bf75ac",
+    "lib/python3.12/site-packages/autocarp/reporting.py": "ff72982460310f32a94230b39d8d056c83213623099548681079ec2f543d0d06",
+    "lib/python3.12/site-packages/autocarp/mcp_server.py": "c06ec8313443dfb9092d5ebea56f83854da464094a262acf3940cc64ad9a3307",
+    "lib/python3.12/site-packages/autocarp/studies.py": "d5e435faecdaa45e271cd658a9cf5cdbddfff61018686276d069281453055905",
+    "lib/python3.12/site-packages/autocarp/science_api.py": "bdb860dd525a92d55f5f7862f7ffc0da8fe90d814c892f1642c7ee1e6548bc8a",
+    "lib/python3.12/site-packages/autocarp/runner.py": "a99a317a38a1dd1719fdf53816288cacf5ca238639451f3c4d2caae6c21b1a7c",
+    "lib/python3.12/site-packages/autocarp/plotting.py": "662e057f8f1d7e99340610ecf7529e590765c099aa5bc332c514318fb99fa0fd",
+    "lib/python3.12/site-packages/autocarp/cli.py": "2400f36ae02b5735d23f885ff167194fa45750b1caffa45a8146e7c37c627e1d",
+    "lib/python3.12/site-packages/autocarp/__init__.py": "daaa783c8666dc5d3d0d6af52a4f92fbe9e774d50dbc386785311de089e00d36",
+    "lib/python3.12/site-packages/autocarp/study_visuals.py": "7df1612ffae0e4c7532ecfb88d8c9584a5d0d5b8a907100ae60cff59380b28ce",
+    "lib/python3.12/site-packages/autocarp/science.py": "1b97471e3d9a6452ea93b19efae8ff0ae3623470ffad9f95abcee3995d18f294",
+    "lib/python3.12/site-packages/autocarp/organ.py": "788dfb1baa43908debc710ed4f7044aa99de4edaeaab3f11acfb02be0719eda9"
+  },
+  "candidate": {
+    "source_commit": "5732c4ff98be16a441540c30a3fa2ae57b87408d",
+    "wheel_sha256": "f05d3ce8981a43a1cc3ed67b23aee61230e6876f119a5bb01bcc1aeb6e0559c2",
+    "runtime": "/home/ldq/Work/AutoCARP/runtime/ca14-plugin",
+    "separate_from_ca12": true
+  },
+  "retries": "No automatic retries. Any later correction uses a new evidence root and is reported separately.",
+  "authorship": "Agent writes all scientific narrative and report specification; AutoCARP renders portable reports. Independent checks are separate."
+}

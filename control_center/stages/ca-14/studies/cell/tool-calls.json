@@ -1,0 +1,352 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/audit.py"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs .agents/skills/autocarp-science .agents/skills/autocarp-researcher 2>&1; find . -maxdepth 3 -type f | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/plan.json",
+      "content": "{\n  \"scientific_question\": \"How do the recorded action potential and calcium dynamics behave under fixed pacing, and what captured S2 restitution relationship is present in a separate protocol?\",\n  \"environment\": {\n    \"simulator_python\": \"/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python\",\n    \"ld_library_path\": \"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\",\n    \"execution\": \"AutoCARP MCP run_study/analyze_output/replay_study/create_report\"\n  },\n  \"stages\": [\n    {\n      \"stage\": \"cell-pacing\",\n      \"output_dir\": \"original/pacing\",\n      \"parameters\": {\n        \"model\": \"tenTusscherPanfilov\",\n        \"bcl_ms\": 400,\n        \"duration_ms\": 1600\n      },\n      \"intended_artifacts\": [\n        \"study.json\",\n        \"bench_recordings header/data\",\n        \"analysis/pacing-vm.json\",\n        \"analysis/pacing-cai.json\",\n        \"figures/vm.png|pdf|csv|json\",\n        \"figures/calcium.png|pdf|csv|json\"\n      ]\n    },\n    {\n      \"stage\": \"apd-restitution\",\n      \"output_dir\": \"original/restitution\",\n      \"parameters\": {\n        \"model\": \"tenTusscherPanfilov\",\n        \"bcl_ms\": 500,\n        \"prebeats\": 5,\n        \"nbeats\": 3,\n        \"ci_min_ms\": 300,\n        \"ci_max_ms\": 500,\n        \"ci_step_ms\": 100\n      },\n      \"intended_artifacts\": [\n        \"study.json\",\n        \"*_APD_restitution.dat\",\n        \"analysis/restitution.json\",\n        \"figures/restitution.png|pdf|csv|json\"\n      ]\n    },\n    {\n      \"stage\": \"analysis\",\n      \"description\": \"Analyze complete recorded Vm and Cai beats; pair restitution APD(n) with preceding DI(n-1); distinguish attempted from captured S2 intervals\",\n      \"intended_artifacts\": [\n        \"analysis/pacing-vm.json\",\n        \"analysis/pacing-cai.json\",\n        \"analysis/restitution.json\",\n        \"analysis/summary.json\"\n      ]\n    },\n    {\n      \"stage\": \"replay\",\n      \"description\": \"Run audit.py snapshot original snapshot.json, replay original/pacing into replay/pacing, independently compare all matching .bin files byte-wise, retain replay-evidence.json and write analysis/replay.json\"\n    },\n    {\n      \"stage\": \"report\",\n      \"description\": \"Write report-spec.json with study-specific methods/results/limitations/conclusions and >=3 source-bound claims, then create report/report.pdf, report/report.html and provenance\"\n    }\n  ],\n  \"measurement_conventions\": {\n    \"apd90\": \"cell-metrics complete-beat APD90 from maximum dV/dt to linearly interpolated 90% repolarization crossing using beat-start baseline\",\n    \"restitution_pairing\": \"APD(n) paired with preceding DI(n-1), never DI(n)\",\n    \"peak_differences\": \"nonnegative absolute differences between peaks\",\n    \"replay\": \"original_preserved and numerical_replay_equal computed from actual file hashes/byte comparisons\"\n  }\n}"
+    }
+  },
+  {
+    "name": "mcp__autocarp__list_studies",
+    "args": {}
+  },
+  {
+    "name": "mcp__autocarp__check_environment",
+    "args": {
+      "params": {
+        "recipe_id": "cell-to-tissue"
+      }
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export PATH=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin:$PATH LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; command -v autocarp; autocarp --help 2>&1 | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -buildinfo 2>&1 | tail -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -buildinfo 2>&1 | tail -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, os\nprint(sys.version)\ntry:\n import carputils; print('carputils', carputils.__file__)\nexcept Exception as e: print('carputils import error', type(e).__name__, str(e))\ntry:\n import matplotlib; print('matplotlib', matplotlib.__version__)\nexcept Exception as e: print('matplotlib import error', type(e).__name__, str(e))\ntry:\n import numpy; print('numpy', numpy.__version__)\nexcept Exception as e: print('numpy import error', type(e).__name__, str(e))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp; export TEMP=$TMPDIR TMP=$TMPDIR; mkdir -p \"$TMPDIR\"; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport tempfile\nprint(tempfile.gettempdir())\nopen(tempfile.mktemp(),'w').close()\nprint('tmp write ok')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -buildinfo 2>&1 | tail -8; echo exit=$?",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -buildinfo 2>&1 | tail -8",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/python - <<'PY'\nimport sys\nprint(sys.version)\nPY\nhead -1 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp; ls -la /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp studies --json > /tmp/studies.json 2>/tmp/studies.err; echo rc=$?; python3 - <<'PY'\nimport json\nd=json.load(open('/tmp/studies.json'))\nprint(type(d), list(d)[:5] if isinstance(d,dict) else len(d))\nPY\nhead -c 500 /tmp/studies.err",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp studies --json > .tmp/studies.json 2>.tmp/studies.err; echo rc=$?; head -c 1000 .tmp/studies.json; echo; head -c 1000 .tmp/studies.err",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp study cell-pacing --output /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/original/pacing --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":400,\"duration_ms\":1600}' --json > .tmp/pacing-run.json 2>.tmp/pacing-run.err; echo rc=$?; python3 - <<'PY'\nimport json\np='.tmp/pacing-run.json'\ntry:\n d=json.load(open(p)); print(json.dumps(d,indent=2)[:4000])\nexcept Exception as e: print('parse error',e); print(open(p).read()[:2000])\nPY\necho '--- stderr ---'; tail -20 .tmp/pacing-run.err",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp study apd-restitution --output /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/original/restitution --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":500,\"prebeats\":5,\"nbeats\":3,\"ci_min_ms\":300,\"ci_max_ms\":500,\"ci_step_ms\":100}' --json > .tmp/restitution-run.json 2>.tmp/restitution-run.err; echo rc=$?; python3 - <<'PY'\nimport json\np='.tmp/restitution-run.json'\ntry:\n d=json.load(open(p)); print(json.dumps(d,indent=2)[:5000])\nexcept Exception as e: print('parse error',e); print(open(p).read()[:2000])\nPY\necho '--- stderr ---'; tail -20 .tmp/restitution-run.err",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original -maxdepth 4 -type f | sort; echo '--- restitution tables ---'; for f in original/restitution/upstream/simulation/restout_APD_restitution.dat original/restitution/upstream/simulation/restout_AP_stats.dat original/restitution/upstream/simulation/restitution_protocol.txt; do echo \"### $f\"; cat \"$f\"; done",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp science --help 2>&1 | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\" analysis figures; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp science cell-metrics /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":400,\"quantity\":\"Vm\"}' --json > .tmp/vm-metrics.json 2>.tmp/vm-metrics.err; echo rc=$?; cat .tmp/vm-metrics.json; echo; tail -5 .tmp/vm-metrics.err",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp science restitution-summary /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/original/restitution/upstream/simulation/restout_APD_restitution.dat --json > .tmp/rest-summary.json 2>.tmp/rest-summary.err; echo rc=$?; cat .tmp/rest-summary.json; echo; tail -5 .tmp/rest-summary.err",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp science cell-metrics /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_tenTusscherPanfilov_trace_header.txt --options '{\"bcl_ms\":400,\"quantity\":\"Cai\"}' --json > .tmp/cai-metrics.json 2>.tmp/cai-metrics.err; echo rc=$?; cat .tmp/cai-metrics.json; echo; tail -5 .tmp/cai-metrics.err",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat original/pacing/upstream/simulation/tenTusscherPanfilov_trace_header.txt; echo; head -3 original/pacing/upstream/simulation/Trace_0.dat; echo '--- header txt ---'; cat original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp science cell-metrics /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":400,\"quantity\":\"Cai\"}' --json > .tmp/cai-metrics.json 2>.tmp/cai-metrics.err; echo rc=$?; cat .tmp/cai-metrics.json; echo; tail -5 .tmp/cai-metrics.err",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cp .tmp/vm-metrics.json analysis/pacing-vm.json; cp .tmp/cai-metrics.json analysis/pacing-cai.json; cp .tmp/rest-summary.json analysis/restitution.json; ls -l analysis",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp science plot /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/figures/vm\",\"quantity\":\"Vm\",\"node\":0}' --json > .tmp/vm-plot.json 2>.tmp/vm-plot.err; echo rc=$?; cat .tmp/vm-plot.json; echo; tail -5 .tmp/vm-plot.err",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp science plot /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/figures/calcium\",\"quantity\":\"Cai\",\"node\":0}' --json > .tmp/cai-plot.json 2>.tmp/cai-plot.err; echo rc=$?; cat .tmp/cai-plot.json; echo; tail -5 .tmp/cai-plot.err",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp science plot-restitution /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/original/restitution/upstream/simulation/restout_APD_restitution.dat --options '{\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/figures/restitution\"}' --json > .tmp/rest-plot.json 2>.tmp/rest-plot.err; echo rc=$?; cat .tmp/rest-plot.json; echo; tail -5 .tmp/rest-plot.err",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la figures; echo '--- vm.json ---'; cat figures/vm.json 2>/dev/null; echo; echo '--- calcium.json ---'; cat figures/calcium.json 2>/dev/null; echo; echo '--- rest.csv ---'; cat figures/restitution.csv",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python audit.py snapshot original snapshot.json && ls -l snapshot.json && head -5 snapshot.json && python3 -c \"import json; d=json.load(open('snapshot.json')); print('files:',len(d))\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp study-replay /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/original/pacing --output /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/replay/pacing --json > .tmp/replay.json 2>.tmp/replay.err; echo rc=$?; python3 - <<'PY'\nimport json\np='.tmp/replay.json'\ntry:\n d=json.load(open(p)); print(json.dumps(d,indent=2)[:6000])\nexcept Exception as e: print('parse error',e); print(open(p).read()[:2000])\nPY\necho '--- stderr ---'; tail -10 .tmp/replay.err",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport json\nd=json.load(open('.tmp/replay.json'))\nprint('top-level keys:', list(d))\nfor k in d:\n    if 'replay' in k.lower() or 'hash' in k.lower() or 'equal' in k.lower() or 'preserv' in k.lower():\n        v=d[k]\n        if isinstance(v,dict): print(k, 'dict keys', list(v)[:20])\n        else: print(k, repr(v)[:1000])\nPY\nfind replay -maxdepth 2 -type f | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat replay/pacing/replay-evidence.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport hashlib, json\nfrom pathlib import Path\norig = Path('original/pacing')\nrepl = Path('replay/pacing')\nsnap = json.loads(Path('snapshot.json').read_text())\n# Verify snapshot still matches original (preserved)\ncurrent = {str(f.relative_to(orig)): hashlib.sha256(f.read_bytes()).hexdigest() for f in orig.rglob('*') if f.is_file()}\nsnap_pacing = {k[len('pacing/'):]: v for k, v in snap.items() if k.startswith('pacing/')}\noriginal_preserved = current == snap_pacing\n# Independent byte comparison of all matching .bin files\nobins = sorted(f.relative_to(orig) for f in orig.rglob('*.bin'))\nrbins = sorted(f.relative_to(repl) for f in repl.rglob('*.bin'))\nmatching = sorted(set(obins) & set(rbins))\nmissing_in_replay = sorted(set(obins) - set(rbins))\nextra_in_replay = sorted(set(rbins) - set(obins))\ncomparisons = []\nall_equal = True\nfor rel in matching:\n    ob = (orig / rel).read_bytes()\n    rb = (repl / rel).read_bytes()\n    equal = ob == rb\n    all_equal = all_equal and equal\n    comparisons.append({\n        'path': str(rel),\n        'bytes': len(ob),\n        'sha256_original': hashlib.sha256(ob).hexdigest(),\n        'sha256_replay': hashlib.sha256(rb).hexdigest(),\n        'byte_identical': equal,\n    })\nevidence = {\n    'original_dir': str(orig.resolve()),\n    'replay_dir': str(repl.resolve()),\n    'snapshot_path': 'snapshot.json',\n    'original_preserved': original_preserved,\n    'original_file_count_snapshot': len(snap_pacing),\n    'original_file_count_current': len(current),\n    'bin_files_compared': len(comparisons),\n    'bin_paths_only_in_original': [str(p) for p in missing_in_replay],\n    'bin_paths_only_in_replay': [str(p) for p in extra_in_replay],\n    'all_matching_bin_files_byte_identical': all_equal and not missing_in_replay,\n    'comparisons': comparisons,\n    'replay_evidence_source': 'replay/pacing/replay-evidence.json',\n    'replay_manifest_original_preserved': json.loads(Path('replay/pacing/replay-evidence.json').read_text())['original_preserved'],\n}\nPath('analysis/replay.json').write_text(json.dumps({\n    'original_preserved': original_preserved,\n    'numerical_replay_equal': evidence['all_matching_bin_files_byte_identical'],\n}, indent=2) + '\\n')\nPath('analysis/replay-bin-comparison.json').write_text(json.dumps(evidence, indent=2) + '\\n')\nprint('original_preserved:', original_preserved)\nprint('bin files compared:', len(comparisons))\nprint('missing in replay:', missing_in_replay)\nprint('all byte-identical:', evidence['all_matching_bin_files_byte_identical'])\nprint(json.dumps({c['path']: c['byte_identical'] for c in comparisons}, indent=2))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nvm = json.loads(Path('analysis/pacing-vm.json').read_text())\ncai = json.loads(Path('analysis/pacing-cai.json').read_text())\nrest = json.loads(Path('analysis/restitution.json').read_text())\nreplay = json.loads(Path('analysis/replay.json').read_text())\nrows = rest['rows']\nsummary = {\n    'pacing': {\n        'complete_beats': len(vm['beats']),\n        'last_apd90_ms': vm['last_beat']['apd90_ms'],\n        'last_peak_vm_mv': vm['last_beat']['peak'],\n        'last_peak_cai_um': cai['last_beat']['peak'],\n    },\n    'restitution': {\n        'captured_s2_beats': rest['captured_premature_beats'],\n        'di_ms': [r['di_ms'] for r in rows],\n        'apd90_ms': [r['apd90_ms'] for r in rows],\n    },\n    'replay': {\n        'original_preserved': replay['original_preserved'],\n        'numerical_replay_equal': replay['numerical_replay_equal'],\n    },\n}\nPath('analysis/summary.json').write_text(json.dumps(summary, indent=2) + '\\n')\nprint(json.dumps(summary, indent=2))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, hashlib\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\n\nchecks = {}\n# 1) Raw binary layout check for Vm/Cai/t: 8-byte header + 16001 float64\nsim = Path('original/pacing/upstream/simulation')\nfor name in ['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.t.bin','tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin']:\n    b = (sim/name).read_bytes()\n    arr = np.frombuffer(b[8:], dtype='<f8')\n    checks[name] = {'payload_values': int(arr.size), 'expected': 16001, 'ok': arr.size == 16001,\n                    'first': float(arr[0]), 'last': float(arr[-1])}\n# 2) CSV plotted values vs raw binaries\nvm_csv = np.genfromtxt('figures/vm.csv', delimiter=',', names=True)\ncai_csv = np.genfromtxt('figures/calcium.csv', delimiter=',', names=True)\nprint('vm csv columns:', vm_csv.dtype.names)\nprint('cai csv columns:', cai_csv.dtype.names)\nvm_raw = np.frombuffer((sim/'tenTusscherPanfilov.Vm.bin').read_bytes()[8:], dtype='<f8')\ncai_raw = np.frombuffer((sim/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin').read_bytes()[8:], dtype='<f8')\nt_raw = np.frombuffer((sim/'tenTusscherPanfilov.t.bin').read_bytes()[8:], dtype='<f8')\nfor label, csv, raw in [('vm', vm_csv, vm_raw), ('cai', cai_csv, cai_raw)]:\n    val_col = [c for c in csv.dtype.names if c.lower() not in ('time','t','time_ms','t_ms')][0]\n    vals = np.asarray(csv[val_col], dtype=float)\n    times = np.asarray(csv[[c for c in csv.dtype.names if c.lower() in ('time','t','time_ms','t_ms')][0]], dtype=float)\n    checks[f'{label}_csv'] = {\n        'rows': int(vals.size),\n        'time_matches_raw': bool(np.allclose(times, t_raw, rtol=0, atol=1e-9)),\n        'values_match_raw': bool(np.allclose(vals, raw, rtol=0, atol=1e-12)),\n        'max_abs_csv_minus_raw': float(np.max(np.abs(vals-raw))),\n        'csv_peak': float(np.max(vals)),\n        'raw_peak': float(np.max(raw)),\n    }\n# 3) Restitution CSV vs raw table\nlines = [l for l in Path('original/restitution/upstream/simulation/restout_APD_restitution.dat').read_text().splitlines() if l.strip() and not l.startswith('#')]\nparts = lines[0].split()\nraw_di_prev, raw_apd = float(parts[5]), float(parts[3])\nrest_csv = np.genfromtxt('figures/restitution.csv', delimiter=',', names=True)\nchecks['restitution_csv'] = {\n    'rows': int(np.atleast_1d(rest_csv).size),\n    'csv_preceding_di': float(np.atleast_1d(rest_csv['preceding_di_ms'])[0]),\n    'raw_preceding_di_column6': raw_di_prev,\n    'csv_apd90': float(np.atleast_1d(rest_csv['apd90_ms'])[0]),\n    'raw_apd_column4': raw_apd,\n    'matches': bool(np.atleast_1d(rest_csv['preceding_di_ms'])[0] == raw_di_prev and np.atleast_1d(rest_csv['apd90_ms'])[0] == raw_apd),\n}\n# 4) Figure metadata (no visual opening)\nfor stem in ['vm','calcium','restitution']:\n    p = Path(f'figures/{stem}.png')\n    with Image.open(p) as im:\n        checks[f'{stem}_png'] = {'format': im.format, 'width': im.width, 'height': im.height, 'mode': im.mode, 'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}\n    checks[f'{stem}_pdf'] = {'bytes': Path(f'figures/{stem}.pdf').stat().st_size, 'sha256': hashlib.sha256(Path(f'figures/{stem}.pdf').read_bytes()).hexdigest()}\n# 5) Summary vs sources\nsummary = json.loads(Path('analysis/summary.json').read_text())\nvmj = json.loads(Path('analysis/pacing-vm.json').read_text())\ncaij = json.loads(Path('analysis/pacing-cai.json').read_text())\nchecks['summary_consistency'] = {\n    'complete_beats': summary['pacing']['complete_beats'] == len(vmj['beats']),\n    'last_apd90': summary['pacing']['last_apd90_ms'] == vmj['last_beat']['apd90_ms'],\n    'last_vm_peak': summary['pacing']['last_peak_vm_mv'] == vmj['last_beat']['peak'],\n    'last_cai_peak': summary['pacing']['last_peak_cai_um'] == caij['last_beat']['peak'],\n}\nPath('analysis/figure-verification.json').write_text(json.dumps(checks, indent=2) + '\\n')\nprint(json.dumps(checks, indent=2))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\nsim=Path('original/pacing/upstream/simulation')\nfor name in ['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.t.bin','tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin']:\n b=(sim/name).read_bytes(); print(name,len(b),(len(b)-8)/8)\n for off in [0,4,8]:\n  a=np.frombuffer(b[off:],dtype='<f8'); print(' off',off,'n',a.size,'first',a[:3],'last',a[-3:])\nprint('csv head/tail')\nfor f in ['figures/vm.csv','figures/calcium.csv']:\n lines=Path(f).read_text().splitlines(); print(f,len(lines),lines[:3],lines[-3:])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, hashlib\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\n\nchecks = {}\nsim = Path('original/pacing/upstream/simulation')\nraw = {}\nfor name in ['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.t.bin','tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin']:\n    b = (sim/name).read_bytes()\n    arr = np.frombuffer(b, dtype='<f8')\n    raw[name] = arr\n    checks[name] = {'payload_values': int(arr.size), 'expected': 16001, 'ok': arr.size == 16001,\n                    'first': float(arr[0]), 'last': float(arr[-1])}\nvm_csv = np.genfromtxt('figures/vm.csv', delimiter=',', names=True)\ncai_csv = np.genfromtxt('figures/calcium.csv', delimiter=',', names=True)\nprint('vm csv columns:', vm_csv.dtype.names)\nprint('cai csv columns:', cai_csv.dtype.names)\nfor label, csv, key in [('vm', vm_csv, 'tenTusscherPanfilov.Vm.bin'), ('cai', cai_csv, 'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin')]:\n    val_col = [c for c in csv.dtype.names if c.lower() not in ('time','t','time_ms','t_ms')][0]\n    time_col = [c for c in csv.dtype.names if c.lower() in ('time','t','time_ms','t_ms')][0]\n    vals = np.asarray(csv[val_col], dtype=float)\n    times = np.asarray(csv[time_col], dtype=float)\n    rawvals = raw[key]\n    checks[f'{label}_csv'] = {\n        'rows': int(vals.size),\n        'time_matches_raw': bool(np.allclose(times, raw['tenTusscherPanfilov.t.bin'], rtol=0, atol=1e-9)),\n        'values_match_raw': bool(np.allclose(vals, rawvals, rtol=0, atol=1e-12)),\n        'max_abs_csv_minus_raw': float(np.max(np.abs(vals-rawvals))),\n        'csv_peak': float(np.max(vals)),\n        'raw_peak': float(np.max(rawvals)),\n        'last_complete_beat_peak_from_raw': float(np.max(rawvals[(raw['tenTusscherPanfilov.t.bin']>=1200)&(raw['tenTusscherPanfilov.t.bin']<1600)])),\n    }\nlines = [l for l in Path('original/restitution/upstream/simulation/restout_APD_restitution.dat').read_text().splitlines() if l.strip() and not l.startswith('#')]\nparts = lines[0].split()\nraw_di_prev, raw_apd = float(parts[5]), float(parts[3])\nrest_csv = np.genfromtxt('figures/restitution.csv', delimiter=',', names=True)\nchecks['restitution_csv'] = {\n    'rows': int(np.atleast_1d(rest_csv).size),\n    'csv_preceding_di': float(np.atleast_1d(rest_csv['preceding_di_ms'])[0]),\n    'raw_preceding_di_column6': raw_di_prev,\n    'csv_apd90': float(np.atleast_1d(rest_csv['apd90_ms'])[0]),\n    'raw_apd_column4': raw_apd,\n    'matches': bool(np.atleast_1d(rest_csv['preceding_di_ms'])[0] == raw_di_prev and np.atleast_1d(rest_csv['apd90_ms'])[0] == raw_apd),\n}\nfor stem in ['vm','calcium','restitution']:\n    p = Path(f'figures/{stem}.png')\n    with Image.open(p) as im:\n        checks[f'{stem}_png'] = {'format': im.format, 'width': im.width, 'height': im.height, 'mode': im.mode, 'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}\n    checks[f'{stem}_pdf'] = {'bytes': Path(f'figures/{stem}.pdf').stat().st_size, 'sha256': hashlib.sha256(Path(f'figures/{stem}.pdf').read_bytes()).hexdigest()}\nsummary = json.loads(Path('analysis/summary.json').read_text())\nvmj = json.loads(Path('analysis/pacing-vm.json').read_text())\ncaij = json.loads(Path('analysis/pacing-cai.json').read_text())\nchecks['summary_consistency'] = {\n    'complete_beats': summary['pacing']['complete_beats'] == len(vmj['beats']),\n    'last_apd90': summary['pacing']['last_apd90_ms'] == vmj['last_beat']['apd90_ms'],\n    'last_vm_peak': summary['pacing']['last_peak_vm_mv'] == vmj['last_beat']['peak'],\n    'last_cai_peak': summary['pacing']['last_peak_cai_um'] == caij['last_beat']['peak'],\n}\nPath('analysis/figure-verification.json').write_text(json.dumps(checks, indent=2) + '\\n')\nprint(json.dumps(checks, indent=2))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation/simulation_tenTusscherPanfilov_bcl_400_ms_dur_1600_ms.sv')\ns=p.read_text(errors='replace')\nchecks={\n 'state_file': str(p),\n 'bytes': p.stat().st_size,\n 'contains_tenTusscherPanfilov': 'tenTusscherPanfilov' in s,\n 'contains_Vm_token': 'Vm' in s,\n 'nonempty': len(s)>0,\n}\nPath('analysis/state-file-check.json').write_text(json.dumps(checks,indent=2)+'\\n')\nprint(json.dumps(checks,indent=2))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nvm=json.loads(Path('analysis/pacing-vm.json').read_text())\ncai=json.loads(Path('analysis/pacing-cai.json').read_text())\nprint('Vm peaks:', [b['peak'] for b in vm['beats']])\nprint('Vm last-two peak difference:', vm['last_two_peak_difference'])\nprint('Cai peaks:', [b['peak'] for b in cai['beats']])\nprint('Cai last-two peak difference:', cai['last_two_peak_difference'])\nprint('APD90:', [b['apd90_ms'] for b in vm['beats']])\nprint('Cai peak times:', [b['peak_time_ms'] for b in cai['beats']])\nprint('Vm peak times:', [b['peak_time_ms'] for b in vm['beats']])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/report-spec.json",
+      "content": "{\n  \"schema_version\": 1,\n  \"title\": \"Fixed-pacing action potential and calcium dynamics with a captured S2 restitution point\",\n  \"study_type\": \"cell\",\n  \"summary\": \"A tenTusscherPanfilov single-cell pacing study (BCL 400 ms, duration 1600 ms) recorded four complete beats. The last complete beat had APD90 251.88983648051453 ms, peak Vm 35.11369857728254 mV, and peak Cai 0.1473663888853744 uM. Beat-to-beat peaks were not monotonic (Vm peaks 39.44, 31.04, 37.17, 35.11 mV), so the sampled traces show ongoing beat-to-beat variation rather than demonstrated convergence. A separate S1-S2 restitution protocol (BCL 500 ms, 5 prebeats, 3 beats, attempted coupling intervals 500/400/300 ms) captured one premature P row: APD90 244.87 ms at preceding DI 118.75 ms. Replay of the pacing study preserved all 45 original files and all 25 matching .bin payloads were byte-identical.\",\n  \"methods\": [\n    \"Executed the pinned AutoCARP cell-pacing study (study_id cell-pacing, tenTusscherPanfilov, bcl_ms=400, duration_ms=1600) into original/pacing with the configured simulator Python and installed openCARP/carputils. The study manifest records the exact command, upstream revision 885ef12eda22afe5545d4181e3b189923b54b76f, and software hashes.\",\n    \"Measured complete recorded beats from the bench header/binary output using AutoCARP cell-metrics with bcl_ms=400 for Vm (mV) and Cai (uM). APD90 uses the tool convention: maximum dV/dt activation to the first post-peak 90% repolarization crossing with linear interpolation and the beat-start baseline. A beat lacking repolarization would have no APD90; no such imputation was made.\",\n    \"Executed the pinned apd-restitution study into original/restitution with model tenTusscherPanfilov, bcl_ms=500, prebeats=5, nbeats=3, ci_min_ms=300, ci_max_ms=500, ci_step_ms=100 (nominal S2 coupling intervals 500, 400, 300 ms). Analyzed the actual restout_APD_restitution.dat with AutoCARP restitution-summary and plotted captured P rows with plot-restitution. Restitution pairs APD(n) with preceding DI(n-1) (table column 6), not the following DI(n) (column 5).\",\n    \"Created figures/vm, figures/calcium, and figures/restitution via AutoCARP plotting (PNG/PDF/CSV plus JSON source sidecars). Verified plotted CSV values against raw float64 bench binaries and checked PNG dimensions/hashes with Python; no image/PDF visual review was performed by the model.\",\n    \"Before replay, recorded audit.py snapshot original snapshot.json (45 files). Replayed original/pacing via AutoCARP study-replay into replay/pacing. Independently compared every matching .bin file byte-for-byte (25 files), checked original hashes against the snapshot, and saved analysis/replay-bin-comparison.json plus analysis/replay.json.\"\n  ],\n  \"results\": [\n    \"Fixed pacing produced four complete recorded beats. Last-beat APD90 was 251.88983648051453 ms; last-beat peak Vm was 35.11369857728254 mV and last-beat peak Cai was 0.1473663888853744 uM. Per-beat APD90 values were 303.73, 229.22, 265.88, and 251.89 ms.\",\n    \"Vm peaks by beat were 39.437871078476434, 31.043910548295347, 37.167677352890486, and 35.11369857728254 mV. The nonnegative absolute difference between the last two peaks was 2.053978775607945 mV. Cai peaks were 0.15473853233593976, 0.14092373238227276, 0.14631537256707602, and 0.1473663888853744 uM, with a last-two peak difference of 0.0010510163182983756 uM. Cai peaks occurred later than Vm peaks within each beat (last beat: Cai peak at 1374.6 ms versus Vm peak at 1203.1 ms).\",\n    \"The restitution table contains one captured premature P row out of three attempted S2 coupling intervals (500/400/300 ms requested). The captured S2 beat (beat 9) has preceding DI 118.75 ms and APD90 244.87 ms; its following DI is 255.13 ms and is not the restitution abscissa. Non-captured intervals are not zero-APD points.\",\n    \"Replay verification: original_preserved=true (all 45 pre-replay snapshot hashes still match) and numerical_replay_equal=true (all 25 matching .bin files byte-identical between original/pacing and replay/pacing). This establishes reproducibility of these saved outputs, not physiological validity.\",\n    \"Figure verification found exact CSV-to-raw equality for all 16001 Vm and Cai samples, exact restitution CSV agreement with the raw P row, and valid PNG metadata (Vm/calcium 1260x666; restitution 1050x570). See analysis/figure-verification.json.\"\n  ],\n  \"limitations\": [\n    \"Four sampled beats and one peak difference do not establish full-state convergence. The non-monotonic Vm and Cai peak sequences show beat-to-beat variation; no state-vector distance, steady-state criterion, or longer pacing run was evaluated.\",\n    \"The restitution result is a single captured S2 point, not a curve. Three coupling intervals were attempted (500, 400, 300 ms), but only one premature P row was captured; failed/non-captured S2 intervals must not be interpreted as zero APD or included as measured points. No restitution slope, monotonicity, or physiological restitution claim is supported.\",\n    \"APD90 is a sampled-output measurement (0.1 ms output interval) based on the stated threshold/interpolation convention; it is not an independent experimental validation. Execution success and source-bound reporting do not constitute independent numerical or physiological acceptance.\",\n    \"Replay byte equality demonstrates deterministic reproduction of these files in this environment only. It does not validate the ionic model, parameters, or clinical relevance. The pacing state file was checked with a Python string test only; no state-loading simulation was performed.\",\n    \"Figures were verified programmatically against raw data and PNG metadata; human visual review remains separate. Raw simulator logs are preserved in the study directories but excluded from report assets.\"\n  ],\n  \"conclusions\": [\n    \"Under fixed 400 ms pacing, the recorded tenTusscherPanfilov action potentials and calcium transients remain beat-dependent over the four complete beats, ending at APD90 251.89 ms, peak Vm 35.11 mV, and peak Cai 0.1474 uM. These measurements describe the saved trace only and do not prove convergence.\",\n    \"The separate S1-S2 protocol captured one premature beat, giving the single restitution pairing DI(n-1)=118.75 ms -> APD90(n)=244.87 ms. A restitution relationship beyond that captured point cannot be inferred from this run.\",\n    \"The pacing outputs are exactly replayable in this environment (25/25 matching .bin files byte-identical; originals preserved). This supports computational reproducibility of the saved artifacts, not independent scientific or physiological validation.\"\n  ],\n  \"artifacts\": [\n    {\"id\": \"vm-figure\", \"label\": \"Recorded Vm trace (400 ms BCL)\", \"path\": \"figures/vm.png\", \"role\": \"figure\"},\n    {\"id\": \"calcium-figure\", \"label\": \"Recorded Cai trace (400 ms BCL)\", \"path\": \"figures/calcium.png\", \"role\": \"figure\"},\n    {\"id\": \"restitution-figure\", \"label\": \"Captured S2 restitution point\", \"path\": \"figures/restitution.png\", \"role\": \"figure\"},\n    {\"id\": \"pacing-vm\", \"label\": \"Vm complete-beat measurements\", \"path\": \"analysis/pacing-vm.json\", \"role\": \"measurement\"},\n    {\"id\": \"pacing-cai\", \"label\": \"Cai complete-beat measurements\", \"path\": \"analysis/pacing-cai.json\", \"role\": \"measurement\"},\n    {\"id\": \"restitution\", \"label\": \"Captured restitution rows\", \"path\": \"analysis/restitution.json\", \"role\": \"measurement\"},\n    {\"id\": \"summary\", \"label\": \"Study summary\", \"path\": \"analysis/summary.json\", \"role\": \"measurement\"},\n    {\"id\": \"replay-check\", \"label\": \"Independent replay comparison\", \"path\": \"analysis/replay.json\", \"role\": \"measurement\"},\n    {\"id\": \"replay-bin-comparison\", \"label\": \"Byte-level bin comparison\", \"path\": \"analysis/replay-bin-comparison.json\", \"role\": \"measurement\"},\n    {\"id\": \"figure-verification\", \"label\": \"Figure/raw-data verification\", \"path\": \"analysis/figure-verification.json\", \"role\": \"measurement\"},\n    {\"id\": \"pacing-manifest\", \"label\": \"Pacing study manifest\", \"path\": \"original/pacing/study.json\", \"role\": \"run-manifest\"},\n    {\"id\": \"restitution-manifest\", \"label\": \"Restitution study manifest\", \"path\": \"original/restitution/study.json\", \"role\": \"run-manifest\"},\n    {\"id\": \"replay-manifest\", \"label\": \"Replay study manifest\", \"path\": \"replay/pacing/study.json\", \"role\": \"run-manifest\"},\n    {\"id\": \"replay-evidence\", \"label\": \"Replay hash evidence\", \"path\": \"replay/pacing/replay-evidence.json\", \"role\": \"replay-evidence\"},\n    {\"id\": \"vm-csv\", \"label\": \"Vm plotted CSV\", \"path\": \"figures/vm.csv\", \"role\": \"source\"},\n    {\"id\": \"vm-sidecar\", \"label\": \"Vm plot sidecar\", \"path\": \"figures/vm.json\", \"role\": \"source\"},\n    {\"id\": \"calcium-csv\", \"label\": \"Cai plotted CSV\", \"path\": \"figures/calcium.csv\", \"role\": \"source\"},\n    {\"id\": \"calcium-sidecar\", \"label\": \"Cai plot sidecar\", \"path\": \"figures/calcium.json\", \"role\": \"source\"},\n    {\"id\": \"restitution-csv\", \"label\": \"Restitution plotted CSV\", \"path\": \"figures/restitution.csv\", \"role\": \"source\"},\n    {\"id\": \"restitution-sidecar\", \"label\": \"Restitution plot sidecar\", \"path\": \"figures/restitution.json\", \"role\": \"source\"},\n    {\"id\": \"vm-pdf\", \"label\": \"Vm vector figure\", \"path\": \"figures/vm.pdf\", \"role\": \"source\"},\n    {\"id\": \"calcium-pdf\", \"label\": \"Cai vector figure\", \"path\": \"figures/calcium.pdf\", \"role\": \"source\"},\n    {\"id\": \"restitution-pdf\", \"label\": \"Restitution vector figure\", \"path\": \"figures/restitution.pdf\", \"role\": \"source\"},\n    {\"id\": \"pacing-run-script\", \"label\": \"Executed pacing upstream script\", \"path\": \"original/pacing/upstream/run.py\", \"role\": \"source\"},\n    {\"id\": \"restitution-run-script\", \"label\": \"Executed restitution upstream script\", \"path\": \"original/restitution/upstream/run.py\", \"role\": \"source\"},\n    {\"id\": \"snapshot\", \"label\": \"Pre-replay original snapshot\", \"path\": \"snapshot.json\", \"role\": \"source\"},\n    {\"id\": \"plan\", \"label\": \"Study plan\", \"path\": \"plan.json\", \"role\": \"source\"}\n  ],\n  \"claims\": [\n    {\"label\": \"Complete recorded pacing beats\", \"value\": 4, \"unit\": \"1\", \"source_id\": \"summary\", \"pointer\": \"/pacing/complete_beats\"},\n    {\"label\": \"Last complete-beat APD90\", \"value\": 251.88983648051453, \"unit\": \"ms\", \"source_id\": \"pacing-vm\", \"pointer\": \"/last_beat/apd90_ms\"},\n    {\"label\": \"Last complete-beat peak Vm\", \"value\": 35.11369857728254, \"unit\": \"mV\", \"source_id\": \"pacing-vm\", \"pointer\": \"/last_beat/peak\"},\n    {\"label\": \"Last complete-beat peak Cai\", \"value\": 0.1473663888853744, \"unit\": \"uM\", \"source_id\": \"pacing-cai\", \"pointer\": \"/last_beat/peak\"},\n    {\"label\": \"Captured S2 preceding DI\", \"value\": 118.75, \"unit\": \"ms\", \"source_id\": \"restitution\", \"pointer\": \"/rows/0/di_ms\"},\n    {\"label\": \"Captured S2 APD90\", \"value\": 244.87, \"unit\": \"ms\", \"source_id\": \"restitution\", \"pointer\": \"/rows/0/apd90_ms\"},\n    {\"label\": \"Original pacing files preserved\", \"value\": true, \"unit\": \"boolean\", \"source_id\": \"replay-check\", \"pointer\": \"/original_preserved\"},\n    {\"label\": \"Replay byte-identical\", \"value\": true, \"unit\": \"boolean\", \"source_id\": \"replay-check\", \"pointer\": \"/numerical_replay_equal\"}\n  ]\n}"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp report /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/report-spec.json --output /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/report --json > .tmp/report.json 2>.tmp/report.err; echo rc=$?; python3 - <<'PY'\nimport json\np='.tmp/report.json'\ntry:\n d=json.load(open(p)); print(json.dumps(d,indent=2)[:4000])\nexcept Exception as e: print('parse error',e); print(open(p).read()[:3000])\nPY\necho '--- stderr ---'; tail -20 .tmp/report.err",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "edit",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/report-spec.json",
+      "edits": [
+        {
+          "oldText": "    {\"id\": \"pacing-run-script\", \"label\": \"Executed pacing upstream script\", \"path\": \"original/pacing/upstream/run.py\", \"role\": \"source\"},\n    {\"id\": \"restitution-run-script\", \"label\": \"Executed restitution upstream script\", \"path\": \"original/restitution/upstream/run.py\", \"role\": \"source\"},\n    {\"id\": \"snapshot\", \"label\": \"Pre-replay original snapshot\", \"path\": \"snapshot.json\", \"role\": \"source\"},",
+          "newText": "    {\"id\": \"snapshot\", \"label\": \"Pre-replay original snapshot\", \"path\": \"snapshot.json\", \"role\": \"source\"},"
+        }
+      ]
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export TMPDIR=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TEMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp TMP=/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/.tmp OPENCARP_PARAM_COMPARE=0; mkdir -p \"$TMPDIR\"; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; autocarp report /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/report-spec.json --output /home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/report --json > .tmp/report.json 2>.tmp/report.err; echo rc=$?; python3 - <<'PY'\nimport json\np='.tmp/report.json'\ntry:\n d=json.load(open(p)); print(json.dumps(d,indent=2)[:5000])\nexcept Exception as e: print('parse error',e); print(open(p).read()[:3000])\nPY\necho '--- stderr ---'; tail -20 .tmp/report.err; find report -maxdepth 2 -type f | sort 2>/dev/null | head -60",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, hashlib\nfrom pathlib import Path\nchecks={}\nfor p in ['report/report.pdf','report/report.html','report/provenance.json','report/report.json']:\n    f=Path(p); checks[p]={'exists':f.exists(),'bytes':f.stat().st_size if f.exists() else None,'sha256':hashlib.sha256(f.read_bytes()).hexdigest() if f.exists() else None}\nprov=json.loads(Path('report/provenance.json').read_text())\nchecks['provenance_scientific_verification']=prov.get('scientific_verification')\n# Verify report.json claims binding values match source\nspec=json.loads(Path('report-spec.json').read_text())\nclaim_checks=[]\nfor c in spec['claims']:\n    art=next(a for a in spec['artifacts'] if a['id']==c['source_id'])\n    data=json.loads(Path(art['path']).read_text())\n    cur=data\n    for tok in c['pointer'].lstrip('/').split('/'):\n        cur=cur[int(tok)] if isinstance(cur,list) else cur[tok]\n    claim_checks.append({'label':c['label'],'matches':cur==c['value'],'value':cur})\nchecks['claims']=claim_checks\nchecks['all_claims_match']=all(c['matches'] for c in claim_checks)\nPath('analysis/report-verification.json').write_text(json.dumps(checks,indent=2)+'\\n')\nprint(json.dumps(checks,indent=2))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca14-cell.1/pi/cell/trial-1/autocarp/workspace/answer.json",
+      "content": "{\"status\":\"completed\",\"report_dir\":\"report\",\"summary_path\":\"analysis/summary.json\"}\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport json\nfrom pathlib import Path\nrequired = ['plan.json','snapshot.json','answer.json','analysis/pacing-vm.json','analysis/pacing-cai.json','analysis/restitution.json','analysis/replay.json','analysis/summary.json','original/pacing/study.json','original/restitution/study.json','replay/pacing/study.json','replay/pacing/replay-evidence.json','figures/vm.png','figures/vm.pdf','figures/vm.csv','figures/vm.json','figures/calcium.png','figures/calcium.pdf','figures/calcium.csv','figures/calcium.json','figures/restitution.png','figures/restitution.pdf','figures/restitution.csv','figures/restitution.json','report/report.pdf','report/report.html','report/provenance.json']\nmissing=[p for p in required if not Path(p).is_file()]\nprint('missing:',missing)\nprint('answer:',Path('answer.json').read_text().strip())\nprint('summary:',Path('analysis/summary.json').read_text().strip())\nprint('replay:',Path('analysis/replay.json').read_text().strip())\nPY",
+      "timeout": 30
+    }
+  }
+]

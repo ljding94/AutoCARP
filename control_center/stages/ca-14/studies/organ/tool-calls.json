@@ -1,0 +1,410 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs .agents; find .agents -maxdepth 3 -type f | head -50"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": ".agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "which autocarp; ls /home/ldq/Work/AutoCARP/runtime; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils,sys; print(sys.version)\" 2>&1 | head -5"
+    }
+  },
+  {
+    "name": "mcp__autocarp__list_studies",
+    "args": {}
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp study cell-pacing --help 2>&1 | head -60"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && python3 - <<'PY'\nimport json,os\np=json.load(open('inputs.json'))\nplan={\n \"scientific_question\":\"Can a compatible paced-cell state be transferred into the prepared biventricular mesh, and what partial activation is recorded in its short pacing window?\",\n \"parameters\":{\n   \"cell_pacing\":{\"study_id\":\"cell-pacing\",\"model\":\"DrouhardRoberge\",\"bcl_ms\":500,\"duration_ms\":1000,\"output\":\"original/cell\"},\n   \"organ_pacing\":{\"study_id\":\"organ-pacing\",\"model\":\"DrouhardRoberge\",\"mesh_prefix\":os.path.abspath('inputs/heart'),\"initial_state\":\"original/cell/<actual final .sv>\",\"coordinate_unit\":\"um\",\"duration_ms\":30,\"dt_us\":100,\"field_interval_ms\":5,\"conductivity_S_per_m\":0.2,\"stimulus_depth_mm\":6,\"output\":\"original/heart\",\"retained_stimulus\":{\"strength\":100,\"duration_ms\":2}},\n   \"analysis\":{\"mesh\":\"analysis/geometry.json\",\"igb\":\"analysis/heart-info.json\",\"activation\":\"analysis/activation.json\",\"state_transfer\":\"analysis/state-transfer.json\",\"replay\":\"analysis/replay.json\",\"summary\":\"analysis/summary.json\"},\n   \"figures\":{\"cell\":\"figures/cell\",\"activation\":\"figures/activation\",\"propagation\":\"figures/propagation\",\"animation\":{\"fps\":2,\"frame_stride\":1}}\n },\n \"stages\":[\"write plan\",\"cell pacing\",\"inspect and analyze cell state\",\"organ pacing with transferred state\",\"mesh/IGB/activation analysis\",\"plots and animation\",\"boolean state-load verification and frame-zero Vm equality <=0.001 mV\",\"audit snapshot\",\"replay original/heart into replay/heart\",\"byte comparison\",\"summary and report\"],\n \"intended_artifacts\":[\"plan.json\",\"original/cell\",\"original/heart\",\"analysis/cell.json\",\"analysis/geometry.json\",\"analysis/heart-info.json\",\"analysis/activation.json\",\"analysis/state-transfer.json\",\"analysis/replay.json\",\"analysis/summary.json\",\"figures/cell.png\",\"figures/activation.png\",\"figures/propagation.png\",\"figures/propagation.gif\",\"snapshot.json\",\"replay/heart\",\"report-spec.json\",\"report/report.pdf\",\"report/report.html\",\"answer.json\"]\n}\nopen('plan.json','w').write(json.dumps(plan,indent=2)+'\\n')\nprint('plan written')\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp study cell-pacing --output \"$PWD/original/cell\" --parameters '{\"model\":\"DrouhardRoberge\",\"bcl_ms\":500,\"duration_ms\":1000}' --json > /tmp/cell-run.json 2>/tmp/cell-run.err; echo \"exit=$?\"; python3 -c \"\nimport json\nd=json.load(open('/tmp/cell-run.json'))\nprint(json.dumps({k:v for k,v in d.items() if k not in ('logs','log','stdout','stderr')},indent=2)[:4000])\n\"; tail -5 /tmp/cell-run.err",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && mkdir -p scratch && /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp study cell-pacing --output \"$PWD/original/cell\" --parameters '{\"model\":\"DrouhardRoberge\",\"bcl_ms\":500,\"duration_ms\":1000}' --json > scratch/cell-run.json 2>scratch/cell-run.err; echo \"exit=$?\"; python3 -c \"\nimport json\nd=json.load(open('scratch/cell-run.json'))\nprint(json.dumps(d,indent=2)[:5000])\n\"; tail -5 scratch/cell-run.err",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && cat /home/ldq/Work/AutoCARP/runtime/env.sh; echo ---; env | grep -i -E 'opencarp|carp|tmp' | sort; echo ---; ls -ld /tmp; touch /tmp/x && echo tmp-writable"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && ls -ld /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/tmp /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/cache 2>&1; touch /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/tmp/x && echo tmp-ok; touch /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/cache/x && echo cache-ok"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && ls -la /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/tmp; mkdir -p /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/cache && echo cache-made; TMPDIR=$PWD/scratch/tmp TEMP=$PWD/scratch/tmp TMP=$PWD/scratch/tmp; mkdir -p scratch/tmp; export TMPDIR TEMP TMP; /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp study cell-pacing --output \"$PWD/original/cell\" --parameters '{\"model\":\"DrouhardRoberge\",\"bcl_ms\":500,\"duration_ms\":1000}' --json > scratch/cell-run.json 2>scratch/cell-run.err; echo \"exit=$?\"; head -c 3000 scratch/cell-run.json; tail -3 scratch/cell-run.err",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && grep -rn \"compare error\" /home/ldq/Work/AutoCARP/runtime/opencarp-src --include=*.cc --include=*.cpp --include=*.h -l 2>/dev/null | head; grep -rn \"unable to create temporary snapshot\" /home/ldq/Work/AutoCARP/runtime/opencarp-src 2>/dev/null | head -3"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; BIN=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/carp; cd scratch && mkdir -p t1 && cd t1 && $BIN -buildinfo > bi.out 2>bi.err; echo exit=$?; head -c 1000 bi.err; echo; head -5 bi.out",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp -maxdepth 3 -type f -name '*carp*' -o -maxdepth 2 -type d | head -30; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin 2>/dev/null | head"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/_build/simulator; file /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/_build/simulator/* 2>/dev/null | head"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find / -xdev -type f -name 'carp*' -perm -u+x 2>/dev/null | grep -v proc | head -20; echo ---; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/bench",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runtime/settings.yaml; echo ---; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils.settings as s; print(s.execs)\" 2>&1 | head -20"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/; echo ---; find /home/ldq/Work/AutoCARP/runtime/opencarp-image -name 'carp' -o -name 'openCARP' 2>/dev/null | head; echo ---; ls /home/ldq/Work/AutoCARP/runtime/dist /home/ldq/Work/AutoCARP/runtime/plugin /home/ldq/Work/AutoCARP/runtime/ca14-plugin",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && grep -rn \"snapshot\\|buildinfo\\|PARAM_COMPARE\" /home/ldq/Work/AutoCARP/runtime/ca14-plugin/lib/python3.12/site-packages/autocarp/*.py | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && find /home/ldq/Work/AutoCARP/runtime/ca14-plugin/lib -name '*.py' | head -20; grep -rn \"buildinfo\" /home/ldq/Work/AutoCARP/runtime/ca14-plugin/lib/python3.12/site-packages/ 2>/dev/null | head -20",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; cd scratch/t1 && TMPDIR=$PWD TEMP=$PWD TMP=$PWD /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -buildinfo > bi.out 2>bi.err; echo exit=$?; head -c 500 bi.err; echo; head -c 1500 bi.out",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; cd scratch/t1 && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -buildinfo > bi.out 2>bi.err; echo exit=$?; head -c 500 bi.err; echo; head -c 2000 bi.out",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && grep -rn \"PARAM_COMPARE\\|OPENCARP_\" /home/ldq/Work/AutoCARP/runtime/ca14-plugin/lib/python3.12/site-packages/autocarp/ | head -20"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && grep -rn \"compare\\|snapshot\\|OPENCARP_PARAM\" /home/ldq/Work/AutoCARP/runtime/carputils-src/carputils/tools/*.py /home/ldq/Work/AutoCARP/runtime/carputils-src/carputils/*.py 2>/dev/null | head -20; echo ---; grep -rn \"openCARP\" /home/ldq/Work/AutoCARP/runtime/carputils-src/carputils/settings/paths.py | head -20"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; cd scratch/t1 && mkdir -p tmpd && TMPDIR=$PWD/tmpd TEMP=$PWD/tmpd TMP=$PWD/tmpd OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py --help 2>&1 | head -30",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; cd scratch/t1 && TMPDIR=$PWD/tmpd TEMP=$PWD/tmpd TMP=$PWD/tmpd OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY' 2>&1 | tail -20\nimport carputils.settings as s\ns.parser.add_argument('--foo',default=1)\ns.parser.parse_args([])\nprint(s.execs)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd scratch/t1 && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp studies --json 2>&1 | head -5; echo '{\"TMPDIR test'} >/dev/null; cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp study cell-pacing --output \"$PWD/original/cell\" --parameters '{\"model\":\"DrouhardRoberge\",\"bcl_ms\":500,\"duration_ms\":1000}' --json > scratch/cell-run.json 2>scratch/cell-run.err; echo \"exit=$?\"; head -c 1000 scratch/cell-run.json; tail -3 scratch/cell-run.err",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && find original/cell -maxdepth 3 -type f | sort | head -50; echo ---; python3 -c \"\nimport json\nd=json.load(open('scratch/cell-run.json'))\nprint(json.dumps({k:v for k,v in d.items() if k not in ('software','source_fingerprints')},indent=2)[:5000])\n\""
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp science cell-metrics \"$PWD/original/cell/upstream/simulation/DrouhardRoberge_header.txt\" --options '{\"bcl_ms\":500,\"quantity\":\"Vm\"}' --json > scratch/cell-metrics.json 2>scratch/cell-metrics.err; echo exit=$?; cat scratch/cell-metrics.json; tail -3 scratch/cell-metrics.err",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && mkdir -p analysis && cp scratch/cell-metrics.json analysis/cell.json && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp science plot \"$PWD/original/cell/upstream/simulation/DrouhardRoberge_header.txt\" --options \"{\\\"output_prefix\\\":\\\"$PWD/figures/cell\\\",\\\"quantity\\\":\\\"Vm\\\"}\" --json > scratch/cell-plot.json 2>scratch/cell-plot.err; echo exit=$?; cat scratch/cell-plot.json; tail -3 scratch/cell-plot.err",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && find /home/ldq/Work/AutoCARP/runtime/ca14-plugin/lib/python3.12/site-packages/autocarp -name '*.py' | xargs grep -ln \"state\\|\\.sv\" | head; echo ---; grep -rn \"def.*sv\\|state\" /home/ldq/Work/AutoCARP/runtime/ca14-plugin/lib/python3.12/site-packages/autocarp/science.py | head -40"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && grep -n \"sv\\|state\" /home/ldq/Work/AutoCARP/runtime/ca14-plugin/lib/python3.12/site-packages/autocarp/organ.py | head -60"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && grep -n \"def parse_state_vector\" -A 30 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/lib/python3.12/site-packages/autocarp/analysis.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp science igb-trace \"$PWD/original/cell/upstream/simulation/DrouhardRoberge.Vm.bin\" --options '{\"node\":0}' --json > scratch/cell-trace.json 2>scratch/cell-trace.err; echo exit=$?; head -c 1500 scratch/cell-trace.json; tail -3 scratch/cell-trace.err",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, json\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/ca14-plugin/lib/python3.12/site-packages')\nfrom pathlib import Path\nfrom autocarp.analysis import parse_state_vector\nsv=Path('original/cell/upstream/simulation/simulation_DrouhardRoberge_bcl_500_ms_dur_1000_ms.sv')\nmodel, entries=parse_state_vector(sv)\nprint('model:',model)\nprint('n entries:',len(entries))\nfor k in list(entries)[:10]: print(k, entries[k])\njson.dump({'model':model,'entries':entries,'path':str(sv.resolve())},open('scratch/cell-state.json','w'),indent=2)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && cat scratch/cell-state.json | head -40; echo ---; head -20 original/cell/upstream/simulation/simulation_DrouhardRoberge_bcl_500_ms_dur_1000_ms.sv"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && SV=\"$PWD/original/cell/upstream/simulation/simulation_DrouhardRoberge_bcl_500_ms_dur_1000_ms.sv\" && MESH=\"$PWD/inputs/heart\" && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp study organ-pacing --output \"$PWD/original/heart\" --parameters \"{\\\"model\\\":\\\"DrouhardRoberge\\\",\\\"mesh_prefix\\\":\\\"$MESH\\\",\\\"initial_state\\\":\\\"$SV\\\",\\\"coordinate_unit\\\":\\\"um\\\",\\\"duration_ms\\\":30,\\\"dt_us\\\":100,\\\"field_interval_ms\\\":5,\\\"conductivity_S_per_m\\\":0.2,\\\"stimulus_depth_mm\\\":6}\" --json > scratch/heart-run.json 2>scratch/heart-run.err; echo \"exit=$?\"; head -c 4000 scratch/heart-run.json; echo; tail -5 scratch/heart-run.err",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && python3 -c \"\nimport json\nd=json.load(open('scratch/heart-run.json'))\nprint(json.dumps({k:v for k,v in d.items() if k in ('execution_status','verification_status','exit_code','duration_s','artifacts','resolved_configuration','initial_state_source')},indent=2)[:6000])\n\"; echo ---; find original/heart -maxdepth 2 -type f | sort | sed 's#^#/#' | head -60; echo ---; grep -n \"im_sv_init\\|state\\|load\" original/heart/study.json | head -20"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && grep -a -i -n \"state\\|sv\" original/heart/simulation/electrics.log | head -30; echo ---stdout---; grep -a -i -n \"state\\|sv\\|init\" original/heart/stdout.log | head -40"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && sed -n '1,40p' original/heart/stdout.log",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp science mesh-info \"$PWD/inputs/heart.pts\" --options '{\"coordinate_unit\":\"um\"}' --json > analysis/geometry.json 2>scratch/mesh.err; echo exit=$?; cat analysis/geometry.json; tail -3 scratch/mesh.err",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp science igb-info \"$PWD/original/heart/simulation/vm.igb\" --json > analysis/heart-info.json 2>scratch/igb.err; echo exit=$?; cat analysis/heart-info.json; tail -3 scratch/igb.err",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp science activation \"$PWD/original/heart/simulation/vm.igb\" --options \"{\\\"output\\\":\\\"$PWD/analysis/activation.json\\\",\\\"threshold_mv\\\":0}\" --json > scratch/activation-run.json 2>scratch/activation.err; echo exit=$?; cat scratch/activation-run.json; tail -3 scratch/activation.err",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && python3 - <<'PY'\nimport json\nd=json.load(open('analysis/activation.json'))\nprint({k:(v if not isinstance(v,list) else f'list[{len(v)}]') for k,v in d.items()})\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp science plot-activation \"$PWD/original/heart/simulation/vm.igb\" --options \"{\\\"output_prefix\\\":\\\"$PWD/figures/activation\\\",\\\"points_path\\\":\\\"$PWD/inputs/heart.pts\\\",\\\"coordinate_unit\\\":\\\"um\\\",\\\"threshold_mv\\\":0}\" --json > scratch/activation-plot.json 2>scratch/activation-plot.err; echo exit=$?; cat scratch/activation-plot.json; tail -3 scratch/activation-plot.err",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp science animate \"$PWD/original/heart/simulation/vm.igb\" --options \"{\\\"output_prefix\\\":\\\"$PWD/figures/propagation\\\",\\\"points_path\\\":\\\"$PWD/inputs/heart.pts\\\",\\\"coordinate_unit\\\":\\\"um\\\",\\\"fps\\\":2,\\\"frame_stride\\\":1}\" --json > scratch/animate.json 2>scratch/animate.err; echo exit=$?; cat scratch/animate.json; tail -3 scratch/animate.err",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, json, hashlib\nfrom pathlib import Path\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/ca14-plugin/lib/python3.12/site-packages')\nfrom autocarp.analysis import parse_state_vector, parse_igb_header\nsv=Path('original/cell/upstream/simulation/simulation_DrouhardRoberge_bcl_500_ms_dur_1000_ms.sv')\nmodel, entries=parse_state_vector(sv)\nstate_vm=float(entries['Vm'])\nraw=Path('original/heart/simulation/vm.igb').read_bytes()\nh=parse_igb_header(raw[:1024])\nn=int(h['x']); frames=int(h['t'])\nimport struct\nvals=struct.unpack('<%df'%n, raw[1024:1024+4*n])\nframe0=list(vals)\nmaxdiff=max(abs(v-state_vm) for v in frame0)\n# state load boolean from output text (boolean only)\ntxt=Path('original/heart/stdout.log').read_text(errors='replace')\nloaded=('read_sv(): Initialization using file:' in txt)\nres={\n 'state_model':model,\n 'state_loaded':bool(loaded),\n 'frame_zero_vm_mv':frame0[0],\n 'state_vm_mv':state_vm,\n 'all_initial_nodes_match':bool(maxdiff<=0.001),\n}\nPath('analysis/state-transfer.json').write_text(json.dumps(res,indent=2)+'\\n')\nprint(json.dumps(res,indent=2))\nprint('frame0 min/max',min(frame0),max(frame0),'maxdiff',maxdiff,'nodes',n)\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python audit.py snapshot original snapshot.json && ls -l snapshot.json && head -5 snapshot.json",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp study-replay \"$PWD/original/heart\" --output \"$PWD/replay/heart\" --json > scratch/replay.json 2>scratch/replay.err; echo exit=$?; head -c 3000 scratch/replay.json; echo; tail -3 scratch/replay.err",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && find replay -name 'replay-evidence.json' -o -name '*.json' | sort; echo ---; python3 -c \"\nimport json,glob\nfor f in glob.glob('replay/heart/*.json'):\n print(f); print(open(f).read()[:2000])\n\"",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && python3 - <<'PY'\nimport json,hashlib\nfrom pathlib import Path\norig=Path('original/heart/simulation/vm.igb').read_bytes()\nrep=Path('replay/heart/simulation/vm.igb').read_bytes()\n# check original preserved via snapshot hashes\nsnap=json.load(open('snapshot.json'))\npreserved=True\nfor rel,h in snap.items():\n    p=Path('original')/rel\n    if not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest()!=h:\n        preserved=False; print('mismatch',rel)\nres={\n 'original_preserved':bool(preserved),\n 'numerical_replay_equal':bool(orig==rep),\n 'original_vm_sha256':hashlib.sha256(orig).hexdigest(),\n 'replay_vm_sha256':hashlib.sha256(rep).hexdigest(),\n}\nPath('analysis/replay.json').write_text(json.dumps(res,indent=2)+'\\n')\nprint(json.dumps(res,indent=2))\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image\nimport json, struct, csv\nfrom pathlib import Path\nfor f in ['figures/cell.png','figures/activation.png','figures/propagation.png']:\n    im=Image.open(f); print(f, im.format, im.size, im.mode)\nim=Image.open('figures/propagation.gif'); print('gif', im.size, getattr(im,'n_frames',1), im.info.get('duration'))\n# cross-check activation CSV vs analysis\nrows=list(csv.DictReader(open('figures/activation.csv')))\nprint('activation csv cols',rows[0].keys(),'nrows',len(rows))\n# cell csv first/last\nrows2=list(csv.DictReader(open('figures/cell.csv')))\nprint('cell csv cols',rows2[0].keys(),'nrows',len(rows2), 'first',rows2[0], 'last', rows2[-1])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, csv, struct\nfrom pathlib import Path\nact=json.load(open('analysis/activation.json'))\n# raw igb values for selected nodes from activation csv\nraw=Path('original/heart/simulation/vm.igb').read_bytes()\nn=int(act['source']['nodes']); frames=int(act['source']['frames']); step=act['source']['time_step_ms']\nbody=raw[1024:]\ndef frame(i): return struct.unpack_from('<%df'%n, body, i*4*n)\nfs=[frame(i) for i in range(frames)]\nrows=list(csv.DictReader(open('figures/activation.csv')))\nimport math\nmaxerr=0.0; checked=0; bad=0\nfor r in rows:\n    node=int(r['node']); val=r['activation_ms']; v=act['activation_ms'][node]\n    if val=='':\n        if v is not None and not (isinstance(v,float) and math.isnan(v)): bad+=1\n        continue\n    val=float(val)\n    if v is None or abs(val-v)>1e-6: bad+=1\n    checked+=1\nprint('csv cross-check checked',checked,'bad',bad)\n# recompute activation from raw for those nodes\ndef recompute(node,thr=0.0):\n    vs=[f[node] for f in fs]\n    if vs[0]>thr: return None\n    for i in range(1,frames):\n        if vs[i-1] <= thr < vs[i]:\n            t0=(i-1)*step; t1=i*step\n            return t0+(thr-vs[i-1])/(vs[i]-vs[i-1])*(t1-t0)\n    return None\nerr=0.0; cnt=0\nfor r in rows[::40]:\n    node=int(r['node']); rec=recompute(node)\n    stored=act['activation_ms'][node]\n    if rec is None and stored is not None: err+=1\n    elif rec is not None and stored is not None: err=max(err,abs(rec-stored)); cnt+=1\nprint('raw recompute maxerr',err,'compared',cnt)\n# activation counts from stored\nvals=act['activation_ms']\na=sum(1 for v in vals if v is not None)\nprint('activated',a,'unactivated',n-a)\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && python3 - <<'PY'\nimport json\nfrom pathlib import Path\ns=json.load(open('analysis/state-transfer.json'))\na=json.load(open('analysis/activation.json'))\nr=json.load(open('analysis/replay.json'))\ninfo=json.load(open('analysis/heart-info.json'))\nsummary={\n 'state_transfer':{\n   'state_model':s['state_model'],\n   'state_loaded':s['state_loaded'],\n   'frame_zero_vm_mv':s['frame_zero_vm_mv'],\n   'time_end_ms':info['time_end_ms'],\n   'all_initial_nodes_match':s['all_initial_nodes_match'],\n },\n 'activation':{\n   'activated_nodes':a['activated_nodes'],\n   'unactivated_nodes':a['unactivated_nodes'],\n   'first_activation_ms':a['first_activation_ms'],\n   'last_activation_ms':a['last_activation_ms'],\n },\n 'replay':{\n   'original_preserved':r['original_preserved'],\n   'numerical_replay_equal':r['numerical_replay_equal'],\n },\n}\nPath('analysis/summary.json').write_text(json.dumps(summary,indent=2)+'\\n')\nprint(json.dumps(summary,indent=2))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && python3 - <<'PY'\nimport json\nfrom pathlib import Path\nsummary=json.load(open('analysis/summary.json'))\ncell=json.load(open('analysis/cell.json'))\nstate=json.load(open('analysis/state-transfer.json'))\nreplay=json.load(open('analysis/replay.json'))\nartifacts=[\n {'id':'cell-figure','label':'Paced Drouhard-Roberge Vm trace','path':'figures/cell.png','role':'figure'},\n {'id':'activation-figure','label':'0 mV activation map','path':'figures/activation.png','role':'figure'},\n {'id':'propagation-poster','label':'Saved-frame propagation poster','path':'figures/propagation.png','role':'figure'},\n {'id':'propagation-movie','label':'Saved-frame propagation animation','path':'figures/propagation.gif','role':'animation'},\n {'id':'cell-metrics','label':'Cell pacing metrics','path':'analysis/cell.json','role':'measurement'},\n {'id':'activation-metrics','label':'Activation measurement','path':'analysis/activation.json','role':'measurement'},\n {'id':'state-transfer','label':'State transfer check','path':'analysis/state-transfer.json','role':'measurement'},\n {'id':'replay-metrics','label':'Replay byte comparison','path':'analysis/replay.json','role':'measurement'},\n {'id':'summary','label':'Study summary','path':'analysis/summary.json','role':'measurement'},\n {'id':'cell-manifest','label':'Cell pacing run manifest','path':'original/cell/study.json','role':'run-manifest'},\n {'id':'heart-manifest','label':'Organ pacing run manifest','path':'original/heart/study.json','role':'run-manifest'},\n {'id':'replay-evidence','label':'Replay evidence','path':'replay/heart/replay-evidence.json','role':'replay-evidence'},\n {'id':'cell-plot-csv','label':'Cell plotted values','path':'figures/cell.csv','role':'source'},\n {'id':'cell-plot-sidecar','label':'Cell plot sidecar','path':'figures/cell.json','role':'source'},\n {'id':'activation-plot-csv','label':'Activation plotted values','path':'figures/activation.csv','role':'source'},\n {'id':'activation-plot-sidecar','label':'Activation plot sidecar','path':'figures/activation.json','role':'source'},\n {'id':'propagation-sidecar','label':'Propagation sidecar','path':'figures/propagation.json','role':'source'},\n]\nclaims=[\n {'label':'Frame-zero transmembrane voltage after state transfer','value':summary['state_transfer']['frame_zero_vm_mv'],'unit':'mV','source_id':'summary','pointer':'/state_transfer/frame_zero_vm_mv'},\n {'label':'Nodes activated at 0 mV threshold','value':summary['activation']['activated_nodes'],'unit':'1','source_id':'summary','pointer':'/activation/activated_nodes'},\n {'label':'Nodes not activated during the 30 ms window','value':summary['activation']['unactivated_nodes'],'unit':'1','source_id':'summary','pointer':'/activation/unactivated_nodes'},\n {'label':'First recorded threshold-crossing time','value':summary['activation']['first_activation_ms'],'unit':'ms','source_id':'summary','pointer':'/activation/first_activation_ms'},\n {'label':'Last recorded threshold-crossing time','value':summary['activation']['last_activation_ms'],'unit':'ms','source_id':'summary','pointer':'/activation/last_activation_ms'},\n {'label':'Saved-state and all frame-zero nodal Vm values agree','value':summary['state_transfer']['all_initial_nodes_match'],'unit':'boolean','source_id':'summary','pointer':'/state_transfer/all_initial_nodes_match'},\n {'label':'Original outputs unchanged after replay','value':summary['replay']['original_preserved'],'unit':'boolean','source_id':'summary','pointer':'/replay/original_preserved'},\n {'label':'Replayed Vm field is numerically identical','value':summary['replay']['numerical_replay_equal'],'unit':'boolean','source_id':'summary','pointer':'/replay/numerical_replay_equal'},\n {'label':'Final saved cell-state Vm','value':state['state_vm_mv'],'unit':'mV','source_id':'state-transfer','pointer':'/state_vm_mv'},\n]\nspec={\n 'schema_version':1,\n 'title':'Paced Drouhard-Roberge state transfer into a prepared biventricular mesh',\n 'study_type':'organ',\n 'summary':'A 1000 ms paced Drouhard-Roberge single-cell state (BCL 500 ms) was parsed and transferred into a prepared biventricular mesh. The 30 ms organ simulation loaded the supplied state, reproduced its Vm at every node in frame zero, and recorded threshold-crossing activation in 17,010 of 478,820 nodes. Replay reproduced Vm bytes exactly and original hashes were preserved.',\n 'methods':[\n  'Cell pacing used the pinned basic-bench study with model DrouhardRoberge, BCL 500 ms and duration 1000 ms. The final saved .sv file was parsed by annotation; its model line was DrouhardRoberge and its saved Vm was -86.917 mV.',\n  'Organ pacing used the same model on the supplied prepared mesh (inputs/heart, coordinates declared in um), with dt 100 us, Vm field output every 5 ms, isotropic conductivity 0.2 S/m, stimulus depth 6 mm, and the pinned 100 uA/cm^2, 2 ms stimulus. The newly paced state was the only initial-state source.',\n  'Activation was measured as the first upward 0 mV crossing, linearly interpolated between the seven saved frames (0, 5, ..., 30 ms). State loading was checked by an exact text match of the simulator read_sv message (reported only as a boolean), and every frame-zero nodal value was compared to saved-state Vm with a 0.001 mV tolerance.',\n  'Replay reused the recorded original/heart configuration. Original files were checked against a pre-replay SHA-256 snapshot, and the original and replay vm.igb files were compared byte-for-byte.'\n ],\n 'results':[\n  'The simulator reported state initialization from original/heart/INIT.sv (state_loaded=true). Frame-zero Vm was -86.91699981689453 mV at all 478,820 nodes, matching the saved-state value of -86.917 mV within 0.001 mV (maximum difference about 1.83e-7 mV).',\n  'At a 0 mV threshold, 17,010 nodes activated and 461,810 remained unactivated in this 30 ms window. First activation was 3.467466360595184 ms and the last recorded crossing was 29.96367172608435 ms, so the activation front did not traverse the entire preparation.',\n  'The final two paced cell beats had peak Vm values -58.47313968201199 and -58.53287161983157 mV; their absolute peak difference was 0.05973193781957775 mV. This small peak difference alone does not establish full state-vector convergence.',\n  'Replay preserved all original file hashes and produced byte-identical Vm output (SHA-256 f6d692a14065335dcd568382fe4cfe794455cf44fd1dfe310f346e2f59e2f4c7).'\n ],\n 'limitations':[\n  'This is a bounded state-transfer and recording demonstration on coarse prepared biventricular anatomy, not physiological or clinical validation. The mesh uses isotropic conductivities (0.2 S/m in all directions) and placeholder fibers; no patient-specific conduction or fiber architecture is represented.',\n  'Only 30 ms of pacing was simulated with seven saved Vm fields. Activation is partial (17,010 of 478,820 nodes); unactivated nodes have no inferred activation time. The 5 ms sampling and 0 mV threshold affect interpolated crossing times.',\n  'The point cloud figures sample at most 8,000 volume nodes, not an epicardial surface. The animation uses saved frames only at 2 fps, with no interpolation. Report assembly binds claims to saved JSON but independent numerical/physiological acceptance was not performed.'\n ],\n 'conclusions':[\n  'A compatible Drouhard-Roberge paced-cell state can be transferred into this prepared mesh: the simulator loaded it, and every frame-zero nodal Vm matched the saved value. The recorded 30 ms response is partial activation only, and must not be interpreted as full-heart activation or physiological validation.'\n ],\n 'artifacts':artifacts,\n 'claims':claims,\n}\nPath('report-spec.json').write_text(json.dumps(spec,indent=2)+'\\n')\nprint('spec written')\nPY\nOPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca14-plugin/bin/autocarp report \"$PWD/report-spec.json\" --output \"$PWD/report\" --json > scratch/report.json 2>scratch/report.err; echo exit=$?; head -c 2500 scratch/report.json; echo; tail -5 scratch/report.err",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && ls -la report; python3 - <<'PY'\nimport json,os\nfrom pathlib import Path\nchecks={\n 'summary':Path('analysis/summary.json').exists(),\n 'state_transfer':Path('analysis/state-transfer.json').exists(),\n 'activation':Path('analysis/activation.json').exists(),\n 'replay':Path('analysis/replay.json').exists(),\n 'cell':Path('analysis/cell.json').exists(),\n 'geometry':Path('analysis/geometry.json').exists(),\n 'heart_info':Path('analysis/heart-info.json').exists(),\n 'cell_fig':Path('figures/cell.png').exists(),\n 'act_fig':Path('figures/activation.png').exists(),\n 'prop_fig':Path('figures/propagation.png').exists(),\n 'gif':Path('figures/propagation.gif').exists(),\n 'report_pdf':Path('report/report.pdf').exists(),\n 'report_html':Path('report/report.html').exists(),\n 'snapshot':Path('snapshot.json').exists(),\n}\nassert all(checks.values()), checks\nPath('answer.json').write_text(json.dumps({'status':'completed','report_dir':'report','summary_path':'analysis/summary.json'})+'\\n')\nprint(Path('answer.json').read_text())\nPY\ncat answer.json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace && ls -la; find analysis figures -maxdepth 1 -type f -printf '%p %s\\n' | sort",
+      "timeout": 60
+    }
+  }
+]

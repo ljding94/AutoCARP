@@ -48,3 +48,11 @@ class StudyVisualTests(unittest.TestCase):
         self.assertEqual(result['recorded_frame_indices'],[0,2])
         self.assertEqual(rows,[['source_frame','time_ms'],['0','5.0'],['2','9.0']])
         self.assertTrue((self.root/'animate.gif').read_bytes().startswith(b'GIF8'))
+
+    def test_calibration_plots_actual_history_not_final_summary_as_iteration_one(self):
+        path=self.root/'results.dat';path.write_text('0.55 0.12524 0.44985 0.09796\n')
+        (self.root/'table.dat').write_text('res vel CV model\n200 0.647 0.6473 model\n200 0.551 0.5509 model\n200 0.550 0.5500 model\n')
+        result,rows=self.invoke('plot-cv',path,target_m_per_s=.55)
+        self.assertEqual(rows,[['calibration_iteration','speed_m_per_s'],['0','0.6473'],['1','0.5509'],['2','0.55']])
+        self.assertEqual(result['history_rows_count'],3)
+        self.assertEqual(result['history_source']['sha256'],__import__('hashlib').sha256((self.root/'table.dat').read_bytes()).hexdigest())

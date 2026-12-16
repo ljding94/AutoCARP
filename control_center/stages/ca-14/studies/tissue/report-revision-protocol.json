@@ -1,0 +1,16 @@
+{
+  "scope": "development_report_revision",
+  "source_workspace": "/home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/tissue/trial-1/autocarp/workspace",
+  "original_report_sha256": "b21450a1c763beaa22b0187dab388d76aac47de5a56a62bc492af9490b97975b",
+  "candidate": {
+    "scope": "Review correction only; no simulator changes",
+    "wheel_sha256": "959cbbb218061ea14216e74c19a37aa1141bf74e32a3c28651dfc845665e94cd",
+    "runtime": "/home/ldq/Work/AutoCARP/runtime/ca14-plugin-review"
+  },
+  "task": "A human figure review found one substantive issue in a completed tissue report: its calibration figure plotted only the final results.dat row, labeled as an iteration plot. The actual three recorded calibration iterations are in table.dat. Correct this figure and the agent-authored report using the installed AutoCARP plugin. This is an explicit document/figure revision of an already completed study, NOT a new simulation attempt. Never rerun a study, replay, install a package or modify inputs. All existing declared report artifacts have been copied unchanged into this fresh workspace; prior-report-spec.json holds the original agent spec. Read the autocarp-science skill for report format.\n\n1. Use `autocarp science plot-cv ABSOLUTE/inputs/prior-workspace/original/calibration/upstream/results.dat --options '{\"output_prefix\":\"ABSOLUTE/figures/calibration-history\",\"target_m_per_s\":0.55}' --json`. The corrected installed plotter reads the sibling table.dat CV column automatically and records both source hashes, zero-based iteration IDs and velocities. Verify the CSV/JSON describe all three actual rows, not the final summary alone.\n2. Create report-spec.json from prior-report-spec.json. Replace calibration figure/CSV/PDF/sidecar artifact paths with the new calibration-history.* outputs, preserving their artifact IDs so existing links remain valid. Update the figure caption and applicable methods/results/limitations text to explain the recorded three-iteration progression, using actual measured values from the new sidecar. Preserve the scientific findings and all other sections/figures/claims. Optionally add an exact bound claim for the recorded history count, sourcing the new sidecar; no fabricated values. Make clear this is a figure/report correction using previously saved simulations.\n3. Assemble `autocarp report ABSOLUTE/report-spec.json --output ABSOLUTE/report --json`. Do not edit report source files after rendering. Write answer.json {\"status\":\"completed\",\"report_dir\":\"report\"}; finish with a concise summary.\n\nThe original raw study and original PDF remain preserved in the read-only prior-workspace input. The new report is a separately recorded revision. No repeated broad re-verification loops: the manager independently checks every new CSV value and original preservation. Finish in at most20 tool calls; use batched Python for copying/updating the JSON. The model is text-only; do not open images/PDFs with the read tool. Do not print raw simulator logs.\n",
+  "limits": {
+    "seconds": 240,
+    "tools": 30
+  },
+  "simulation_reruns": false
+}

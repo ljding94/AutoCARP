@@ -1,0 +1,81 @@
+{
+  "scientific_question": "Can a compatible paced-cell state be transferred into the prepared biventricular mesh, and what partial activation is recorded in its short pacing window?",
+  "parameters": {
+    "cell_pacing": {
+      "study_id": "cell-pacing",
+      "model": "DrouhardRoberge",
+      "bcl_ms": 500,
+      "duration_ms": 1000,
+      "output": "original/cell"
+    },
+    "organ_pacing": {
+      "study_id": "organ-pacing",
+      "model": "DrouhardRoberge",
+      "mesh_prefix": "/home/ldq/Work/AutoCARP/runs/ca14-tissue-organ.1/pi/organ/trial-1/autocarp/workspace/inputs/heart",
+      "initial_state": "original/cell/<actual final .sv>",
+      "coordinate_unit": "um",
+      "duration_ms": 30,
+      "dt_us": 100,
+      "field_interval_ms": 5,
+      "conductivity_S_per_m": 0.2,
+      "stimulus_depth_mm": 6,
+      "output": "original/heart",
+      "retained_stimulus": {
+        "strength": 100,
+        "duration_ms": 2
+      }
+    },
+    "analysis": {
+      "mesh": "analysis/geometry.json",
+      "igb": "analysis/heart-info.json",
+      "activation": "analysis/activation.json",
+      "state_transfer": "analysis/state-transfer.json",
+      "replay": "analysis/replay.json",
+      "summary": "analysis/summary.json"
+    },
+    "figures": {
+      "cell": "figures/cell",
+      "activation": "figures/activation",
+      "propagation": "figures/propagation",
+      "animation": {
+        "fps": 2,
+        "frame_stride": 1
+      }
+    }
+  },
+  "stages": [
+    "write plan",
+    "cell pacing",
+    "inspect and analyze cell state",
+    "organ pacing with transferred state",
+    "mesh/IGB/activation analysis",
+    "plots and animation",
+    "boolean state-load verification and frame-zero Vm equality <=0.001 mV",
+    "audit snapshot",
+    "replay original/heart into replay/heart",
+    "byte comparison",
+    "summary and report"
+  ],
+  "intended_artifacts": [
+    "plan.json",
+    "original/cell",
+    "original/heart",
+    "analysis/cell.json",
+    "analysis/geometry.json",
+    "analysis/heart-info.json",
+    "analysis/activation.json",
+    "analysis/state-transfer.json",
+    "analysis/replay.json",
+    "analysis/summary.json",
+    "figures/cell.png",
+    "figures/activation.png",
+    "figures/propagation.png",
+    "figures/propagation.gif",
+    "snapshot.json",
+    "replay/heart",
+    "report-spec.json",
+    "report/report.pdf",
+    "report/report.html",
+    "answer.json"
+  ]
+}

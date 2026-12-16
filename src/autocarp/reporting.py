@@ -335,7 +335,9 @@ def build_report(spec_path, output_dir):
     destination = Path(output_dir).expanduser()
     if not destination.is_absolute():
         destination = Path.cwd() / destination
-    destination = Path(os.path.abspath(destination))
+    if destination.is_symlink():
+        _fail("Output directory already exists; choose a fresh path")
+    destination = destination.resolve()
     if destination.exists() or destination.is_symlink():
         _fail("Output directory already exists; choose a fresh path")
     try:

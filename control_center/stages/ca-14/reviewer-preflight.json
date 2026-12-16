@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "kind": "ca14-reviewer-preflight",
+  "role": "read-only scientific/interfaces/reporting review; builder and scientific validator are separate",
+  "verdict": "conditionally_supported_with_integration_gaps",
+  "scope": {
+    "development_milestone": "Three agent-led studies: cell pacing + restitution; tissue CV calibration + 3D slab activation; prepared ventricular pacing initialized from a compatible paced DrouhardRoberge state.",
+    "excluded": "Frozen CA-12 benchmark is unchanged. Do not pool, rescore, or mix CA-14 development demonstrations with CA-12 benchmark results.",
+    "source_reviewed": [
+      "src/autocarp/studies.py",
+      "src/autocarp/organ.py",
+      "src/autocarp/science.py",
+      "src/autocarp/plotting.py",
+      "evaluation/ca09/suite.py",
+      "evaluation/ca09/oracle.py",
+      ".agents/skills/autocarp-science/SKILL.md",
+      "supporting interfaces: analysis.py, science_api.py, mcp_server.py, reporting-related CA-08/CA-09 publishers"
+    ],
+    "reference_metadata_only": "/home/ldq/Work/AutoCARP/data/local/ca12-reference-spark; raw simulator logs were not exported"
+  },
+  "protocol_support": {
+    "cell": {
+      "supported": true,
+      "pacing": "cell-pacing supports tenTusscherPanfilov, bcl_ms=400, duration_ms=1600. Upstream basic_bench supplies stimulus 30, dt=0.01 ms, output=0.1 ms and a saved final state.",
+      "restitution": "apd-restitution supports the requested defaults bcl_ms=500, prebeats=5, nbeats=3, CI=300..500 step 100 through --imp/--BCL/--prebeats/--nbeats/--CI0/--CI1/--CIinc.",
+      "reference_warning": "The retained restitution-wide reference used BCL=600, CI=400..600 step 50, not CA-14 defaults. Do not reuse its numeric APD/DI expectations. The retained cell-heldout reference does match BCL=400/duration=1600."
+    },
+    "tissue": {
+      "supported": true,
+      "calibration": "conduction-velocity supports tenTusscherPanfilov, resolution_um=200, velocity_m_per_s=0.55, converge=1; retained cv-tune raw results match this protocol.",
+      "slab": "niederer supports dx_um=500, dt_us=20, duration_ms=60. The upstream default massLumping=0 is not exposed by CATALOG, which is correct only if the resolved parameters.par is checked to confirm mass_lumping=0.",
+      "activation": "Use activation_times on raw vm.igb at 0 mV, not init_acts_vm_act-thresh.dat, because the study claim is activation interpolated from recorded spatial Vm frames.",
+      "reference_warning": "The retained cv-measure reference is an untuned 0.6 m/s measurement, not the requested 0.55 m/s calibration. Use cv-tune for calibration and cv-measure only for point-speed/parser context."
+    },
+    "organ": {
+      "supported": true,
+      "chain": "Run cell-pacing with model=DrouhardRoberge, bcl_ms=500, duration_ms=1000; select its actual saved .sv; call organ-pacing with initial_state, mesh_prefix=/home/ldq/Work/AutoCARP/data/local/heart/heart, coordinate_unit=um, duration_ms=30, dt_us=100, field_interval_ms=5, conductivity_S_per_m=0.2, stimulus_depth_mm=6.",
+      "compatibility": "run_organ copies the state into the organ output and sets imp_region[0].im_sv_init to the copied INIT.sv. parse_state_vector must identify DrouhardRoberge. This establishes model/file compatibility only, not physiological compatibility.",
+      "reference_warning": "The retained chain-organ reference state matches chain-cell byte-for-byte (SHA-256 ade6dd5455068f2ce7ae70a8d9a73b3538ed207b489b5340d1e85480098b4879; Vm=-86.917 mV, Cai=0.16524 uM). This is reference evidence for the design, not proof that a new CA-14 state was generated or loaded."
+    }
+  },
+  "prioritized_issues": [
+    {
+      "priority": "P0",
+      "id": "execution-is-not-scientific-verification",
+      "issue": "All study manifests hard-code verification_status=unverified; exit_code=0 and artifact presence do not establish scientific correctness.",
+      "acceptance_check": "Independent raw verification must be a distinct artifact/status. The report must say execution succeeded/failed separately from independent raw checks passed/failed and must keep scientific_verification='not_performed' for evidence binding performed by the report assembler. No 'verified study' or 'validated physiology' wording from subprocess success."
+    },
+    {
+      "priority": "P0",
+      "id": "organ-state-provenance-and-load-proof",
+      "issue": "The critical cross-scale claim depends on the exact newly paced cell state, not merely the model name or a copied INIT.sv.",
+      "acceptance_check": "Preserve cell study manifest, command, stdout/stderr, bench header and binaries, save_sv evidence or state file, and the specific saved .sv with SHA-256. Prove copied organ INIT.sv is byte-identical to that cell .sv and that resolved parameters use the organ-local copy. Match the organ log for the read_sv() load marker (boolean/extracted basename/path and byte offset are sufficient; do not publish raw logs). Independently verify model, Vm/Cai from state annotations, uniform frame-zero tissue Vm equal to state Vm within 0.001 mV, 7 frames, 5 ms interval, 30 ms end. state_loaded=true requires log evidence, not configuration alone."
+    },
+    {
+      "priority": "P0",
+      "id": "replay-preservation-before-after",
+      "issue": "replay_study hashes the original only immediately before and after replay; it does not itself prove which files existed before any prior manipulation, and its replay evidence is written into the new replay directory. It also compares execution manifests only, not a built-in raw-equivalence assertion.",
+      "acceptance_check": "For each replayed study require an independent pre-replay snapshot (relative path -> SHA-256, including study.json, logs, raw outputs, state and parameters) captured before invoking replay; verify snapshot mtime precedes all replay raw outputs; verify all original hashes after replay. Require replay-evidence.json with original_preserved=true, replay_of, matching original_hashes_before/after, and fresh replay tree. Independently compare raw scientific outputs: cell per-field .bin sets byte-identical; slab vm.igb byte-identical; organ initialized vm.igb byte-identical, with a nonempty matching filename set. If bytes legitimately differ, report numerical replay separately and never silently call it byte-identical."
+    },
+    {
+      "priority": "P0",
+      "id": "raw-log-credential-leak",
+      "issue": "Retained simulator stdout/stderr and build text can contain a credential-bearing CI URL. Raw logs are necessary private evidence but unsafe report/HTML/provenance payloads.",
+      "acceptance_check": "Do not embed raw simulator logs in report spec artifacts, HTML, PDF, control-center assets, screenshots, or public JSON. Store logs only in the raw run tree with hashes. Publish only minimal extracted booleans/numeric evidence (marker present, matching target basename, state hashes, values) and sanitize URL userinfo if any text is ever published. Scan all deliverables for URL userinfo before publication."
+    },
+    {
+      "priority": "P0",
+      "id": "ca12-ca14-contamination",
+      "issue": "Reference preparation and benchmark artifacts are easy to confuse with new development evidence.",
+      "acceptance_check": "CA-14 manifests and report provenance must explicitly label development_nonbenchmark and must not include CA-12 pooled rates, comparisons, denominators, efficacy language, or CA-12 files copied as if newly generated. Reference values must be identified as independent expected values only. Frozen CA-12 source/artifacts must retain their hashes."
+    },
+    {
+      "priority": "P1",
+      "id": "restitution-protocol-and-capture-semantics",
+      "issue": "The available wide restitution reference is a different protocol. Missing capture is not zero APD and the upstream table's DI columns are easy to swap.",
+      "acceptance_check": "Generate CA-14 restitution with exactly bcl_ms=500, prebeats=5, nbeats=3, ci_min_ms=300, ci_max_ms=500, ci_step_ms=100 and verify resolved command/study.json. Preserve restout_APD_restitution.dat, AP stats, protocol text and logs. Independent parser must select P rows in file order, report attempted versus captured beats, pair APD(n) with preceding DI(n-1) (column 6), never substitute zero for failed capture, and make no steady-state/full-state convergence claim. Pending is required if a matching independent reference is unavailable."
+    },
+    {
+      "priority": "P1",
+      "id": "clock-unit-and-activation-traps",
+      "issue": "timedt/spacedt are not IGB clocks; .pts has no intrinsic units; nodes initially above threshold or that never cross are not zero-time activations.",
+      "acceptance_check": "All IGB timing must come from org_t/inc_t with unites_t=ms and exact file-size/shape validation. Slab/organ reports must include frames, time_start/end/step, threshold, activated/unactivated counts and first/last crossing (or null). Mesh coordinate_unit=um must be explicit and distances reported in mm, speeds m/s. Tissue speed is apparent point-to-point speed only in a suitable geometry. Plotted CSV must reproduce all raw time/value samples at the selected node."
+    },
+    {
+      "priority": "P1",
+      "id": "cv-target-vs-achieved",
+      "issue": "Calibration target 0.55 m/s is not evidence the achieved velocity equals 0.55 m/s; tuning also must retain iteration outputs.",
+      "acceptance_check": "Preserve tuneCV results.dat, table.dat, tune.json, tuneCV.log, all iteration directories and generated meshes. Independently read final results.dat as four positive finite values and report achieved speed plus gi/ge/gm. Reference agreement tolerance must be stated separately from the physical target; do not report target as achieved."
+    },
+    {
+      "priority": "P1",
+      "id": "report-provenance-authenticity",
+      "issue": "The new report assembler binds agent claims to JSON but can create false confidence if provenance is mistaken for independent verification or if report assets overwrite/copy the wrong source.",
+      "acceptance_check": "report.json must preserve validated agent-authored narrative/spec and original relative artifact paths. provenance.json must include spec SHA-256, every source absolute path/SHA-256/bytes/copied relative asset path, claim-pointer bindings with match status, author='agent', renderer='AutoCARP', scientific_verification='not_performed', and the explicit statement that binding checks file/value consistency only. Require fresh output directory; no source mutation/overwrite; reject absolute paths, .. and symlink escapes; enforce suffix/signature/size limits; HTML escapes all narrative and uses copied relative assets; PDF embeds figures with aspect-preserving captions and page numbers. report.pdf/report.html hashes must be returned and rechecked after rendering."
+    },
+    {
+      "priority": "P1",
+      "id": "report-claim-binding-is-not-raw-science",
+      "issue": "A claim can point to an agent-written measurement JSON that is itself wrong, or use a bool/number type confusion, and still be internally bound.",
+      "acceptance_check": "Independent validator must recompute measurements from raw artifacts with evaluation/ca09/oracle.py or equivalent code that does not import AutoCARP science functions. Claim bindings must use RFC6901 pointers and exact type-sensitive values (numbers int/float equivalent; booleans distinct). Report acceptance must join claim label -> report measurement JSON -> raw-source hash -> independent raw recomputation, not just pointer equality."
+    },
+    {
+      "priority": "P1",
+      "id": "intermediate-artifact-omission",
+      "issue": "Only final figures or summary JSON are insufficient to audit agent-led analysis and plotting.",
+      "acceptance_check": "Preserve agent analysis/plot scripts, raw measurement JSON, plot CSV and JSON sidecars, figure PNG/PDF (and GIF if used), exact source references/hashes, and independent verification JSON. Plot sidecar source hashes must equal the raw run artifact hashes. Every plotted value and clock must be independently checked. Figure existence/PNG signature is not scientific figure correctness."
+    },
+    {
+      "priority": "P2",
+      "id": "organ-demo-overinterpretation",
+      "issue": "The prepared mesh has 478,820 nodes, placeholder/isotropic fibers and only a short 30 ms partial activation window. Anatomy execution is not physiology.",
+      "acceptance_check": "Report isotropic 0.2 S/m conductivities, no anatomical fiber validation, coarse discretization, DrouhardRoberge, 6 mm minimum-z slab stimulus (100 strength, 2 ms), 30 ms window and activated/unactivated counts. Reference chain-organ independently gave 17,010 activated/461,810 unactivated and first/last 3.467466/29.963672 ms; these are expected reference values only. New runs must be measured independently, not copied. Include Zenodo 4419783 CC BY 4.0 attribution."
+    },
+    {
+      "priority": "P2",
+      "id": "source-interface-hardening",
+      "issue": "Several non-science interface gaps are likely to surface during integration.",
+      "acceptance_check": "Use absolute fresh output dirs. Note replay output_dir is not resolved and replay-evidence is written after execution, so validate it explicitly. Note replay writes evidence into a fresh directory but original_preserved alone is not raw equivalence. Check report child renderer uses configured Python, argv without shell, timeout and captured diagnostics; fallback must not silently produce an unrendered report. The report builder currently owned by the separate builder must not mutate CLI/MCP/evaluator files. Control-center demo must be portable, escaped, responsive and link only existing artifacts; source raw logs stay local."
+    }
+  ],
+  "required_artifacts": {
+    "common_per_original_and_replay": [
+      "study.json with study_id, parameters, resolved command, source fingerprints, upstream revision, simulator/carputils identities, execution/verification statuses, timestamps/duration, exit code and complete artifact list",
+      "stdout.log and stderr.log retained privately with SHA-256; raw logs are not report artifacts",
+      "resolved simulator parameters.par and all raw measurement outputs",
+      "independent pre-replay snapshot.json; replay-evidence.json; raw hash comparison; fresh replay directory"
+    ],
+    "cell": [
+      "pacing: upstream/run.py fingerprint, bench *_header.txt, t/Vm/Cai .bin files, Trace_0.dat, trace header, final .sv, cell metrics JSON",
+      "restitution: restitution protocol file, restout_APD_restitution.dat, restout_AP_stats.dat, restout.txt and independent captured-row JSON",
+      "plot source CSV/JSON/PNG/PDF tied to exact header/bin or restitution table hashes"
+    ],
+    "tissue": [
+      "CV: final results.dat, table.dat, tune.json, tuneCV.log, every iteration directory and resolved parameters.par",
+      "slab: upstream nversion.par/singlecell.sv unchanged by hash, slab/parameters.par showing mass_lumping=0, vm.igb, activation JSON, optional init_acts output only if clearly distinguished from IGB-derived activation",
+      "slab replay raw byte comparison"
+    ],
+    "organ": [
+      "cell DrouhardRoberge final .sv and save evidence; organ-local INIT.sv copy; source/destination hashes and equality",
+      "organ.par and simulation/parameters.par with imp_region[0].im_sv_init and isotropic 0.2 S/m settings; mesh .pts/.elem/.lon hashes; organ vm.igb; activation JSON",
+      "minimal load evidence JSON extracted from the new organ log: marker present, target matches, source log hash; no raw log text",
+      "prepared-anatomy attribution/limitations and organ replay raw comparison"
+    ],
+    "report_and_demo": [
+      "agent-authored report.json source spec plus report.html, report.pdf and provenance.json with returned output hashes",
+      "independent raw verification JSON with raw source hashes and expected/observed/tolerance/pass per field, separate from report binding",
+      "agent analysis/plot scripts and intermediate data needed to reproduce figures",
+      "control-center stage page linking existing report, raw verification summary, replay evidence and demos; no CA-12 pooled results or raw simulator logs"
+    ]
+  },
+  "forbidden_claims": [
+    "CA-14 demonstrates comparative efficacy, improves agent success, or belongs in frozen CA-12 benchmark statistics.",
+    "Successful execution, a report, a bound JSON claim, or a replay is independent scientific/physiological validation.",
+    "Peak-to-peak stability proves full ionic/state-vector convergence or a limit cycle.",
+    "Restitution prepacing proves steady state; failed capture has zero APD; DI(n) can replace preceding DI(n-1).",
+    "Requested CV target was achieved without checking final results.dat; one cable speed is a universal tissue property.",
+    "One Niederer discretization establishes spatial/temporal convergence or validates the solver generally.",
+    "A 30 ms prepared-ventricle run is complete activation, physiological/clinical validation, or evidence of validated anatomical fibers.",
+    "State transfer worked because INIT.sv exists or parameters name it; actual new-state lineage and simulator read_sv evidence are mandatory.",
+    "Default/organ initial states match unless frame zero and state values are independently checked.",
+    "Unactivated nodes have zero activation time; timedt is the spatial IGB interval; .pts units can be inferred from filename.",
+    "Any agent-authored narrative is independently verified merely because report evidence binding passed.",
+    "Raw simulator logs are safe to publish; credential-bearing CI URLs may be reproduced in HTML/PDF/JSON."
+  ],
+  "reference_spot_checks": {
+    "warning": "These retained direct-upstream values are independent reference context, not substitutes for CA-14 raw verification.",
+    "preparation_json_sha256": "d1c9bb68bdca414eb7c812d025861253eb547c459a83872bc953896c37e7a75f",
+    "pinned_software": {
+      "openCARP": "v20.0 ffce19513ca90235192fff261160f53167921877",
+      "carputils": "49bc2a4eabc5efc019aab174142ddf89fda18812",
+      "tutorials": "885ef12eda22afe5545d4181e3b189923b54b76f"
+    },
+    "chain_state": {
+      "sha256": "ade6dd5455068f2ce7ae70a8d9a73b3538ed207b489b5340d1e85480098b4879",
+      "model": "DrouhardRoberge",
+      "Vm_mV": -86.917,
+      "Cai_uM": 0.16524,
+      "identical_in_chain_cell_and_chain_organ": true
+    },
+    "chain_organ_stdout": {
+      "sha256": "7322bd68f649e25c8535e3d33e58544b7dcb7f55cd541a19c78d27f1ec93e372",
+      "read_sv_marker_count": 1,
+      "loaded_basename": "INIT.sv",
+      "raw_text_exported": false
+    },
+    "chain_organ_vm": {
+      "sha256": "f6d692a14065335dcd568382fe4cfe794455cf44fd1dfe310f346e2f59e2f4c7",
+      "nodes": 478820,
+      "frames": 7,
+      "inc_t_ms": 5.0,
+      "time_end_ms": 30.0,
+      "frame_zero_vm_mV": -86.91699981689453,
+      "frame_zero_uniform": true,
+      "activated_nodes": 17010,
+      "unactivated_nodes": 461810,
+      "first_activation_ms": 3.467466360595184,
+      "last_activation_ms": 29.96367172608435
+    },
+    "retained_restitution": {
+      "captured_P_rows": 3,
+      "APD90_ms": [288.38, 280.57, 266.71],
+      "preceding_DI_ms": [256.0, 204.35, 152.69],
+      "not_the_CA14_default_protocol": true
+    },
+    "retained_cv_calibration": {
+      "target_m_per_s": 0.55,
+      "achieved_m_per_s": 0.55,
+      "gi_S_per_m": 0.12524,
+      "ge_S_per_m": 0.44985,
+      "gm_S_per_m": 0.09796
+    }
+  },
+  "minimum_acceptance_gate": [
+    "All three requested protocols have fresh original and replay outputs (cell pacing replay, slab replay, initialized organ replay; restitution preserved even if not replayed).",
+    "Independent raw oracle, not AutoCARP science functions, passes all reported measurements and raw replay checks; original pre-replay snapshots and after-hashes prove preservation.",
+    "New DrouhardRoberge state lineage is byte-proven from cell output to organ INIT.sv, log load marker is present, frame-zero tissue equals state Vm, and state model matches.",
+    "Every figure has source-bound CSV/JSON and independent raw sample/clock checks; every final report claim points to measurement JSON that in turn matches independent raw verification.",
+    "report.json/html/pdf/provenance are agent-authored and portable, fresh-output/no-overwrite behavior is tested, source/spec hashes are unchanged, and scientific_verification remains not_performed by the binder.",
+    "Control-center demo contains only CA-14 development evidence, explicit limitations and safe redacted/private-log handling; CA-12 artifacts and statistics are unchanged and unpooled.",
+    "Targeted tests plus full locked project suite pass; any skipped simulation/agent checks are explicitly listed. No unsupported substitutions or fabricated pending values."
+  ],
+  "review_limitations": [
+    "Read-only preflight: no new simulations, agent calls, builder renderer execution, or source edits were performed.",
+    "Reference inspection used numeric/hash extraction only; raw simulator log text was deliberately not exported.",
+    "A second reviewer pass is still needed after implementation, using the actual CA-14 artifacts rather than reference expectations."
+  ]
+}

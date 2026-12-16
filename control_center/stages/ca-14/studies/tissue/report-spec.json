@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "title": "Cable conduction-velocity calibration and separate 3D Niederer slab propagation (figure-corrected report)",
+  "study_type": "tissue",
+  "summary": "Two distinct pinned openCARP experiments were previously run and are reused here without re-simulation. A 200 um tenTusscherPanfilov cable was tuned with tuneCV toward a requested 0.55 m/s; results.dat records the achieved speed and conductivities. This revised report corrects the calibration figure: it now plots all three recorded calibration iterations from table.dat (zero-based iterations 0, 1, 2; CV = 0.6473, 0.5509, 0.55 m/s) rather than only the final results.dat row. A separate 500 um / 20 us / 60 ms Niederer slab retained its own pinned tenTusscherPanfilov EPI initial state and transverse-isotropic conductivities. The slab Vm IGB clock was read from its header (61 frames at 1 ms, 0-60 ms), activation was measured at 0 mV, and propagation was plotted and animated. Replaying the slab produced byte-identical Vm output and preserved the original. The cable calibration conductivities were not applied to the slab, and a single discretization is not a mesh/time-step convergence study.",
+  "methods": [
+    "Cable calibration: AutoCARP previously ran the pinned 02_EP_tissue/03A_study_prep_tuneCV study into original/calibration with model=tenTusscherPanfilov, resolution_um=200, velocity_m_per_s=0.55, converge=1. The upstream tuneCV iteration directories (It_0, It_1, It_2), results.dat, table.dat, tune.json and tuneCV.log were preserved. The achieved speed and conductivities were extracted with the shared cv-summary parser (analysis/calibration.json). For this document/figure correction only, the installed plot-cv was run on the preserved results.dat with target_m_per_s=0.55; the corrected plotter automatically read the sibling table.dat CV column and wrote figures/calibration-history.csv (three rows, zero-based calibration_iteration 0,1,2), figures/calibration-history.png, figures/calibration-history.pdf and the source-bound sidecar figures/calibration-history.json, which records both source hashes. No study, replay, or installation was performed.",
+    "Slab: AutoCARP ran the pinned 02_EP_tissue/03G_study_resolution study into original/slab with dx_um=500, dt_us=20, duration_ms=60. study.json resolves only those three parameters; the executed upstream nversion.par keeps tenTusscherPanfilov with flags=EPI, cellSurfVolRatio=0.14, g_il=0.17, g_it=0.019, g_el=0.62, g_et=0.24 S/m and the predefined single-cell state singlecell.sv. Therefore the cable calibration conductivities were NOT transferred to the slab.",
+    "Slab measurement: the actual spatial field output original/slab/upstream/simulation/vm.igb was inspected with igb-info. Frame times were taken from org_t/inc_t and unites_t, not dim_t or the simulator timedt. Activation was the first upward Vm crossing of 0 mV, linearly interpolated between recorded frames, with initially-above-threshold nodes left unactivated rather than assigned time zero. Full per-node activation was retained in analysis/activation.json.",
+    "Figures: plot-activation and animate used the matching generated mesh original/slab/upstream/meshes/2026-12-16_wgjxzWuhHo/block.pts with explicit coordinate_unit=um (bounds 20 x 7 x 3 mm). The animation used fps=10 and frame_stride=1, so all 61 recorded frames play at 100 ms per frame without interpolation. A zero-based node 0 Vm trace was plotted with plot (figures/vm.*). Plotted CSV values were checked against raw IGB samples and image/GIF metadata was inspected with Python; no image/PDF was opened visually.",
+    "Replay: the original tree was snapshotted with the supplied audit.py (snapshot.json) before AutoCARP study-replay copied original/slab to replay/slab using the recorded parameters. Replay evidence records before/after original hashes; the original and replay vm.igb files were additionally compared byte-for-byte (analysis/replay.json).",
+    "Report revision: prior-report-spec.json was copied to report-spec.json. Calibration figure/CSV/PDF/sidecar artifact paths were repointed to the new calibration-history.* outputs while preserving artifact IDs, and the caption/narrative were updated from the new sidecar values. This is a separately recorded revision of an already completed study; all raw simulations and the original report remain preserved in the read-only prior workspace."
+  ],
+  "results": [
+    "The corrected calibration figure shows the actual recorded three-iteration progression from table.dat: zero-based iteration 0 = 0.6473 m/s, iteration 1 = 0.5509 m/s, iteration 2 = 0.5500 m/s (sidecar history_velocities_m_per_s = [0.6473, 0.5509, 0.55], history_rows_count = 3). The final iteration reached the requested 0.55 m/s target, with intracellular conductivity 0.12524 S/m and extracellular conductivity 0.44985 S/m (monodomain effective 0.09796 S/m) in results.dat; the tuneCV final recorded row equals the target speed. The earlier figure incorrectly showed only the final results.dat row as an iteration plot; this revision replaces it.",
+    "The slab field output contains 4305 nodes and 61 frames. Its real IGB clock is 0.0 to 60.0 ms with a 1.0 ms frame interval (inc_t=1, unites_t=ms; dim_t=60 is not the frame interval). At a 0 mV threshold, 4305 nodes activated and 0 remained gray/unactivated. First activation was 1.4516838703029595 ms and last activation was 58.62564132281382 ms, within the 60 ms window.",
+    "The activation map, 61-frame GIF, and node 0 trace are saved as figures/activation.png, figures/propagation.gif, and figures/vm.png with source-bound sidecars and CSV data. Raw-data verification reproduced every sampled node activation time exactly from the IGB and confirmed vm.csv equals node 0 samples and propagation.csv lists frames 0-60 at 0-60 ms.",
+    "Replay: original_preserved=True and numerical_replay_equal=True. The replayed slab vm.igb has SHA-256 929244d0a773af1cc32ed6ebadbcaa5f56db1b4fac698a1952f8a8c8063b78c2, identical to the original (929244d0a773af1cc32ed6ebadbcaa5f56db1b4fac698a1952f8a8c8063b78c2)."
+  ],
+  "limitations": [
+    "These are two distinct protocols. The cable result is a calibration of a 1D cable at 200 um; the slab is a separate 3D benchmark with its own pinned ionic model, predefined initial state, and conductivities. No cable conductivity was applied to the slab and no cross-experiment conductivity equivalence is claimed.",
+    "Only one spatial resolution (200 um cable; 500 um slab) and one slab time step (20 us) were run. This single discretization is not a mesh- or time-step-convergence study, and execution success is not independent numerical or physiological acceptance.",
+    "Activation is threshold-dependent and sampled at the 1 ms IGB output interval; interpolation between frames estimates crossing times but cannot recover sub-frame dynamics. No node was unactivated in this 60 ms slab window, so no gray/unactivated node time was imputed. The volume point-cloud maps are not epicardial surface maps.",
+    "The animation uses saved frames only, without interpolation, at 10 fps; playback speed is not real-time. Numerical replay equality establishes reproducibility of this pinned configuration and binary, not correctness against the Niederer reference or experimental physiology.",
+    "The three calibration velocities are the recorded tuneCV table.dat CV rows in zero-based iteration order (It_0, It_1, It_2), not elapsed simulation time and not a convergence proof. Only three iterations were recorded; the final results.dat row alone does not describe the tuning history. The corrected figure/CSV/sidecar were generated from the preserved prior-workspace results.dat and table.dat; the original study was not rerun."
+  ],
+  "conclusions": [
+    "The prescribed cable calibration reached its requested speed of 0.55 m/s with the recorded conductivities. The corrected history plot shows the recorded progression 0.6473 -> 0.5509 -> 0.55 m/s over three zero-based iterations, answering the calibration question for that cable protocol only.",
+    "The separate slab records a complete 0-60 ms propagation sequence with 61 frames and measurable activation at every one of 4305 nodes, ending at the reported last activation time; the 1 ms field output interval and zero unactivated nodes are explicit.",
+    "The replay preserves the original and reproduces the slab Vm field byte-for-byte, supporting reproducibility but not independent validation."
+  ],
+  "artifacts": [
+    {
+      "id": "calibration-figure",
+      "label": "Cable calibration speed vs recorded iteration (three-iteration history)",
+      "path": "figures/calibration-history.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-figure",
+      "label": "Slab activation map at 0 mV",
+      "path": "figures/activation.png",
+      "role": "figure"
+    },
+    {
+      "id": "vm-figure",
+      "label": "Slab node 0 Vm trace",
+      "path": "figures/vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "propagation-movie",
+      "label": "Slab saved-frame propagation movie",
+      "path": "figures/propagation.gif",
+      "role": "animation"
+    },
+    {
+      "id": "summary",
+      "label": "Headline summary measurements",
+      "path": "analysis/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "calibration-measurements",
+      "label": "Cable cv-summary measurements",
+      "path": "analysis/calibration.json",
+      "role": "measurement"
+    },
+    {
+      "id": "slab-clock",
+      "label": "Slab IGB clock information",
+      "path": "analysis/slab-info.json",
+      "role": "measurement"
+    },
+    {
+      "id": "slab-activation",
+      "label": "Slab full node activation data",
+      "path": "analysis/activation.json",
+      "role": "measurement"
+    },
+    {
+      "id": "replay-check",
+      "label": "Replay byte comparison booleans",
+      "path": "analysis/replay.json",
+      "role": "measurement"
+    },
+    {
+      "id": "calibration-study",
+      "label": "Calibration study manifest",
+      "path": "original/calibration/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "slab-study",
+      "label": "Slab study manifest",
+      "path": "original/slab/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay-study",
+      "label": "Replay study manifest",
+      "path": "replay/slab/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "AutoCARP replay evidence",
+      "path": "replay/slab/replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "calibration-pdf",
+      "label": "Calibration history vector PDF",
+      "path": "figures/calibration-history.pdf",
+      "role": "source"
+    },
+    {
+      "id": "calibration-csv",
+      "label": "Calibration plotted CSV (all three recorded iterations)",
+      "path": "figures/calibration-history.csv",
+      "role": "source"
+    },
+    {
+      "id": "calibration-sidecar",
+      "label": "Calibration history plot sidecar (table.dat CV column)",
+      "path": "figures/calibration-history.json",
+      "role": "source"
+    },
+    {
+      "id": "activation-csv",
+      "label": "Activation plotted CSV",
+      "path": "figures/activation.csv",
+      "role": "source"
+    },
+    {
+      "id": "activation-sidecar",
+      "label": "Activation plot sidecar",
+      "path": "figures/activation.json",
+      "role": "source"
+    },
+    {
+      "id": "propagation-csv",
+      "label": "Animation frame CSV",
+      "path": "figures/propagation.csv",
+      "role": "source"
+    },
+    {
+      "id": "propagation-sidecar",
+      "label": "Animation sidecar",
+      "path": "figures/propagation.json",
+      "role": "source"
+    },
+    {
+      "id": "vm-csv",
+      "label": "Node 0 trace CSV",
+      "path": "figures/vm.csv",
+      "role": "source"
+    },
+    {
+      "id": "vm-sidecar",
+      "label": "Node 0 trace sidecar",
+      "path": "figures/vm.json",
+      "role": "source"
+    },
+    {
+      "id": "slab-mesh-info",
+      "label": "Slab mesh information (explicit um)",
+      "path": "analysis/slab-mesh.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Achieved cable speed",
+      "value": 0.55,
+      "unit": "m/s",
+      "source_id": "summary",
+      "pointer": "/calibration/speed_m_per_s"
+    },
+    {
+      "label": "Cable intracellular conductivity",
+      "value": 0.12524,
+      "unit": "S/m",
+      "source_id": "summary",
+      "pointer": "/calibration/intracellular_conductivity_S_per_m"
+    },
+    {
+      "label": "Cable extracellular conductivity",
+      "value": 0.44985,
+      "unit": "S/m",
+      "source_id": "summary",
+      "pointer": "/calibration/extracellular_conductivity_S_per_m"
+    },
+    {
+      "label": "Slab node count",
+      "value": 4305,
+      "unit": "1",
+      "source_id": "summary",
+      "pointer": "/slab/nodes"
+    },
+    {
+      "label": "Slab recorded frames",
+      "value": 61,
+      "unit": "1",
+      "source_id": "summary",
+      "pointer": "/slab/frames"
+    },
+    {
+      "label": "Slab field end time",
+      "value": 60.0,
+      "unit": "ms",
+      "source_id": "summary",
+      "pointer": "/slab/time_end_ms"
+    },
+    {
+      "label": "Slab last activation",
+      "value": 58.62564132281382,
+      "unit": "ms",
+      "source_id": "summary",
+      "pointer": "/slab/last_activation_ms"
+    },
+    {
+      "label": "Original tree preserved across replay",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "summary",
+      "pointer": "/replay/original_preserved"
+    },
+    {
+      "label": "Replay Vm field byte-identical",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "summary",
+      "pointer": "/replay/numerical_replay_equal"
+    },
+    {
+      "label": "IGB frame interval",
+      "value": 1.0,
+      "unit": "ms",
+      "source_id": "slab-clock",
+      "pointer": "/time_step_ms"
+    },
+    {
+      "label": "Unactivated (gray) slab nodes",
+      "value": 0,
+      "unit": "1",
+      "source_id": "slab-activation",
+      "pointer": "/unactivated_nodes"
+    },
+    {
+      "label": "Recorded calibration history rows",
+      "value": 3,
+      "unit": "1",
+      "source_id": "calibration-sidecar",
+      "pointer": "/history_rows_count"
+    },
+    {
+      "label": "Recorded calibration CV history",
+      "value": [
+        0.6473,
+        0.5509,
+        0.55
+      ],
+      "unit": "m/s",
+      "source_id": "calibration-sidecar",
+      "pointer": "/history_velocities_m_per_s"
+    }
+  ]
+}

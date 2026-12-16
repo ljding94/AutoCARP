@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "title": "Paced Drouhard-Roberge state transfer into a prepared biventricular mesh",
+  "study_type": "organ",
+  "summary": "A 1000 ms paced Drouhard-Roberge single-cell state (BCL 500 ms) was parsed and transferred into a prepared biventricular mesh. The 30 ms organ simulation loaded the supplied state, reproduced its Vm at every node in frame zero, and recorded threshold-crossing activation in 17,010 of 478,820 nodes. Replay reproduced Vm bytes exactly and original hashes were preserved.",
+  "methods": [
+    "Cell pacing used the pinned basic-bench study with model DrouhardRoberge, BCL 500 ms and duration 1000 ms. The final saved .sv file was parsed by annotation; its model line was DrouhardRoberge and its saved Vm was -86.917 mV.",
+    "Organ pacing used the same model on the supplied prepared mesh (inputs/heart, coordinates declared in um), with dt 100 us, Vm field output every 5 ms, isotropic conductivity 0.2 S/m, stimulus depth 6 mm, and the pinned 100 uA/cm^2, 2 ms stimulus. The newly paced state was the only initial-state source.",
+    "Activation was measured as the first upward 0 mV crossing, linearly interpolated between the seven saved frames (0, 5, ..., 30 ms). State loading was checked by an exact text match of the simulator read_sv message (reported only as a boolean), and every frame-zero nodal value was compared to saved-state Vm with a 0.001 mV tolerance.",
+    "Replay reused the recorded original/heart configuration. Original files were checked against a pre-replay SHA-256 snapshot, and the original and replay vm.igb files were compared byte-for-byte."
+  ],
+  "results": [
+    "The simulator reported state initialization from original/heart/INIT.sv (state_loaded=true). Frame-zero Vm was -86.91699981689453 mV at all 478,820 nodes, matching the saved-state value of -86.917 mV within 0.001 mV (maximum difference about 1.83e-7 mV).",
+    "At a 0 mV threshold, 17,010 nodes activated and 461,810 remained unactivated in this 30 ms window. First activation was 3.467466360595184 ms and the last recorded crossing was 29.96367172608435 ms, so the activation front did not traverse the entire preparation.",
+    "The final two paced cell beats had peak Vm values -58.47313968201199 and -58.53287161983157 mV; their absolute peak difference was 0.05973193781957775 mV. This small peak difference alone does not establish full state-vector convergence.",
+    "Replay preserved all original file hashes and produced byte-identical Vm output (SHA-256 f6d692a14065335dcd568382fe4cfe794455cf44fd1dfe310f346e2f59e2f4c7)."
+  ],
+  "limitations": [
+    "This is a bounded state-transfer and recording demonstration on coarse prepared biventricular anatomy, not physiological or clinical validation. The mesh uses isotropic conductivities (0.2 S/m in all directions) and placeholder fibers; no patient-specific conduction or fiber architecture is represented.",
+    "Only 30 ms of pacing was simulated with seven saved Vm fields. Activation is partial (17,010 of 478,820 nodes); unactivated nodes have no inferred activation time. The 5 ms sampling and 0 mV threshold affect interpolated crossing times.",
+    "The point cloud figures sample at most 8,000 volume nodes, not an epicardial surface. The animation uses saved frames only at 2 fps, with no interpolation. Report assembly binds claims to saved JSON but independent numerical/physiological acceptance was not performed."
+  ],
+  "conclusions": [
+    "A compatible Drouhard-Roberge paced-cell state can be transferred into this prepared mesh: the simulator loaded it, and every frame-zero nodal Vm matched the saved value. The recorded 30 ms response is partial activation only, and must not be interpreted as full-heart activation or physiological validation."
+  ],
+  "artifacts": [
+    {
+      "id": "cell-figure",
+      "label": "Paced Drouhard-Roberge Vm trace",
+      "path": "figures/cell.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-figure",
+      "label": "0 mV activation map",
+      "path": "figures/activation.png",
+      "role": "figure"
+    },
+    {
+      "id": "propagation-poster",
+      "label": "Saved-frame propagation poster",
+      "path": "figures/propagation.png",
+      "role": "figure"
+    },
+    {
+      "id": "propagation-movie",
+      "label": "Saved-frame propagation animation",
+      "path": "figures/propagation.gif",
+      "role": "animation"
+    },
+    {
+      "id": "cell-metrics",
+      "label": "Cell pacing metrics",
+      "path": "analysis/cell.json",
+      "role": "measurement"
+    },
+    {
+      "id": "activation-metrics",
+      "label": "Activation measurement",
+      "path": "analysis/activation.json",
+      "role": "measurement"
+    },
+    {
+      "id": "state-transfer",
+      "label": "State transfer check",
+      "path": "analysis/state-transfer.json",
+      "role": "measurement"
+    },
+    {
+      "id": "replay-metrics",
+      "label": "Replay byte comparison",
+      "path": "analysis/replay.json",
+      "role": "measurement"
+    },
+    {
+      "id": "summary",
+      "label": "Study summary",
+      "path": "analysis/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "cell-manifest",
+      "label": "Cell pacing run manifest",
+      "path": "original/cell/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "heart-manifest",
+      "label": "Organ pacing run manifest",
+      "path": "original/heart/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Replay evidence",
+      "path": "replay/heart/replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "cell-plot-csv",
+      "label": "Cell plotted values",
+      "path": "figures/cell.csv",
+      "role": "source"
+    },
+    {
+      "id": "cell-plot-sidecar",
+      "label": "Cell plot sidecar",
+      "path": "figures/cell.json",
+      "role": "source"
+    },
+    {
+      "id": "activation-plot-csv",
+      "label": "Activation plotted values",
+      "path": "figures/activation.csv",
+      "role": "source"
+    },
+    {
+      "id": "activation-plot-sidecar",
+      "label": "Activation plot sidecar",
+      "path": "figures/activation.json",
+      "role": "source"
+    },
+    {
+      "id": "propagation-sidecar",
+      "label": "Propagation sidecar",
+      "path": "figures/propagation.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Frame-zero transmembrane voltage after state transfer",
+      "value": -86.91699981689453,
+      "unit": "mV",
+      "source_id": "summary",
+      "pointer": "/state_transfer/frame_zero_vm_mv"
+    },
+    {
+      "label": "Nodes activated at 0 mV threshold",
+      "value": 17010,
+      "unit": "1",
+      "source_id": "summary",
+      "pointer": "/activation/activated_nodes"
+    },
+    {
+      "label": "Nodes not activated during the 30 ms window",
+      "value": 461810,
+      "unit": "1",
+      "source_id": "summary",
+      "pointer": "/activation/unactivated_nodes"
+    },
+    {
+      "label": "First recorded threshold-crossing time",
+      "value": 3.467466360595184,
+      "unit": "ms",
+      "source_id": "summary",
+      "pointer": "/activation/first_activation_ms"
+    },
+    {
+      "label": "Last recorded threshold-crossing time",
+      "value": 29.96367172608435,
+      "unit": "ms",
+      "source_id": "summary",
+      "pointer": "/activation/last_activation_ms"
+    },
+    {
+      "label": "Saved-state and all frame-zero nodal Vm values agree",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "summary",
+      "pointer": "/state_transfer/all_initial_nodes_match"
+    },
+    {
+      "label": "Original outputs unchanged after replay",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "summary",
+      "pointer": "/replay/original_preserved"
+    },
+    {
+      "label": "Replayed Vm field is numerically identical",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "summary",
+      "pointer": "/replay/numerical_replay_equal"
+    },
+    {
+      "label": "Final saved cell-state Vm",
+      "value": -86.917,
+      "unit": "mV",
+      "source_id": "state-transfer",
+      "pointer": "/state_vm_mv"
+    }
+  ]
+}

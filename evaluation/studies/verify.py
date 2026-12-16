@@ -19,7 +19,7 @@ def load(path):
 def _same(actual, expected, path='', tolerance=.001):
     if isinstance(expected,dict):
         return isinstance(actual,dict) and all(k in actual and _same(actual[k],v,path+'/'+k,tolerance) for k,v in expected.items())
-    return o.close(actual,expected,.11 if 'apd' in path else tolerance)
+    return o.close(actual,expected,.11 if 'apd' in path else .0002 if 'speed_m_per_s' in path else tolerance)
 
 
 def verify(task, workspace, references):
@@ -112,19 +112,30 @@ def verify(task, workspace, references):
                 r=o.restitution(source)
                 if data.shape!=(len(r['di_ms']),2) or not np.allclose(data[:,0],r['di_ms'],rtol=0,atol=1e-8) or not np.allclose(data[:,1],r['apd90_ms'],rtol=0,atol=1e-8):return False
             elif side['operation']=='plot-cv':
-                r=np.loadtxt(source,ndmin=2)
-                if not np.array_equal(data[:,0],np.arange(1,len(r)+1)) or not np.array_equal(data[:,1],r[:,0]):return False
+                if 'history_source' in side:
+                    history=Path(side['history_source']['path'])
+                    if o.sha(history)!=side['history_source']['sha256']:return False
+                    lines=[line.split() for line in history.read_text().splitlines() if line.strip()]
+                    column=lines[0].index('CV');velocities=[float(row[column]) for row in lines[1:]]
+                    if not np.array_equal(data[:,0],np.arange(len(velocities))) or not np.array_equal(data[:,1],velocities):return False
+                else:
+                    r=np.loadtxt(source,ndmin=2)
+                    if not np.array_equal(data[:,0],np.arange(1,len(r)+1)) or not np.array_equal(data[:,1],r[:,0]):return False
             elif side['operation']=='animate':
                 h,t,values=o.igb(source);indices=side['recorded_frame_indices']
                 if side['recorded_times_ms']!=t[indices].tolist() or not np.array_equal(data[:,1],t[indices]):return False
             elif side['operation']=='plot-activation':
                 r=o.activation(source);ids=data[:,0].astype(int);t0=r.get('activation_ms')
                 # Oracle summary omits the vector; derive independently from sampled raw fields.
-                h,t,v=o.igb(source);threshold=side['threshold_mv'];a=v[:-1,ids];b=v[1:,ids]
+                h,t,v=o.igb(source);threshold=side['threshold_mv'];a=v[:-1,ids].astype(float);b=v[1:,ids].astype(float)
                 crossing=(a<threshold)&(b>=threshold);any_cross=crossing.any(axis=0);first=crossing.argmax(axis=0)
                 expected_times=np.full(len(ids),np.nan);j=np.flatnonzero(any_cross);i=first[j]
                 expected_times[j]=t[i]+(threshold-a[i,j])*(t[i+1]-t[i])/(b[i,j]-a[i,j])
                 if not np.allclose(data[:,-1],expected_times,equal_nan=True,atol=1e-6,rtol=0):return False
+                geometry=Path(side['geometry']['path'])
+                if o.sha(geometry)!=side['geometry']['sha256'] or side['coordinate_unit']!='um':return False
+                points=np.loadtxt(geometry,skiprows=1)
+                if not np.array_equal(ids,np.asarray(side['selected_node_ids'])) or not np.allclose(data[:,1:4],points[ids]/1000,atol=1e-9,rtol=0):return False
             for ext,meta in side['artifacts'].items():
                 if o.sha(p.with_suffix('.'+ext))!=meta['sha256']:return False
         return True
