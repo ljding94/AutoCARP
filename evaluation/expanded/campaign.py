@@ -67,6 +67,9 @@ def main():
         monitor.update('environment-checks')
         # The full required suite is run with simulator/MCP enabled before any agent.
         checkenv=env|{'AUTOCARP_INTEGRATION':'1','AUTOCARP_MCP_INTEGRATION':'1','AUTOCARP_MCP_COMMAND':spec['mcp_server']['command']+' -m autocarp.mcp_server','AUTOCARP_MCP_CWD':str(source),'AUTOCARP_CLI_CWD':str(source),'AUTOCARP_CA05_EVIDENCE_DIR':str(root/'integration-evidence')}
+        # Source-checkout tests include the project-only control center. The wheel
+        # has already been checked byte-for-byte against this exact source commit.
+        checkenv['PYTHONPATH']=str(source/'src')
         checkenv['PATH']=str(Path(spec['mcp_server']['command']).parent)+':'+checkenv['PATH']
         with (root/'required-tests.log').open('wb') as log:
             result=subprocess.run([spec['mcp_server']['command'],'-m','unittest','discover','-s','tests','-v'],cwd=source,env=checkenv,stdout=log,stderr=subprocess.STDOUT,timeout=600)
