@@ -77,3 +77,77 @@ Use the configured simulator Python when additional analysis is necessary.
 - Link methods, quantities, units, raw sources, figures, source-bound plot
   sidecars, and replay evidence in the final analysis. Check figure timing
   against the IGB header before presenting it.
+
+## Figures and saved-frame movies
+
+Use `analyze_output` or `autocarp science OPERATION PATH --options 'JSON' --json`.
+New outputs require a fresh absolute `output_prefix` (without extension):
+
+| Operation | Path | Additional options |
+| --- | --- | --- |
+| plot-restitution | bench *_APD_restitution.dat | none; plots captured P rows versus preceding DI |
+| plot-cv | tuneCV results.dat | target_m_per_s (optional reference line) |
+| plot-activation | Vm IGB | points_path (.pts), coordinate_unit (um/mm), threshold_mv (default 0) |
+| animate | Vm IGB | points_path, coordinate_unit, fps (default 10), frame_stride (positive integer, default 1) |
+
+Each writes PNG/PDF/CSV/JSON; `animate` also writes GIF. Maps and movies sample up
+to 8,000 actual mesh nodes using a recorded seed. This is a volume point cloud,
+not an epicardial surface. Activation uses the real IGB clock and leaves nodes
+that never cross gray/unactivated. Movie playback uses saved frames only, with
+no interpolation; the sidecar records exact selected frames/times. Its PNG is
+the final selected frame. Source hashes, geometry hashes, units and sample IDs
+are saved in the sidecar. Keep these beside the figure when sharing it.
+
+A cable conductivity calibration and a separate Niederer slab retain their own
+protocols. Do not imply the cable conductivities were applied to the slab unless
+the resolved slab inputs actually establish that change.
+
+## Assemble your study report
+
+Write the scientific narrative yourself after inspecting actual measurements.
+Use `create_report` with `spec_path` and a fresh `output_dir`, or:
+
+```bash
+autocarp report /absolute/workspace/report-spec.json --output /absolute/workspace/report --json
+```
+
+The optional reporting dependency is `AutoCARP[reports]` (reportlab 4.4.5).
+A separate Python with that dependency can be selected with
+`AUTOCARP_REPORT_PYTHON`. The configured scientific Python is also supported.
+Do not install dependencies during a bounded evaluation; report missing setup.
+
+Report JSON schema_version=1 has these exact top-level fields:
+
+- `schema_version`: 1; `title`: string; `study_type`: cell, tissue or organ;
+  `summary`: your study-specific abstract string.
+- `methods`, `results`, `limitations`, `conclusions`: nonempty arrays of your
+  paragraphs. State exact protocols, units, measured outcomes, replay results
+  and the limits of the conclusions. Do not claim independent validation merely
+  because simulation or report generation succeeded.
+- `artifacts`: array of `{id,label,path,role}`. IDs are unique simple identifiers;
+  paths are relative to the report-spec directory and must stay within it.
+  Roles: figure (PNG), animation (GIF), measurement/run-manifest/replay-evidence
+  (JSON), source (JSON/CSV/PDF). Include at least a figure, measurement JSON,
+  run manifest and replay-evidence JSON. Include plot CSV/sidecars and each
+  component's manifest as source artifacts for an inspectable report.
+- `claims`: array of `{label,value,unit,source_id,pointer}`. `source_id` is an
+  artifact ID for a JSON file; `pointer` is its RFC6901 field path. Read `value`
+  from that file programmatically, preserving its exact value/type; do not
+  retype rounded measurements. Units must be explicit (use `1` or `boolean`
+  for dimensionless quantities). Arrays are allowed. Example:
+
+```python
+metrics = json.loads(Path('analysis/pacing-vm.json').read_text())
+claim = {'label': 'Last complete-beat APD90',
+         'value': metrics['last_beat']['apd90_ms'], 'unit': 'ms',
+         'source_id': 'pacing-vm', 'pointer': '/last_beat/apd90_ms'}
+```
+
+The assembler rejects mismatched values, nonfinite JSON, invalid paths and
+existing output directories. It preserves the agent-written spec as report.json
+and copies declared assets into a portable folder with report.html, report.pdf
+and provenance.json. The report has `scientific_verification=not_performed` in
+its provenance: binding a claim checks consistency with the referenced JSON;
+an independent checker must still recompute its measurements from raw outputs.
+Never include raw simulator logs in report assets. Preserve logs privately and
+publish source hashes plus minimal extracted booleans for state-load evidence.

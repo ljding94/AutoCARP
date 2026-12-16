@@ -357,6 +357,27 @@ globalThis.autocarpRoadmap = {
         "Required suite with real simulator/MCP: 159 tests run, 158 passed, one Linux-only skip, 21.912 seconds. Five recording checks cover real clock increments, incomplete recordings, partial first frames and units.",
         "New complete Spark campaigns automatically prepare per-run visualization data and GIFs before report generation. The frozen historical evaluator and all original scores remain unchanged."
       ]
+    },
+    {
+      "id": "CA-14",
+      "title": "Complete three agent-led multiscale studies",
+      "status": "in_progress",
+      "area": "Evidence-bound study reporting, reusable visualization and end-to-end development acceptance",
+      "summary": "Implementing cell, tissue and initialized-heart studies run by Pi with local Ergo on Spark. Each must retain intermediate figures/measurements, actual replay and an agent-authored final PDF. Independent numerical/report review remains separate from the frozen CA-12 comparison.",
+      "depends_on": [
+        "CA-13"
+      ],
+      "acceptance": [
+        "Expose source-bound restitution/CV curves, activation maps and saved-frame movies through the shared Python core, CLI and MCP.",
+        "Package agent-written study narratives and exact measurement references into portable HTML/PDF reports without inventing conclusions or claiming independent validation.",
+        "Run fresh cell pacing plus restitution, CV calibration plus slab activation, and compatible cell-state-initialized prepared-heart pacing through installed AutoCARP in bounded Pi/local Ergo sessions on Spark.",
+        "Independently check exact protocols, fresh raw outputs, complete-beat metrics, real clocks/units, captured restitution, state load and replay/original preservation; retain every failed attempt.",
+        "Publish inspectable study pages, all intermediate visuals, source/protocol manifests, final agent PDFs and separate acceptance records. Review PDF pages and Safari/WebKit presentation; pass required project tests."
+      ],
+      "evidence": [
+        "CA-14 worktree: .worktrees/ca-14-agent-led-studies, branch ca-14/agent-led-studies.",
+        "Local Ergo roles on Spark use separate worktrees and bounded detached jobs: builder implements report assembly; reviewer reviews evidence contracts; validator prepares independent reference checks."
+      ]
     }
   ]
 };

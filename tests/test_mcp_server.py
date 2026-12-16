@@ -133,7 +133,7 @@ class McpToolTests(unittest.TestCase):
     def test_contract_tool_names_are_registered(self):
         tools = asyncio.run(mcp.list_tools())
         self.assertTrue(TOOL_NAMES <= {tool.name for tool in tools})
-        self.assertTrue({"list_studies", "run_study", "replay_study", "analyze_output"} <= {tool.name for tool in tools})
+        self.assertTrue({"list_studies", "run_study", "replay_study", "analyze_output", "create_report"} <= {tool.name for tool in tools})
 
     def test_list_recipes_exposes_the_pinned_recipe(self):
         result = call_tool("list_recipes", {})

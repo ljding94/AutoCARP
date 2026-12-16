@@ -46,7 +46,7 @@ mcp = FastMCP(
     instructions=(
         "AutoCARP provides pinned scientific studies and reusable output analysis. "
         "Use list_studies for cell pacing, restitution, cable CV, 3D tissue, and bounded prepared-organ workflows. "
-        "Use analyze_output to inspect clocks/units, measure APD/CV/activation, or create source-bound plots. "
+        "Use analyze_output to inspect clocks/units, measure APD/CV/activation, or create source-bound plots, maps and saved-frame animations. Use create_report to package the agent-authored interpretation with evidence-bound claims as HTML/PDF. "
         "The separately verified cell-to-tissue comparison uses list_recipes, check_environment, plan_recipe, run_recipe, get_run_status, and get_run_result. "
         "Execution and scientific reference acceptance are separate. Never substitute a model or experiment without explicit user approval."
     ),
@@ -681,7 +681,7 @@ def get_run_result(params: RunIdInput) -> dict[str, Any]:
 
 class AnalyzeOutputInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    operation: str = Field(description="igb-info, igb-trace (node), cell-metrics (bcl_ms, quantity Vm/Cai), mesh-info (coordinate_unit um/mm), speed (points_path, node_a, node_b, coordinate_unit), activation (output, threshold_mv), restitution-summary (bench AP stats table), cv-summary (tuneCV results.dat), or plot (output_prefix, node, quantity). Options in parentheses go in options.")
+    operation: str = Field(description="igb-info, igb-trace (node), cell-metrics (bcl_ms, quantity Vm/Cai), mesh-info (coordinate_unit um/mm), speed (points_path, node_a, node_b, coordinate_unit), activation (output, threshold_mv), restitution-summary (bench AP stats table), cv-summary (tuneCV results.dat), plot (output_prefix, node, quantity), plot-restitution (output_prefix), plot-cv (output_prefix, target_m_per_s), plot-activation (output_prefix, points_path, coordinate_unit, threshold_mv), animate (output_prefix, points_path, coordinate_unit, fps, frame_stride). Options in parentheses go in options.")
     path: str = Field(description="Absolute input artifact path. IGB, bench *_header.txt, or mesh .pts as appropriate.")
     options: dict[str, Any] = Field(default_factory=dict)
 
@@ -738,6 +738,23 @@ def replay_study(params: ReplayStudyInput) -> dict[str, Any]:
         return {"ok":result["execution_status"]=="succeeded" and result["original_preserved"],**result}
     except Exception as error:
         return _error("replay_study",error)
+
+
+
+class ReportInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    spec_path: str = Field(description="Absolute path to an agent-authored study report JSON spec, with relative artifact paths and source-bound numerical claims. See the autocarp-science skill for schema_version=1.")
+    output_dir: str = Field(description="Fresh absolute output directory for report.pdf, report.html and portable source assets. Existing reports are preserved.")
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
+def create_report(params: ReportInput) -> dict[str, Any]:
+    """Package the agent's own methods, results, limitations and conclusions with verified file/value bindings. Rendering is not independent scientific acceptance. No narrative or simulation data is invented."""
+    from autocarp.reporting import build_report
+    try:
+        return {"ok":True,**build_report(params.spec_path,params.output_dir)}
+    except Exception as error:
+        return _error("create_report",error)
 
 
 def main() -> None:
