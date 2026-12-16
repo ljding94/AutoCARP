@@ -202,7 +202,7 @@ globalThis.autocarpRoadmap = {
       "title": "Broaden scientific tasks and compare native agents",
       "status": "in_progress",
       "area": "Shared scientific tools, pinned study execution, and multiscale evaluation",
-      "summary": "Multiscale tools and pinned references are implemented. The completed CA-12 Pi/local Ergo comparison recorded 34/39 AutoCARP versus 28/39 native passes, with cell/replay gains and remaining control/adoption weaknesses. The stopped Mac cohorts are preserved separately. Broader-host efficacy, reliable plugin adoption and end-to-end report autonomy remain unverified.",
+      "summary": "Multiscale tools and pinned references are implemented. CA-12 recorded 34/39 AutoCARP versus 28/39 native Pi passes. CA-14/15 verified complete development reports. Broader-host efficacy and comparative report autonomy remain unverified; CA-16 is now running as a separate expanded Spark cohort.",
       "depends_on": [
         "CA-08"
       ],
@@ -418,7 +418,7 @@ globalThis.autocarpRoadmap = {
       "title": "Expand the matched native-agent comparison on Spark",
       "status": "in_progress",
       "area": "Frozen 18-task paired evaluation, independent references and unattended execution",
-      "summary": "Preparing a new 108-attempt Pi/local Ergo comparison across six task families, with 12 disjoint unscored pilot attempts and nine separate controls. Spark owns preparation, checkpoints, actual-source visuals and preliminary reports; prior cohorts are preserved.",
+      "summary": "Submitted the detached Spark pipeline: environment/reference checks, 12 unscored pilot attempts, automatic gate, 108 primary attempts, source-linked visuals/reports and nine controls. Both local and Spark suites passed 183 tests with one platform/evidence skip. Pilot is running; no primary efficacy result yet.",
       "depends_on": [
         "CA-15"
       ],
@@ -431,7 +431,13 @@ globalThis.autocarpRoadmap = {
       "evidence": [
         "CA-16 branch ca-16/expanded-comparison, worktree .worktrees/ca-16-expanded.",
         "evaluation/expanded/ contains the descriptor, arm-neutral briefs, independent preparation/grading, paired runner, checkpoint monitor and compact source-preserving publication.",
-        "Separate local Ergo roles on Spark produced reference preparation and methodological review. Read-heavy helper attempts and the builder malformed-write loop were stopped with transcripts preserved; no scientific attempts were affected."
+        "Separate local Ergo roles on Spark produced reference preparation and methodological review. Read-heavy helper attempts and the builder malformed-write loop were stopped with transcripts preserved; no scientific attempts were affected.",
+        "Frozen evaluator 6cee060; isolated candidate wheel SHA256 30521a7ae3c37dbdbc09695431acd22eee826d17dcdc025a4e690605c622fdd7, source candidate ccfb4b0. Remote checkout remains clean and unchanged.",
+        "Spark job runs/ca16-campaign-job.2 owns runs/ca16-campaign.2, with a 33-hour outer deadline, no laptop proxy, no cloud fallback, per-case checkpoints, 120-tool/eight-stalled-call limits, and bounded between-attempt Ergo outage pauses. Source-only test setup failure in job.1 occurred before any agent attempt and remains recorded.",
+        "Required suite: local 184 tests, 183 passed/one Linux-only skip in 24.410 s; Spark 184 tests, 183 passed/one Mac-local Hermes-evidence skip in 15.377 s, simulator/MCP enabled.",
+        "Eleven additional manager checks on actual reference/previously verified data passed, including exact raw output binding, rejection of one changed organ sample, real field-window clocks and native/AutoCARP report compatibility. Linked real-grader-checks.json is separate from agent outcomes.",
+        "Separate publication mechanics fixture produced six source-linked views and two saved-source movies plus a preliminary PDF; no agent-performance claim. Linked publication-smoke.json.",
+        "Worker and loopback-only progress viewer verified from subsequent SSH connections. Three pilot attempts were checkpointed at final handoff; the main 108 attempts start automatically after the frozen non-performance pilot gate. Launch receipt and viewing/check commands are on the CA-16 page."
       ]
     }
   ]
