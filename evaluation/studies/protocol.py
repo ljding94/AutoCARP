@@ -29,7 +29,9 @@ in one shell when useful. Report genuine blockers and preserve partial artifacts
 '''
 
 
-def tasks(mesh):
+def tasks(mesh, organ_duration_ms=30):
+    if isinstance(organ_duration_ms, bool) or not isinstance(organ_duration_ms, int) or not 30 <= organ_duration_ms <= 600 or organ_duration_ms % 5:
+        raise ValueError("Organ demo duration must be an integer multiple of 5 ms from 30 to 600")
     mesh = Path(mesh)
     inputs = {ext: str(mesh.with_suffix('.'+ext)) for ext in ('pts','elem','lon')}
     return [
@@ -79,22 +81,22 @@ Report achieved speed, real field output interval, and gray/unactivated nodes. A
 is not a mesh/time-step convergence study. Include three PNG figures plus the GIF.
 '''},
       {'id':'organ','title':'Paced-cell initialization of prepared ventricular anatomy','scale':'organ',
-       'inputs':{'heart.'+k:v for k,v in inputs.items()},'expected':{},
+       'inputs':{'heart.'+k:v for k,v in inputs.items()},'expected':{},'organ_duration_ms':organ_duration_ms,
        'prompt':COMMON+'''
 Question: Can a compatible paced-cell state be transferred into this prepared ventricular mesh,
-and what partial activation is actually recorded in its short pacing window?
+and what activation and voltage evolution are actually recorded in its pacing window?
 The provided inputs/heart.pts,.elem,.lon are prepared biventricular anatomy with coordinates um.
 1. Run cell-pacing -> original/cell: model=DrouhardRoberge,bcl_ms=500,duration_ms=1000.
    Analyze Vm -> analysis/cell.json and plot -> figures/cell. Locate its actual final .sv file;
    inspect its model with AutoCARP-compatible state parsing; never use a state of another model.
 2. Run organ-pacing -> original/heart: model=DrouhardRoberge, mesh_prefix=ABSOLUTE/inputs/heart,
-   initial_state=the new cell .sv, coordinate_unit=um,duration_ms=30,dt_us=100,
+   initial_state=the new cell .sv, coordinate_unit=um,duration_ms=ORGAN_DURATION,dt_us=100,
    field_interval_ms=5,conductivity_S_per_m=0.2,stimulus_depth_mm=6. The API retains its
    pinned strength100,duration2ms stimulus. Do not change these or run a substitute.
 3. Measure mesh-info -> analysis/geometry.json; igb-info -> analysis/heart-info.json;
    activation0mV -> analysis/activation.json with the full node array as a separate artifact.
    Plot-activation -> figures/activation and animate actual fields -> figures/propagation
-   (fps=2,frame_stride=1). Use input mesh points and explicit coordinate_unit=um.
+   (fps=ORGAN_FPS,frame_stride=1). Use input mesh points and explicit coordinate_unit=um.
    Verify actual simulator state-load message using a boolean only, and verify every frame-zero
    voltage equals the newly paced saved-state Vm within 0.001mV. Write analysis/state-transfer.json
    {state_model,state_loaded,frame_zero_vm_mv,state_vm_mv,all_initial_nodes_match}.
@@ -105,6 +107,7 @@ The provided inputs/heart.pts,.elem,.lon are prepared biventricular anatomy with
    activation:{activated_nodes,unactivated_nodes,first_activation_ms,last_activation_ms},
    replay:{original_preserved,numerical_replay_equal}.
 Explain compatible model/state transfer, the coarse prepared anatomy, isotropic conductivities,
-placeholder fibers and partial 30ms activation. No physiological/clinical validation or full-heart
-activation claim. Cell trace, activation PNG and GIF poster provide at least three PNG figures.
-'''}]
+placeholder fibers and the finite ORGAN_DURATION ms observation window. Report the observed fraction
+activated and any remaining unactivated nodes; do not assume complete activation. No physiological
+or clinical validation claim. Cell trace, activation PNG and GIF poster provide at least three PNG figures.
+'''.replace('ORGAN_DURATION',str(organ_duration_ms)).replace('ORGAN_FPS','2' if organ_duration_ms==30 else '10')}]

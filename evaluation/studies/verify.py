@@ -24,6 +24,7 @@ def _same(actual, expected, path='', tolerance=.001):
 
 def verify(task, workspace, references):
     ws=Path(workspace);checks={};details={};tid=task['id'];raw={}
+    organ_duration=task.get('organ_duration_ms',30)
     def check(name, fn):
         try:
             result=fn();checks[name]=bool(result)
@@ -58,7 +59,7 @@ def verify(task, workspace, references):
         raw.update(state_transfer={'state_model':'DrouhardRoberge','state_loaded':loaded,'frame_zero_vm_mv':initial,'time_end_ms':float(t[-1]),'all_initial_nodes_match':uniform},activation=o.activation(vm))
         details['state_provenance']={'source':str(state.relative_to(ws)),'source_sha256':o.sha(state),'copied_sha256':o.sha(copied),'state_vm_mv':state_vm,'log_load_marker':loaded,'all_initial_nodes_match':uniform}
         saved=load(ws/'original/heart/study.json')
-        field_clock = len(t)==7 and float(t[0])==0 and bool(np.all(np.diff(t)==5))
+        field_clock = len(t)==organ_duration//5+1 and float(t[0])==0 and float(t[-1])==organ_duration and bool(np.all(np.diff(t)==5))
         protocol_hash = saved['protocol_source']['sha256']==o.sha(ws/'original/heart/organ.par')
         return (loaded and uniform and field_clock and protocol_hash and o.sha(state)==o.sha(copied)
                 and Path(saved['initial_state_source']['path']).resolve()==state.resolve()
@@ -74,7 +75,7 @@ def verify(task, workspace, references):
         check('raw_measurements_and_slab_mass_lumping',tissue);primary='slab'
     else:
         check('cell_protocol',lambda:manifest('cell','cell-pacing',{'model':'DrouhardRoberge','bcl_ms':500,'duration_ms':1000}))
-        check('organ_protocol',lambda:manifest('heart','organ-pacing',{'model':'DrouhardRoberge','coordinate_unit':'um','duration_ms':30,'dt_us':100,'field_interval_ms':5,'conductivity_S_per_m':.2,'stimulus_depth_mm':6}))
+        check('organ_protocol',lambda:manifest('heart','organ-pacing',{'model':'DrouhardRoberge','coordinate_unit':'um','duration_ms':organ_duration,'dt_us':100,'field_interval_ms':5,'conductivity_S_per_m':.2,'stimulus_depth_mm':6}))
         check('raw_measurements_and_state_load',organ);primary='heart'
     def replay():
         before=load(ws/'snapshot.json');original=ws/'original';copy=ws/'replay'/primary

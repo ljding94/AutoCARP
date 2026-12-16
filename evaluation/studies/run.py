@@ -23,7 +23,7 @@ from evaluation.studies.protocol import tasks
 from evaluation.studies.verify import verify
 
 
-def run(spec_path, output, mesh, references, selected, seconds=480, tools=100):
+def run(spec_path, output, mesh, references, selected, seconds=480, tools=100, organ_duration_ms=30):
     spec=json.loads(Path(spec_path).read_text());root=Path(output).resolve()
     if root.exists():raise ValueError('Use a fresh demonstration output directory; failed attempts are preserved')
     models=json.loads(Path(spec['pi']['models']).read_text());endpoint=models['providers']['ergo-local']['baseUrl']
@@ -32,7 +32,7 @@ def run(spec_path, output, mesh, references, selected, seconds=480, tools=100):
         raise ValueError('Only configured local Ergo is authorized; no cloud fallback')
     root.mkdir(parents=True)
     frozen=root/'skills';shutil.copytree(Path(spec['skill_source'])/'skills',frozen/'skills');spec['skill_source']=str(frozen)
-    requested=[t for t in tasks(mesh) if t['id'] in selected]
+    requested=[t for t in tasks(mesh, organ_duration_ms) if t['id'] in selected]
     if not requested or len(requested)!=len(selected):raise ValueError('Choose unique cell,tissue,organ study IDs')
     limits=Limits(seconds=seconds,tools=tools,repeated_calls=5,stable_seconds=.5)
     runtime=Path(spec['mcp_server']['command']).parent.parent
@@ -73,4 +73,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('spec','output','mesh','references'):p.add_argument('--'+name,required=True)
     p.add_argument('--studies',default='cell,tissue,organ');p.add_argument('--seconds',type=float,default=480);p.add_argument('--tools',type=int,default=100)
-    a=p.parse_args();raise SystemExit(0 if run(a.spec,a.output,a.mesh,a.references,a.studies.split(','),a.seconds,a.tools) else 1)
+    p.add_argument('--organ-duration-ms',type=int,default=30)
+    a=p.parse_args();raise SystemExit(0 if run(a.spec,a.output,a.mesh,a.references,a.studies.split(','),a.seconds,a.tools,a.organ_duration_ms) else 1)

@@ -63,3 +63,15 @@ log, termination reason, original/replay outputs, figures, authored report spec,
 PDF/HTML and independent `verification.json`. Failed attempts stay visible.
 The repository publishes only compact redistributable report/figure/evidence
 bundles, with full raw artifacts retained on Spark under `runs/`.
+
+### Longer prepared-heart observation
+
+`run` accepts `--organ-duration-ms` (default 30; integer multiples of 5 ms,
+30–600 ms). This changes only the organ brief's observation window and saved-frame
+movie playback; the independent checker requires the corresponding full IGB
+clock. Cell/tissue protocols and the 30 ms default remain reproducible. Supply
+an independent reference for the requested duration; a 30 ms reference is not
+valid for a 300 ms study. Use `--seconds 1200` for the 300 ms simulation plus its
+fresh replay on Spark. Simulation output remains every 5 ms; movie playback is
+10 saved frames/s for extended runs, explicitly distinct from biological time.
+The CA-15 follow-up retains the 30 ms study rather than replacing it.
