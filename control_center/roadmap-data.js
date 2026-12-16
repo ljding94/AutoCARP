@@ -330,6 +330,33 @@ globalThis.autocarpRoadmap = {
         "Required suite during publication: 154 tests run, 153 passed, Linux-only check skipped on Mac, 20.569 seconds. Log: runs/ca12-review/required-tests.log. Scientific grading was not changed; report edits only correct singular host wording and paginate post-run review notes.",
         "Final publication verification: all 848 relative report links across index.html and benchmark.html resolved. WebKit rendered desktop/mobile with loaded figures and no page overflow. The final 10-page PDF was rendered and inspected; all six submitted agent trace figures were inspected. Primary/control grade digests still match Spark originals after presentation edits."
       ]
+    },
+    {
+      "id": "CA-13",
+      "title": "Inspect every simulation outcome side by side",
+      "status": "verified",
+      "area": "Saved-data visualization, comparison inspector and source provenance",
+      "summary": "Every CA-12 attempt opens a source-linked visual or diagnostic view: 78 primary runs and three controls. Matched pairing, success/failure examples, playback and 3D inspection passed WebKit checks. Grades and PDF unchanged; 158 tests passed, one Linux-only skip.",
+      "depends_on": [
+        "CA-12"
+      ],
+      "acceptance": [
+        "Open every primary run from the comparison page in a two-panel inspector, with same-task/trial opposite-arm pairing by default and a clearly labeled success/failure option.",
+        "Render actual saved cell, tissue and organ data with explicit clocks/units, source hashes and measurement comparisons; label supplied-input analysis and cases where no simulation was requested.",
+        "Expose incomplete and missing frames without synthesizing data, preserve frozen grades and PDF, and export actual heart/tissue demonstration GIFs.",
+        "Verify all 81 entries, offline and HTTP WebKit behavior, responsive layout, source links and the required project test suite."
+      ],
+      "evidence": [
+        "evaluation/visuals/README.md",
+        "control_center/stages/ca-13/index.html",
+        "control_center/stages/ca-12/visualizations/provenance.json",
+        "control_center/stages/ca-12/visualizations/animation-provenance.json",
+        "control_center/stages/ca-13/verification.json: 81 entries, 19 shared assets, zero extraction warnings, 1116 resolved links, exact frozen grade digests and unchanged PDF SHA256.",
+        "WebKit opened every entry at 1440 px; all 78 primary rows and three control buttons are connected. Actual row clicks, matched pairing, success/failure selection, raw details, filters, control diagnostics, rotation and zoom passed.",
+        "WebKit rendered cell and tissue pairs, HTTP and offline mobile at 390 px with no horizontal overflow. A visible native WebKit window confirmed animation advances. Reproducible probe: evaluation/visuals/check_webkit.swift. Screenshots/logs: runs/ca13-preparation/.",
+        "Required suite with real simulator/MCP: 159 tests run, 158 passed, one Linux-only skip, 21.912 seconds. Five recording checks cover real clock increments, incomplete recordings, partial first frames and units.",
+        "New complete Spark campaigns automatically prepare per-run visualization data and GIFs before report generation. The frozen historical evaluator and all original scores remain unchanged."
+      ]
     }
   ]
 };

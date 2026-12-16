@@ -136,6 +136,13 @@ def main():
         if after!=identity:raise ValueError('Installed runtime changed during the cohort; results require investigation')
         write(primary/'review-notes.json',{'notes':['Automatically generated on Spark. Human scientific interpretation and visual review remain pending.',
             'Scope controls completed.' if control_code==0 else 'The separate scope control phase did not complete. Its partial evidence is preserved and excluded from primary rates.']})
+        if control_code==0:
+            # Presentation consumes retained outputs only; frozen grades stay untouched.
+            campaign.step('run-visualizations',[python,'-m','evaluation.visuals.prepare',
+                '--benchmark',str(primary),'--mesh',str(common[0]),
+                '--output',str(primary/'visualizations')],env,180)
+            campaign.step('animation-exports',[python,'-m','evaluation.visuals.export',
+                str(primary/'visualizations')],env,180)
         campaign.step('final-report',[python,'-m','evaluation.ca09.report',str(primary)],env,180)
         campaign.phase='finished';campaign.refresh('complete_awaiting_review' if control_code==0 else 'complete_controls_incomplete')
     except Exception as error:

@@ -1,0 +1,2 @@
+window.AutoCARPVisualAssets=window.AutoCARPVisualAssets||{};
+window.AutoCARPVisualAssets["26f711c98417a60850e93e83"]={"kind":"spatial","geometryId":"b2e25ffb75531170bb1ec9ee","timesMs":[0.0,5.0,10.0,15.0,20.0,25.0,30.0],"availableTimesMs":[],"framesAvailable":0,"declaredFrames":7,"count":8000,"values64":"","units":"mV","valueRange":[-90,40],"completeFile":false,"nonfiniteValues":0,"missingReason":"No complete recorded frame exists at this time. No continuation has been generated."};

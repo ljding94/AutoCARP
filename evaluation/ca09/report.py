@@ -18,6 +18,10 @@ def build_report(root):
     from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Image,PageBreak,Table,TableStyle
     from reportlab.lib import colors
     root=Path(root);summary=json.loads((root/'summary.json').read_text());protocol=summary['protocol'];cases=summary['cases']
+    inspector_head=''
+    if (root/'visualizations/manifest.js').is_file():
+        from evaluation.visuals.publish import HEAD
+        inspector_head=HEAD
     hosts=list(protocol['hosts']);arms=protocol['arms'];tasks=protocol['tasks']
     host_label='host' if len(hosts)==1 else 'hosts'
     planned=len(hosts)*len(arms)*len(tasks)*protocol['trials']
@@ -103,7 +107,7 @@ def build_report(root):
             reason=', '.join(k for k,v in c['checks'].items() if not v) or 'All fixed checks passed'
             para(f"{c['host']} / {c['title']}: {'passed' if c['passed'] else 'failed'}; {reason}.")
             base=c['case_path']
-            rows.append(f'<li>{escape(c["host"])} · {escape(c["title"])} · {"passed" if c["passed"] else "failed"} · <a href="{base}/verification.json">Checks</a> · <a href="{base}/answer-and-trace.json">Agent answer</a></li>')
+            rows.append(f'<li data-case-path="{escape(base,quote=True)}">{escape(c["host"])} · {escape(c["title"])} · {"passed" if c["passed"] else "failed"} · <a href="{base}/verification.json">Checks</a> · <a href="{base}/answer-and-trace.json">Agent answer</a></li>')
         control_html='<h2>Separate scope and error controls</h2><p>AutoCARP-only controls, excluded from native-agent rates. <a href="controls/protocol.json">Control protocol</a></p><ul>'+''.join(rows)+'</ul>'
     for name in ('cell.png','restitution.png','cable.png','slab.png','organ.png'):
         if (root/name).exists():
@@ -130,14 +134,14 @@ def build_report(root):
         for name in ('answer.json','figure.png','figure.csv'):
             relative=c.get('plot_artifacts',{}).get(name,name)
             if (root/base/'workspace'/relative).exists():links+=f' · <a href="{base}/workspace/{relative}">{name}</a>'
-        rows.append(f'<details data-host="{c["host"]}" data-scale="{c["scale"]}" data-pass="{str(c["passed"]).lower()}"><summary>{escape(c["host"])} · {escape(c["title"])} · {LABELS[c["arm"]]} · trial {c["trial"]} · {"passed" if c["passed"] else "failed"} · {c["duration_s"]:.1f}s</summary><p>{escape(c.get("error",failed) or "All fixed checks passed")}</p><p>{links}</p></details>')
+        rows.append(f'<details data-case-path="{escape(base,quote=True)}" data-host="{c["host"]}" data-scale="{c["scale"]}" data-pass="{str(c["passed"]).lower()}"><summary>{escape(c["host"])} · {escape(c["title"])} · {LABELS[c["arm"]]} · trial {c["trial"]} · {"passed" if c["passed"] else "failed"} · {c["duration_s"]:.1f}s</summary><p>{escape(c.get("error",failed) or "All fixed checks passed")}</p><p>{links}</p></details>')
     scientific=''.join(f'<h2>{n.removesuffix(".png").title()} reference simulation</h2><img src="{n}" alt="Recorded {n.removesuffix(".png")} reference simulation">' for n in ('cell.png','restitution.png','cable.png','slab.png','organ.png') if (root/n).exists())
     if scientific:scientific='<h2>Actual scientific coverage</h2><p>Evaluator-generated reference figures, separate from measured agent performance. <a href="scientific-provenance.json">Sources and attribution</a> · <a href="plotted-samples.npz">Plotted samples</a></p>'+scientific
     if (root/'organ.gif').exists():scientific+='<h2>Watch the ventricular run</h2><img src="organ.gif" alt="Recorded partial ventricular voltage propagation"><p>Spatial frames from 0–30 ms, slowed down to 4 frames per second.</p>'
     review_html=''
     if (root/'review-notes.json').exists():review_html='<h2>What the review found</h2>'+''.join(f'<p>{escape(n)}</p>' for n in json.loads((root/'review-notes.json').read_text()).get('notes',[]))
     group_rows=''.join(f'<tr><th>{escape(s["host"])} / {LABELS[s["arm"]]}</th><td>{s["passed"]}/{s["total"]}</td><td>{s["measurements_accepted"]}/{s["total"]}</td><td>{s["sessions_completed"]}/{s["total"]}</td><td>{s["timeouts"]}</td></tr>' for s in stats)
-    (root/'index.html').write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{prefix}AutoCARP benchmark</title>
+    (root/'index.html').write_text(f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{prefix}AutoCARP benchmark</title>{inspector_head}
 <style>body{{font:16px/1.55 system-ui;background:#f5f7f4;color:#20343f;margin:0}}main{{max-width:1150px;padding:2rem 1rem;margin:auto}}img{{width:100%;height:auto}}details{{background:white;border:1px solid #cbd6d1;border-radius:8px;padding:.8rem;margin:.6rem 0;overflow-wrap:anywhere}}summary{{cursor:pointer}}a{{color:#185d73}}select{{font:inherit;padding:.4rem}}.table-scroll{{overflow-x:auto;max-width:100%}}table{{border-collapse:collapse;min-width:620px;width:100%}}th,td{{padding:.6rem;text-align:left;border-bottom:1px solid #cbd6d1}}</style><main>
 <h1>{prefix}AutoCARP versus native agents</h1><p>{len(tasks)} tasks · {len(hosts)} {host_label} · {protocol['trials']} repetitions · local Ergo</p>
 {''.join(f'<p>{escape(c)}</p>' for c in contrasts)}
@@ -149,7 +153,9 @@ def build_report(root):
 <label>Host <select id="host"><option value="all">All</option>{''.join(f'<option>{h}</option>' for h in hosts)}</select></label>
 <label>Outcome <select id="outcome"><option value="all">All</option><option value="false">Failed</option><option value="true">Passed</option></select></label>
 {''.join(rows)}{control_html}{scientific}<h2>Limits</h2><ul>{''.join(f'<li>{escape(l)}</li>' for l in protocol['limitations'])}</ul></main>
-<script>const hostFilter=document.getElementById('host'),outcomeFilter=document.getElementById('outcome');function filter(){{document.querySelectorAll('details').forEach(e=>e.hidden=(hostFilter.value!=='all'&&e.dataset.host!==hostFilter.value)||(outcomeFilter.value!=='all'&&e.dataset.pass!==outcomeFilter.value))}}hostFilter.onchange=filter;outcomeFilter.onchange=filter;</script></html>''')
+<script>const hostFilter=document.getElementById('host'),outcomeFilter=document.getElementById('outcome');function filter(){{document.querySelectorAll('details[data-host][data-scale][data-pass]').forEach(e=>e.hidden=(hostFilter.value!=='all'&&e.dataset.host!==hostFilter.value)||(outcomeFilter.value!=='all'&&e.dataset.pass!==outcomeFilter.value))}}hostFilter.onchange=filter;outcomeFilter.onchange=filter;</script></html>''')
+    from evaluation.visuals.publish import publish
+    publish(root)
     print('Report:',root/'index.html',flush=True)
 
 

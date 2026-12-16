@@ -166,6 +166,8 @@ covers 13 tasks across cell, tissue, prepared-organ and state-transfer workflows
 with three paired repetitions. AutoCARP completed **34/39 tasks**, versus **28/39**
 for native Pi; median elapsed times were **65.0 s versus 72.3 s**.
 
+Click any run in the comparison page to open **side-by-side recorded results**: animation or trace playback, measurement checks and original evidence. Try the [heart success/failure comparison](control_center/stages/ca-12/index.html#run=pi/organ-execute/trial-2/autocarp&compare=pi/organ-execute/trial-3/autocarp), [cell reporting failure](control_center/stages/ca-12/index.html#run=pi/cell-execute/trial-2/autocarp&compare=pi/cell-execute/trial-1/autocarp), or [3D tissue pair](control_center/stages/ca-12/index.html#run=pi/tissue-slab/trial-3/autocarp&compare=pi/tissue-slab/trial-3/native). All 81 attempts and controls have a visual or diagnostic view; missing output is labeled. [Visualization methods](evaluation/visuals/README.md).
+
 The gains were concentrated in cell analysis and replay. Tissue and state-transfer
 results tied, and native Pi completed one more prepared-organ task. Only one of
 three scope/error controls met the full contract: two gave the correct blocked
