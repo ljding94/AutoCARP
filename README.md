@@ -148,7 +148,8 @@ walkthroughs, and the planned study catalog.
   and [remaining-host evaluation](control_center/stages/ca-07/index.html).
 
 [Multiscale experimental prompts](examples/multiscale/README.md) describe the
-new study tools and their limits. General scientific reporting remains planned.
+new study tools and their limits. Source-bound reporting and managed study
+composition are experimental.
 The architecture figure above includes sample plots reproduced
 from the current tissue simulation. See the
 [product spec](docs/implementation.md) for the implementation scope.

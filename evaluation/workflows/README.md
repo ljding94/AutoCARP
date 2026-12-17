@@ -46,3 +46,29 @@ claims against independently computed measurements, portable asset hashes and
 actual movie frames. Numerical reproducibility does not validate physiology or
 establish mesh/time convergence. Inspect every failure and the actual artifacts
 before drawing performance conclusions; do not pool these results into CA-16.
+
+
+## Discovery audit of this development run
+
+The initial checker assumed `snapshot.json` and a `/speed_m_per_s` pointer even
+though the brief did not mandate those names. Review found a valid original-tree
+snapshot under `original-snapshot.json` and a correctly bound achieved-speed
+claim under `/cable/achieved_speed_m_per_s`. Treating these as missing evidence
+would favor the new managed layout. Do not interpret that frozen pass/fail
+contrast as a demonstrated improvement.
+
+`audit.py` checks all four completed submissions using the same full-tree hash,
+pre-replay chronology, exact value binding, unit and numeric-tolerance tests. It
+accepts the explicitly equivalent quantity aliases and snapshot filename, and
+leaves every original verdict intact. The resulting interpretation is **post
+hoc**, with the frozen verdicts still visible; there are no agent reruns or
+changes to submitted evidence. CA-16 is never touched by this development audit.
+Future comparisons must declare artifact paths and quantity mappings in the
+brief or use an explicit submitted artifact registry before timing starts.
+
+```sh
+python -m evaluation.workflows.audit --campaign /absolute/completed/campaign \
+  --output /absolute/fresh/evidence-audit.json
+python -m evaluation.workflows.publish --campaign /absolute/completed/campaign \
+  --output /absolute/fresh/publication --audit /absolute/evidence-audit.json
+```

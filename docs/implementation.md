@@ -37,6 +37,14 @@ separate. The evaluation pipeline also generates comparison PDFs/reference figur
 which are labeled separately from the agent deliverables. General study composition
 and unrestricted scientific reporting remain broader product goals.
 
+CA-17 adds an experimental managed workspace around the supported study catalog:
+agent-chosen frozen component plans, canonical output/state receipts, protected
+simulation originals, separate measurements/figures, automatic pre-replay snapshots,
+checkpoint recovery and versioned reports. CLI and MCP share this implementation.
+The agent writes the scientific narrative; the core does not generate conclusions.
+See [managed workflows](managed-workflows.md) for the exact contract and limits.
+The separate development comparison does not revise frozen primary scores.
+
 The project control center serves development tracking and milestone review.
 Its roadmap and stage pages belong to project management.
 

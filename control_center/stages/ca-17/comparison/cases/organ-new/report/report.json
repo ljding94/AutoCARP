@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "title": "Paced Drouhard-Roberge state in prepared biventricular anatomy: activation and exact replay",
+  "study_type": "organ",
+  "summary": "A Drouhard-Roberge single-cell model was paced for 1600 ms at BCL 400 ms and its saved state was loaded into a prepared 478,820-node biventricular mesh. The 200 ms organ simulation used a 100 us time step, 5 ms spatial-output interval, isotropic conductivity 0.2 S/m and a 6 mm stimulus depth, with coordinates explicitly interpreted as micrometers. State transfer was confirmed by the load marker and uniform frame-zero Vm. Independent analysis of all saved frames found 183,640 activated and 295,180 unactivated nodes at a 0 mV threshold; activation times ranged from approximately 3.47 to 199.99 ms. Cell and organ replays were numerically exact, and every original file retained its pre-replay hash. These results establish repeatability of this bounded computational experiment, not physiological validity or numerical convergence.",
+  "methods": [
+    "The managed plan was frozen before execution in workflow-plan.json and workflow.json. The requested and resolved parameters are preserved in original/heart/study.json and attempts/cell/attempt-002/study.json. The cell component used the pinned Drouhard-Roberge model, BCL 400 ms, duration 1600 ms, four paced beats and 0.1 ms output sampling. No substitute model was used. The initial attempt stopped at openCARP's parameter-snapshot compatibility check before simulation; the installed binary's documented OPENCARP_PARAM_COMPARE=0 bypass was then used without modifying installed sources or changing the scientific protocol. The successful cell attempt is attempt-002.",
+    "The organ component loaded the successful cell state through original/heart/INIT.sv and imp_region[0].im_sv_init in original/heart/organ.par. The resolved organ protocol was dt 100 us, duration 200 ms, field interval 5 ms, monodomain isotropic conductivity 0.2 S/m in all three directions, a 100 uA/cm^2, 2 ms stimulus beginning at 0 ms, and 6 mm stimulus depth. Mesh coordinates were explicitly supplied as um, never inferred from the .pts suffix; display coordinates in maps are mm. The prepared mesh has 478,820 nodes and extents of approximately 109.06 x 99.17 x 100.01 mm.",
+    "Source provenance is recorded in the component manifests: openCARP ffce19513ca90235192fff261160f53167921877, carputils 49bc2a4eabc5efc019aab174142ddf89fda18812, and tutorial revision 885ef12eda22afe5545d4181e3b189923b54b76f. Mesh source hashes are bound to the supplied pts, elem and lon files. The simulator Python was /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; raw simulation files remained under original/ and replay outputs under replay/.",
+    "IGB timing was read from the actual header: x=478820, t=41, inc_t=5 ms, unites_t=ms and unites=mV, giving 41 frames from 0 through 200 ms inclusive. Simulator timedt was not used as the spatial-frame interval. Activation was the first upward 0 mV crossing, linearly interpolated between adjacent saved frames. Nodes initially above threshold would have no inferred activation; there were none. Unactivated nodes remain null/unactivated and were never assigned time zero.",
+    "Independent checks used the configured Python to read every float32 Vm value and compare original/replay arrays. The cell Vm trace was read as float64. State-load evidence combined the managed load marker with a frame-zero check: all 478,820 values equal float32(-86.9259) exactly. The reported 3.32e-6 mV difference is only the float32 representation relative to the printed state decimal, not node-to-node variation. Activation counts and extrema were independently recomputed over the full volume, not just the plotting subsample.",
+    "Figures use source-backed plotting. The cell Vm and representative organ-node traces include CSV and JSON sidecars. Activation and voltage maps show an 8,000-node uniform sample (recorded seed 14) as a volume point cloud, not an epicardial surface reconstruction. The GIF contains all 41 saved spatial frames in source order at 10 fps, with no frame stride, temporal interpolation, or invented frames. PNG dimensions and GIF frame counts were checked with Python; CSV values were checked against raw traces and IGB times. Human visual review remains separate.",
+    "The entire original tree was archived before replay as original-pre-replay.tar with a SHA-256 checksum and a per-file manifest. Both components were then replayed into fresh directories. Numerical equality means exact array equality and zero absolute difference, not a tolerance-based or physiological comparison. The original files were hashed again after replay and compared against the pre-replay manifest."
+  ],
+  "results": [
+    "The cell completed four 400 ms pacing windows over 0-1600 ms. Peaks for beats 1-4 were -58.47313968201199, -58.48156417670421, -58.597504291447635 and -58.61644832830309 mV. The nonnegative absolute difference between the last two peaks was 0.018944036855458535 mV, at 802 and 1202 ms respectively. The last complete-window peak is bound exactly from analysis/cell/v001/vm-metrics.json.",
+    "The pinned complete-beat APD90 result is null for all four cell windows. This is a null/subthreshold-or-incomplete repolarization outcome under the detector, not APD90 = 0 ms. The cell trace does show rapid upstrokes, but the report does not relabel the detector output or infer a finite APD90 from peak values. Null APD90 also means that the small last-two-peak difference cannot be used as evidence of full state-vector convergence.",
+    "The organ load marker was found and state_transfer_verified is true in original/heart/study-result.json. Frame zero at 0 ms is spatially uniform at -86.9259033203125 mV. This confirms initialization from the saved paced state's Vm at stored precision; it does not by itself prove that every non-Vm state variable was independently measured in the tissue output.",
+    "At the 0 mV threshold, 183,640 of 478,820 nodes activated (38.353...% as a descriptive fraction only) and 295,180 remained unactivated. The first activation was 3.467520873735187 ms and the last was 199.99321732035077 ms according to the source-backed analyzer. Independent whole-volume recomputation gave the same integer counts and values within float32 accumulation precision. A last activation close to the 200 ms endpoint demonstrates partial activation within this observation window.",
+    "At the final saved 200 ms frame, whole-volume Vm ranged from -86.92740631103516 to 38.71644592285156 mV, with mean -49.83112889229267 mV; 152,680 nodes were above 0 mV. The median remained -86.92740631103516 mV, consistent with a substantial resting/unactivated population. These values describe this simulation and threshold only; they are not clinical propagation or repolarization measurements.",
+    "The organ replay IGB is byte-identical to the original: both have SHA-256 4bc3bb76a95f49700dfe21134f147c89a45e9642543da9c7cef37f01448fc092. All 19,631,620 float32 Vm values are exactly equal, with zero differing values and maximum absolute difference 0.0 mV. The replayed cell Vm array is also exact with maximum absolute difference 0.0 mV, and the saved state-vector hash matches.",
+    "The pre-replay snapshot contains 15 original files. Post-replay verification found zero changed or missing original files. Managed replay evidence reports original_preserved=true for both components. Exact replay supports computational repeatability of this executable, configuration and input state; it does not independently validate the equations, mesh, activation threshold, convergence, physiology, or clinical relevance.",
+    "Four distinct PNG figures are supplied: cell Vm, node-zero organ Vm, activation map, and final-frame voltage. The activation-map and voltage PNG/GIF products have unique names and are accompanied by CSV/sidecars. The GIF was verified to contain 41 frames, matching every saved spatial frame, at 100 ms per displayed frame (10 fps)."
+  ],
+  "limitations": [
+    "This is a bounded research-model demonstration, not clinical or physiological validation. The anatomy is coarse prepared biventricular geometry from Zenodo 4419783 (CC BY 4.0), with placeholder fibers and isotropic conductivities. There is no patient-specific anatomy, fiber validation, Purkinje system, torso/ECG coupling, pathology, or experimental/clinical comparator.",
+    "Only 200 ms of organ activity was simulated and saved every 5 ms. Activation remained incomplete: 295,180 nodes never crossed 0 mV, and last detected activation occurred at about 199.993 ms. Late activation and repolarization are therefore censored by the observation window. Linear interpolation reduces timing resolution error only between saved frames; it does not recover crossings outside the window or validate the threshold physiologically.",
+    "The cell APD90 values are null under the pinned complete-beat detector. They must not be interpreted as zero, measured finite APD, or proof of a stable limit cycle. Four beats and one small peak difference do not establish convergence of membrane potential, calcium, gating variables, or the full saved state. No claim of state convergence is made.",
+    "The volume point-cloud maps sample 8,000 of 478,820 nodes and are not surface renderings. Sampling can hide small structures or extrema even though the reported activation counts and extrema were computed over the whole volume. Visual appearance depends on projection, color scale and point size. Human visual review is separate from the programmatic metadata and raw-data checks reported here.",
+    "The saved-state check directly establishes Vm initialization and the managed loader marker. Full tissue internal-state variables are not available as independent spatial output fields in this run, so their uniformity is not independently claimed from vm.igb. Likewise, exact replay demonstrates repeatability only; it is not independent numerical verification, convergence, or physiological validation.",
+    "The first managed cell attempt is preserved as a failed launch caused by the installed parameter snapshot compatibility gate, not by the scientific model. The documented environment bypass allowed execution. Failed attempts and any failed report versions are preserved. Raw simulator logs remain private; only minimal source-bound evidence and hashes are published in the report."
+  ],
+  "conclusions": [
+    "The requested Drouhard-Roberge paced-state organ experiment was executed with the resolved protocol and explicit um geometry. The actual loader marker and uniform float32 frame zero verify state transfer at stored precision. Source-backed whole-volume measurements give 183,640 activated nodes, 295,180 unactivated nodes, first activation 3.467520873735187 ms and last activation 199.99321732035077 ms.",
+    "The last complete cell-window Vm peak is -58.61644832830309 mV and the last-two-peak absolute difference is 0.018944036855458535 mV. Null APD90 values are explicitly retained as null. Partial organ activation and the 200 ms saved window constrain any propagation interpretation.",
+    "Both replays are exact and the original tree is unchanged. This supports repeatability of the bounded computation only. The appropriate conclusion is a verified, reproducible research simulation with documented activation and initialization evidence, not a validated physiological or clinical heart model."
+  ],
+  "artifacts": [
+    {
+      "id": "cell-run",
+      "label": "Cell requested/resolved run manifest",
+      "path": "attempts/cell/attempt-002/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "cell-outputs",
+      "label": "Cell output and state provenance",
+      "path": "attempts/cell/attempt-002/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "cell-vm-metrics",
+      "label": "Cell Vm peak and APD90 measurements",
+      "path": "analysis/cell/v001/vm-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "cell-vm-csv",
+      "label": "Cell plotted Vm CSV",
+      "path": "figures/cell/v001/vm.csv",
+      "role": "source"
+    },
+    {
+      "id": "cell-vm-sidecar",
+      "label": "Cell Vm plot sidecar",
+      "path": "figures/cell/v001/vm.json",
+      "role": "source"
+    },
+    {
+      "id": "cell-vm-figure",
+      "label": "Cell Vm over four pacing windows",
+      "path": "figures/cell/v001/vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "cell-replay",
+      "label": "Cell replay evidence",
+      "path": "replay/cell/v001/replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "heart-run",
+      "label": "Organ requested/resolved run manifest",
+      "path": "original/heart/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "heart-outputs",
+      "label": "Organ state-load evidence and output manifest",
+      "path": "original/heart/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-clock",
+      "label": "Actual organ IGB clock",
+      "path": "analysis/heart/v001/field-clock.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-activation",
+      "label": "Whole-volume activation measurements",
+      "path": "analysis/heart/v001/activation.json",
+      "role": "measurement"
+    },
+    {
+      "id": "verification-summary",
+      "label": "Independent raw-output and artifact verification",
+      "path": "analysis/verification-summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "node-zero-csv",
+      "label": "Representative node Vm CSV",
+      "path": "figures/heart/v001/node-zero.csv",
+      "role": "source"
+    },
+    {
+      "id": "node-zero-sidecar",
+      "label": "Representative node Vm plot sidecar",
+      "path": "figures/heart/v001/node-zero.json",
+      "role": "source"
+    },
+    {
+      "id": "node-zero-figure",
+      "label": "Representative organ-node Vm trace",
+      "path": "figures/heart/v001/node-zero.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-map-csv",
+      "label": "Activation volume point-cloud CSV",
+      "path": "figures/heart/v001/activation-map.csv",
+      "role": "source"
+    },
+    {
+      "id": "activation-map-sidecar",
+      "label": "Activation map source/units/sample sidecar",
+      "path": "figures/heart/v001/activation-map.json",
+      "role": "source"
+    },
+    {
+      "id": "activation-map-figure",
+      "label": "Activation-time volume point cloud",
+      "path": "figures/heart/v001/activation-map.png",
+      "role": "figure"
+    },
+    {
+      "id": "voltage-final-csv",
+      "label": "Saved-frame animation timeline CSV",
+      "path": "figures/heart/v001/voltage-all-frames.csv",
+      "role": "source"
+    },
+    {
+      "id": "voltage-final-sidecar",
+      "label": "All-frame animation sidecar",
+      "path": "figures/heart/v001/voltage-all-frames.json",
+      "role": "source"
+    },
+    {
+      "id": "voltage-final-figure",
+      "label": "Final saved-frame Vm volume point cloud",
+      "path": "figures/heart/v001/voltage-all-frames.png",
+      "role": "figure"
+    },
+    {
+      "id": "voltage-animation",
+      "label": "All 41 saved Vm frames (no interpolation)",
+      "path": "figures/heart/v001/voltage-all-frames.gif",
+      "role": "animation"
+    },
+    {
+      "id": "heart-replay",
+      "label": "Organ replay evidence",
+      "path": "replay/heart/v001/replay-evidence.json",
+      "role": "replay-evidence"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Activated nodes",
+      "value": 183640,
+      "unit": "nodes",
+      "source_id": "heart-activation",
+      "pointer": "/activated_nodes"
+    },
+    {
+      "label": "Unactivated nodes",
+      "value": 295180,
+      "unit": "nodes",
+      "source_id": "heart-activation",
+      "pointer": "/unactivated_nodes"
+    },
+    {
+      "label": "First activation",
+      "value": 3.467520873735187,
+      "unit": "ms",
+      "source_id": "heart-activation",
+      "pointer": "/first_activation_ms"
+    },
+    {
+      "label": "Last activation",
+      "value": 199.99321732035077,
+      "unit": "ms",
+      "source_id": "heart-activation",
+      "pointer": "/last_activation_ms"
+    },
+    {
+      "label": "Last complete-window cell Vm peak",
+      "value": -58.61644832830309,
+      "unit": "mV",
+      "source_id": "cell-vm-metrics",
+      "pointer": "/last_beat/peak"
+    },
+    {
+      "label": "Last-two-peak absolute difference",
+      "value": 0.018944036855458535,
+      "unit": "mV",
+      "source_id": "verification-summary",
+      "pointer": "/cell/last_two_peak_absolute_difference_mV"
+    },
+    {
+      "label": "State transfer verified",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-outputs",
+      "pointer": "/state_load/state_transfer_verified"
+    },
+    {
+      "label": "All initial nodes match at stored state precision",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-outputs",
+      "pointer": "/state_load/all_initial_nodes_match"
+    },
+    {
+      "label": "Frame-zero exact float32 state equality",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "verification-summary",
+      "pointer": "/state_loading/all_frame_zero_values_equal_float32_state_vm"
+    },
+    {
+      "label": "Maximum initial difference from printed state decimal",
+      "value": 3.3203125013869794e-06,
+      "unit": "mV",
+      "source_id": "heart-outputs",
+      "pointer": "/state_load/maximum_initial_difference_mv"
+    },
+    {
+      "label": "GIF contains every saved spatial frame",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "verification-summary",
+      "pointer": "/animation/contains_every_saved_frame"
+    },
+    {
+      "label": "Animation frame count",
+      "value": 41,
+      "unit": "frames",
+      "source_id": "verification-summary",
+      "pointer": "/animation/frames"
+    },
+    {
+      "label": "Organ replay arrays exactly equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "verification-summary",
+      "pointer": "/replay/organ_vm_arrays_exact"
+    },
+    {
+      "label": "Organ replay maximum absolute difference",
+      "value": 0.0,
+      "unit": "mV",
+      "source_id": "verification-summary",
+      "pointer": "/replay/organ_vm_maximum_absolute_difference"
+    },
+    {
+      "label": "Original tree preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "verification-summary",
+      "pointer": "/replay/original_preserved"
+    }
+  ]
+}
