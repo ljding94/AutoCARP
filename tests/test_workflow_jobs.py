@@ -33,7 +33,15 @@ class WorkflowJobTests(unittest.TestCase):
     def test_pipeline_finishes_all_runs_before_analysis_and_replay(self):
         value=self.queued();calls=[]
         def stage(label):
-            def execute(root,data,item,*args):calls.append((label,item['id']));return {'status':'completed'}
+            def execute(root,data,item,*args):
+                calls.append((label,item['id']));record={'status':'completed','path':label+'/'+item['id']}
+                if label=='run':item['attempts'].append(record)
+                elif label=='analyze':item['analysis'].append(record)
+                else:
+                    record.update(original_preserved=True,numerical_equality={'fixture':True})
+                    (root/record['path']).mkdir(parents=True)
+                    write_json(root/record['path']/'managed-replay.json',record);item['replays'].append(record)
+                write_json(root/'workflow.json',data);return record
             return execute
         with patch('autocarp.workflows._run',stage('run')),patch('autocarp.workflows._analyze',stage('analyze')),patch('autocarp.workflows._replay',stage('replay')):
             jobs.worker(self.root,value['job_id'])

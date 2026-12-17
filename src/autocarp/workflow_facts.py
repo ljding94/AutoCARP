@@ -63,8 +63,37 @@ def analysis_summary(root,item,record,contract):
             'scientific_verification':'not_performed','binding_note':'Facts extracted by AutoCARP from actual saved outputs. Independent reference acceptance and scientific interpretation are separate.'}
 
 
+def _relative_path(root,path):
+    value=Path(path)
+    try:return value.absolute().relative_to(Path(root).resolve()).as_posix()
+    except ValueError:return None
+
+
+def _output_paths(root,directory,contract,parameters):
+    result={}
+    for key,record in contract['outputs'].items():
+        if isinstance(record,dict) and record.get('path'):
+            relative=_relative_path(root,record['path'])
+            if relative:result[key]=relative
+    cv=contract['outputs'].get('cv_results')
+    if cv:
+        table=Path(cv['path']).with_name('table.dat')
+        if table.is_file():result['cv_table']=_relative_path(root,table)
+        tuning=Path(cv['path']).with_name('tune.json')
+        if tuning.is_file():result['cv_tuning']=_relative_path(root,tuning)
+    initial=Path(directory)/'INIT.sv'
+    if initial.is_file():result['loaded_state']=_relative_path(root,initial)
+    log=Path(directory)/'stdout.log'
+    if log.is_file():result['load_log']=_relative_path(root,log)
+    if parameters.get('mesh_prefix'):
+        points=Path(parameters['mesh_prefix']).with_suffix('.pts')
+        relative=_relative_path(root,points)
+        if relative and points.is_file():result['mesh_points']=relative
+    return result
+
+
 def brief(root,data):
-    root=Path(root);components=[]
+    root=Path(root);components=[];global_refs={};duplicates=set();snapshots=[]
     for item in data['components']:
         out={'id':item['id'],'study_id':item['study_id'],'requested_parameters':item['requested_parameters'],'resolved_parameters':item['parameters'],'execution':'not_started','analysis':'not_started','replay':'not_started'}
         if item['attempts']:
@@ -72,12 +101,36 @@ def brief(root,data):
             path=_inside(root,attempt['path'])/'study-result.json'
             if path.is_file() and item['analysis']:
                 record=item['analysis'][-1];out['analysis']=record['status'];summary=analysis_summary(root,item,record,json.loads(path.read_text()))
-                out.update(measurements=summary['metrics'],units=summary['units'],warnings=summary['warnings'],measurement_file=str(_inside(root,record['path'])/'summary.json'))
+                summary_path=_inside(root,record['path'])/'summary.json'
+                if summary_path.is_file() and json.loads(summary_path.read_text())!=summary:raise ScienceError('Stored scientific summary differs from its current evidence; inspect analysis before reporting')
+                references={key:{'path':_relative_path(root,summary_path),'pointer':'/metrics/'+key,'unit':unit} for key,unit in summary['units'].items()} if summary_path.is_file() else {}
+                out.update(measurements=summary['metrics'],units=summary['units'],warnings=summary['warnings'],measurement_file=str(summary_path) if summary_path.is_file() else None,measurement_references=references)
+                contract=json.loads(path.read_text());directory=path.parent
+                out['parameter_reference']={'path':_relative_path(root,directory/'study.json'),'pointer':'/parameters'}
+                out['output_paths']=_output_paths(root,directory,contract,out['resolved_parameters'])
+                prefix=_inside(root,record['figures']);plot_name={'cell-pacing':'vm','apd-restitution':'restitution','conduction-velocity':'cv'}.get(item['study_id'],'node-zero')
+                out['primary_plot']={key:_relative_path(root,(prefix/plot_name).with_suffix('.'+ext)) for key,ext in (('png','png'),('csv','csv'))}
+                out['figure_directory']=_relative_path(root,prefix)
+                if attempt.get('seal') and not directory.is_relative_to(root/'original'):
+                    snapshots.append({'root':_relative_path(root,directory),'path':_relative_path(root,directory/'.autocarp-seal.json'),'pointer':'/files'})
+                for key,ref in references.items():
+                    if key in global_refs:duplicates.add(key)
+                    else:global_refs[key]=ref
         if item['replays']:
             replay=item['replays'][-1];out['replay']=replay['status'];out['numerical_equality']=replay.get('numerical_equality');out['original_preserved']=replay.get('original_preserved')
+            replay_dir=_inside(root,replay['path']);result_file=replay_dir/'study-result.json'
+            if result_file.is_file():out['replay_output_paths']=_output_paths(root,replay_dir,json.loads(result_file.read_text()),{})
         components.append(out)
     ready=all(c['execution']==c['analysis']==c['replay']=='completed' for c in components)
-    return {'workspace':str(root),'title':data['title'],'components':components,'ready_for_report':ready,'scientific_verification':'not_performed',
+    if (root/'snapshot.json').is_file():snapshots.insert(0,{'root':'original','path':'snapshot.json','pointer':'/files'})
+    from autocarp.workflow_jobs import _read
+    job=_read(root);aggregate=_inside(root,job['aggregate_path']) if job and job.get('aggregate_path') else None
+    if aggregate and aggregate.is_file():
+        for key in ('original_preserved','numerical_replay_equal'):global_refs[key]={'path':_relative_path(root,aggregate),'pointer':'/'+key,'unit':'boolean'}
+    report=None
+    if data['reports']:
+        last=data['reports'][-1];report={key:_relative_path(root,last[source]['path']) for key,source in (('pdf','pdf'),('spec','report'),('html','html'))}
+    return {'workspace':str(root),'title':data['title'],'measurement_references':{k:v for k,v in global_refs.items() if k not in duplicates},'ambiguous_measurements':sorted(duplicates),'snapshot_references':snapshots,'report_paths':report,'components':components,'ready_for_report':ready,'scientific_verification':'not_performed',
             'narrative_template':{'summary':'','methods':[],'results':[],'limitations':[],'conclusions':[]},
             'narrative_path':str(root/'report-narrative.json'),
             'next_action':{'action':'report','workspace':str(root),'narrative_path':str(root/'report-narrative.json')} if ready else {'action':'advance','workspace':str(root)},

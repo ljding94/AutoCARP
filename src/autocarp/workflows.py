@@ -354,6 +354,14 @@ def _context(root, data):
                 aid = add(relative, 'replay-evidence', item['id'] + '-replay')
                 value = json.loads((root / relative).read_text())
                 claims.append({'label': item['id'] + ' original preserved', 'value': value['original_preserved'], 'unit': 'boolean', 'source_id': aid, 'pointer': '/original_preserved'})
+    from autocarp.workflow_jobs import _read
+    job=_read(root)
+    if job and job.get('aggregate_path'):
+        relative=job['aggregate_path'];path=_confined(root,relative)
+        if path.is_file():
+            aid=add(relative,'replay-evidence','workflow-replay-summary');value=json.loads(path.read_text())
+            for key in ('original_preserved','numerical_replay_equal'):
+                claims.append({'label':key.replace('_',' '),'value':value[key],'unit':'boolean','source_id':aid,'pointer':'/'+key})
     study_type = 'organ' if any(c['study_id'] == 'organ-pacing' for c in data['components']) else 'tissue' if any(c['study_id'] in ('niederer', 'conduction-velocity') for c in data['components']) else 'cell'
     template = {'schema_version': 1, 'title': data['title'], 'study_type': study_type, 'summary': '',
                 'methods': [], 'results': [], 'limitations': [], 'conclusions': [], 'artifacts': artifacts, 'claims': claims}

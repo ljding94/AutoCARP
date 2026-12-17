@@ -48,3 +48,70 @@ class WorkflowFactTests(unittest.TestCase):
         item={'id':'s2','study_id':'apd-restitution','parameters':{},'attempts':[{}]};record={'path':'analysis','status':'completed'}
         value=analysis_summary(self.root,item,record,{'state_load':None})
         self.assertEqual(value['metrics']['captured_s2_beats'],1);self.assertEqual(value['metrics']['di_ms'],[210]);self.assertEqual(value['metrics']['apd90_ms'],[280])
+
+class CompactLedgerTests(unittest.TestCase):
+    def test_brief_references_point_to_actual_persisted_values_and_paths(self):
+        from autocarp.workflow_facts import brief
+        from autocarp.workflow_storage import write_json
+        from evaluation.reliability.registry import EvidenceRegistry
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            for d in ('original/pacing','replay/pacing/v001','analysis/pacing/v001','figures/pacing/v001','evidence/jobs/'+'a'*32):
+                (root/d).mkdir(parents=True)
+            original=root/'original/pacing';replay=root/'replay/pacing/v001';analysis=root/'analysis/pacing/v001'
+            params={'model':'tenTusscherPanfilov','bcl_ms':480,'duration_ms':1920}
+            for directory in (original,replay):
+                header=directory/'tenTusscherPanfilov_header.txt';header.write_text('0\n')
+                write_json(directory/'study-result.json',{'outputs':{'bench_header':{'path':str(header)}}})
+            write_json(original/'study.json',{'parameters':params})
+            metrics={'beats':[{}],'last_beat':{'apd90_ms':275.2,'peak':38.1,'baseline':-86},'last_two_peak_difference':.2}
+            write_json(analysis/'vm-metrics.json',metrics)
+            write_json(analysis/'summary.json',{'metrics':{'last_apd90_ms':275.2}})
+            for ext in ('png','csv'):(root/'figures/pacing/v001'/('vm.'+ext)).write_bytes(b'figure')
+            jobdir='evidence/jobs/'+'a'*32
+            write_json(root/'workflow-job.json',{'job_id':'a'*32})
+            write_json(root/jobdir/'status.json',{'aggregate_path':jobdir+'/replay-summary.json'})
+            write_json(root/jobdir/'replay-summary.json',{'original_preserved':True,'numerical_replay_equal':True})
+            write_json(root/'snapshot.json',{'files':{'pacing/study.json':'hash'}})
+            item={'id':'pacing','study_id':'cell-pacing','requested_parameters':params,'parameters':params,
+                  'attempts':[{'path':'original/pacing','status':'completed','resolved_parameters':params}],
+                  'analysis':[{'path':'analysis/pacing/v001','figures':'figures/pacing/v001','status':'completed'}],
+                  'replays':[{'path':'replay/pacing/v001','status':'completed','numerical_equality':{'bench_fields':True},'original_preserved':True}]}
+            write_json(analysis/'summary.json',analysis_summary(root,item,item['analysis'][0],{'outputs':{}}))
+            value=brief(root,{'title':'Ledger test','components':[item],'reports':[]})
+            comp=value['components'][0]
+            write_json(root/'completion.json',{'schema_version':1,'status':'complete','components':{
+                'any-pacing-name':{'parameters':comp['parameter_reference'],'outputs':comp['output_paths'],'replay_outputs':comp['replay_output_paths']}},
+                'measurements':{'last_apd90_ms':value['measurement_references']['last_apd90_ms'],'numerical_replay_equal':value['measurement_references']['numerical_replay_equal']},
+                'plot':comp['primary_plot'],'snapshots':value['snapshot_references']})
+            registry=EvidenceRegistry(root)
+            self.assertEqual(registry.measurement('last_apd90_ms')['value'],275.2)
+            self.assertIs(registry.measurement('numerical_replay_equal')['value'],True)
+            self.assertEqual(registry.read_ref(comp['parameter_reference']),params)
+            self.assertEqual(registry.file(comp['output_paths']['bench_header']).parent,original)
+            self.assertTrue(value['ready_for_report']);self.assertEqual(value['scientific_verification'],'not_performed')
+            write_json(analysis/'summary.json',{'metrics':{'last_apd90_ms':999}})
+            with self.assertRaisesRegex(ScienceError,'summary differs'):
+                brief(root,{'title':'Stale','components':[item],'reports':[]})
+            # An older successful workspace must not advertise absent summary JSON.
+            (analysis/'summary.json').unlink()
+            older=brief(root,{'title':'Old','components':[item],'reports':[]})
+            self.assertIsNone(older['components'][0]['measurement_file'])
+            self.assertNotIn('last_apd90_ms',older['measurement_references'])
+
+    def test_duplicate_quantities_are_only_advertised_per_component(self):
+        from autocarp.workflow_facts import brief
+        from unittest.mock import patch
+        from autocarp.workflow_storage import write_json
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve();items=[]
+            for cid in ('one','two'):
+                (root/cid).mkdir();write_json(root/cid/'study-result.json',{'outputs':{}})
+                write_json(root/cid/'summary.json',{'metrics':{'nodes':3}})
+                items.append({'id':cid,'study_id':'niederer','requested_parameters':{},'parameters':{},'attempts':[{'path':cid,'status':'completed'}],'analysis':[{'path':cid,'figures':cid,'status':'completed'}],'replays':[]})
+            summary={'metrics':{'nodes':3},'units':{'nodes':'1'},'warnings':[]}
+            for cid in ('one','two'):write_json(root/cid/'summary.json',summary)
+            with patch('autocarp.workflow_facts.analysis_summary',return_value=summary):
+                value=brief(root,{'title':'Ambiguity','components':items,'reports':[]})
+            self.assertEqual(value['ambiguous_measurements'],['nodes']);self.assertNotIn('nodes',value['measurement_references'])
+            self.assertIn('nodes',value['components'][0]['measurement_references'])

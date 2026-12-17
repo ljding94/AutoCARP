@@ -83,7 +83,7 @@ def start(root,data,timeout_s,retry,budget_s):
     if isinstance(budget_s,bool) or not isinstance(budget_s,(int,float)) or not math.isfinite(budget_s) or not 1<=budget_s<=14400:raise ScienceError('Workflow budget must be in [1,14400] seconds')
     previous=_read(root)
     if active(root):return _compact(root,previous)
-    if previous and previous['state']=='completed' and all(c['attempts'] and c['attempts'][-1]['status']=='completed' and c['analysis'] and c['analysis'][-1]['status']=='completed' and c['replays'] and c['replays'][-1]['status']=='completed' for c in data['components']):return _compact(root,previous)
+    if previous and previous['state']=='completed' and (_directory(root,previous['job_id'])/'replay-summary.json').is_file() and all(c['attempts'] and c['attempts'][-1]['status']=='completed' and c['analysis'] and c['analysis'][-1]['status']=='completed' and c['replays'] and c['replays'][-1]['status']=='completed' for c in data['components']):return _compact(root,previous)
     for item in data['components']:
         if item['attempts'] and item['attempts'][-1]['status']=='running':raise ScienceError('Recover the interrupted component before starting another workflow job')
     job_id=uuid.uuid4().hex;directory=_directory(root,job_id);directory.mkdir(parents=True,exist_ok=False)
@@ -140,7 +140,13 @@ def worker(root,job_id):
                     if record.get('status')!='completed':
                         save(state='failed',failure={'stage':stage,'component':item['id'],'detail':record.get('error') or record.get('result_contract',{}).get('issues')},finished_unix=time.time());return
                     save(completed_steps=state['completed_steps']+1)
-            save(state='completed',phase=None,finished_unix=time.time())
+            final=_load(root);_check(root,final)
+            if any(fingerprint(Path(__file__).with_name(name))['sha256']!=value for name,value in state['source_files'].items()):raise ScienceError('Installed scientific code changed before final checkpoint')
+            if any(not c['attempts'] or c['attempts'][-1]['status']!='completed' or not c['analysis'] or c['analysis'][-1]['status']!='completed' or not c['replays'] or c['replays'][-1]['status']!='completed' for c in final['components']):raise ScienceError('A scientific stage did not persist its completed checkpoint')
+            evidence=[c['replays'][-1] for c in final['components']]
+            aggregate={'schema_version':1,'job_id':job_id,'plan_sha256':state['plan_sha256'],'source_files':state['source_files'],'original_preserved':all(r.get('original_preserved') is True for r in evidence),'numerical_replay_equal':all(r.get('status')=='completed' and r.get('numerical_equality') and all(r['numerical_equality'].values()) for r in evidence),'components':[{'id':c['id'],'evidence':fingerprint(root/c['replays'][-1]['path']/'managed-replay.json')} for c in final['components']],'scientific_verification':'not_performed'}
+            write_json(directory/'replay-summary.json',aggregate)
+            save(state='completed',phase=None,aggregate_path=str((directory/'replay-summary.json').relative_to(root)),finished_unix=time.time())
         finally:lock.__exit__(None,None,None)
     except Exception as error:
         save(state='failed',failure={'type':type(error).__name__,'message':str(error)},finished_unix=time.time())
