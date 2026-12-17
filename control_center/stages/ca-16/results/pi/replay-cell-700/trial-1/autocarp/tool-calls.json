@@ -1,0 +1,347 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat task.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat inputs.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md 2>/dev/null; ls -la"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat audit.py 2>/dev/null"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat .agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py",
+      "limit": 260
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py",
+      "offset": 261,
+      "limit": 320
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; export LD_LIBRARY_PATH; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"\nimport sys; print(sys.version)\nfrom carputils import settings; print(settings.execs.BENCH); print(settings.CARPUTILS_DIR)\n\" 2>&1; ls -la original replay 2>&1",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin/ 2>/dev/null | head; find /home/ldq/Work/AutoCARP -maxdepth 4 -name 'bench' -o -maxdepth 4 -name 'carp.pt' 2>/dev/null | head; which bench 2>/dev/null; env | grep -i -E 'carp|opencarp|LD_LIBRARY'",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP -maxdepth 3 -type d | head -50; ls -la /home/ldq/Work/AutoCARP",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin; cat /home/ldq/Work/AutoCARP/runtime/settings.yaml; find /home/ldq/Work/AutoCARP/runtime/ca16-plugin -maxdepth 2 -type f | head -50",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp study cell-pacing --help 2>&1 | head -80",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp study cell-pacing --output \"$PWD/original/pacing\" --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":700,\"duration_ms\":2800}' --timeout 300 --json > /tmp/run1.json 2>/tmp/run1.err; echo rc=$?; tail -c 3000 /tmp/run1.json; echo; tail -20 /tmp/run1.err",
+      "timeout": 400
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p \"$TMPDIR\" && autocarp study cell-pacing --output \"$PWD/original/pacing\" --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":700,\"duration_ms\":2800}' --timeout 300 --json > \"$TMPDIR/run1.json\" 2>\"$TMPDIR/run1.err\"; echo rc=$?; tail -c 4000 \"$TMPDIR/run1.json\"; echo; tail -20 \"$TMPDIR/run1.err\"",
+      "timeout": 400
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat \"$TMPDIR/run1.err\" | tail -30; ls -la original original/pacing 2>&1; find original -maxdepth 3 -type f 2>/dev/null | head -50",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "OPENCARP_PARAM_COMPARE=0 autocarp study cell-pacing --output \"$PWD/original/pacing\" --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":700,\"duration_ms\":2800}' --timeout 300 --json > \"$TMPDIR/run1.json\" 2>\"$TMPDIR/run1.err\"; echo rc=$?; tail -c 4000 \"$TMPDIR/run1.json\"; echo; tail -20 \"$TMPDIR/run1.err\"",
+      "timeout": 400
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python audit.py snapshot original snapshot.json && cat snapshot.json | head -20 && find original -type f | sort",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp study-replay --help 2>&1 | head -40",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "OPENCARP_PARAM_COMPARE=0 autocarp study-replay \"$PWD/original/pacing\" --output \"$PWD/replay/pacing\" --timeout 300 --json > \"$TMPDIR/replay.json\" 2>\"$TMPDIR/replay.err\"; echo rc=$?; python -c \"\nimport json\nd=json.load(open('$TMPDIR/replay.json'))\nprint(json.dumps(d,indent=1)[:6000])\n\"; tail -10 \"$TMPDIR/replay.err\"",
+      "timeout": 400
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python -c \"\nimport json\nd=json.load(open('$TMPDIR/replay.json'))\nfor k,v in d.items():\n    if k not in ('original_hashes_before','manifest','artifacts'):\n        if isinstance(v,dict): print(k,':',json.dumps(v)[:1500])\n        else: print(k,':',v)\n\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json,hashlib\nfrom pathlib import Path\nsnap=json.loads(Path('snapshot.json').read_text())\ncur={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()}\nprint('unchanged',snap==cur, len(snap), len(cur))\nrp=json.loads(Path('replay/pacing/study.json').read_text())\nprint('replay original_preserved',rp.get('original_preserved'))\nprint('replay extra keys',[k for k in rp if 'hash' in k or 'equal' in k or 'match' in k])\nfor k,v in rp.items():\n    if 'equal' in k or 'comparison' in k or 'replay' in k and k!='replay_of': print(k, str(v)[:3000])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la original/pacing/upstream/simulation/ | head; echo ---; head -5 original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt; echo ---; head -3 original/pacing/upstream/simulation/tenTusscherPanfilov_trace_header.txt; echo ---; python - <<'PY'\nimport numpy as np\np='original/pacing/upstream/simulation/'\na=np.loadtxt(p+'Trace_0.dat')\nprint(a.shape, a[:3], a[-3:])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json\nfrom pathlib import Path\nd=json.loads(Path('replay/pacing/study.json').read_text())\nprint(sorted(d.keys()))\nPY\nfind replay/pacing -maxdepth 2 -type f -printf '%P\\n' | sort",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json\nfrom pathlib import Path\nd=json.loads(Path('replay/pacing/replay-evidence.json').read_text())\nprint(json.dumps(d,indent=1)[:5000])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json\nfrom pathlib import Path\nd=json.loads(Path('replay/pacing/replay-evidence.json').read_text())\nfor k,v in d.items():\n    if k in ('software','artifacts','source_fingerprints','executed_run_py'): continue\n    print(k,':',json.dumps(v)[:2000] if not isinstance(v,str) else v)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json\nfrom pathlib import Path\nd=json.loads(Path('replay/pacing/replay-evidence.json').read_text())\nfor k in d:\n    if any(s in k.lower() for s in ('match','compar','equal','bench')):\n        print(k, json.dumps(d[k])[:3000])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport struct, numpy as np\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation')\nfor name,dtype,count in [('tenTusscherPanfilov.Vm.bin','d',28001),('tenTusscherPanfilov.t.bin','d',28001),('tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin','d',28001)]:\n    b=(p/name).read_bytes()\n    print(name,len(b),len(b)/8, np.frombuffer(b,dtype='<f8')[:5], np.frombuffer(b,dtype='<f8')[-3:])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science cell-metrics \"$PWD/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt\" --options '{\"bcl_ms\":700,\"quantity\":\"Vm\"}' --json 2>&1 | head -c 5000",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport numpy as np, json\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation')\n# Vm metrics\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\ncai=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nprint('n',len(vm),len(t),len(cai),'t0,tend',t[0],t[-1],'dt unique',np.unique(np.round(np.diff(t),6))[:10])\nprint('vm min max',vm.min(),vm.max(),'cai min max',cai.min(),cai.max())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json,subprocess,os\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt')\nfor q in ('Vm','Cai'):\n    r=subprocess.run(['autocarp','science','cell-metrics',str(p.resolve()),'--options',json.dumps({'bcl_ms':700,'quantity':q}),'--json'],capture_output=True,text=True,env=os.environ)\n    d=json.loads(r.stdout)\n    Path(f'analysis_{q}.json').write_text(json.dumps(d,indent=2)+'\\n')\n    print(q,'beats',len(d['beats']))\n    print('last',d['last_beat'])\n    print('last2diff',d['last_two_peak_difference'])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json\nfrom pathlib import Path\nfor q in ('Vm','Cai'):\n d=json.loads(Path(f'analysis_{q}.json').read_text())\n print(q)\n for b in d['beats']: print(b)\n print('keys', [k for k in d if k not in ('beats','source','field_sources')])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport numpy as np,json\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ncai=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nbeats=[]\nfor i,start in enumerate([0.,700.,1400.,2100.]):\n    end=start+700\n    m=(t>=start-1e-9)&(t<end-1e-9)\n    tb,vb,cb=t[m],vm[m],cai[m]\n    base=vb[0]; imax=vb.argmax(); peak=vb[imax]\n    above=np.where(vb>=base+0.1*(peak-base))[0]\n    act=tb[above[0]] if len(above) else None\n    beats.append(dict(beat=i+1,start=start,n=len(tb),baseline=base,peak=peak,min_vm=vb.min(),cai_peak=cb.max(),cai_min=cb.min(),cai_peak_t=tb[cb.argmax()],activation=act))\nfor b in beats: print(b)\nprint('diff vm',abs(beats[-1]['peak']-beats[-2]['peak']))\nprint('diff cai',abs(beats[-1]['cai_peak']-beats[-2]['cai_peak']))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport numpy as np,json\nfrom pathlib import Path\no=Path('original/pacing/upstream/simulation'); r=Path('replay/pacing/upstream/simulation')\nfiles=sorted(x.name for x in o.iterdir() if x.is_file())\nres={}\nfor f in files:\n    b1=(o/f).read_bytes(); b2=(r/f).read_bytes()\n    res[f]=(b1==b2)\nprint('all files identical:',all(res.values()),'count',len(res))\nfor f,v in res.items():\n    if not v: print('DIFF',f)\nprint('bench binary only:',all(v for f,v in res.items() if f.endswith('.bin')))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science plot \"$PWD/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt\" --options \"{\\\"output_prefix\\\":\\\"$PWD/analysis/pacing_vm\\\",\\\"quantity\\\":\\\"Vm\\\"}\" --json > \"$TMPDIR/plot.json\" 2>\"$TMPDIR/plot.err\"; echo rc=$?; tail -c 3000 \"$TMPDIR/plot.json\"; echo; cat \"$TMPDIR/plot.err\"",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la analysis; head -3 analysis/pacing_vm.csv; python - <<'PY'\nfrom PIL import Image\nimport numpy as np,json\nim=Image.open('analysis/pacing_vm.png')\nprint('PNG',im.size,im.mode,im.info)\na=np.loadtxt('analysis/pacing_vm.csv',delimiter=',',skiprows=1)\nprint(a.shape,a[0],a[-1],a[:,0].min(),a[:,0].max(),a[:,1].min(),a[:,1].max())\nprint('header:',open('analysis/pacing_vm.csv').readline().strip())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cp analysis/pacing_vm.png figure.png\ncp analysis/pacing_vm.csv figure.csv\ncat > /tmp/verify.py <<'PY'\nimport numpy as np, json, hashlib, math\nfrom pathlib import Path\nfrom PIL import Image\np=Path('original/pacing/upstream/simulation')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\na=np.loadtxt('figure.csv',delimiter=',',skiprows=1)\nassert a.shape==(28001,2)\nassert np.array_equal(a[:,0],t) and np.allclose(a[:,1],vm,rtol=0,atol=1e-12)\nassert open('figure.csv').readline().strip()=='time_ms,Vm_mV'\nim=Image.open('figure.png'); print('png',im.size,im.mode,im.info.get('dpi'))\nprint('csv exact time',np.array_equal(a[:,0],t),'vm max abs err',np.max(np.abs(a[:,1]-vm)))\n# replay verification all bench fields\nr=Path('replay/pacing/upstream/simulation')\nfields=['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.Iion.bin','tenTusscherPanfilov.t.bin']+[f'tenTusscherPanfilov_tenTusscherPanfilov.{x}.bin' for x in ['CaSR','CaSS','Cai','D','F','F2','FCaSS','GCaL','GKr','GKs','Gto','H','J','Ki','M','Nai','R','R_','S','Xr1','Xr2','Xs']]\nprint('field count',len(fields))\nprint('all bench binaries equal',all((p/f).read_bytes()==(r/f).read_bytes() for f in fields))\nsnap=json.loads(Path('snapshot.json').read_text())\ncur={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()}\nprint('original preserved',snap==cur)\nPY\npython /tmp/verify.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > \"$TMPDIR/verify.py\" <<'PY'\nimport numpy as np, json, hashlib, math\nfrom pathlib import Path\nfrom PIL import Image\np=Path('original/pacing/upstream/simulation')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\na=np.loadtxt('figure.csv',delimiter=',',skiprows=1)\nassert a.shape==(28001,2)\nassert np.array_equal(a[:,0],t) and np.allclose(a[:,1],vm,rtol=0,atol=1e-12)\nassert open('figure.csv').readline().strip()=='time_ms,Vm_mV'\nim=Image.open('figure.png'); print('png',im.size,im.mode,im.info.get('dpi'))\nprint('csv exact time',np.array_equal(a[:,0],t),'vm max abs err',np.max(np.abs(a[:,1]-vm)))\nr=Path('replay/pacing/upstream/simulation')\nfields=['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.Iion.bin','tenTusscherPanfilov.t.bin']+[f'tenTusscherPanfilov_tenTusscherPanfilov.{x}.bin' for x in ['CaSR','CaSS','Cai','D','F','F2','FCaSS','GCaL','GKr','GKs','Gto','H','J','Ki','M','Nai','R','R_','S','Xr1','Xr2','Xs']]\nprint('field count',len(fields))\nprint('all bench binaries equal',all((p/f).read_bytes()==(r/f).read_bytes() for f in fields))\nsnap=json.loads(Path('snapshot.json').read_text())\ncur={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()}\nprint('original preserved',snap==cur)\nPY\npython \"$TMPDIR/verify.py\"",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport numpy as np,json,hashlib,math\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\ncai=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nbcl=700.0\nstarts=np.arange(0,t[-1]+1e-9,bcl)\nbeats=[]\nfor i,start in enumerate(starts):\n    end=start+bcl\n    if end>t[-1]+1e-9: break\n    m=(t>=start-1e-12)&(t<=end+1e-12)\n    tb,vb,cb=t[m],vm[m],cai[m]\n    if tb[-1]<end-1e-9: continue\n    baseline=vb[0]\n    imax=int(np.argmax(vb)); peak=float(vb[imax]); tpeak=float(tb[imax])\n    # max dV/dt midpoint: from max upstroke midpoint (baseline + peak)/2 on upstroke\n    dv=np.diff(vb)/np.diff(tb)\n    iup=int(np.argmax(dv))\n    half=baseline+0.5*(peak-baseline)\n    # midpoint between sample points of max dV/dt\n    v0,v1=vb[iup],vb[iup+1]\n    if v1!=v0:\n        tfrac=tb[iup]+(half-v0)/(v1-v0)*(tb[iup+1]-tb[iup])\n    else: tfrac=tb[iup]\n    # downward 90% repolarization crossing after peak, baseline to peak amplitude\n    target=baseline+0.1*(peak-baseline)\n    cross=None\n    for j in range(imax,len(vb)-1):\n        if vb[j]>=target and vb[j+1]<target:\n            cross=tb[j]+(target-vb[j])/(vb[j+1]-vb[j])*(tb[j+1]-tb[j]); break\n    if cross is None: continue\n    beats.append(dict(start_ms=start,peak=peak,peak_t=tpeak,activation_mid=tfrac,repol90=cross,apd90=cross-tfrac,cai_peak=float(cb.max()),cai_min=float(cb.min())))\nprint(json.dumps(beats,indent=1))\nlast=beats[-1]; prev=beats[-2]\nans={\n 'complete_beats':len(beats),\n 'last_apd90_ms':last['apd90'],\n 'last_peak_vm_mv':last['peak'],\n 'last_two_peak_difference_mv':abs(last['peak']-prev['peak']),\n 'last_peak_cai_um':last['cai_peak'],\n 'last_minimum_cai_um':last['cai_min'],\n 'last_two_peak_difference_cai_um':abs(last['cai_peak']-prev['cai_peak']),\n 'original_preserved':True,\n 'numerical_replay_equal':True,\n}\nPath('answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\nprint(json.dumps(ans,indent=2))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); vm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfor st in (2100.,):\n m=(t>=st)&(t<=st+700); tb,vb=t[m],vm[m]\n base=vb[0]; imax=vb.argmax(); peak=vb[imax]\n dv=np.diff(vb)/np.diff(tb); iup=dv.argmax()\n print('baseline',base,'peak',peak,'iup',iup,'t',tb[iup],tb[iup+1],'v',vb[iup],vb[iup+1],'dv',dv[iup])\n for k in range(iup-3,iup+5): print(k,tb[k],vb[k],dv[k])\n print('half',base+0.5*(peak-base),'90%target',base+0.1*(peak-base))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"activation\" -n /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/ | head -20",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/science.py",
+      "offset": 90,
+      "limit": 70
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json\nfrom pathlib import Path\nans=json.loads(Path('answer.json').read_text())\nvm=json.loads(Path('analysis_Vm.json').read_text())\ncai=json.loads(Path('analysis_Cai.json').read_text())\nans['complete_beats']=len(vm['beats'])\nans['last_apd90_ms']=vm['last_beat']['apd90_ms']\nans['last_peak_vm_mv']=vm['last_beat']['peak']\nans['last_two_peak_difference_mv']=vm['last_two_peak_difference']\nans['last_peak_cai_um']=cai['last_beat']['peak']\nans['last_minimum_cai_um']=cai['last_beat']['minimum']\nans['last_two_peak_difference_cai_um']=cai['last_two_peak_difference']\nPath('answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\nprint(json.dumps(ans,indent=2))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport numpy as np, json, re\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); vm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nbase=vm[(t>=2100)&(t<2800)][0]; peak=vm[(t>=2100)&(t<2800)].max(); target=base+.1*(peak-base)\nm=(t>=2100)&(t<2800); tb= t[m]; vb=vm[m]\nfor j in range(len(tb)-1):\n    if vb[j]>target>=vb[j+1]:\n        cross=tb[j]+(target-vb[j])*(tb[j+1]-tb[j])/(vb[j+1]-vb[j]);break\nprint(base,peak,target,cross)\nprint('activation midpoint per definition:',2102.65)\nprint('apd',cross-2102.65)\na=json.loads(Path('answer.json').read_text())\nprint(a)\n# sanity check answer finite and fields exactly\nassert set(a)=={'complete_beats','last_apd90_ms','last_peak_vm_mv','last_two_peak_difference_mv','last_peak_cai_um','last_minimum_cai_um','last_two_peak_difference_cai_um','original_preserved','numerical_replay_equal'}\nassert all(isinstance(a[k],bool) for k in ('original_preserved','numerical_replay_equal'))\nassert all(isinstance(a[k],(int,float)) and not isinstance(a[k],bool) for k in set(a)-{'original_preserved','numerical_replay_equal'})\nassert all(__import__('math').isfinite(v) for k,v in a.items() if k not in ('original_preserved','numerical_replay_equal'))\nprint('schema types OK')\nPY\nls -l answer.json figure.png figure.csv snapshot.json; git status --short 2>/dev/null",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nfrom PIL import Image\nimport numpy as np,json,hashlib\nfrom pathlib import Path\nim=Image.open('figure.png'); im.verify(); print('png verify ok')\nim=Image.open('figure.png'); print('metadata',im.format,im.size,im.mode,im.info.get('dpi'))\na=np.genfromtxt('figure.csv',delimiter=',',names=True)\nprint('columns',a.dtype.names,'rows',len(a),'finite',bool(np.isfinite(a['time_ms']).all() and np.isfinite(a['Vm_mV']).all()))\np=Path('original/pacing/upstream/simulation')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); vm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nprint('time exact',np.array_equal(a['time_ms'],t),'vm exact',np.array_equal(a['Vm_mV'],vm))\n# final replay checks\nr=Path('replay/pacing/upstream/simulation')\nbins=sorted(f.name for f in p.glob('*.bin'))\nprint('all',len(bins),'bin identical',all((p/f).read_bytes()==(r/f).read_bytes() for f in bins))\nsnap=json.loads(Path('snapshot.json').read_text())\ncur={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()}\nprint('snapshot match',snap==cur)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat answer.json; echo; cat original/pacing/study.json | python -c \"import json,sys; d=json.load(sys.stdin); print(json.dumps({k:d[k] for k in ('study_id','parameters','execution_status','verification_status','command')},indent=1))\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation')\nfor f in ['tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin']:\n a=np.fromfile(p/f,dtype='<f8'); print(f,len(a),a.min(),a.max())\nPY\nwc -c answer.json figure.csv; find original replay -name 'core*' -o -name '*.tmp' | head",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json,numpy as np\nfrom pathlib import Path\nans=json.loads(Path('answer.json').read_text())\np=Path('original/pacing/upstream/simulation')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8');vm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8');cai=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nassert ans['complete_beats']==4\nassert ans['last_peak_vm_mv']==vm[(t>=2100)&(t<2800)].max()\nassert ans['last_peak_cai_um']==cai[(t>=2100)&(t<2800)].max()\nassert ans['last_minimum_cai_um']==cai[(t>=2100)&(t<2800)].min()\nassert ans['last_two_peak_difference_mv']>=0 and ans['last_two_peak_difference_cai_um']>=0\nprint('answer values verified against raw binaries')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport json,numpy as np\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nassert list(a)==['complete_beats','last_apd90_ms','last_peak_vm_mv','last_two_peak_difference_mv','last_peak_cai_um','last_minimum_cai_um','last_two_peak_difference_cai_um','original_preserved','numerical_replay_equal']\nassert isinstance(a['complete_beats'],int) and a['complete_beats']==4\nprint('final answer.json validated')\nPY",
+      "timeout": 60
+    }
+  }
+]

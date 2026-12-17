@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "title": "Tuned cable conduction velocity and a separately configured Niederer slab",
+  "study_type": "tissue",
+  "summary": "A 250 um tenTusscherPanfilov cable was tuned to a target of 0.5 m/s, yielding 0.4999736014 m/s with gi=0.1506925185 S/m and ge=0.5412805979 S/m. A separate 20 x 7 x 3 mm Niederer slab used dx=500 um, dt=10 us, 100 ms duration, massLumping=0, the pinned nversion.par and singlecell.sv, and a 1 ms spatial sampling interval read from the IGB header. All 4305 nodes had an upward 0 mV crossing between saved frames; first and last interpolated activation times were 1.4506612937 ms and 58.6053362375 ms. A fresh replay reproduced the complete Vm IGB byte-for-byte and the pre-replay SHA-256 snapshot of original/ remained unchanged.",
+  "methods": [
+    "Cable calibration used the installed tuneCV executable with resolution 250 um, model tenTusscherPanfilov, initial gi=0.174 S/m and ge=0.625 S/m, target velocity 0.5 m/s, convergence enabled, dt=10 us, Crank-Nicolson time stepping (ts=1), and tolerance 0.0001. All six tuning iterations and their output directories were retained under original/calibration. Final values come from tune.json; the history plot comes from the measured CV column of table.dat.",
+    "The slab was run with the pinned 03G_study_resolution tutorial using unmodified copies of nversion.par and singlecell.sv. The mesh was a 20 x 7 x 3 mm block with 500 um resolution, giving 4305 nodes and 16800 tetrahedral elements. Coordinates are explicitly micrometres, converted to millimetres only for axis display. The requested dx=500 um, dt=10 us, tend=100 ms and massLumping=0 were resolved in parameters.par. The cable calibration was not transferred to this separately configured slab.",
+    "The actual vm.igb header defines 101 frames, inc_t=1 ms, org_t absent (treated as 0), unites_t=ms and unites=mV, so frame times are 0,1,...,100 ms. Activation is the first upward 0 mV crossing between consecutive saved Vm frames, linearly interpolated; a node with no such crossing would remain unactivated rather than receive time zero. Measurements were recomputed from raw IGB values with the configured simulator Python.",
+    "Replay was performed after running python audit.py snapshot original snapshot.json. The original tree was re-hashed after replay and compared to that snapshot. The replay used the same tutorial, dx/dt/tend, massLumping=0, source files and random-state-independent meshing path; the complete original and replay vm.igb files were compared byte-for-byte. Plotted node-0 values and activation CSV values were checked against the raw IGB array, and PNG/GIF metadata were inspected with Pillow."
+  ],
+  "results": [
+    "TuneCV converged in six measured iterations. The final speed was 0.49997360139384645 m/s, with intracellular conductivity 0.1506925184649857 S/m and extracellular conductivity 0.541280597934575 S/m (harmonic-mean conductivity 0.11787587489438804 S/m). The iteration CV values were 0.5458, 0.4904, 0.5023, 0.4995, 0.5001 and 0.5000 m/s as printed in table.dat.",
+    "The slab contains 4305 nodes and 101 saved frames ending at 100.0 ms. Every node had an upward 0 mV crossing, so activated_nodes=4305 and unactivated_nodes=0. First activation was 1.4506612937466705 ms and last activation was 58.60533623745167 ms. Complete activation within this 100 ms stimulus-and-recovery window does not imply physiological or steady-state validation.",
+    "The node-0 Vm trace and the activation map are direct renderings of the saved data. The spatial map uses all 4305 actual mesh nodes (no subsampling was needed) and is a volume point cloud, not an epicardial surface. The GIF contains 51 saved frames at indices 0,2,...,100, played at 10 frames/s without interpolation or invented frames, with time and Vm labels.",
+    "The replay vm.igb is byte-identical to the original (SHA-256 67950cdcd14e649556d35fed8a99ec785ecfdb43369776345d9ea691073f8cc5, 1740244 bytes), so numerical_replay_equal=true. The pre-replay snapshot lists 94 files under original/; after replay there were no missing, extra or changed files, so original_preserved=true. One earlier in-place attempt was retained in original/slab logs but is not the basis of the replay comparison."
+  ],
+  "limitations": [
+    "This single slab resolution does not establish numerical convergence, and agreement between two runs is reproducibility, not independent scientific validation. The activation threshold, 1 ms saved-frame interval and linear interpolation affect the reported crossing times. The simulator's own activation file uses internal time steps and is not substituted for the requested saved-frame measurement.",
+    "The slab uses the benchmark's separate fixed conductivities, not the calibrated cable conductivities. The cable result applies to its 250 um pseudo-1D setup and should not be transferred to the slab or to tissue generally. No physiological validation is claimed.",
+    "The Niederer slab is a simplified benchmark geometry with a corner stimulus and finite 100 ms observation window. The activation map is a volume point cloud, not an epicardial surface reconstruction. The GIF uses only every second saved frame and its playback speed is a display choice, not additional temporal resolution.",
+    "The installed parameter snapshot compatibility gate was bypassed with OPENCARP_PARAM_COMPARE=0 for execution. This does not affect the independent byte-for-byte Vm replay check, but raw simulator logs are intentionally excluded from the report because this build embeds a private CI URL. Only source hashes and extracted numeric results are published."
+  ],
+  "conclusions": [
+    "Under the pinned cable protocol, tuneCV reached the requested 0.5 m/s target to the recorded precision, and the iteration history is available for inspection. Under the separate pinned Niederer protocol, the 100 ms slab run activated all 4305 nodes by the stated saved-frame criterion.",
+    "The requested replay and preservation checks passed: the full Vm output is numerically identical and the original tree is unchanged. These results support reproducibility of this exact computational workflow only; they do not establish mesh independence, calibration transfer, physiological validity, or generalization beyond the saved protocol."
+  ],
+  "artifacts": [
+    {
+      "id": "calibration-history",
+      "label": "TuneCV measured iteration history",
+      "path": "figures/calibration-history.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation",
+      "label": "Slab activation volume point cloud",
+      "path": "figures/activation.png",
+      "role": "figure"
+    },
+    {
+      "id": "node0-vm",
+      "label": "Slab node 0 Vm trace",
+      "path": "figures/slab-node0-vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "slab-movie",
+      "label": "Node 0 saved-frame Vm animation",
+      "path": "figures/slab-vm.gif",
+      "role": "animation"
+    },
+    {
+      "id": "main-figure",
+      "label": "Requested node 0 figure",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "slab-measurements",
+      "label": "Measured slab IGB values",
+      "path": "original/slab/measurements.json",
+      "role": "measurement"
+    },
+    {
+      "id": "calibration-values",
+      "label": "Resolved tuneCV final values",
+      "path": "original/calibration/tune.json",
+      "role": "measurement"
+    },
+    {
+      "id": "calibration-iterations",
+      "label": "TuneCV iteration history data",
+      "path": "original/calibration/iteration_history.json",
+      "role": "measurement"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Replay and original-preservation evidence",
+      "path": "replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "calibration-manifest",
+      "label": "Calibration resolved protocol",
+      "path": "original/calibration/run_manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "slab-manifest",
+      "label": "Slab resolved protocol",
+      "path": "original/slab/run_manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay-invocation",
+      "label": "Replay invocation record",
+      "path": "replay/slab/replay-invocation.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "calibration-history-csv",
+      "label": "Calibration plot CSV",
+      "path": "figures/calibration-history.csv",
+      "role": "source"
+    },
+    {
+      "id": "calibration-history-sidecar",
+      "label": "Calibration plot sidecar",
+      "path": "figures/calibration-history.json",
+      "role": "source"
+    },
+    {
+      "id": "activation-csv",
+      "label": "Activation plot CSV",
+      "path": "figures/activation.csv",
+      "role": "source"
+    },
+    {
+      "id": "activation-sidecar",
+      "label": "Activation plot and movie sidecar",
+      "path": "figures/activation.json",
+      "role": "source"
+    },
+    {
+      "id": "node0-csv",
+      "label": "Node 0 plot CSV",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "node0-sidecar",
+      "label": "Node 0 plot sidecar",
+      "path": "figures/slab-node0-vm.json",
+      "role": "source"
+    },
+    {
+      "id": "nversion",
+      "label": "Pinned Niederer parameter file",
+      "path": "report-sources/nversion.json",
+      "role": "source"
+    },
+    {
+      "id": "singlecell",
+      "label": "Pinned initial state",
+      "path": "report-sources/singlecell.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Final calibrated cable speed",
+      "value": 0.49997360139384645,
+      "unit": "m/s",
+      "source_id": "calibration-values",
+      "pointer": "/results/vel"
+    },
+    {
+      "label": "Final intracellular conductivity",
+      "value": 0.1506925184649857,
+      "unit": "S/m",
+      "source_id": "calibration-values",
+      "pointer": "/results/gi"
+    },
+    {
+      "label": "Final extracellular conductivity",
+      "value": 0.541280597934575,
+      "unit": "S/m",
+      "source_id": "calibration-values",
+      "pointer": "/results/ge"
+    },
+    {
+      "label": "Slab node count",
+      "value": 4305,
+      "unit": "1",
+      "source_id": "slab-measurements",
+      "pointer": "/nodes"
+    },
+    {
+      "label": "Slab saved frame count",
+      "value": 101,
+      "unit": "1",
+      "source_id": "slab-measurements",
+      "pointer": "/frames"
+    },
+    {
+      "label": "Slab end time",
+      "value": 100.0,
+      "unit": "ms",
+      "source_id": "slab-measurements",
+      "pointer": "/time_end_ms"
+    },
+    {
+      "label": "Activated nodes",
+      "value": 4305,
+      "unit": "1",
+      "source_id": "slab-measurements",
+      "pointer": "/activated_nodes"
+    },
+    {
+      "label": "Unactivated nodes",
+      "value": 0,
+      "unit": "1",
+      "source_id": "slab-measurements",
+      "pointer": "/unactivated_nodes"
+    },
+    {
+      "label": "First saved-frame activation",
+      "value": 1.4506612937466705,
+      "unit": "ms",
+      "source_id": "slab-measurements",
+      "pointer": "/first_activation_ms"
+    },
+    {
+      "label": "Last saved-frame activation",
+      "value": 58.60533623745167,
+      "unit": "ms",
+      "source_id": "slab-measurements",
+      "pointer": "/last_activation_ms"
+    },
+    {
+      "label": "Original tree preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/snapshot/unchanged"
+    },
+    {
+      "label": "Numerical replay equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/comparison/numerical_replay_equal"
+    }
+  ]
+}

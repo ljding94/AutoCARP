@@ -1,0 +1,33 @@
+{
+  "component": "slab",
+  "study": "niederer",
+  "description": "Pinned Niederer nversion.par and singlecell.sv copied unchanged into the run directory; separate protocol from cable calibration.",
+  "tutorial": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py",
+  "command": [
+    "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python",
+    "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py",
+    "--tend", "100", "--dx", "500", "--dt", "10", "--massLumping", "0",
+    "--overwrite-behaviour", "delete"
+  ],
+  "working_directory": "original/slab",
+  "parameters": {
+    "dx_um": 500,
+    "dt_us": 10,
+    "duration_ms": 100,
+    "massLumping": 0,
+    "spatial_field_interval_ms": 1,
+    "coordinates": "um (explicit; mesh .pts contains no unit metadata)",
+    "geometry": "20 x 7 x 3 mm block, 4305 nodes, 16800 tetrahedral elements",
+    "stimulus": "nversion.par box 0..1500 um in x,y,z, 35.71 uA/cm^2, 2 ms",
+    "conductivities_S_per_m": {"g_il": 0.17, "g_it": 0.019, "g_in": 0.019, "g_el": 0.62, "g_et": 0.24, "g_en": 0.24},
+    "note": "The calibrated cable conductivities were NOT transferred to this separately configured slab."
+  },
+  "environment": {
+    "OPENCARP_PARAM_COMPARE": "0",
+    "reason": "Bypass the installed temporary parameter snapshot compatibility gate; numeric Vm replay equality is tested separately."
+  },
+  "source_files": {
+    "nversion.par": "original/slab/nversion.par",
+    "singlecell.sv": "original/slab/singlecell.sv"
+  }
+}

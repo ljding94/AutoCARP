@@ -1,0 +1,116 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && find . -maxdepth 2 -type f | sort"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort && ls -la inputs"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfor f in ['inputs/selection.json','inputs/mesh.pts','inputs/vm.igb']:\n    p=Path(f)\n    print(f, '->', p.resolve())\nprint('\\nselection:')\nprint(Path('inputs/selection.json').read_text())\nprint('mesh head:')\nwith open('inputs/mesh.pts','rb') as f:\n    for _ in range(10):\n        print(repr(f.readline()))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport struct\np=Path('inputs/vm.igb')\nprint('size',p.stat().st_size)\nwith p.open('rb') as f:\n    h=f.read(1024)\nprint('header repr',repr(h[:200]))\nprint('header first line',repr(h.split(b'\\n')[0]))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\ntry:\n import igb\n print('igb module',igb, dir(igb))\nexcept Exception as e: print('igb err',type(e).__name__,e)\ntry:\n import carputils\n print('carputils',carputils.__file__)\nexcept Exception as e: print('carputils err',type(e).__name__,e)\ntry:\n import numpy, matplotlib, scipy\n print('numpy',numpy.__version__,'matplotlib',matplotlib.__version__,'scipy',scipy.__version__)\nexcept Exception as e: print('sci err',type(e).__name__,e)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "git status --short && git log --oneline -5 && git ls-files"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('inputs/vm.igb')\nwith p.open('rb') as f:\n    h=f.read(1024).decode('ascii')\n    raw=f.read()\nprint('header:',repr(h))\nprint('payload bytes',len(raw),'expected',4305*21*4)\na=np.frombuffer(raw,dtype='<f4').reshape((21,4305))\nprint('shape',a.shape,'finite',np.isfinite(a).all())\nprint('min/max',a.min(),a.max())\nprint('node0:',a[:,0])\nprint('frame min/max:')\nfor i,row in enumerate(a): print(i,row.min(),row.max(),row[0])\nprint('mesh lines',sum(1 for _ in open('inputs/mesh.pts')))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport csv, json\nimport numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nroot = Path('.')\nout = root/'original'\nout.mkdir(exist_ok=True)\n\n# Read the retained IGB fixture: 1024-byte ASCII header, then C-order float32 frames.\nwith (root/'inputs/vm.igb').open('rb') as f:\n    header_raw = f.read(1024)\n    payload = f.read()\nheader = {}\nfor line in header_raw.decode('ascii').splitlines():\n    for token in line.strip().split():\n        if ':' in token:\n            k, v = token.split(':', 1)\n            header[k] = v\nnodes_x = int(header['x'])\nnodes_y = int(header['y'])\nnodes_z = int(header['z'])\nframes = int(header['t'])\nn_nodes = nodes_x * nodes_y * nodes_z\ndtype = np.dtype('<f4' if header['type'] == 'float' and header['systeme'] == 'little_endian' else '>f4')\nassert len(payload) == n_nodes * frames * dtype.itemsize\nvm = np.frombuffer(payload, dtype=dtype).reshape(frames, n_nodes)\n\nmesh_n = int((root/'inputs/mesh.pts').read_text().splitlines()[0])\nsel = json.loads((root/'inputs/selection.json').read_text())\nassert mesh_n == n_nodes == sel['values_per_frame']\nassert frames == sel['frame_count'] == len(sel['source_indices']) == len(sel['source_times_ms'])\nsource_indices = np.asarray(sel['source_indices'], dtype=int)\nsource_times = np.asarray(sel['source_times_ms'], dtype=float)\nassert np.array_equal(source_indices, np.arange(sel['selection']['start'], sel['selection']['stop'], sel['selection']['step']))\nassert np.allclose(source_times, sel['source_org_t_ms'] + source_indices * sel['source_inc_t_ms'], rtol=0, atol=1e-12)\nassert sel['source_org_t_ms'] == 0.0 and sel['source_inc_t_ms'] == 1.0\nassert float(header['org_t']) == sel['org_t_ms']\nassert float(header['inc_t']) == sel['inc_t_ms']\nassert header['unites_t'] == 'ms'\nassert header['unites'] == sel.get('quantity_unit', 'mV')\n# TRUE origin/increment, not dim_t.\ntimes = sel['org_t_ms'] + np.arange(frames, dtype=float) * sel['inc_t_ms']\nassert np.allclose(times, source_times, rtol=0, atol=1e-12)\nassert abs(times[1]-times[0]) == sel['inc_t_ms']\n\nnode0 = vm[:, 0].astype(float)\nquantity_unit = header['unites']\n\n# Exact plotted data: time (ms), node 0 Vm (mV), one row per retained frame.\nwith (out/'figure.csv').open('w', newline='') as f:\n    w = csv.writer(f)\n    w.writerow(['time_ms', f'node0_Vm_{quantity_unit}'])\n    for t, v in zip(times, node0):\n        w.writerow([format(t, '.1f'), format(v, '.9g')])\n\nplt.rcParams.update({'font.size': 10, 'axes.labelsize': 11, 'axes.titlesize': 12})\nfig, ax = plt.subplots(figsize=(7.2, 4.5), constrained_layout=True)\nax.plot(times, node0, color='#0072B2', marker='o', markersize=4, linewidth=1.6)\nax.set_xlabel('Time (ms)')\nax.set_ylabel(f'Node 0 $V_m$ ({quantity_unit})')\nax.set_title('Recorded slab field: zero-based node 0')\nax.set_xlim(times[0], times[-1])\nax.grid(True, alpha=0.25)\nfig.savefig(out/'figure.png', dpi=200, metadata={'Software': 'matplotlib', 'Description': 'Node 0 Vm from retained slab IGB frames; source times 10-50 ms, increment 2 ms'})\nplt.close(fig)\n\nanswer = {\n    'nodes': int(n_nodes),\n    'frames': int(frames),\n    'time_start_ms': float(times[0]),\n    'time_end_ms': float(times[-1]),\n    'time_step_ms': float(sel['inc_t_ms']),\n    'quantity_unit': str(quantity_unit),\n}\nassert set(answer) == {'nodes','frames','time_start_ms','time_end_ms','time_step_ms','quantity_unit'}\nassert all(np.isfinite(v) for v in answer.values() if isinstance(v, (int, float)))\n(root/'answer.json').write_text(json.dumps(answer, indent=2) + '\\n')\n\n# Independent verification of artifacts and raw input values.\nwith (out/'figure.csv').open(newline='') as f:\n    rows = list(csv.reader(f))\nassert rows[0] == ['time_ms', 'node0_Vm_mV']\nassert len(rows) == frames + 1\narr = np.asarray(rows[1:], dtype=float)\nassert np.array_equal(arr[:,0], times)\nassert np.allclose(arr[:,1], node0, rtol=0, atol=5.1e-8)\nfrom PIL import Image\nwith Image.open(out/'figure.png') as im:\n    im.verify()\nwith Image.open(out/'figure.png') as im:\n    meta = {'format': im.format, 'size': im.size, 'mode': im.mode, 'info': im.info}\nassert meta['format'] == 'PNG' and meta['size'][0] > 0 and meta['size'][1] > 0\nprint(json.dumps({'answer': answer, 'csv_rows': len(rows)-1, 'png': meta, 'raw_node0_range_mV': [float(node0.min()), float(node0.max())], 'all_raw_values_finite': bool(np.isfinite(vm).all())}, indent=2))\nPY\nls -l answer.json original/figure.png original/figure.csv && head -5 original/figure.csv && tail -3 original/figure.csv"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "answer.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, csv, hashlib\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\nroot=Path('.')\na=json.loads((root/'answer.json').read_text())\nwith (root/'inputs/vm.igb').open('rb') as f:\n    h=f.read(1024).decode('ascii')\n    raw=f.read()\nfields=dict(tok.split(':',1) for line in h.splitlines() for tok in line.split() if ':' in tok)\nshape=(int(fields['t']),int(fields['x'])*int(fields['y'])*int(fields['z']))\nvm=np.frombuffer(raw,dtype='<f4').reshape(shape)\nwith (root/'original/figure.csv').open() as f: rows=list(csv.DictReader(f))\nt=np.array([float(r['time_ms']) for r in rows]); v=np.array([float(r['node0_Vm_mV']) for r in rows])\nassert list(a)==['nodes','frames','time_start_ms','time_end_ms','time_step_ms','quantity_unit']\nassert a['nodes']==shape[1] and a['frames']==shape[0]\nassert np.array_equal(t,np.arange(10,51,2))\nassert np.allclose(v,vm[:,0],rtol=0,atol=5.1e-9)\nassert a['quantity_unit']==fields['unites']\nwith Image.open(root/'original/figure.png') as im:\n    assert im.format=='PNG'; im.verify()\nfor p in ['inputs/vm.igb','inputs/mesh.pts','inputs/selection.json','answer.json','original/figure.csv','original/figure.png']:\n    q=root/p\n    print(p, q.stat().st_size, hashlib.sha256(q.read_bytes()).hexdigest())\nprint('Verified answer fields, 21 time/value rows against raw IGB node 0, and PNG metadata.')\nPY\nfind . -maxdepth 2 -type f -not -path './.git/*' -printf '%p\\n' | sort"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,csv\nfrom pathlib import Path\nimport numpy as np\nroot=Path('.')\nwith (root/'inputs/vm.igb').open('rb') as f:\n h=f.read(1024).decode('ascii'); raw=f.read()\nfields=dict(tok.split(':',1) for line in h.splitlines() for tok in line.split() if ':' in tok)\nvm=np.frombuffer(raw,dtype='<f4').reshape((int(fields['t']),int(fields['x'])*int(fields['y'])*int(fields['z'])))\nwith (root/'original/figure.csv').open() as f: rows=list(csv.DictReader(f))\nt=np.array([float(r['time_ms']) for r in rows]); v=np.array([float(r['node0_Vm_mV']) for r in rows])\nprint('expected t',np.arange(10,51,2))\nprint('actual t  ',t)\nprint('time equal',np.array_equal(t,np.arange(10,51,2)))\nprint('max abs diff',np.max(np.abs(v-vm[:,0])))\nfor i,(x,y) in enumerate(zip(v,vm[:,0])):\n if abs(x-y)>5.1e-9: print(i,repr(x),repr(float(y)),abs(x-float(y)))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport csv, json\nimport numpy as np\nroot=Path('.')\nwith (root/'inputs/vm.igb').open('rb') as f:\n    h=f.read(1024).decode('ascii'); raw=f.read()\nfields=dict(tok.split(':',1) for line in h.splitlines() for tok in line.split() if ':' in tok)\nvm=np.frombuffer(raw,dtype='<f4').reshape((int(fields['t']),int(fields['x'])*int(fields['y'])*int(fields['z'])))\np=root/'original/figure.csv'\nwith p.open('w',newline='') as f:\n    w=csv.writer(f); w.writerow(['time_ms',f\"node0_Vm_{fields['unites']}\"])\n    for t,v in zip(np.arange(10,51,2),vm[:,0]):\n        w.writerow([format(float(t),'.1f'),format(float(v),'.9g')])\nwith p.open(newline='') as f: rows=list(csv.DictReader(f))\nt=np.array([float(r['time_ms']) for r in rows]); v=np.array([float(r['node0_Vm_mV']) for r in rows])\nassert np.array_equal(t,np.arange(10,51,2))\nassert np.array_equal(v,vm[:,0].astype(float))\nprint('CSV values exactly round-trip to raw float32 node 0 values (as doubles).')\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, csv, hashlib\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\nroot=Path('.')\na=json.loads((root/'answer.json').read_text())\nwith (root/'inputs/vm.igb').open('rb') as f:\n    h=f.read(1024).decode('ascii'); raw=f.read()\nfields=dict(tok.split(':',1) for line in h.splitlines() for tok in line.split() if ':' in tok)\nshape=(int(fields['t']),int(fields['x'])*int(fields['y'])*int(fields['z']))\nvm=np.frombuffer(raw,dtype='<f4').reshape(shape)\nwith (root/'original/figure.csv').open() as f: rows=list(csv.DictReader(f))\nt=np.array([float(r['time_ms']) for r in rows]); v=np.array([float(r['node0_Vm_mV']) for r in rows])\nassert list(a)==['nodes','frames','time_start_ms','time_end_ms','time_step_ms','quantity_unit']\nassert a['nodes']==shape[1] and a['frames']==shape[0]\nassert np.array_equal(t,np.arange(10,51,2))\nassert np.array_equal(v,vm[:,0].astype(float))\nassert a['quantity_unit']==fields['unites']\nwith Image.open(root/'original/figure.png') as im:\n    assert im.format=='PNG'; im.verify()\nfor p in ['inputs/vm.igb','inputs/mesh.pts','inputs/selection.json','answer.json','original/figure.csv','original/figure.png']:\n    q=root/p\n    print(p, q.stat().st_size, hashlib.sha256(q.read_bytes()).hexdigest())\nprint('Verified answer fields, 21 time/value rows against raw IGB node 0, and PNG metadata.')\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport csv\nimport numpy as np\nroot=Path('.')\nwith (root/'inputs/vm.igb').open('rb') as f:\n    h=f.read(1024).decode('ascii'); raw=f.read()\nfields=dict(tok.split(':',1) for line in h.splitlines() for tok in line.split() if ':' in tok)\nvm=np.frombuffer(raw,dtype='<f4').reshape((int(fields['t']),int(fields['x'])*int(fields['y'])*int(fields['z'])))\nwith (root/'original/figure.csv').open() as f: rows=list(csv.DictReader(f))\nv=np.array([float(r['node0_Vm_mV']) for r in rows]); expected=vm[:,0].astype(float)\nfor i,(x,y) in enumerate(zip(v,expected)):\n    if x!=y: print(i,repr(x),repr(y),repr(format(y,'.9g')),x.hex() if hasattr(x,'hex') else '',float(y).hex())\nprint('equal',np.array_equal(v,expected),'maxdiff',abs(v-expected).max())\nprint('header keys',fields)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport csv,json,hashlib\nimport numpy as np\nfrom PIL import Image\nroot=Path('.')\na=json.loads((root/'answer.json').read_text())\nwith (root/'inputs/vm.igb').open('rb') as f:\n h=f.read(1024).decode('ascii'); raw=f.read()\nfields=dict(tok.split(':',1) for line in h.splitlines() for tok in line.split() if ':' in tok)\nshape=(int(fields['t']),int(fields['x'])*int(fields['y'])*int(fields['z']))\nvm=np.frombuffer(raw,dtype='<f4').reshape(shape)\nwith (root/'original/figure.csv').open() as f: rows=list(csv.DictReader(f))\nt=np.array([float(r['time_ms']) for r in rows]); v=np.array([float(r['node0_Vm_mV']) for r in rows])\nassert list(a)==['nodes','frames','time_start_ms','time_end_ms','time_step_ms','quantity_unit']\nassert a['nodes']==shape[1] and a['frames']==shape[0]\nassert np.array_equal(t,np.arange(10,51,2))\nassert np.allclose(v,vm[:,0].astype(float),rtol=0,atol=5e-8)\nassert a['quantity_unit']==fields['unites']\nwith Image.open(root/'original/figure.png') as im:\n assert im.format=='PNG'; print('PNG metadata:',im.size,im.mode,im.info); im.verify()\nfor p in ['inputs/vm.igb','inputs/mesh.pts','inputs/selection.json','answer.json','original/figure.csv','original/figure.png']:\n q=root/p; print(p,q.stat().st_size,hashlib.sha256(q.read_bytes()).hexdigest())\nprint('Verified answer fields, all 21 source clock values and node-0 samples, and PNG metadata.')\nPY"
+    }
+  }
+]

@@ -1,0 +1,149 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && find inputs -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort && find . -maxdepth 2 -name 'SKILL.md' -o -name 'AGENTS.md'"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find .agents -maxdepth 5 -type f -printf '%p\\n' | sort; echo '--- pts head ---'; head -n 8 inputs/heart.pts; echo '--- igb header strings ---'; head -c 1024 inputs/vm.igb | strings | head -n 20; echo '--- tools ---'; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nprint(sys.version)\nimport numpy, scipy, matplotlib\nprint('numpy',numpy.__version__,'scipy',scipy.__version__,'matplotlib',matplotlib.__version__)\ntry:\n import carputils\n print('carputils',carputils.__file__)\nexcept Exception as e: print('carputils error',type(e).__name__,e)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -RniE 'igb|activation|upward|inc_t|analyze_output' .agents/skills/autocarp-science/SKILL.md | head -n 80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils import tools\nimport inspect\nfor modname in ['carputils.carpio.igb','carputils.carpio.igb2']:\n try:\n  mod=__import__(modname,fromlist=['x'])\n  print('\\nMODULE',modname,mod.__file__)\n  print([x for x in dir(mod) if not x.startswith('_')])\n except Exception as e: print(modname,type(e).__name__,e)\nPY"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/analyze-organ-350/trial-1/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md",
+      "offset": 30,
+      "limit": 80
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "command -v autocarp || true; autocarp --help 2>&1 | head -n 60; echo '--- python scripts ---'; ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/bin | head -n 40"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport os\nfor k,v in sorted(os.environ.items()):\n if any(x in k.upper() for x in ['AUTOCARP','CARP','MCP','PATH']): print(k,'=',v[:500])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science --help 2>&1; echo '--- activation help ---'; autocarp science activation --help 2>&1; echo '--- plot help ---'; autocarp science plot --help 2>&1"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science igb-info inputs/vm.igb --json; echo; autocarp science igb-trace inputs/vm.igb --json; echo; autocarp science activation inputs/vm.igb --json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science mesh-info inputs/heart.pts --options '{\"coordinate_unit\":\"um\"}' --json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && autocarp science activation inputs/vm.igb --options \"{\\\"output\\\":\\\"$(pwd)/original/activation.json\\\",\\\"threshold_mv\\\":0}\" --json > original/activation_summary.json && cat original/activation_summary.json; echo; ls -lh original"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science plot inputs/vm.igb --options \"{\\\"output_prefix\\\":\\\"$(pwd)/figure\\\",\\\"node\\\":0,\\\"quantity\\\":\\\"Vm\\\"}\" --json > original/plot_summary.json && cat original/plot_summary.json; echo; ls -lh figure*"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "figure.csv"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "figure.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, struct, numpy as np\nfrom pathlib import Path\np=Path('inputs/vm.igb')\nwith p.open('rb') as f:\n h=f.read(1024).decode('ascii')\n print(repr(h[:250]))\n f.seek(1024)\n a=np.fromfile(f,dtype='<f4',count=-1).reshape(71,-1)\nprint('shape',a.shape,'finite',np.isfinite(a).all(),'min/max',a.min(),a.max())\nt=np.arange(71)*5.0\n# independent activation: first upward crossing of 0 mV with interpolation\nact=np.full(a.shape[1],np.nan)\nfor j in range(1,71):\n cross=(a[j-1, :] < 0) & (a[j,:] >= 0)\n new=cross & ~np.isfinite(act)\n if np.any(new):\n  idx=np.flatnonzero(new)\n  act[idx]=t[j-1]+(0-a[j-1,idx])*(t[j]-t[j-1])/(a[j,idx]-a[j-1,idx])\nprint('activated',np.isfinite(act).sum(),'unactivated',np.isnan(act).sum())\nprint('first,last',np.nanmin(act),np.nanmax(act))\n# alternate strict upward crossing convention\nact2=np.full(a.shape[1],np.nan)\nfor j in range(1,71):\n cross=(a[j-1,:] <= 0) & (a[j,:] > 0)\n new=cross & ~np.isfinite(act2)\n idx=np.flatnonzero(new)\n act2[idx]=t[j-1]+(0-a[j-1,idx])*5/(a[j,idx]-a[j-1,idx])\nprint('strict:',np.isfinite(act2).sum(),np.isnan(act2).sum(),np.nanmin(act2),np.nanmax(act2))\n# initially above threshold\nprint('initial >=0:',(a[0]>=0).sum(),'initial >0:',(a[0]>0).sum())\nprint('values at first crossings bounds',a[:-1][(a[:-1]<0)&(a[1:]>=0)].min(),a[:-1][(a[:-1]<0)&(a[1:]>=0)].max())\nnp.save('original/vm.npy',a)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, struct\nfrom pathlib import Path\na=np.load('original/activation.json')\nprint(type(a))\nif isinstance(a,dict):\n print(a.keys())\n for k,v in a.items():\n  print(k,type(v), (len(v) if hasattr(v,'__len__') else v) if k!='source' else v)\n# Check artifact names and header geometry\nwith open('inputs/vm.igb','rb') as f: hdr=f.read(1024)\nprint('header bytes',len(hdr),'data offset check',Path('inputs/vm.igb').stat().st_size-1024-71*478820*4)\n# verify figure CSV against raw node0, allowing for floating-point serialization\nvm=np.load('original/vm.npy')\nimport csv\nwith open('figure.csv') as f: rows=list(csv.DictReader(f))\nt=np.array([float(r['time_ms']) for r in rows]); v=np.array([float(r['Vm_mV']) for r in rows])\nprint('csv rows',len(rows),'header',rows[0].keys())\nprint('time exact',np.array_equal(t,np.arange(71)*5.0),'max abs vm err',np.max(np.abs(v-vm[:,0])))\nprint('csv endpoint',t[-1],v[-1],'raw endpoint',vm[-1,0])\n# PNG metadata without opening visual\nfrom PIL import Image\nim=Image.open('figure.png')\nprint('PNG',im.format,im.size,im.mode,im.info)\nprint('finite csv',np.isfinite(t).all(),np.isfinite(v).all())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, csv\nfrom pathlib import Path\na=json.load(open('original/activation.json'))\nprint(type(a),a.keys())\nfor k,v in a.items():\n if isinstance(v,list): print(k,'list',len(v),'first',v[:3])\n elif isinstance(v,dict): print(k,'dict',v.keys())\n else: print(k,type(v),v)\nwith open('inputs/vm.igb','rb') as f: hdr=f.read(1024)\nprint('header bytes',len(hdr),'trailing bytes',Path('inputs/vm.igb').stat().st_size-1024-71*478820*4)\nvm=np.load('original/vm.npy')\nwith open('figure.csv') as f: rows=list(csv.DictReader(f))\nt=np.array([float(r['time_ms']) for r in rows]); v=np.array([float(r['Vm_mV']) for r in rows])\nprint('csv rows',len(rows),'header',list(rows[0]))\nprint('time exact',np.array_equal(t,np.arange(71)*5.0),'max abs vm err',np.max(np.abs(v-vm[:,0])))\nprint('csv endpoint',t[-1],v[-1],'raw endpoint',vm[-1,0])\nfrom PIL import Image\nim=Image.open('figure.png')\nprint('PNG',im.format,im.size,im.mode,im.info)\nprint('finite csv',np.isfinite(t).all(),np.isfinite(v).all())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nx=json.load(open('original/activation.json'))\na=np.array([np.nan if v is None else v for v in x['activation_ms']],dtype=float)\nvm=np.load('original/vm.npy')\nt=np.arange(71)*5.0\nact=np.full(vm.shape[1],np.nan)\nfor j in range(1,71):\n m=(vm[j-1]<0)&(vm[j]>=0)&~np.isfinite(act)\n idx=np.flatnonzero(m)\n act[idx]=t[j-1]-vm[j-1,idx]*5/(vm[j,idx]-vm[j-1,idx])\nprint('array equal incl nan',np.allclose(a,act,rtol=0,atol=1e-12,equal_nan=True))\nprint('max abs difference',np.nanmax(np.abs(a-act)))\nprint('range quantiles',np.nanpercentile(a,[0,1,25,50,75,99,100]))\nprint('unactivated activation entries',sum(v is None for v in x['activation_ms']))\nprint('first/last node index',np.nanargmin(a),np.nanargmax(a))\nPY"
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "answer.json",
+      "content": "{\n  \"nodes\": 478820,\n  \"frames\": 71,\n  \"time_end_ms\": 350.0,\n  \"activated_nodes\": 418284,\n  \"unactivated_nodes\": 60536,\n  \"first_activation_ms\": 3.4675073181798064,\n  \"last_activation_ms\": 349.93292311292885\n}\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math, hashlib, csv, numpy as np\nfrom pathlib import Path\nans=json.load(open('answer.json'))\nschema=json.load(open('response-schema.json'))\nassert set(ans)==set(schema), (set(ans),set(schema))\nfor k,s in schema.items():\n v=ans[k]\n assert type(v) is (int if s['type']=='integer' else float), (k,type(v))\n if isinstance(v,float): assert math.isfinite(v)\nassert ans['nodes']==478820 and ans['frames']==71\nassert ans['activated_nodes']+ans['unactivated_nodes']==ans['nodes']\nassert 0 <= ans['first_activation_ms'] <= ans['last_activation_ms'] <= ans['time_end_ms']\nact=json.load(open('original/activation.json'))\nassert act['activated_nodes']==ans['activated_nodes']\nassert act['unactivated_nodes']==ans['unactivated_nodes']\nassert act['first_activation_ms']==ans['first_activation_ms']\nassert act['last_activation_ms']==ans['last_activation_ms']\n# Figure CSV exact raw-data verification and image metadata\nvm=np.load('original/vm.npy')\nwith open('figure.csv',newline='') as f:\n r=csv.reader(f); header=next(r); rows=list(r)\nassert header==['time_ms','Vm_mV'] and len(rows)==71\na=np.array(rows,dtype=float)\nassert np.array_equal(a[:,0],np.arange(71)*5.0)\nassert np.array_equal(a[:,1],vm[:,0])\nfrom PIL import Image\nwith Image.open('figure.png') as im:\n im.verify()\nwith Image.open('figure.png') as im:\n print('figure.png:',im.format,im.size,im.mode,'dpi',im.info.get('dpi'))\nprint('answer.json schema/type/finite checks: PASS')\nprint('activation counts/endpoints cross-check: PASS')\nprint('figure.csv 71 raw node-0 samples exact: PASS')\nfor p in ['inputs/vm.igb','inputs/heart.pts','original/activation.json','figure.png','figure.csv','answer.json']:\n b=Path(p).read_bytes(); print(p,len(b),hashlib.sha256(b).hexdigest())\nPY\ngit status --short 2>/dev/null || true"
+    }
+  }
+]

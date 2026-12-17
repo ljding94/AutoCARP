@@ -1,0 +1,226 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && find . -maxdepth 2 -type f | sort | head -200",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs && find inputs -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort && cat audit.py && env | grep -E '^(PI_|OPEN|CARP|PATH|PYTHON)' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mcp__autocarp__list_studies 2>/dev/null || true",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport shutil,sys,os\nprint(sys.version)\nfor x in ['openCARP','carp.py','bench','basic_bench','limpet','python']:\n print(x,shutil.which(x))\ntry:\n import carputils\n print('carputils',carputils.__file__)\nexcept Exception as e: print('carputils err',repr(e))\ntry:\n import carputils.settings\nexcept Exception as e: print('settings err',repr(e))\nPY\nls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -m carputils.commands 2>&1 | head -100; command -v autocarp && autocarp --help 2>&1 | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench -maxdepth 2 -type f -printf '%p\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp studies --json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py",
+      "limit": 260
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp study cell-pacing --output /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/original/pacing --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":650,\"duration_ms\":2600}' --json",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "OPENCARP_PARAM_COMPARE=0 autocarp study cell-pacing --output /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/original/pacing --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":650,\"duration_ms\":2600}' --json",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original/pacing -maxdepth 3 -type f -printf '%P %s\\n' | sort | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science cell-metrics /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":650,\"quantity\":\"Vm\"}' --json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science cell-metrics /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":650,\"quantity\":\"Cai\"}' --json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "tail -30 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science plot --help 2>&1 | head -100; autocarp science --help 2>&1 | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -nE 'dt|timedt|spacedt|stim|duration|bcl|experiment|cmd \\+=' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py | tail -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nvm=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nca=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nprint(len(t),t[:10],t[-5:],np.diff(t).min(),np.diff(t).max())\nprint(len(vm),vm[:10],vm[-5:])\nprint(len(ca),ca[:10],ca[-5:])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science plot /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/original/pacing/analysis/full_vm\",\"quantity\":\"Vm\"}' --json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/original/pacing/analysis/full_vm.csv",
+      "limit": 8
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\np=Path('original/pacing/upstream/simulation')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); v=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8'); c=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nt=np.round(t,1)\n# BPM starts each 650 ms, complete if whole [start,start+bcl) in record and repolarization crossing exists\nbeats=[]\nfor b,start in enumerate(np.arange(0,2600,650),1):\n    m=(t>=start-1e-9)&(t<start+650-1e-9)\n    tt=t[m]; vv=v[m]; cc=c[m]\n    if len(tt)<6500: continue\n    im=int(np.argmax(vv)); pk=vv[im]; base=vv[0]; v90=base+0.1*(pk-base)\n    # first post-peak <= v90; linear crossing\n    ix=np.where(vv[im:]<=v90)[0]\n    if len(ix)==0: continue\n    j=im+ix[0]\n    if j==0: continue\n    cross=tt[j-1]+(v90-vv[j-1])*(tt[j]-tt[j-1])/(vv[j]-vv[j-1])\n    dv=np.diff(vv)/np.diff(tt)\n    k=int(np.argmax(dv)); act=(tt[k]+tt[k+1])/2\n    beats.append(dict(beat=b,start_ms=start,base=base,peak=pk,peak_t=tt[im],act=act,cross=cross,apd=cross-act,cai_peak=cc.max(),cai_min=cc.min()))\nfor b in beats: print(b)\nprint('last2 vm diff',abs(beats[-1]['peak']-beats[-2]['peak']))\nprint('last2 cai diff',abs(beats[-1]['cai_peak']-beats[-2]['cai_peak']))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/pacing/metrics && autocarp science cell-metrics /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":650,\"quantity\":\"Vm\"}' --json > original/pacing/metrics/vm.json && autocarp science cell-metrics /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":650,\"quantity\":\"Cai\"}' --json > original/pacing/metrics/cai.json && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nroot=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace')\nvm=json.loads((root/'original/pacing/metrics/vm.json').read_text())\nca=json.loads((root/'original/pacing/metrics/cai.json').read_text())\ncsv=root/'original/pacing/analysis/full_vm.csv'\na=np.loadtxt(csv,delimiter=',',skiprows=1)\np=root/'original/pacing/upstream/simulation'\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); v=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nassert list(a.shape)==[26001,2]\nassert np.array_equal(a[:,0],np.round(t,1)), 'time col mismatch'\nassert np.allclose(a[:,1],v,rtol=0,atol=5e-13), np.max(np.abs(a[:,1]-v))\n# all values preserved to printed precision; quantify any serialization differences\nprint('plot_csv_rows',len(a),'time_range',a[0,0],a[-1,0],'max_abs_vm_err',np.max(np.abs(a[:,1]-v)))\nassert vm['last_beat']['apd90_ms']==295.94500294407544\nassert len(vm['beats'])==len(ca['beats'])==4\n# Verify key output raw values / last two peaks\nvlast=v[(t>=1950)&(t<2600)]; c=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8'); clast=c[(t>=1950)&(t<2600)]\nassert vlast.max()==vm['last_beat']['peak'] and clast.max()==ca['last_beat']['peak']\nassert abs(vm['beats'][-1]['peak']-vm['beats'][-2]['peak'])==vm['last_two_peak_difference']\nassert abs(ca['beats'][-1]['peak']-ca['beats'][-2]['peak'])==ca['last_two_peak_difference']\nans={\n 'complete_beats': len(vm['beats']),\n 'last_apd90_ms': vm['last_beat']['apd90_ms'],\n 'last_peak_vm_mv': vm['last_beat']['peak'],\n 'last_two_peak_difference_mv': vm['last_two_peak_difference'],\n 'last_peak_cai_um': ca['last_beat']['peak'],\n 'last_minimum_cai_um': ca['last_beat']['minimum'],\n 'last_two_peak_difference_cai_um': ca['last_two_peak_difference'],\n}\nassert all(np.isfinite(list(ans.values())))\n(root/'answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\nprint(json.dumps(ans,indent=2))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\nroot=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace')\na=np.loadtxt(root/'original/pacing/analysis/full_vm.csv',delimiter=',',skiprows=1)\np=root/'original/pacing/upstream/simulation'; t=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nprint(a.shape,a[:5,0],a[-5:,0]); print(np.max(np.abs(a[:,0]-np.round(t,1))),np.where(a[:,0]!=np.round(t,1))[0][:20]); print(repr(a[3,0]),repr(t[3]))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nroot=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace')\nvm=json.loads((root/'original/pacing/metrics/vm.json').read_text())\nca=json.loads((root/'original/pacing/metrics/cai.json').read_text())\ncsv=root/'original/pacing/analysis/full_vm.csv'\na=np.loadtxt(csv,delimiter=',',skiprows=1)\np=root/'original/pacing/upstream/simulation'\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); v=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nassert a.shape==(26001,2)\nassert np.allclose(a[:,0],t,rtol=0,atol=5e-12), np.max(np.abs(a[:,0]-t))\nassert np.allclose(a[:,1],v,rtol=0,atol=5e-13), np.max(np.abs(a[:,1]-v))\nprint('plot_csv_rows',len(a),'time_range',a[0,0],a[-1,0],'max_abs_time_err',np.max(np.abs(a[:,0]-t)),'max_abs_vm_err',np.max(np.abs(a[:,1]-v)))\nassert vm['last_beat']['apd90_ms']==295.94500294407544\nassert len(vm['beats'])==len(ca['beats'])==4\nvlast=v[(t>=1950)&(t<2600)]; c=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8'); clast=c[(t>=1950)&(t<2600)]\nassert vlast.max()==vm['last_beat']['peak'] and clast.max()==ca['last_beat']['peak']\nassert abs(vm['beats'][-1]['peak']-vm['beats'][-2]['peak'])==vm['last_two_peak_difference']\nassert abs(ca['beats'][-1]['peak']-ca['beats'][-2]['peak'])==ca['last_two_peak_difference']\nans={\n 'complete_beats': len(vm['beats']),\n 'last_apd90_ms': vm['last_beat']['apd90_ms'],\n 'last_peak_vm_mv': vm['last_beat']['peak'],\n 'last_two_peak_difference_mv': vm['last_two_peak_difference'],\n 'last_peak_cai_um': ca['last_beat']['peak'],\n 'last_minimum_cai_um': ca['last_beat']['minimum'],\n 'last_two_peak_difference_cai_um': ca['last_two_peak_difference'],\n}\nassert set(ans)=={'complete_beats','last_apd90_ms','last_peak_vm_mv','last_two_peak_difference_mv','last_peak_cai_um','last_minimum_cai_um','last_two_peak_difference_cai_um'}\nassert all(np.isfinite(list(ans.values())))\n(root/'answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\nprint(json.dumps(ans,indent=2))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cp original/pacing/analysis/full_vm.png original/pacing/figure.png && cp original/pacing/analysis/full_vm.csv original/pacing/figure.csv && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,struct,hashlib\nfrom pathlib import Path\nroot=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace')\np=root/'original/pacing/figure.png'; b=p.read_bytes()\nassert b[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\nw,h=struct.unpack('>II',b[16:24]); depth,ctype=b[24],b[25]\nprint('png',w,h,'bit_depth',depth,'color_type',ctype,'bytes',len(b),'sha256',hashlib.sha256(b).hexdigest())\nprint('csv header',(root/'original/pacing/figure.csv').read_text().splitlines()[0])\na=json.loads((root/'answer.json').read_text())\nassert all(type(a[k]) is int if k=='complete_beats' else type(a[k]) in (int,float) for k in a)\nprint('answer',json.dumps(a,sort_keys=True))\n# Paths relative to workspace\nfor f in ['answer.json','original/pacing/study.json','original/pacing/metrics/vm.json','original/pacing/metrics/cai.json','original/pacing/figure.png','original/pacing/figure.csv','original/pacing/analysis/full_vm.pdf']:\n q=root/f; print(f,q.stat().st_size,hashlib.sha256(q.read_bytes()).hexdigest())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "git status --short && find original -maxdepth 2 -type f -name '*.log' -printf '%p %s\\n' && python3 - <<'PY'\nimport json\nfrom pathlib import Path\nr=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace')\na=json.loads((r/'answer.json').read_text())\ns=json.loads((r/'original/pacing/study.json').read_text())\nprint('answer keys',list(a)); print('status',s['execution_status'],'params',s['parameters'])\nprint('stim_spec',s['command'][s['command'].index('--imp')+2:])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cp original/pacing/analysis/full_vm.png figure.png && cp original/pacing/analysis/full_vm.csv figure.csv && ls -l answer.json figure.png figure.csv original/pacing/figure.png original/pacing/figure.csv && cmp figure.png original/pacing/figure.png && cmp figure.csv original/pacing/figure.csv",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-650/trial-3/autocarp/workspace/answer.json"
+    }
+  }
+]

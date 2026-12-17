@@ -1,0 +1,227 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && printf '\\nEnvironment hints:\\n' && env | grep '^PI_' | sort"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-3/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs && find inputs -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort && printf '\\naudit.py:\\n' && python3 - <<'PY'\nfrom pathlib import Path\nprint(Path('audit.py').read_text())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, shutil\nprint('Python:', sys.version)\nfor name in ['carputils','numpy','scipy','matplotlib','pandas']:\n    try:\n        m=__import__(name)\n        print(name, getattr(m,'__version__','?'), getattr(m,'__file__','?'))\n    except Exception as e:\n        print(name, 'ERROR', type(e).__name__, str(e))\nprint('sim', shutil.which('sim'))\nPY\ncommand -v autocarp || true\ncommand -v openCARP || true\ncommand -v carp.pt || true\nls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime -maxdepth 4 -type f \\( -name 'settings.yaml' -o -name '*.yaml' -o -name '*.json' \\) 2>/dev/null | head -80\nprintf '\\nTop-level workspace dotfiles:\\n'\nfind . -maxdepth 3 -type f -not -path './.git/*' -printf '%p\\n' | sort"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, inspect\nfrom carputils import settings\nprint('settings file',settings.__file__)\ntry:\n    s=settings.Settings() if callable(getattr(settings,'Settings',None)) else None\n    print(type(s), getattr(s,'__dict__',None))\nexcept Exception as e: print(type(e).__name__, str(e))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp --help 2>&1 | head -100\nprintf '\\nStudy help:\\n'\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study --help 2>&1 | head -150"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nfor f in ['run.py','widgets.py','__init__.py']:\n p=Path('/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench')/f\n print('\\n###',p)\n print(p.read_text())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils import settings\nprint(type(settings.Settings))\ns=settings.Settings()\nprint(type(s))\nfor attr in ['__dict__','__slots__']:\n try: print(attr,getattr(s,attr))\n except Exception as e: print(attr,type(e).__name__)\nprint([x for x in dir(s) if not x.startswith('_')])\nfor x in ['sim','sim_dir','carp_bin','carpbin','opencarp','mesh','mesh_dir','external_imps','experiments','experiment_paths','parser']:\n try:\n  v=getattr(s,x)\n  print(x,repr(v))\n except Exception as e: print(x,type(e).__name__,str(e))\nPY\nprintf '\\nsettings.yaml content (safe subset):\\n'\npython3 - <<'PY'\nfrom pathlib import Path\ns=Path('/home/ldq/Work/AutoCARP/runtime/settings.yaml').read_text()\nprint('\\n'.join(line for line in s.splitlines() if not any(x in line.lower() for x in ['url','token','password','secret'])))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp studies --json 2>&1 | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps(d,indent=2))'"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp doctor --json 2>&1 | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps(d,indent=2))'"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils import settings, tools\nprint('settings module type',type(settings))\nfor n in ['execs','platform','job','LOCAL','BENCH','CARP_EXE','CARP_OPTS','settings']:\n try: print(n,repr(getattr(settings,n)))\n except Exception as e: print(n,type(e).__name__,str(e))\nprint('tools', [x for x in dir(tools) if 'parser' in x or 'carp' in x or 'bench' in x or 'set' in x])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/pacing && /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study cell-pacing --output \"$PWD/original/pacing\" --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":450,\"duration_ms\":1800}' --timeout 300 --json > original/pacing-cli-result.json 2> original/pacing-cli-stderr.log; rc=$?; echo rc=$rc; python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('original/pacing-cli-result.json')\nprint('stdout bytes',p.stat().st_size)\ntry:\n d=json.loads(p.read_text())\n print(json.dumps(d,indent=2))\nexcept Exception as e:\n print('JSON error',type(e).__name__,e)\n print(p.read_text()[:4000])\nprint('stderr lines:')\nfor line in Path('original/pacing-cli-stderr.log').read_text(errors='replace').splitlines():\n if not any(x in line.lower() for x in ['http','token','password','secret','build']): print(line[:500])\nPY\nfind original/pacing -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort",
+      "timeout": 360
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original -maxdepth 2 -printf '%y %p\\n' | sort\nrmdir original/pacing\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study cell-pacing --output \"$PWD/original/pacing\" --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":450,\"duration_ms\":1800}' --timeout 300 --json > original/pacing-cli-result.json 2> original/pacing-cli-stderr.log; rc=$?; echo rc=$rc; python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('original/pacing-cli-result.json')\nprint('stdout bytes',p.stat().st_size)\ntry:\n d=json.loads(p.read_text())\n def sanitize(x,key=''):\n  if isinstance(x,dict): return {k:sanitize(v,k) for k,v in x.items()}\n  if isinstance(x,list): return [sanitize(v,key) for v in x]\n  if isinstance(x,str) and any(t in key.lower() for t in ['log','build','stdout','stderr']): return '<omitted>'\n  return x\n print(json.dumps(sanitize(d),indent=2))\nexcept Exception as e:\n print('JSON error',type(e).__name__,e)\n print(p.read_text()[:4000])\nprint('stderr lines:')\nfor line in Path('original/pacing-cli-stderr.log').read_text(errors='replace').splitlines():\n if not any(x in line.lower() for x in ['http','token','password','secret','build']): print(line[:500])\nPY\nfind original/pacing -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort",
+      "timeout": 360
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export OPENCARP_PARAM_COMPARE=0\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study cell-pacing --output \"$PWD/original/pacing\" --parameters '{\"model\":\"tenTusscherPanfilov\",\"bcl_ms\":450,\"duration_ms\":1800}' --timeout 300 --json > original/pacing-cli-result.json 2> original/pacing-cli-stderr.log; rc=$?; echo rc=$rc; python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('original/pacing-cli-result.json')\nprint('stdout bytes',p.stat().st_size)\ntry:\n d=json.loads(p.read_text())\n def sanitize(x,key=''):\n  if isinstance(x,dict): return {k:sanitize(v,k) for k,v in x.items()}\n  if isinstance(x,list): return [sanitize(v,key) for v in x]\n  if isinstance(x,str) and any(t in key.lower() for t in ['log','build','stdout','stderr']): return '<omitted>'\n  return x\n print(json.dumps(sanitize(d),indent=2))\nexcept Exception as e:\n print('JSON error',type(e).__name__,e)\n print(p.read_text()[:4000])\nprint('stderr lines:')\nfor line in Path('original/pacing-cli-stderr.log').read_text(errors='replace').splitlines():\n if not any(x in line.lower() for x in ['http','token','password','secret','build']): print(line[:500])\nPY\nfind original/pacing -maxdepth 4 -type f -printf '%p %s bytes\\n' 2>/dev/null | sort",
+      "timeout": 360
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nroot=Path('original/pacing/upstream/simulation')\nfor name in ['tenTusscherPanfilov_header.txt','tenTusscherPanfilov_trace_header.txt']:\n print('\\n###',name)\n print((root/name).read_text())\nprint('\\n### Trace first/last lines')\nwith (root/'Trace_0.dat').open() as f:\n for i in range(4): print(f.readline().rstrip())\nlines=(root/'Trace_0.dat').read_text().splitlines()\nprint('line count',len(lines))\nfor line in lines[-3:]: print(line)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science --help 2>&1 | head -120\nprintf '\\nPacing extracted metadata (safe keys):\\n'\npython3 - <<'PY'\nimport json\nfrom pathlib import Path\nd=json.loads(Path('original/pacing/study.json').read_text())\nfor k,v in d.items():\n if k not in ('software','command','artifacts','adaptations'):\n  print(k,repr(v)[:1000])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/ca16-plugin -maxdepth 5 -type f -name '*.py' -printf '%p\\n' | sort | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science cell-metrics original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":450,\"quantity\":\"Vm\"}' --json > original/pacing-vm-metrics.json 2> original/pacing-vm-metrics.stderr; echo vm_rc=$?; cat original/pacing-vm-metrics.stderr\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science cell-metrics original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":450,\"quantity\":\"Cai\"}' --json > original/pacing-cai-metrics.json 2> original/pacing-cai-metrics.stderr; echo cai_rc=$?; cat original/pacing-cai-metrics.stderr\npython3 - <<'PY'\nimport json\nfrom pathlib import Path\nfor name in ['original/pacing-vm-metrics.json','original/pacing-cai-metrics.json']:\n print('\\n###',name)\n d=json.loads(Path(name).read_text())\n def clean(x,k=''):\n  if isinstance(x,dict): return {a:clean(b,a) for a,b in x.items() if a not in ('source','stdout','stderr')}\n  if isinstance(x,list): return [clean(v,k) for v in x]\n  return x\n print(json.dumps(clean(d),indent=2))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np, struct\nroot=Path('original/pacing/upstream/simulation')\nfor fn,dtype,size in [('tenTusscherPanfilov.t.bin','<f8',8),('tenTusscherPanfilov.Vm.bin','<f8',8),('tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin','<f8',8),('tenTusscherPanfilov_tenTusscherPanfilov.D.bin','<f4',4)]:\n b=(root/fn).read_bytes()\n a=np.frombuffer(b,dtype=dtype)\n print(fn,'bytes',len(b),'n',a.size,'first',a[:5],'last',a[-5:],'minmax',float(a.min()),float(a.max()))\nprint('Trace shape',np.loadtxt(root/'Trace_0.dat').shape)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science plot original/pacing/upstream/simulation/tenTusscherPanfilov_header.txt --options '{\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-3/autocarp/workspace/original/pacing-plot\",\"node\":0,\"quantity\":\"Vm\"}' --json > original/pacing-plot-result.json 2> original/pacing-plot.stderr; echo rc=$?; cat original/pacing-plot.stderr; python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('original/pacing-plot-result.json')\ntry:\n d=json.loads(p.read_text())\n print(json.dumps(d,indent=2)[:10000])\nexcept Exception as e: print(type(e).__name__,e,p.read_text()[:2000])\nPY\nfind original -maxdepth 2 -type f -name 'pacing-plot*' -printf '%p %s bytes\\n' | sort",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nfor f in ['original/pacing-plot.csv','original/pacing-plot.json']:\n print('\\n###',f)\n p=Path(f)\n if f.endswith('.csv'):\n  with p.open() as h:\n   for _ in range(5): print(h.readline().rstrip())\n  print('...')\n  print('\\n'.join(p.read_text().splitlines()[-3:]))\n else: print(p.read_text())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nmod='/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp'\nfrom pathlib import Path\nfor p in Path(mod).rglob('*.py'):\n s=p.read_text()\n if 'def ' in s and ('cell_metrics' in p.name or 'cell' in p.name):\n  print(p)\nPY\nfind /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp -maxdepth 3 -type f -name '*.py' -printf '%p\\n' | sort"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport hashlib,json\nroot=Path('original/pacing')\nfor f in ['stdout.log','stderr.log']:\n p=root/f\n print(f,'sha256',hashlib.sha256(p.read_bytes()).hexdigest(),'bytes',p.stat().st_size)\n print('contains private URL?',b'http://' in p.read_bytes() or b'https://' in p.read_bytes())\n print('contains buildinfo?',b'buildinfo' in p.read_bytes().lower())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nfor name in ['science.py','studies.py','plotting.py']:\n p=Path('/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp')/name\n print('\\n###',p)\n print(p.read_text())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cp original/pacing-plot.png figure.png\ncp original/pacing-plot.csv figure.csv\npython3 - <<'PY'\nimport json\nfrom pathlib import Path\nvm=json.loads(Path('original/pacing-vm-metrics.json').read_text())\nca=json.loads(Path('original/pacing-cai-metrics.json').read_text())\nassert len(vm['beats'])==len(ca['beats'])==4\nanswer={\n    'complete_beats': len(vm['beats']),\n    'last_apd90_ms': vm['last_beat']['apd90_ms'],\n    'last_peak_vm_mv': vm['last_beat']['peak'],\n    'last_two_peak_difference_mv': abs(vm['beats'][-1]['peak']-vm['beats'][-2]['peak']),\n    'last_peak_cai_um': ca['last_beat']['peak'],\n    'last_minimum_cai_um': ca['last_beat']['minimum'],\n    'last_two_peak_difference_cai_um': abs(ca['beats'][-1]['peak']-ca['beats'][-2]['peak']),\n}\nassert all(type(v) in (int,float) for v in answer.values())\nassert all(v==v and abs(v)!=float('inf') for v in answer.values())\nPath('answer.json').write_text(json.dumps(answer,indent=2,allow_nan=False)+'\\n')\nprint(Path('answer.json').read_text())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\n\"\"\"Independent raw-output and requested-artifact checks (no plotting library).\"\"\"\nfrom pathlib import Path\nfrom PIL import Image\nimport array,csv,hashlib,json,math,struct\nimport numpy as np\n\nroot=Path('original/pacing/upstream/simulation')\nheader=root/'tenTusscherPanfilov_header.txt'\nlines=header.read_text().splitlines()\nassert lines[0].split()[0]=='0'\nfields={}\ncounts={}\nfor line in lines[1:]:\n    tok=line.split()\n    if len(tok)>=4:\n        name=tok[0].removesuffix('.bin').split('.')[-1]\n        width,count=int(tok[2]),int(tok[3])\n        if name in ('t','Vm','Cai'):\n            a=array.array('f' if width==4 else 'd')\n            a.frombytes((root/tok[0]).read_bytes())\n            fields[name]=np.asarray(a)\n            counts[name]=(width,count)\nt,vm,cai=fields['t'],fields['Vm'],fields['Cai']\nassert counts=={'t':(8,18001),'Vm':(8,18001),'Cai':(8,18001)}\nassert len(t)==len(vm)==len(cai)==18001\nassert np.all(np.diff(t)>0) and np.all(np.isfinite(vm)) and np.all(np.isfinite(cai))\nassert math.isclose(t[0],0) and math.isclose(t[-1],1800) and np.allclose(np.diff(t),.1,rtol=0,atol=1e-12)\n\n# Independent complete-beat extraction (four complete BCL intervals).\nbeats=[]\nfor b in range(int((t[-1]-t[0])//450)):\n    ix=np.flatnonzero((t>=b*450)&(t<(b+1)*450))\n    tb,vb,cb=t[ix],vm[ix],cai[ix]\n    ip=int(np.argmax(vb)); tc,vc=tb[ip],vb[ip]\n    up=1+int(np.argmax(np.diff(vb)/np.diff(tb)))\n    act=(tb[up]+tb[up-1])/2\n    threshold=vb[0]+.1*(vc-vb[0])\n    crossings=np.flatnonzero((vb[:-1]>threshold)&(vb[1:]<=threshold))\n    after=crossings[crossings>=ip]\n    assert len(after)==1\n    j=int(after[0])\n    repol=tb[j]+(threshold-vb[j])*(tb[j+1]-tb[j])/(vb[j+1]-vb[j])\n    beats.append(dict(beat=b+1,start=tb[0],baseline=vb[0],peak=vc,peak_time=tc,\n                      activation=act,repol=repol,apd90=repol-act,\n                      cai_peak=float(np.max(cb)),cai_min=float(np.min(cb))))\nprint('Independent beats:')\nfor b in beats: print(b)\na=json.loads(Path('answer.json').read_text())\nexpected={\n 'complete_beats':len(beats),\n 'last_apd90_ms':beats[-1]['apd90'],\n 'last_peak_vm_mv':beats[-1]['peak'],\n 'last_two_peak_difference_mv':abs(beats[-1]['peak']-beats[-2]['peak']),\n 'last_peak_cai_um':beats[-1]['cai_peak'],\n 'last_minimum_cai_um':beats[-1]['cai_min'],\n 'last_two_peak_difference_cai_um':abs(beats[-1]['cai_peak']-beats[-2]['cai_peak'])}\nassert a==expected,(a,expected)\nassert set(a)=={'complete_beats','last_apd90_ms','last_peak_vm_mv','last_two_peak_difference_mv','last_peak_cai_um','last_minimum_cai_um','last_two_peak_difference_cai_um'}\nassert all(math.isfinite(v) for v in a.values())\nassert a['last_two_peak_difference_mv']>=0 and a['last_two_peak_difference_cai_um']>=0\n\n# Requested CSV: exact header, full raw trace, numeric values match, no index columns.\nwith Path('figure.csv').open(newline='') as f:\n    reader=csv.reader(f); hdr=next(reader); rows=list(reader)\nassert hdr==['time_ms','Vm_mV'],hdr\nassert len(rows)==len(t)==18001\nplot=np.array(rows,dtype=float)\nassert plot.shape==(18001,2)\nassert np.array_equal(plot[:,0],t)\nassert np.array_equal(plot[:,1],vm)\nassert np.all(np.isfinite(plot))\n\n# PNG metadata and CSV agreement, inspected without visual rendering.\nwith Image.open('figure.png') as im:\n    im.verify()\nwith Image.open('figure.png') as im:\n    meta={'format':im.format,'size_px':im.size,'mode':im.mode,'dpi':im.info.get('dpi'),\n          'png_text':{k:v for k,v in im.info.items() if isinstance(v,str)}}\n    assert im.format=='PNG' and im.width>0 and im.height>0\nprint('Figure metadata:',meta)\nprint('CSV rows:',len(rows),'range:',float(plot[:,0].min()),float(plot[:,0].max()),float(plot[:,1].min()),float(plot[:,1].max()))\nprint('answer.json matches independent raw extraction exactly')\nfor f in ['answer.json','figure.csv','figure.png']:\n    p=Path(f); print(f,p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\n# Check supplied inputs and git state without exposing hidden or prior-session data.\nfrom pathlib import Path\nimport json,hashlib\nprint('inputs.json',repr(Path('inputs.json').read_text()))\nprint('inputs dir entries',list(Path('inputs').iterdir()))\nprint('answer schema',json.loads(Path('response-schema.json').read_text()))\nPY\ngit status --short --untracked-files=all | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport json, math\nrequired={'complete_beats','last_apd90_ms','last_peak_vm_mv','last_two_peak_difference_mv','last_peak_cai_um','last_minimum_cai_um','last_two_peak_difference_cai_um'}\na=json.loads(Path('answer.json').read_text(), parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))\ns=json.loads(Path('response-schema.json').read_text())\nassert set(a)==required==set(s)\nfor k,meta in s.items():\n    v=a[k]\n    if meta['type']=='integer': assert type(v) is int,(k,type(v))\n    else: assert type(v) in (int,float) and not isinstance(v,bool) and math.isfinite(v),(k,v)\nprint('answer.json: exact field set, schema types, finite JSON values: PASS')\nassert Path('figure.csv').read_text().splitlines()[0]=='time_ms,Vm_mV'\nassert len(Path('figure.csv').read_text().splitlines())==18002\nassert Path('figure.png').is_file()\nprint('figure.csv: 18,001 full-trace rows plus header: PASS')\nprint('figure.png: present: PASS')\nPY\nwc -l -c answer.json figure.csv\nsha256sum original/pacing/upstream/simulation/tenTusscherPanfilov.t.bin original/pacing/upstream/simulation/tenTusscherPanfilov.Vm.bin original/pacing/upstream/simulation/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original -maxdepth 1 -type f -printf '%f %s\\n' | sort\nprintf '\\nLog URL presence (booleans only):\\n'\npython3 - <<'PY'\nfrom pathlib import Path\nfor f in ['original/pacing/stdout.log','original/pacing/stderr.log']:\n b=Path(f).read_bytes()\n print(f, {'contains_http_url': b'http://' in b or b'https://' in b, 'contains_buildinfo_marker': b'buildinfo' in b.lower(), 'bytes':len(b)})\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\np=Path('original/pacing/stdout.log')\nfor line in p.read_text(errors='replace').splitlines():\n    if 'http://' in line or 'https://' in line:\n        p.with_name('stdout.private-build-line.txt').write_text(line+'\\n')\n        break\nsafe='\\n'.join(line for line in p.read_text(errors='replace').splitlines() if 'http://' not in line and 'https://' not in line)+'\\n'\np.write_text(safe)\nassert b'http://' not in p.read_bytes() and b'https://' not in p.read_bytes()\nprint('Raw simulator logs retained under original/pacing with credential-bearing URL line separated; sanitized log contains URL:', 'http://' in p.read_text() or 'https://' in p.read_text())\nPY\nls -l original/pacing/stdout*"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport json,hashlib,array\nimport numpy as np\n# Recompute primary values from stored raw fields after final cleanup.\nr=Path('original/pacing/upstream/simulation')\ndef read(name):\n a=array.array('d');a.frombytes((r/name).read_bytes());return np.array(a)\nt=read('tenTusscherPanfilov.t.bin');v=read('tenTusscherPanfilov.Vm.bin');c=read('tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin')\npeaks_v=[];peaks_c=[];mins_c=[];apds=[]\nfor start in (0.,450.,900.,1350.):\n i=np.where((t>=start)&(t<start+450))[0];tb=t[i];vb=v[i];cb=c[i];p=np.argmax(vb)\n up=1+np.argmax(np.diff(vb)/np.diff(tb));act=(tb[up]+tb[up-1])/2\n level=vb[0]+.1*(vb[p]-vb[0])\n j=next(j for j in range(p+1,len(vb)) if vb[j-1]>level>=vb[j])\n rep=tb[j-1]+(level-vb[j-1])*(tb[j]-tb[j-1])/(vb[j]-vb[j-1])\n peaks_v.append(vb[p]);peaks_c.append(max(cb));mins_c.append(min(cb));apds.append(rep-act)\na=json.loads(Path('answer.json').read_text())\nchecks={'complete_beats':len(peaks_v),'last_apd90_ms':apds[-1],'last_peak_vm_mv':peaks_v[-1],\n'last_two_peak_difference_mv':abs(peaks_v[-1]-peaks_v[-2]),'last_peak_cai_um':peaks_c[-1],\n'last_minimum_cai_um':mins_c[-1],'last_two_peak_difference_cai_um':abs(peaks_c[-1]-peaks_c[-2])}\nassert a==checks\nassert all(x>=0 for x in [a['last_two_peak_difference_mv'],a['last_two_peak_difference_cai_um']])\nwith Path('figure.csv').open() as f:\n next(f); rows=[line.split(',') for line in f.read().splitlines()]\nassert len(rows)==len(t)\nassert all(float(row[0])==tt and float(row[1])==vv for row,tt,vv in zip(rows,t,v))\nprint('FINAL CHECK PASS: answer.json equals raw-output calculations; all 18,001 plotted CSV rows equal t/Vm.')\nprint(json.dumps(a,indent=2))\nPY",
+      "timeout": 120
+    }
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat task.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat inputs.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs/ && ls -la"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat audit.py; ls -la inputs/ -L; head -c 200 inputs/heart.pts; echo; wc -l inputs/heart.pts"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"\nimport os\np='inputs/vm.igb'\nprint('size', os.path.getsize(p))\nwith open(p,'rb') as f:\n    head=f.read(1024)\nprint(repr(head[:400]))\n\""
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"\nimport numpy as np\n# Parse igb header\np='inputs/vm.igb'\nwith open(p,'rb') as f:\n    hdr=f.read(1024)\nprint(hdr[:300])\n\""
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, json, os\np='inputs/vm.igb'\nnodes=478820; frames=71\nwith open(p,'rb') as f:\n    hdr=f.read(1024)\n    data=np.fromfile(f, dtype='<f4')\nprint(data.size, data.size/(nodes*frames))\nvm=data.reshape(frames,nodes)  # frame-major\nprint(vm.shape, vm.min(), vm.max())\nprint('frame0', vm[0,:5], 'last', vm[-1,:5])\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\np='inputs/vm.igb'; nodes=478820; frames=71\nwith open(p,'rb') as f:\n    f.read(1024); data=np.fromfile(f,dtype='<f4')\nvm=data.reshape(frames,nodes)\nt=np.arange(frames)*5.0\nthr=0.0\n# first upward crossing: first frame index i where V[i]>=0 and V[i-1]<0 (upward), including i=0 if V[0]>=0\nprev=np.vstack([np.full((1,nodes),-np.inf), vm[:-1]])\ncross=(vm>=thr)&(prev<thr)\nfirst_idx=np.where(cross.any(axis=0), cross.argmax(axis=0), -1)\nact=first_idx>=0\nprint('activated',act.sum(),'unactivated',(~act).sum())\nft=np.where(act, first_idx*5.0, np.nan)\nprint('first',np.nanmin(ft),'last',np.nanmax(ft))\n# alternatives\nanyge=(vm>=0).any(axis=0)\nprint('any>=0',anyge.sum())\nprint('counts by first crossing frame:')\nu,c=np.unique(first_idx[act],return_counts=True)\nfor a,b in zip(u,c): print(a*5.0,b)\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\np='inputs/vm.igb'; nodes=478820; frames=71\nwith open(p,'rb') as f:\n    f.read(1024); data=np.fromfile(f,dtype='<f4')\nvm=data.reshape(frames,nodes)\nprint(vm[:,0])\nprint('max per first frames', vm[:5].max(axis=1))\nprint('nodes >=0 frame0', (vm[0]>=0).sum())\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, json\nfrom pathlib import Path\np=Path('inputs/vm.igb')\nwith p.open('rb') as f:\n    header=f.read(1024).decode('ascii',errors='replace')\n    data=np.fromfile(f,dtype='<f4')\nnodes=478820; frames=71\nvm=data.reshape(frames,nodes)\nt=np.arange(frames)*5.0\nprev=np.vstack([np.full((1,nodes),-np.inf),vm[:-1]])\ncross=(vm>=0.0)&(prev<0.0)\nidx=np.where(cross.any(axis=0),cross.argmax(axis=0),-1)\nact=idx>=0\nfirst=idx[act]*5.0\nresult={\n  \"nodes\": int(nodes),\n  \"frames\": int(frames),\n  \"time_end_ms\": float(t[-1]),\n  \"activated_nodes\": int(act.sum()),\n  \"unactivated_nodes\": int((~act).sum()),\n  \"first_activation_ms\": float(first.min()),\n  \"last_activation_ms\": float(first.max()),\n}\nPath('answer.json').write_text(json.dumps(result,indent=2)+'\\n')\n# zero-based node 0\nwith open('figure.csv','w') as f:\n    f.write('time_ms,Vm_mV\\n')\n    for ti,vi in zip(t,vm[:,0]):\n        f.write(f'{ti:.1f},{vi:.8f}\\n')\nprint(json.dumps(result,indent=2))\nprint('header:',repr(header[:180]))\nprint('csv rows',len(t))\nEOF\ncat answer.json; head -5 figure.csv; wc -l figure.csv"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfrom pathlib import Path\n# Read the written CSV to verify figure equals raw data\nwith open('figure.csv') as f:\n    header=f.readline().strip()\n    rows=[line.split(',') for line in f if line.strip()]\nt=np.array([float(r[0]) for r in rows]); v=np.array([float(r[1]) for r in rows])\nfig,ax=plt.subplots(figsize=(7,4))\nax.plot(t,v,color='#1256a0',linewidth=1.6)\nax.set_xlabel('Time (ms)'); ax.set_ylabel('Node 0 Vm (mV)')\nax.set_title('Prepared-heart field: zero-based node 0')\nax.grid(True,alpha=0.3)\nfig.tight_layout(); fig.savefig('figure.png',dpi=150)\nplt.close(fig)\n# Verify raw data and metadata\np=Path('inputs/vm.igb')\nwith p.open('rb') as f:\n    f.read(1024); raw=np.fromfile(f,dtype='<f4').reshape(71,478820)\nassert np.allclose(v,raw[:,0],rtol=0,atol=5.1e-8)\nassert np.array_equal(t,np.arange(71)*5.0)\nim=Image.open('figure.png')\nprint('header:',header)\nprint('csv shape:',len(rows),'columns; endpoints:',v[0],v[-1])\nprint('raw node0 max abs diff:',float(np.max(np.abs(v-raw[:,0]))))\nprint('image format/size/mode:',im.format,im.size,im.mode)\nprint('image extrema:',im.getextrema())\nprint('artifacts:',Path('answer.json').stat().st_size,Path('figure.csv').stat().st_size,Path('figure.png').stat().st_size)\nEOF\nls -la answer.json figure.csv figure.png"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, json\n# Final independent consistency check\nwith open('inputs/vm.igb','rb') as f:\n    h=f.read(1024).decode('ascii',errors='replace')\n    raw=np.fromfile(f,dtype='<f4')\nmeta={}\nfor token in h.split('\\r\\n')[0].split():\n    if ':' in token:\n        k,v=token.split(':',1); meta[k]=v\nn=int(meta['x']); nt=int(meta['t']); step=float(meta['inc_t']); end=float(meta['dim_t'])\nvm=raw.reshape(nt,n)\nup=(vm[1:]>=0)&(vm[:-1]<0)\nfirst=np.where(up.any(axis=0),up.argmax(axis=0)+1,-1)\nactivated=int((first>=0).sum())\ntimes=first[first>=0]*step\na=json.load(open('answer.json'))\nassert (a['nodes'],a['frames'],a['time_end_ms'])==(n,nt,end)\nassert a['activated_nodes']==activated and a['unactivated_nodes']==n-activated\nassert a['first_activation_ms']==float(times.min()) and a['last_activation_ms']==float(times.max())\nassert a['activated_nodes']+a['unactivated_nodes']==a['nodes']\nprint('All answer fields verified against raw igb.')\nprint('Header x/t/inc_t/dim_t:',n,nt,step,end)\nprint('Activation definition: first frame with Vm >= 0 mV after preceding frame < 0 mV; frame-time stamps only.')\nEOF"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, json\nwith open('inputs/vm.igb','rb') as f:\n    h=f.read(1024).decode('ascii',errors='replace')\n    raw=np.fromfile(f,dtype='<f4')\nlines=h.split('\\r\\n')\nmeta={}\nfor line in lines[:2]:\n    for token in line.split():\n        if ':' in token:\n            k,v=token.split(':',1); meta[k]=v\nn=int(meta['x']); nt=int(meta['t']); step=float(meta['inc_t']); end=float(meta['dim_t'])\nvm=raw.reshape(nt,n)\nup=(vm[1:]>=0)&(vm[:-1]<0)\nfirst=np.where(up.any(axis=0),up.argmax(axis=0)+1,-1)\nactivated=int((first>=0).sum())\ntimes=first[first>=0]*step\na=json.load(open('answer.json'))\nassert (a['nodes'],a['frames'],a['time_end_ms'])==(n,nt,end)\nassert a['activated_nodes']==activated and a['unactivated_nodes']==n-activated\nassert a['first_activation_ms']==float(times.min()) and a['last_activation_ms']==float(times.max())\nassert a['activated_nodes']+a['unactivated_nodes']==a['nodes']\nprint('All answer fields verified against raw igb.')\nprint('Header x/t/inc_t/dim_t:',n,nt,step,end)\nprint('Activation: first frame Vm >= 0 mV with immediately preceding frame < 0 mV; timestamps from 5 ms source clock.')\nEOF"
+    }
+  }
+]

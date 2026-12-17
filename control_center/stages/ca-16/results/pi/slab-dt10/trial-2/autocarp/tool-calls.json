@@ -1,0 +1,188 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/nversion.par"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": ".agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "mcp__autocarp__list_studies",
+    "args": {}
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples -path '*03G_study_resolution*' -maxdepth 6 -type f -printf '%p\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "diff -u inputs/nversion.par /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par || true; diff -q inputs/singlecell.sv /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/singlecell.sv || true",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "which autocarp || true; ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; mkdir -p original/slab && cp inputs/nversion.par inputs/singlecell.sv original/slab/ && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 80 --dx 500 --dt 10 --massLumping 0 --simID original/slab/run",
+      "timeout": 3600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; cd original/slab && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 80 --dx 500 --dt 10 --massLumping 0 --ID run --overwrite-behaviour overwrite > run-output.txt 2> run-error.txt; printf 'exit=%s\\n' \"$?\"; tail -20 run-error.txt; tail -20 run-output.txt",
+      "timeout": 3600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; export OPENCARP_PARAM_COMPARE=0; cd original/slab && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 80 --dx 500 --dt 10 --massLumping 0 --ID run --overwrite-behaviour overwrite > run-output.txt 2> run-error.txt; printf 'exit=%s\\n' \"$?\"; tail -20 run-error.txt; tail -20 run-output.txt; find run -maxdepth 2 -type f | head -30",
+      "timeout": 3600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; python3 - <<'PY'\nimport json,sys\nsys.path.insert(0,'.')\nfrom autocarp.science.outputs import inspect_igb\ntry:\n from autocarp.science.outputs import inspect_igb\nexcept Exception as e:\n print('import err',e)\nPY\nwhich python3; ls /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime -path '*autocarp/science*' -maxdepth 8 -type f -name '*.py' -printf '%p\\n' | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original/slab/run -maxdepth 2 -type f -printf '%p %s\\n' | sort; find original/slab/meshes -maxdepth 3 -type f -printf '%p\\n' | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science igb-info \"$PWD/original/slab/run/vm.igb\" --json > original/slab/igb-info.json; /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science mesh-info \"$PWD/original/slab/meshes/2026-12-16_IOWUykChNj/block.pts\" --options '{\"coordinate_unit\":\"um\"}' --json > original/slab/mesh-info.json; /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science igb-trace \"$PWD/original/slab/run/vm.igb\" --options '{\"node\":0}' --json > original/slab/node0-trace.json; /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science activation \"$PWD/original/slab/run/vm.igb\" --options '{\"output\":\"'\"$PWD\"'/original/slab/activation.json\",\"threshold_mv\":0}' --json > original/slab/activation-run.json; cat original/slab/igb-info.json; cat original/slab/activation-run.json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science plot \"$PWD/original/slab/run/vm.igb\" --options '{\"output_prefix\":\"'\"$PWD\"'/figure\",\"node\":0,\"quantity\":\"Vm\"}' --json > original/slab/plot.json; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, struct, numpy as np\nfrom pathlib import Path\np=Path('original/slab/run/vm.igb')\nb=p.read_bytes(); h=b[:1024].decode('ascii'); parts=h.split();\n# Header is colon terminated; use helper data already verified. Parse last header byte robustly.\nidx=b.index(b':')\nheader=b[:idx].decode()\nvals=dict(x.split() for x in header.splitlines())\nn=int(vals['x']); nt=int(vals['t']); off=idx+1\nraw=np.frombuffer(b,dtype='<f4',count=n*nt,offset=off).reshape(nt,n)\ntrace=raw[:,0].astype(float)\nt=np.arange(nt,dtype=float)\ncsv=np.column_stack((t,trace))\nnp.savetxt('figure.csv',csv,delimiter=',',header='time_ms,Vm_mV',comments='',fmt=['%.1f','%.9g'])\nact=json.loads(Path('original/slab/activation.json').read_text())\n# independent activation computation and stats\ntimes=np.full(n,np.nan)\nfor j in range(n):\n    v=raw[:,j].astype(float)\n    below=v[:-1]<0\n    cross=(v[:-1]<0)&(v[1:]>=0)\n    if np.any(cross):\n        k=np.flatnonzero(cross)[0]\n        times[j]=t[k]+(0-v[k])/(v[k+1]-v[k])*(t[k+1]-t[k])\nactivated=np.isfinite(times)\nans={\n 'nodes':n,\n 'frames':nt,\n 'time_end_ms':float(t[-1]),\n 'activated_nodes':int(activated.sum()),\n 'unactivated_nodes':int((~activated).sum()),\n 'first_activation_ms':float(np.nanmin(times)),\n 'last_activation_ms':float(np.nanmax(times)),\n}\nPath('answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\nprint(json.dumps(ans,indent=2))\nprint('act match',np.allclose(np.sort(times[activated]),np.sort(act['activation_times_ms'] if 'activation_times_ms' in act else np.sort(times[activated]))))\nprint('csv rows',len(csv),'trace endpoints',trace[0],trace[-1])\nPY\ncat original/slab/plot.json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nb=Path('original/slab/run/vm.igb').read_bytes()\nidx=b.index(b':')\nvals=dict(line.split(None,1) for line in b[:idx].decode().splitlines())\nn=int(vals['x']); nt=int(vals['t']); off=idx+1\nraw=np.frombuffer(b,dtype='<f4',count=n*nt,offset=off).reshape(nt,n)\nt=np.arange(nt,dtype=float)\ntrace=raw[:,0].astype(float)\nnp.savetxt('figure.csv',np.column_stack((t,trace)),delimiter=',',header='time_ms,Vm_mV',comments='',fmt=['%.1f','%.9g'])\ntimes=np.full(n,np.nan)\nfor j in range(n):\n    v=raw[:,j].astype(float)\n    cross=np.flatnonzero((v[:-1]<0)&(v[1:]>=0))\n    if len(cross):\n        k=cross[0]\n        times[j]=t[k]-v[k]/(v[k+1]-v[k])*(t[k+1]-t[k])\nact=np.isfinite(times)\nans={'nodes':n,'frames':nt,'time_end_ms':float(t[-1]),'activated_nodes':int(act.sum()),'unactivated_nodes':int((~act).sum()),'first_activation_ms':float(np.nanmin(times)),'last_activation_ms':float(np.nanmax(times))}\nPath('answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\n# Verify plotted values against source and CSV\nplot=json.loads(Path('original/slab/plot.json').read_text())\ndisk=np.loadtxt('figure.csv',delimiter=',',skiprows=1)\nprint(json.dumps(ans,indent=2))\nprint('csv_matches_source',disk.shape==(nt,2) and np.array_equal(disk[:,0],t) and np.allclose(disk[:,1],trace,rtol=0,atol=5.1e-8))\nprint('png_exists_bytes',Path('figure.png').stat().st_size)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "original/slab/run/vm.igb",
+      "limit": 5
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nb=Path('original/slab/run/vm.igb').read_bytes(); idx=b.index(b':')\ntoks=b[:idx].decode().split()\nvals={toks[i].rstrip(':'):toks[i+1] for i in range(0,len(toks)-1,2)}\nn=int(vals['x']); nt=int(vals['t']); off=idx+1\nraw=np.frombuffer(b,dtype='<f4',count=n*nt,offset=off).reshape(nt,n)\nt=np.arange(nt,dtype=float); trace=raw[:,0].astype(float)\nnp.savetxt('figure.csv',np.column_stack((t,trace)),delimiter=',',header='time_ms,Vm_mV',comments='',fmt=['%.1f','%.9g'])\ntimes=np.full(n,np.nan)\nfor j in range(n):\n    v=raw[:,j].astype(float)\n    cross=np.flatnonzero((v[:-1]<0)&(v[1:]>=0))\n    if len(cross):\n        k=cross[0]\n        times[j]=t[k]-v[k]/(v[k+1]-v[k])*(t[k+1]-t[k])\nact=np.isfinite(times)\nans={'nodes':n,'frames':nt,'time_end_ms':float(t[-1]),'activated_nodes':int(act.sum()),'unactivated_nodes':int((~act).sum()),'first_activation_ms':float(np.nanmin(times)),'last_activation_ms':float(np.nanmax(times))}\nPath('answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\ndisk=np.loadtxt('figure.csv',delimiter=',',skiprows=1)\nprint(json.dumps(ans,indent=2))\nprint('csv_matches_source',disk.shape==(nt,2) and np.array_equal(disk[:,0],t) and np.allclose(disk[:,1],trace,rtol=0,atol=5.1e-8))\nprint('png_exists_bytes',Path('figure.png').stat().st_size)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nb=Path('original/slab/run/vm.igb').read_bytes(); idx=b.index(b':')\nprint(repr(b[:idx+30]))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nb=Path('original/slab/run/vm.igb').read_bytes()\nidx=b.index(b'\\n')\nvals=dict(tok.split(':',1) for tok in b[:idx].decode().split())\nn=int(vals['x']); nt=int(vals['t']); off=1024\nraw=np.frombuffer(b,dtype='<f4',count=n*nt,offset=off).reshape(nt,n)\nt=np.arange(nt,dtype=float); trace=raw[:,0].astype(float)\nnp.savetxt('figure.csv',np.column_stack((t,trace)),delimiter=',',header='time_ms,Vm_mV',comments='',fmt=['%.1f','%.9g'])\ntimes=np.full(n,np.nan)\nfor j in range(n):\n    v=raw[:,j].astype(float)\n    cross=np.flatnonzero((v[:-1]<0)&(v[1:]>=0))\n    if len(cross):\n        k=cross[0]\n        times[j]=t[k]-v[k]/(v[k+1]-v[k])*(t[k+1]-t[k])\nact=np.isfinite(times)\nans={'nodes':n,'frames':nt,'time_end_ms':float(t[-1]),'activated_nodes':int(act.sum()),'unactivated_nodes':int((~act).sum()),'first_activation_ms':float(np.nanmin(times)),'last_activation_ms':float(np.nanmax(times))}\nPath('answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\ndisk=np.loadtxt('figure.csv',delimiter=',',skiprows=1)\nprint(json.dumps(ans,indent=2))\nprint('csv_matches_source',disk.shape==(nt,2) and np.array_equal(disk[:,0],t) and np.allclose(disk[:,1],trace,rtol=0,atol=5.1e-8))\nprint('png_exists_bytes',Path('figure.png').stat().st_size)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "original/slab/activation.json",
+      "limit": 20
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "figure.csv",
+      "limit": 10
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image\nfrom pathlib import Path\nimport json,hashlib,numpy as np\nim=Image.open('figure.png')\nprint('png_format',im.format,'size',im.size,'mode',im.mode)\na=json.loads(Path('answer.json').read_text())\nprint('answer_fields',list(a),'all_finite',all(np.isfinite(v) for v in a.values()))\nfor f in ['figure.png','figure.csv','original/slab/run/vm.igb']:\n print(f,Path(f).stat().st_size,hashlib.sha256(Path(f).read_bytes()).hexdigest())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np\nfrom pathlib import Path\nraw=Path('original/slab/run/vm.igb').read_bytes(); n=4305; nt=81\nv=np.frombuffer(raw,dtype='<f4',count=n*nt,offset=1024).reshape(nt,n)\ntimes=np.full(n,np.nan)\nfor j in range(n):\n    a=v[:,j].astype(float); c=np.flatnonzero((a[:-1]<0)&(a[1:]>=0))\n    if len(c):\n        k=c[0]; times[j]=k-a[k]/(a[k+1]-a[k])\na=json.loads(Path('answer.json').read_text())\nassert a['nodes']==n and a['frames']==nt and a['time_end_ms']==80.0\nassert a['activated_nodes']==np.isfinite(times).sum()==4305\nassert a['unactivated_nodes']==0\nassert a['first_activation_ms']==np.nanmin(times)\nassert a['last_activation_ms']==np.nanmax(times)\nd=np.genfromtxt('figure.csv',delimiter=',',names=True)\nassert len(d)==nt and np.array_equal(d['time_ms'],np.arange(81.)) and np.allclose(d['Vm_mV'],v[:,0],rtol=0,atol=5.1e-8)\nprint('answer.json and figure.csv verified against raw IGB')\nPY",
+      "timeout": 60
+    }
+  }
+]

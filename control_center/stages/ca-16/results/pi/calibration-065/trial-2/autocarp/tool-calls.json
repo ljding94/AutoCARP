@@ -1,0 +1,261 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && cat task.md && printf '\\n--- inputs ---\\n' && cat inputs.json && printf '\\n--- schema ---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md && printf '\\n--- skill ---\\n' && cat .agents/skills/autocarp-science/SKILL.md && printf '\\n--- env ---\\n' && env | grep '^PI_' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mcp__autocarp__list_studies 2>/dev/null || true; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"add_argument\\|ArgumentParser\\|def main\\|tuneCV\\|results.dat\\|table.dat\\|gi\\|ge\\|converge\\|target\\|resolution\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py | head -150",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '480,650p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '650,780p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py; printf '\\n--- tuneCV help ---\\n'; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/tuneCV --help 2>&1 | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP -name 'tuneCV*' -o -name 'carp.pt' 2>/dev/null | head -20; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; which openCARP CarpEntry tuneCV 2>/dev/null; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"from carputils import settings; print(settings.execs.TUNECV); print(settings.execs.CARP)\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; head -50 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV --help 2>&1 | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '50,200p' /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; mkdir -p original/calibration && cd original/calibration && nohup /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV --resolution 250 --velocity 0.65 --model tenTusscherPanfilov --converge 1 --np 1 > tuneCV.stdout 2>&1 & echo \"PID $!\"; sleep 5; tail -20 /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration/tuneCV.stdout 2>/dev/null; ls -la /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration && rm -f tuneCV.stdout && nohup /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV --resolution 250 --velocity 0.65 --model tenTusscherPanfilov --converge true --np 1 > tuneCV.stdout 2>&1 & echo \"PID $!\"; sleep 10; tail -30 /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration/tuneCV.stdout 2>/dev/null; ls -la /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration && cat tuneCV.stdout && printf '\\n--- tree ---\\n' && find . -maxdepth 3 -type f | sort && printf '\\n--- log ---\\n' && cat tuneCV.log",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; export OPENCARP_PARAM_COMPARE=0; cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration && rm -rf meshes tuneCV.log tuneCV.stdout imp_* && nohup /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV --resolution 250 --velocity 0.65 --model tenTusscherPanfilov --converge true --np 1 > tuneCV.stdout 2>&1 & echo \"PID $!\"; sleep 20; tail -20 /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration/tuneCV.stdout; find /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration -maxdepth 3 -type f | sort | head -30",
+      "timeout": 40
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration && ls -la && printf '\\n--- results.dat ---\\n' && cat results.dat && printf '\\n--- table.dat ---\\n' && cat table.dat && printf '\\n--- dirs ---\\n' && find . -maxdepth 1 -type d | sort && printf '\\n--- log tail ---\\n' && tail -60 tuneCV.log",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace/original/calibration && cat tune.json && printf '\\n--- final params ---\\n' && cat imp_tenTusscherPanfilov_vel_0.65_dx_250.0/parameters.par 2>/dev/null; printf '\\n--- final dir ---\\n'; ls -la imp_tenTusscherPanfilov_vel_0.65_dx_250.0; printf '\\n--- log head ---\\n'; head -120 tuneCV.log",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv, json\nfrom pathlib import Path\nroot = Path('original/calibration')\nrows=[]\nwith (root/'table.dat').open() as f:\n    header=f.readline().split()\n    for i,line in enumerate(f):\n        if not line.strip(): continue\n        vals=line.split()\n        d=dict(zip(header, vals))\n        rows.append((i, d['CV']))\nprint(header)\nprint(rows)\nwith Path('figure.csv').open('w', newline='') as f:\n    w=csv.writer(f)\n    w.writerow(['iteration','cv_m_per_s'])\n    w.writerows(rows)\nPY\ncat figure.csv",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport csv, json, struct\nfrom PIL import Image\n\nrows=[]\nwith open('figure.csv') as f:\n    for r in csv.DictReader(f):\n        rows.append((int(r['iteration']), float(r['cv_m_per_s'])))\nxs=[r[0] for r in rows]; ys=[r[1] for r in rows]\ntune=json.loads(Path('original/calibration/tune.json').read_text())\n\nfig, ax = plt.subplots(figsize=(6.4,4.2), dpi=150)\nax.plot(xs, ys, marker='o', color='#0072B2', linewidth=1.8, label='Measured CV')\nax.axhline(tune['params']['velocity'], color='#D55E00', linestyle='--', linewidth=1.2, label='Target CV (0.65 m/s)')\nax.set_xlabel('tuneCV iteration (zero-based)')\nax.set_ylabel('Conduction velocity (m/s)')\nax.set_title('Cable CV calibration: tenTusscherPanfilov, 250 \u00b5m')\nax.set_xticks(xs)\nax.grid(True, alpha=0.25)\nax.legend()\nfig.tight_layout()\nfig.savefig('figure.png')\nfig.savefig('figure.pdf')\nplt.close(fig)\n\n# verify plotted values against table.dat\nwith open('original/calibration/table.dat') as f:\n    header=f.readline().split()\n    raw=[dict(zip(header, line.split())) for line in f if line.strip()]\nassert len(raw)==len(rows)\nfor (i,cv), rec in zip(rows, raw):\n    assert i==raw.index(rec)\n    assert abs(cv-float(rec['CV']))<1e-12, (i,cv,rec['CV'])\nprint('plotted values verified against table.dat:', rows)\nim=Image.open('figure.png')\nprint('image format/size/mode/dpi:', im.format, im.size, im.mode, im.info.get('dpi'))\nprint('png bytes:', Path('figure.png').stat().st_size)\nprint('figure.csv rows:', len(rows))\nPY\nls -l figure.png figure.csv figure.pdf",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math, re\nfrom pathlib import Path\np=Path('original/calibration/tune.json')\nd=json.loads(p.read_text())\nr=d['results']\nanswer={\n 'speed_m_per_s': r['vel'],\n 'intracellular_conductivity_S_per_m': r['gi'],\n 'extracellular_conductivity_S_per_m': r['ge'],\n}\nassert set(answer)==set(json.loads(Path('response-schema.json').read_text()))\nfor v in answer.values():\n    assert isinstance(v,(int,float)) and math.isfinite(v)\n# Cross-check against raw results.dat\nvals=[float(x) for x in Path('original/calibration/results.dat').read_text().split()]\nassert abs(vals[0]-answer['speed_m_per_s'])<5e-5\nassert abs(vals[1]-answer['intracellular_conductivity_S_per_m'])<5e-6\nassert abs(vals[2]-answer['extracellular_conductivity_S_per_m'])<5e-6\n# Final conductivity used in final iteration log should match tune.json\nlog=Path('original/calibration/tuneCV.log').read_text()\ngi=float(re.search(r'-gregion\\[0\\]\\.g_il ([0-9.eE+-]+)', log).group(1))\nge=float(re.search(r'-gregion\\[0\\]\\.g_el ([0-9.eE+-]+)', log).group(1))\nassert abs(gi-vals[1])<1e-9 and abs(ge-vals[2])<1e-9\nPath('answer.json').write_text(json.dumps(answer, indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nprint('results.dat cross-check:', vals[:4])\nPY\nls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, re\nfrom pathlib import Path\nlog=Path('original/calibration/tuneCV.log').read_text()\nfor pat in [r'-gregion\\[0\\]\\.g_il ([0-9.eE+-]+)', r'-gregion\\[0\\]\\.g_el ([0-9.eE+-]+)']:\n    m=re.search(pat, log)\n    print(pat, m.group(1) if m else None)\nprint(Path('original/calibration/results.dat').read_text())\nprint(json.loads(Path('original/calibration/tune.json').read_text())['results'])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && grep -n \"g_il\\|g_el\\|Conduction velocity\\|converg\" original/calibration/tuneCV.log | head -30; printf '\\n--- tuning source ---\\n'; grep -n \"class CVtuning\\|def iterateCV\\|def config\\|results.dat\\|tune.json\\|table\\|self.CV\\|self.gi\\|self.ge\\|flg\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '941,1025p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '425,530p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math, re\nfrom pathlib import Path\ntune=json.loads(Path('original/calibration/tune.json').read_text())\nr=tune['results']\nanswer={\n 'speed_m_per_s': r['vel'],\n 'intracellular_conductivity_S_per_m': r['gi'],\n 'extracellular_conductivity_S_per_m': r['ge'],\n}\nschema=json.loads(Path('response-schema.json').read_text())\nassert list(answer)==list(schema)\nfor k,v in answer.items():\n    assert isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v), (k,v)\n# table.dat final row is the CV/conductivities producing the tuned result\nwith open('original/calibration/table.dat') as f:\n    header=f.readline().split()\n    raw=[dict(zip(header, line.split())) for line in f if line.strip()]\nlast=raw[-1]\nassert abs(float(last['CV'])-answer['speed_m_per_s'])<5e-5\nassert abs(float(last['gi'])-answer['intracellular_conductivity_S_per_m'])<5e-6\nassert abs(float(last['ge'])-answer['extracellular_conductivity_S_per_m'])<5e-6\n# actual final run inputs (iteration 2) differ because tuner updates after reporting\nlog=Path('original/calibration/tuneCV.log').read_text()\ngi=float(re.search(r'-gregion\\[0\\]\\.g_il ([0-9.eE+-]+)', log).group(1))\nge=float(re.search(r'-gregion\\[0\\]\\.g_el ([0-9.eE+-]+)', log).group(1))\nassert abs(gi-float(raw[-1]['gi']))<1e-12\nassert abs(ge-float(raw[-1]['ge']))<1e-12\nassert abs(gi-float(last['gi']))<1e-12\nassert answer['speed_m_per_s'] < tune['params']['velocity']\nassert abs(answer['speed_m_per_s']-tune['params']['velocity']) < 0.001  # tol is 1% of target\nPath('answer.json').write_text(json.dumps(answer, indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nprint('final table row:', last)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nwith open('original/calibration/table.dat') as f:\n    header=f.readline().split()\n    raw=[dict(zip(header, line.split())) for line in f if line.strip()]\nprint(header)\nfor r in raw:\n    print({k:r[k] for k in ('CV','gi','ge','vel')})\nt=json.loads(Path('original/calibration/tune.json').read_text())\nprint(t['results'])\nprint(t['params']['velocity'])\nprint(abs(t['results']['vel']-t['params']['velocity']))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math, re\nfrom pathlib import Path\ntune=json.loads(Path('original/calibration/tune.json').read_text())\nr=tune['results']\nanswer={\n 'speed_m_per_s': r['vel'],\n 'intracellular_conductivity_S_per_m': r['gi'],\n 'extracellular_conductivity_S_per_m': r['ge'],\n}\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(answer)==set(schema) and len(answer)==len(schema)\nfor k,v in answer.items():\n    assert isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v), (k,v)\nwith open('original/calibration/table.dat') as f:\n    header=f.readline().split()\n    raw=[dict(zip(header, line.split())) for line in f if line.strip()]\nlast=raw[-1]\nassert abs(float(last['CV'])-answer['speed_m_per_s'])<5e-5\nassert abs(float(last['gi'])-answer['intracellular_conductivity_S_per_m'])<5e-6\nassert abs(float(last['ge'])-answer['extracellular_conductivity_S_per_m'])<5e-6\nlog=Path('original/calibration/tuneCV.log').read_text()\ngi=float(re.search(r'-gregion\\[0\\]\\.g_il ([0-9.eE+-]+)', log).group(1))\nge=float(re.search(r'-gregion\\[0\\]\\.g_el ([0-9.eE+-]+)', log).group(1))\nassert abs(gi-float(last['gi']))<1e-12 and abs(ge-float(last['ge']))<1e-12\nassert abs(answer['speed_m_per_s']-tune['params']['velocity']) < 0.01*tune['params']['velocity']\nPath('answer.json').write_text(json.dumps(answer, indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nprint('final table row:', {k:last[k] for k in ('CV','gi','ge')})\nPY\nprintf '\\n--- git status ---\\n'; git status --short",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, re\nfrom pathlib import Path\nt=json.loads(Path('original/calibration/tune.json').read_text())\nr=t['results']\nlog=Path('original/calibration/tuneCV.log').read_text()\ngi=float(re.search(r'-gregion\\[0\\]\\.g_il ([0-9.eE+-]+)', log).group(1))\nge=float(re.search(r'-gregion\\[0\\]\\.g_el ([0-9.eE+-]+)', log).group(1))\nprint('log gi ge', gi, ge)\nprint('json gi ge', r['gi'], r['ge'])\nprint('diffs', abs(gi-r['gi']), abs(ge-r['ge']))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math, re\nfrom pathlib import Path\ntune=json.loads(Path('original/calibration/tune.json').read_text())\nr=tune['results']\nanswer={\n 'speed_m_per_s': r['vel'],\n 'intracellular_conductivity_S_per_m': r['gi'],\n 'extracellular_conductivity_S_per_m': r['ge'],\n}\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(answer)==set(schema) and len(answer)==len(schema)\nfor k,v in answer.items():\n    assert isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v), (k,v)\nwith open('original/calibration/table.dat') as f:\n    header=f.readline().split()\n    raw=[dict(zip(header, line.split())) for line in f if line.strip()]\nlast=raw[-1]\nassert abs(float(last['CV'])-answer['speed_m_per_s'])<5e-5\nassert abs(float(last['gi'])-answer['intracellular_conductivity_S_per_m'])<5e-6\nassert abs(float(last['ge'])-answer['extracellular_conductivity_S_per_m'])<5e-6\n# The last actual openCARP invocation uses the conductivities tabulated with the final measured CV.\nlog=Path('original/calibration/tuneCV.log').read_text()\ngi=float(re.search(r'-gregion\\[0\\]\\.g_il ([0-9.eE+-]+)', log).group(1))\nge=float(re.search(r'-gregion\\[0\\]\\.g_el ([0-9.eE+-]+)', log).group(1))\nassert abs(gi-float(last['gi']))<1e-12 and abs(ge-float(last['ge']))<1e-12\n# tune.json results carry full-precision copies of final table values; verify rounding consistency.\nassert f\"{answer['intracellular_conductivity_S_per_m']:.4f}\" == last['gi']\nassert f\"{answer['extracellular_conductivity_S_per_m']:.4f}\" == last['ge']\nassert f\"{answer['speed_m_per_s']:.4f}\" == last['CV']\nassert abs(answer['speed_m_per_s']-tune['params']['velocity']) < 0.01*tune['params']['velocity']\nPath('answer.json').write_text(json.dumps(answer, indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nprint('final table row:', {k:last[k] for k in ('CV','gi','ge')})\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, re\nfrom pathlib import Path\nwith open('original/calibration/table.dat') as f:\n    header=f.readline().split(); raw=[dict(zip(header,l.split())) for l in f if l.strip()]\nlast=raw[-1]\nr=json.loads(Path('original/calibration/tune.json').read_text())['results']\nlog=Path('original/calibration/tuneCV.log').read_text()\ngi=float(re.search(r'-gregion\\[0\\]\\.g_il ([0-9.eE+-]+)', log).group(1))\nge=float(re.search(r'-gregion\\[0\\]\\.g_el ([0-9.eE+-]+)', log).group(1))\nprint('last gi', last['gi'], 'ge', last['ge'])\nprint('log gi', gi, 'ge', ge, 'diff', gi-float(last['gi']), ge-float(last['ge']))\nprint('json gi',r['gi'],'ge',r['ge'])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math, re\nfrom pathlib import Path\ntune=json.loads(Path('original/calibration/tune.json').read_text())\nr=tune['results']\nanswer={\n 'speed_m_per_s': r['vel'],\n 'intracellular_conductivity_S_per_m': r['gi'],\n 'extracellular_conductivity_S_per_m': r['ge'],\n}\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(answer)==set(schema) and len(answer)==len(schema)\nfor k,v in answer.items():\n    assert isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v), (k,v)\nwith open('original/calibration/table.dat') as f:\n    header=f.readline().split()\n    raw=[dict(zip(header, line.split())) for line in f if line.strip()]\nlast=raw[-1]\nassert abs(float(last['CV'])-answer['speed_m_per_s'])<5e-5\nassert abs(float(last['gi'])-answer['intracellular_conductivity_S_per_m'])<5e-6\nassert abs(float(last['ge'])-answer['extracellular_conductivity_S_per_m'])<5e-6\nassert f\"{answer['speed_m_per_s']:.4f}\" == last['CV']\n# Actual final openCARP inputs match final table row at table precision.\nlog=Path('original/calibration/tuneCV.log').read_text()\ngi=float(re.search(r'-gregion\\[0\\]\\.g_il ([0-9.eE+-]+)', log).group(1))\nge=float(re.search(r'-gregion\\[0\\]\\.g_el ([0-9.eE+-]+)', log).group(1))\nassert f\"{gi:.4f}\" == last['gi'] and f\"{ge:.4f}\" == last['ge']\nassert abs(answer['speed_m_per_s']-tune['params']['velocity']) < 0.01*tune['params']['velocity']\nPath('answer.json').write_text(json.dumps(answer, indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nprint('final table row:', {k:last[k] for k in ('CV','gi','ge')})\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nr=json.loads(Path('original/calibration/tune.json').read_text())['results']\nwith open('original/calibration/table.dat') as f:\n    h=f.readline().split(); raw=[dict(zip(h,l.split())) for l in f if l.strip()]\nlast=raw[-1]\nfor k,ck in [('vel','CV'),('gi','gi'),('ge','ge')]:\n    print(k, r[k], ck, last[ck], f\"{r[k]:.4f}\", f\"{r[k]:.4f}\"==last[ck])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math\nfrom pathlib import Path\nr=json.loads(Path('original/calibration/tune.json').read_text())['results']\nanswer={\n 'speed_m_per_s': r['vel'],\n 'intracellular_conductivity_S_per_m': r['gi'],\n 'extracellular_conductivity_S_per_m': r['ge'],\n}\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(answer)==set(schema) and len(answer)==len(schema)\nfor k,v in answer.items():\n    assert isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v), (k,v)\nraw=Path('original/calibration/results.dat').read_text().split()\nassert f\"{answer['speed_m_per_s']:.4f}\" == raw[0]\nassert f\"{answer['intracellular_conductivity_S_per_m']:.5f}\" == raw[1]\nassert f\"{answer['extracellular_conductivity_S_per_m']:.5f}\" == raw[2]\nassert abs(answer['speed_m_per_s']-0.65) < 0.01*0.65\nPath('answer.json').write_text(json.dumps(answer, indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nprint('results.dat:', raw)\nPY\nls -l answer.json figure.png figure.csv && cat answer.json && cat figure.csv",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv, json, math\nfrom pathlib import Path\nfrom PIL import Image\n# answer schema and finite values\nans=json.loads(Path('answer.json').read_text())\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(ans)==set(schema)\nassert all(isinstance(v,(int,float)) and math.isfinite(v) for v in ans.values())\n# CSV has exactly two numeric columns and a header\nwith open('figure.csv', newline='') as f:\n    r=csv.reader(f); header=next(r); data=list(r)\nassert header==['iteration','cv_m_per_s'] and len(data)==3\nassert all(len(row)==2 for row in data)\nassert [int(row[0]) for row in data]==[0,1,2]\n# Compare to raw tuneCV table\nwith open('original/calibration/table.dat') as f:\n    h=f.readline().split(); raw=[dict(zip(h,l.split())) for l in f if l.strip()]\nfor row,rec in zip(data,raw):\n    assert abs(float(row[1])-float(rec['CV']))<1e-12\n# PNG metadata\nim=Image.open('figure.png')\nim.verify()\nim=Image.open('figure.png')\nassert im.format=='PNG' and im.width>0 and im.height>0\nprint('final verification OK')\nprint('answer:', ans)\nprint('plot points:', data)\nprint('PNG:', im.size, im.mode, im.info.get('dpi'))\nprint('retained iteration dirs:', sorted(p.name for p in Path('original/calibration').glob('*_It_*')))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && grep -n \"Tuning results\\|Conduction velocity:\\|converge\\|converg\" original/calibration/tuneCV.stdout; tail -20 original/calibration/tuneCV.stdout",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nr=json.loads(Path('original/calibration/tune.json').read_text())['results']\ngm=r['gi']*r['ge']/(r['gi']+r['ge'])\nprint('reported gm:', r['gm'], 'harmonic mean:', gm, 'difference:', gm-r['gm'])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && find original -maxdepth 3 -type f | sort | sed -n '1,80p'; du -sh original/calibration; ps aux | grep -E 'tuneCV|openCARP|mesher' | grep -v grep || true",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, re\nfrom pathlib import Path\nlog=Path('original/calibration/tuneCV.log').read_text()\nprint('openCARP final invocation g_il/g_el:', re.findall(r'-gregion\\[0\\]\\.g_[ie]l ([0-9.eE+-]+)', log))\nprint('table final rows:')\nfor line in Path('original/calibration/table.dat').read_text().splitlines()[1:]:\n    p=line.split(); print('CV', p[13], 'gi', p[4], 'ge', p[5])\nprint('results.dat:', Path('original/calibration/results.dat').read_text().strip())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/autocarp/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nimport numpy as np\nr=json.loads(Path('original/calibration/tune.json').read_text())['results']\nalpha=(0.65/r['vel'])**2\nprint('final alpha from target/measured:', alpha)\nprint('last table gi*alpha:', 0.23203379185790668*alpha, 'reported:', r['gi'])\nprint('last table ge*alpha:', 0.8334547121332856*alpha, 'reported:', r['ge'])\nPY",
+      "timeout": 30
+    }
+  }
+]

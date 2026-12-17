@@ -1,0 +1,394 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs && find .agents -maxdepth 3 -type f -print",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution -maxdepth 2 -type f -printf '%f\\n' | sort && echo '--- nversion.par ---' && grep -v -i 'http\\|ci' inputs/nversion.par",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, inspect\nfrom carputils import study\nprint('carputils', getattr(carputils,'__version__','?'), carputils.__file__)\nprint('study', study.__file__)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mcp__autocarp__list_studies 2>/dev/null || true",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, os, subprocess, sys\nfrom pathlib import Path\np=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace')\ncode='''import json\nfrom pathlib import Path\nfrom carputils import settings\nsettings.load(\"/home/ldq/Work/AutoCARP/runtime/carputils-python/bin\")\nfrom carputils import study\ns=study.Niederer()\nprint(json.dumps({\"module\":study.__file__, \"attrs\": sorted(a for a in dir(s) if not a.startswith(\"_\")), \"defaults\": {k:v for k,v in vars(s).items() if isinstance(v,(str,int,float,bool,type(None)))}}, default=str))\n'''\nr=subprocess.run([sys.executable,'-c',code],text=True,capture_output=True,cwd=p,env=os.environ)\nprint('returncode',r.returncode)\nprint(r.stdout[-20000:])\nprint('stderr-tail',r.stderr[-2000:])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "env | sort | grep -E '^(OMP|CARP|PETSC|MPI|LD_LIBRARY|PATH|VIRTUAL|CONDA|PYTHON)'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils import settings\nimport json\ns=settings.Settings() if hasattr(settings,'Settings') else None\nprint([x for x in dir(settings) if not x.startswith('_')])\nfor x in dir(settings):\n    if not x.startswith('_'):\n        try:\n            v=getattr(settings,x)\n            if callable(v):\n                try: v=v()\n                except: pass\n            if isinstance(v,(str,int,float,bool,list,dict,type(None))): print(x,repr(v)[:1000])\n        except: pass\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils import study\nimport inspect\nprint(study.__file__)\nfor n in ['Niederer','CellPacing','ConductionVelocity','OrganPacing']:\n    c=getattr(study,n,None)\n    print('\\n',n,c)\n    if c:\n        try: print(inspect.signature(c))\n        except: pass\n        try: print(inspect.getsource(c)[:15000])\n        except Exception as e: print(e)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/ca16-plugin -maxdepth 4 -type f -printf '%p\\n' | sort | head -100 && echo '--- bin ---' && ls -la /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/config/bin",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runtime/settings.yaml && echo '--- carputils init ---' && grep -n \"study\\|__version__\\|settings\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/__init__.py | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages -maxdepth 3 -iname '*study*' -o -iname '*science*' | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages -maxdepth 3 -type f -name '*.py' -printf '%p\\n' | sort | head -200",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime -path '*carputils*' -name '*.py' -printf '%p\\n' | grep -E 'study|science|analysis|plot|igb|mesh' | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -50 /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp && /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp --help 2>&1 | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp studies --json > original/studies.json 2> original/studies.err; echo rc=$?; python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('original/studies.json')\nprint(p.read_text()[:30000] if p.exists() else '')\nprint('stderr:',Path('original/studies.err').read_text()[-2000:])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/slab && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp studies --json > original/studies.json 2> original/studies.err; echo rc=$?; python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('original/studies.json')\nprint(p.read_text()[:30000] if p.exists() else '')\nprint('stderr:',Path('original/studies.err').read_text()[-2000:])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"niederer\\|Niederer\\|massLumping\\|singlecell\\|spacedt\\|field\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/studies.py | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def \\|class \\|igb\\|activation\\|plot\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/science.py | head -150",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def \\|activation\\|igb\\|im_sv_init\\|load\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/analysis.py | head -150",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/studies.py"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/science.py",
+      "offset": 1,
+      "limit": 230
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def plot\\|figure.csv\\|output_prefix\\|savefig\\|CSV\\|csv\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/plotting.py /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/study_visuals.py /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/cli.py | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"study\\|niederer\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/cli.py | head -100 && grep -n \"def add_study\\|def run_study\\|output_dir\\|--parameters\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/cli.py | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science --help 2>&1 | head -120",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"study\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/cli.py | head -50 && grep -n \"def add_.*parser\\|add_parser('study\\|add_parser(\\\"study\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/cli.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study --help 2>&1 | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science plot /tmp/nonexistent --json 2>&1 | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study niederer --output /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab --parameters '{\"dx_um\":500,\"dt_us\":10,\"duration_ms\":80}' --timeout 600 --json > /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study-result.json 2> /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study.err; echo rc=$?; tail -c 2000 /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study.err; python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study-result.json')\nprint(p.read_text()[-10000:])\nPY",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la original/slab && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study niederer --output /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/run --parameters '{\"dx_um\":500,\"dt_us\":10,\"duration_ms\":80}' --timeout 600 --json > /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study-result.json 2> /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study.err; echo rc=$?; tail -c 3000 /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study.err; python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study-result.json')\nprint(p.read_text()[-12000:])\nPY",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original -maxdepth 4 -type f -printf '%p %s\\n' | sort && env | grep -i 'OPENCARP\\|CARP' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"OPENCARP_PARAM_COMPARE\\|unable to create temporary snapshot\\|buildinfo\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp 2>/dev/null | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -ld /tmp \"$TMPDIR\" 2>/dev/null; df -h /tmp /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace; touch /tmp/testwrite.$$ && echo tmp-ok && rm /tmp/testwrite.$$",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/tmp && touch /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/tmp/testfile && echo ok && rm /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/tmp/testfile",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export OPENCARP_PARAM_COMPARE=0\nexport LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/carp -buildinfo >/tmp/buildinfo.out 2>/tmp/buildinfo.err; echo rc=$?; tail -c 1000 /tmp/buildinfo.err; grep -v -i 'http\\|ci' /tmp/buildinfo.out | head -80",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '220,270p' /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/recipes/cell_to_tissue.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/probe && export OPENCARP_PARAM_COMPARE=0\nexport LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/carp -buildinfo > original/probe/buildinfo.out 2> original/probe/buildinfo.err; echo rc=$?; tail -c 1000 original/probe/buildinfo.err; grep -v -i 'http\\|ci' original/probe/buildinfo.out | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export OPENCARP_PARAM_COMPARE=0\nexport LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study niederer --output /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/run --parameters '{\"dx_um\":500,\"dt_us\":10,\"duration_ms\":80}' --timeout 600 --json > /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study-result.json 2> /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study.err; echo rc=$?; tail -c 3000 /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study.err; python3 - <<'PY'\nfrom pathlib import Path\np=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab-study-result.json')\nprint(p.read_text()[-12000:])\nPY",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original/slab/run -maxdepth 4 -type f -printf '%p %s\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -E '^(dt|tend|spacedt|timedt|gridout|mass_lumping|num_imp_regions|imp_region\\[0\\].im|imp_region\\[0\\].im_sv_init|meshname|simID|bidomain|parab_solve|theta|pstrat)' original/slab/run/upstream/simulation/parameters.par | grep -v -i 'http\\|ci'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -E 'read_sv|Reading|state|load|singlecell' original/slab/run/upstream/simulation/electrics.log | grep -v -i 'http\\|ci' | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science igb-info /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/run/upstream/simulation/vm.igb --json > /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/vm-info.json 2> /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/vm-info.err; echo rc=$?; python3 - <<'PY'\nimport json\nfrom pathlib import Path\np=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/vm-info.json')\nprint(p.read_text())\nprint(Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/vm-info.err').read_text()[-1000:])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science activation /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/run/upstream/simulation/vm.igb --options '{\"output\":\"/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/activation.json\",\"threshold_mv\":0}' --json > /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/activation-result.json 2> /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/activation.err; echo rc=$?; python3 - <<'PY'\nimport json\nfrom pathlib import Path\nroot=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab')\nprint((root/'activation-result.json').read_text()[-3000:])\nprint((root/'activation.err').read_text()[-1000:])\nif (root/'activation.json').exists():\n d=json.loads((root/'activation.json').read_text())\n print({k:v for k,v in d.items() if k!='activation_ms'})\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science plot /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/run/upstream/simulation/vm.igb --options '{\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/figure\",\"node\":0,\"quantity\":\"Vm\"}' --json > /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/plot-result.json 2> /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab/plot.err; echo rc=$?; python3 - <<'PY'\nfrom pathlib import Path\nr=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace/original/slab')\nprint((r/'plot-result.json').read_text()[-8000:])\nprint((r/'plot.err').read_text()[-2000:])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -25 original/slab/run/upstream/meshes/2026-12-16_WiBbTRgIEP/block.pts && echo '...' && tail -5 original/slab/run/upstream/meshes/2026-12-16_WiBbTRgIEP/block.pts",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -5 figure.csv && echo '...' && tail -5 figure.csv && wc -l figure.csv",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom PIL import Image\nfrom pathlib import Path\np=Path('figure.png')\nim=Image.open(p)\nprint('format',im.format,'size',im.size,'mode',im.mode)\nprint('info',{k:v for k,v in im.info.items() if k not in ('icc_profile','exif')})\nprint('metadata', {k:im.getmetadata().get(k) for k in im.getmetadata()})\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport array,csv,json,math,re,struct\nfrom pathlib import Path\nroot=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace')\np=root/'original/slab/run/upstream/simulation/vm.igb'\nraw=p.read_bytes(); hdr=raw[:1024].decode('ascii'); fields=dict(re.findall(r'([A-Za-z_][\\w]*):([^\\s]+)',hdr))\nnodes=math.prod(int(fields[k]) for k in ('x','y','z')); frames=int(fields['t']); size={'float':4,'double':8}[fields['type']]\nassert len(raw)==1024+nodes*frames*size\nendian='<' if fields['systeme']=='little_endian' else '>'\nfmt=endian+('f' if size==4 else 'd')\n# independent trace extraction\nwith p.open('rb') as f:\n    vals=[]\n    for fr in range(frames):\n        f.seek(1024+(fr*nodes+0)*size); vals.append(struct.unpack(fmt,f.read(size))[0])\nwith (root/'figure.csv').open() as f:\n    rows=list(csv.reader(f))\nassert rows[0]==['time_ms','Vm_mV'], rows[0]\ndata=[[float(x) for x in r] for r in rows[1:]]\nassert len(data)==frames\nmax_t_err=max(abs(t-(float(fields.get('org_t',0))+i*float(fields['inc_t']))) for i,(t,v) in enumerate(data))\nmax_v_err=max(abs(v-vals[i]) for i,(t,v) in enumerate(data))\nprint('header',fields)\nprint('nodes',nodes,'frames',frames,'time_end',float(fields.get('org_t',0))+(frames-1)*float(fields['inc_t']))\nprint('csv rows',len(data),'max time err',max_t_err,'max Vm err',max_v_err)\nprint('node0 first 5',vals[:5])\nprint('node0 min/max',min(vals),max(vals))\n# independent activation extraction\nprev=None; times=[None]*nodes\nwith p.open('rb') as f:\n    f.seek(1024)\n    for fr in range(frames):\n        a=array.array('f' if size==4 else 'd'); a.frombytes(f.read(nodes*size))\n        if (fields['systeme']=='big_endian') != ( __import__('sys').byteorder=='big'): a.byteswap()\n        if prev is not None:\n            for n,(x,y) in enumerate(zip(prev,a)):\n                if times[n] is None and x<0.0<=y:\n                    times[n]=(fr-1+(0.0-x)/(y-x))*float(fields['inc_t'])+float(fields.get('org_t',0))\n        prev=a\nact=[x for x in times if x is not None]\nprint('activated',len(act),'unactivated',len(times)-len(act),'first',min(act),'last',max(act))\nact_saved=json.loads((root/'original/slab/activation.json').read_text())\nprint('saved matches:',len(act)==act_saved['activated_nodes'], min(act)==act_saved['first_activation_ms'], max(act)==act_saved['last_activation_ms'])\nprint('all saved per-node matches',all((a is None and b is None) or (a is not None and b is not None and abs(a-b)<1e-12) for a,b in zip(times,act_saved['activation_ms'])))\n# png metadata portable\nfrom PIL import Image\nim=Image.open(root/'figure.png')\nprint('png',im.format,im.size,im.mode,'dpi',im.info.get('dpi'),'software',im.info.get('Software'))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport json\nfrom pathlib import Path\nroot=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace')\ninfo=json.loads((root/'original/slab/vm-info.json').read_text())\nact=json.loads((root/'original/slab/activation.json').read_text())\nanswer={\n 'nodes':info['nodes'],\n 'frames':info['frames'],\n 'time_end_ms':info['time_end_ms'],\n 'activated_nodes':act['activated_nodes'],\n 'unactivated_nodes':act['unactivated_nodes'],\n 'first_activation_ms':act['first_activation_ms'],\n 'last_activation_ms':act['last_activation_ms'],\n}\n(root/'answer.json').write_text(json.dumps(answer,indent=2)+'\\n')\nprint((root/'answer.json').read_text())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport hashlib,json,math\nfrom pathlib import Path\nroot=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-3/autocarp/workspace')\na=json.loads((root/'answer.json').read_text())\nassert set(a)=={'nodes','frames','time_end_ms','activated_nodes','unactivated_nodes','first_activation_ms','last_activation_ms'}\nassert all(type(a[k]) is int for k in ('nodes','frames','activated_nodes','unactivated_nodes'))\nassert all(type(a[k]) in (int,float) and math.isfinite(a[k]) for k in ('time_end_ms','first_activation_ms','last_activation_ms'))\nassert a['activated_nodes']+a['unactivated_nodes']==a['nodes']\n# check figure files unique names, finite values\nassert len(list(root.rglob('figure.png')))==1\nassert len(list(root.rglob('figure.csv')))==1\nprint('answer valid',a)\nfor f in ['answer.json','figure.png','figure.csv','original/slab/run/upstream/simulation/vm.igb','original/slab/activation.json','original/slab/vm-info.json','original/slab/run/study.json']:\n p=root/f\n print(f,p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest())\nPY",
+      "timeout": 60
+    }
+  }
+]

@@ -68,3 +68,22 @@ forwarding is needed only to view that page, never to run the campaign.
 Read `completion.json`, `failure.json`, `pilot-gate.json` and each case's
 `verification.json` on return. Completion is `complete_awaiting_human_review`.
 Do not describe a blocked, incomplete or automatically rendered run as final.
+
+## Recover publication after a completed cohort
+
+If all 108 primary records and their integrity check exist, `finalize` can repair
+publication and execute only controls that were never started. It refuses a
+changed candidate or changed frozen scoring source, fingerprints the full primary
+archive before and after, and never reruns or regrades primary agents:
+
+```sh
+python -m evaluation.expanded.finalize --campaign /absolute/existing-campaign \
+  --spec /absolute/private/spec.json --output /absolute/fresh-finalization
+```
+
+The original failure, partial publication and frozen archive remain intact.
+Bracketed citation hosts are copied without DNS/IP parsing. Credential-bearing
+unbound diagnostic text gets an explicit public stub with its private source hash;
+source-bound scientific artifacts still fail closed. Referenced local PNG/GIF
+images in agent-written HTML are copied only from inside its workspace. Recovery
+completion is recorded in the new finalization root and the public progress file.

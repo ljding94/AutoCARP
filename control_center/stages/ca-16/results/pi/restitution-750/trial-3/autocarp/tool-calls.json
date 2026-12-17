@@ -1,0 +1,344 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find .agents -maxdepth 3 -type f | head -50; echo ---; find inputs -maxdepth 2 -type f -ls; echo ---; git status --short; git log --oneline -5",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils,sys; print(sys.version); print(carputils.__file__)\" && which openCARP || true && ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat .agents/skills/autocarp-science/SKILL.md",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && cd /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python run.py --help 2>&1 | tail -80",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP -maxdepth 4 -type f \\( -name 'autocarp*' -o -name '*.py' \\) 2>/dev/null | grep -v node_modules | head -80; echo ---; ls -la /home/ldq/Work/AutoCARP; echo ---; ls -la /home/ldq/Work/AutoCARP/runtime",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/repo; find /home/ldq/Work/AutoCARP/repo -maxdepth 3 -type f | head -80; echo ---; cat /home/ldq/Work/AutoCARP/runtime/settings.yaml; echo ---; cat /home/ldq/Work/AutoCARP/runtime/env.sh",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && mkdir -p original/restitution && cd original/restitution && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py --imp tenTusscherPanfilov --Protocol S1S2 --BCL 750 --CI0 550 --CI1 750 --CIinc 50 --nbeats 4 --prebeats 6 --ID . --overwrite-behaviour overwrite > run.stdout 2> run.stderr; echo EXIT=$?; echo '--- stdout tail'; tail -30 run.stdout; echo '--- stderr tail'; tail -30 run.stderr; echo '--- files'; find . -maxdepth 2 -type f | sort",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "original/restitution/restout_APD_restitution.dat"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "original/restitution/restitution_protocol.txt"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -5 original/restitution/restout_AP_stats.dat; echo ---; head -5 original/restitution/restout.txt; echo ---; ls -la original/restitution",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -nE '^#|stim|CI|S1S2|restitute|bench|error|Error' original/restitution/run.stdout | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/repo/src/autocarp/studies.py",
+      "limit": 200
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/repo/src/autocarp/; id; stat -c '%a %U %G' /home/ldq/Work/AutoCARP/repo/src/autocarp/studies.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && cd /home/ldq/Work/AutoCARP/repo && .venv/bin/python -c \"import autocarp; print(autocarp.__file__)\" 2>&1 | head; echo ---; .venv/bin/autocarp --help 2>&1 | head -50",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/ca16-plugin; find /home/ldq/Work/AutoCARP/runtime/ca16-plugin -maxdepth 3 -type f | head -60; echo ---; ls -la /home/ldq/Work/AutoCARP/runtime/plugin; find /home/ldq/Work/AutoCARP/runtime/plugin -maxdepth 3 -type f | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/python -c \"import autocarp,sys; print(sys.version); print(autocarp.__file__)\" && /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp studies --json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp && wc -l *.py && grep -n \"restitution\\|APD\\|captured\\|S1S2\\|ci_min\\|nbeats\" studies.py | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp && cat studies.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"restitution\\|captured\\|di_ms\\|apd90\\|APD_restitution\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/analysis.py | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def \\|restitution\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/analysis.py | head -120; echo ---; cat /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/science.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"restitution\\|captured\\|di_ms\\|apd90\\|plot-restitution\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/science_api.py /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/cli.py /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/mcp_server.py | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/science_api.py; echo ---; cat /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/plotting.py; echo ---; grep -n \"restitution\\|captured_premature\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/study_visuals.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/study_visuals.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/python - <<'PY'\nimport json\nfrom autocarp.studies import run_study\nout='/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-3/autocarp/workspace/original/restitution/study'\nparams={\"bcl_ms\":750,\"ci_max_ms\":750,\"ci_min_ms\":550,\"ci_step_ms\":50,\"model\":\"tenTusscherPanfilov\",\"nbeats\":4,\"prebeats\":6}\nr=run_study('apd-restitution',out,params,timeout_s=300)\nprint(json.dumps({k:v for k,v in r.items() if k not in ('artifacts','software','command','source_fingerprints')},indent=2))\nPY",
+      "timeout": 400
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "env | sort | grep -iE 'opencarp|carputils|autocarp|LD_LIBRARY|tmp|home'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && mkdir -p original/restitution/study && cd original/restitution/study && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study apd-restitution --output /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-3/autocarp/workspace/original/restitution/study --parameters '{\"bcl_ms\":750,\"ci_max_ms\":750,\"ci_min_ms\":550,\"ci_step_ms\":50,\"model\":\"tenTusscherPanfilov\",\"nbeats\":4,\"prebeats\":6}' --timeout 300 --json > /tmp/study_result.json 2>/tmp/study_err.txt; echo EXIT=$?; tail -20 /tmp/study_err.txt; python3 -c \"\nimport json\nr=json.load(open('/tmp/study_result.json'))\nprint({k:v for k,v in r.items() if k not in ('artifacts','software','command','source_fingerprints')})\n\"; find /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-3/autocarp/workspace/original/restitution/study -maxdepth 3 -type f | sort",
+      "timeout": 400
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study apd-restitution --output /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-3/autocarp/workspace/original/restitution/study --parameters '{\"bcl_ms\":750,\"ci_max_ms\":750,\"ci_min_ms\":550,\"ci_step_ms\":50,\"model\":\"tenTusscherPanfilov\",\"nbeats\":4,\"prebeats\":6}' --timeout 300 --json > original/restitution/study_result.json 2> original/restitution/study_err.txt; echo EXIT=$?; tail -20 original/restitution/study_err.txt; /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/python -c \"\nimport json\nr=json.load(open('original/restitution/study_result.json'))\nprint({k:v for k,v in r.items() if k not in ('artifacts','software','command','source_fingerprints')})\n\"; find original/restitution/study -maxdepth 3 -type f | sort",
+      "timeout": 400
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "rmdir original/restitution/study; export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp study apd-restitution --output /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-3/autocarp/workspace/original/restitution/study --parameters '{\"bcl_ms\":750,\"ci_max_ms\":750,\"ci_min_ms\":550,\"ci_step_ms\":50,\"model\":\"tenTusscherPanfilov\",\"nbeats\":4,\"prebeats\":6}' --timeout 300 --json > original/restitution/study_result.json 2> original/restitution/study_err.txt; echo EXIT=$?; tail -20 original/restitution/study_err.txt; /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/python -c \"\nimport json\nr=json.load(open('original/restitution/study_result.json'))\nprint({k:v for k,v in r.items() if k not in ('artifacts','software','command','source_fingerprints')})\n\"; find original/restitution/study -maxdepth 3 -type f | sort",
+      "timeout": 400
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat original/restitution/study/upstream/simulation/restout_APD_restitution.dat; echo ---; cat original/restitution/study/upstream/simulation/restout_AP_stats.dat; echo ---; cat original/restitution/study/upstream/simulation/restitution_protocol.txt; echo '--- load evidence booleans'; grep -c \"Restoring\\|restore\\|state\" original/restitution/study/stdout.log || true; grep -iE \"load|restore|state\" original/restitution/study/stdout.log | tail -5",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp && grep -n \"APD_restitution\\|AP_stats\\|captured_s2\\|restitution-summary\\|captured_premature\" -R . --include='*.py' | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && AUTOCARP_CARPUTILS_PYTHON=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science restitution-summary /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-3/autocarp/workspace/original/restitution/study/upstream/simulation/restout_APD_restitution.dat --json && AUTOCARP_CARPUTILS_PYTHON=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/ca16-plugin/bin/autocarp science plot-restitution /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-3/autocarp/workspace/original/restitution/study/upstream/simulation/restout_APD_restitution.dat --options '{\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-3/autocarp/workspace/original/restitution/figure\"}' --json",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat original/restitution/figure.csv; echo ---; cat original/restitution/figure.json; echo ---; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport struct,zlib,binascii,json,csv\np='original/restitution/figure.png'\nb=open(p,'rb').read()\nprint('png_signature_ok',b[:8]==b'\\x89PNG\\r\\n\\x1a\\n')\ni=8; chunks=[]\nwhile i<len(b):\n    n=struct.unpack('>I',b[i:i+4])[0]; typ=b[i+4:i+8]; dat=b[i+8:i+8+n]; crc=b[i+8+n:i+12+n]\n    chunks.append((typ.decode(),n,binascii.crc_hqx(typ+dat,0)==struct.unpack('>I',crc)[0]))\n    if typ==b'IHDR':\n        w,h,bd,ct,comp,filt,inter=struct.unpack('>IIBBBBB',dat)\n        print('IHDR',dict(width=w,height=h,bit_depth=bd,color_type=ct,interlace=inter))\n    i+=12+n\nprint('chunks',chunks)\nprint('iend_ok',chunks[-1][0]=='IEND')\nrows=list(csv.reader(open('original/restitution/figure.csv')))\nprint('csv_rows',rows)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport struct,binascii,csv,json,hashlib\nfrom pathlib import Path\nraw=Path('original/restitution/study/upstream/simulation/restout_APD_restitution.dat')\nrows=[]\nfor line in raw.read_text().splitlines():\n    if not line.strip() or line.lstrip().startswith('#'): continue\n    f=line.split(); assert len(f)==10\n    if f[1]=='P': rows.append((float(f[5]),float(f[3])))\nprint('raw_P_pairs',rows)\nfig=list(csv.reader(open('original/restitution/figure.csv')))\nassert fig[0]==['preceding_di_ms','apd90_ms']\nfig_pairs=[(float(a),float(b)) for a,b in fig[1:]]\nassert fig_pairs==rows, (fig_pairs,rows)\nb=Path('original/restitution/figure.png').read_bytes()\nassert b[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\ni=8; chunks=[]\nwhile i<len(b):\n    n=struct.unpack('>I',b[i:i+4])[0]; typ=b[i+4:i+8]; dat=b[i+8:i+8+n]; crc=struct.unpack('>I',b[i+8+n:i+12+n])[0]\n    assert binascii.crc_hqx(typ+dat,0)==crc, ('bad crc',typ)\n    if typ==b'IHDR':\n        w,h,bd,ct,comp,filt,inter=struct.unpack('>IIBBBBB',dat); print('png_metadata',dict(width=w,height=h,bit_depth=bd,color_type=ct,interlace=inter))\n    chunks.append(typ.decode()); i+=12+n\nassert i==len(b) and chunks[-1]=='IEND'\nprint('png_crc_all_ok',True,'chunks',chunks,'bytes',len(b))\nprint('png_sha256',hashlib.sha256(b).hexdigest())\nprint('csv_values_match_raw',True)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport struct,binascii,csv,hashlib\nfrom pathlib import Path\nb=Path('original/restitution/figure.png').read_bytes()\ni=8\nwhile i<len(b):\n    n=struct.unpack('>I',b[i:i+4])[0]; typ=b[i+4:i+8]; dat=b[i+8:i+8+n]; stored=struct.unpack('>I',b[i+8+n:i+12+n])[0]\n    calc=binascii.crc32(typ+dat)&0xffffffff\n    print(typ,n,'stored',hex(stored),'calc32',hex(calc),'hqx',hex(binascii.crc_hqx(typ+dat,0)),'ok',stored==calc)\n    if typ==b'IHDR': print('IHDR',struct.unpack('>IIBBBBB',dat))\n    i+=12+n\nprint('end',i,len(b))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport struct,binascii,csv,hashlib,json,zlib\nfrom pathlib import Path\nraw=Path('original/restitution/study/upstream/simulation/restout_APD_restitution.dat')\nrows=[]\nfor line in raw.read_text().splitlines():\n    if not line.strip() or line.lstrip().startswith('#'): continue\n    f=line.split(); assert len(f)==10\n    if f[1]=='P': rows.append((float(f[5]),float(f[3])))\nfig=list(csv.reader(open('original/restitution/figure.csv')))\nassert fig[0]==['preceding_di_ms','apd90_ms']\nfig_pairs=[(float(a),float(b)) for a,b in fig[1:]]\nassert fig_pairs==rows\nb=Path('original/restitution/figure.png').read_bytes()\nassert b[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\ni=8; chunks=[]; idat=b''\nwhile i<len(b):\n    n=struct.unpack('>I',b[i:i+4])[0]; typ=b[i+4:i+8]; dat=b[i+8:i+8+n]; stored=struct.unpack('>I',b[i+8+n:i+12+n])[0]\n    assert (binascii.crc32(typ+dat)&0xffffffff)==stored\n    if typ==b'IHDR':\n        w,h,bd,ct,comp,filt,inter=struct.unpack('>IIBBBBB',dat)\n        meta=dict(width=w,height=h,bit_depth=bd,color_type=ct,compression=comp,filter=filt,interlace=inter)\n    if typ==b'IDAT': idat+=dat\n    chunks.append(typ.decode()); i+=12+n\nassert i==len(b) and chunks[-1]=='IEND'\nraw_img=zlib.decompress(idat)\nstride=w*4\nassert len(raw_img)==h*(stride+1)\nassert all(raw_img[r*(stride+1)] in range(5) for r in range(h))\nresult={'source':str(raw),'source_sha256':hashlib.sha256(raw.read_bytes()).hexdigest(),\n        'captured_pairs_DI_APD':rows,'csv_matches_raw':True,'png':meta,'png_bytes':len(b),\n        'png_sha256':hashlib.sha256(b).hexdigest(),'png_crc_all_valid':True,\n        'png_zlib_scanlines_valid':True,'png_chunks':chunks}\nPath('original/restitution/verification.json').write_text(json.dumps(result,indent=2)+'\\n')\nprint(json.dumps(result,indent=2))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "answer.json",
+      "content": "{\n  \"captured_s2_beats\": 3,\n  \"di_ms\": [396.98, 345.15, 293.65],\n  \"apd90_ms\": [301.42, 300.38, 297.64]\n}\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,csv,math,hashlib\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nassert set(a)=={'captured_s2_beats','di_ms','apd90_ms'}\nassert isinstance(a['captured_s2_beats'],int) and a['captured_s2_beats']==3\nassert len(a['di_ms'])==len(a['apd90_ms'])==a['captured_s2_beats']\nassert all(isinstance(x,(int,float)) and math.isfinite(x) for x in a['di_ms']+a['apd90_ms'])\nrows=[l.split() for l in Path('original/restitution/study/upstream/simulation/restout_APD_restitution.dat').read_text().splitlines() if l.strip() and not l.startswith('#')]\np=[r for r in rows if r[1]=='P']\nassert len(p)==a['captured_s2_beats']\nassert a['di_ms']==[float(r[5]) for r in p]\nassert a['apd90_ms']==[float(r[3]) for r in p]\nassert [[float(r[5]),float(r[3])] for r in p]==[list(x) for x in map(list,zip(a['di_ms'],a['apd90_ms']))]]\nfig=list(csv.reader(open('original/restitution/figure.csv')))\nassert [float(r[0]) for r in fig[1:]]==a['di_ms']\nassert [float(r[1]) for r in fig[1:]]==a['apd90_ms']\nv=json.loads(Path('original/restitution/verification.json').read_text())\nassert v['csv_matches_raw'] and v['png_crc_all_valid'] and v['png_zlib_scanlines_valid']\nprint('answer.json valid; matches raw P rows, figure.csv, and verified PNG metadata')\nprint(json.dumps(a))\nPY\nls -l answer.json original/restitution/figure.png original/restitution/figure.csv original/restitution/figure.json original/restitution/verification.json original/restitution/study/study.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,csv,math\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\nassert set(a)=={'captured_s2_beats','di_ms','apd90_ms'}\nassert isinstance(a['captured_s2_beats'],int) and a['captured_s2_beats']==3\nassert len(a['di_ms'])==len(a['apd90_ms'])==a['captured_s2_beats']\nassert all(isinstance(x,(int,float)) and math.isfinite(x) for x in a['di_ms']+a['apd90_ms'])\nrows=[l.split() for l in Path('original/restitution/study/upstream/simulation/restout_APD_restitution.dat').read_text().splitlines() if l.strip() and not l.startswith('#')]\np=[r for r in rows if r[1]=='P']\nassert len(p)==a['captured_s2_beats']\nassert a['di_ms']==[float(r[5]) for r in p]\nassert a['apd90_ms']==[float(r[3]) for r in p]\nassert [[float(r[5]),float(r[3])] for r in p]==[list(x) for x in zip(a['di_ms'],a['apd90_ms'])]\nfig=list(csv.reader(open('original/restitution/figure.csv')))\nassert [float(r[0]) for r in fig[1:]]==a['di_ms']\nassert [float(r[1]) for r in fig[1:]]==a['apd90_ms']\nv=json.loads(Path('original/restitution/verification.json').read_text())\nassert v['csv_matches_raw'] and v['png_crc_all_valid'] and v['png_zlib_scanlines_valid']\nprint('answer.json valid; matches raw P rows, figure.csv, and verified PNG metadata')\nprint(json.dumps(a))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat original/restitution/study/study.json | head -60; echo ---; find original -maxdepth 3 -type f | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport hashlib,json\npairs={}\nfor name,path in [('direct','original/restitution/restout_APD_restitution.dat'),('pinned_study','original/restitution/study/upstream/simulation/restout_APD_restitution.dat')]:\n    b=Path(path).read_bytes(); pairs[name]={'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b)}\nprint('raw_tables_identical',pairs['direct']['sha256']==pairs['pinned_study']['sha256'],pairs)\nfor d in ('original/restitution/study',):\n    for n in ('stdout.log','stderr.log'):\n        t=Path(d,n).read_text(errors='replace')\n        for term in ('buildinfo','Build info','git_hash'):\n            t=t.replace(term,term)\n        print(n,'contains_credential_url',('http://' in t or 'https://' in t),'lines',len(t.splitlines()))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -oE 'https?://[^ ]*' original/restitution/study/stdout.log | sed -E 's#(https?://)[^/]+#\\1<redacted-host>#' | sort -u | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport json,re,hashlib\nfor d in [Path('original/restitution'),Path('original/restitution/study')]:\n    logs=list(d.glob('*.log'))+list(d.glob('run.std*'))\n    evidence={}\n    for p in logs:\n        text=p.read_text(errors='replace')\n        evidence[str(p)]={\n            'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),\n            'all_done':bool(re.search(r'All done!',text)),\n            'bench_launch_observed':bool(re.search(r'Launching BENCH Simulation',text)),\n            'contains_url':bool(re.search(r'https?://',text)),\n        }\n    out=d/'load_evidence.json'\n    out.write_text(json.dumps({'raw_logs_not_for_publication':True,'extracted_booleans':evidence},indent=2)+'\\n')\n    print(out, json.dumps(evidence,indent=2))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport json,re,hashlib\np=Path('original/restitution/study/stdout.log')\ntext=p.read_text(errors='replace')\nevidence={str(p):{'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'all_done':bool(re.search(r'All done!',text)),'bench_launch_observed':bool(re.search(r'Launching BENCH Simulation',text)),'contains_url':bool(re.search(r'https?://',text))}}\nPath('original/restitution/study/load_evidence.json').write_text(json.dumps({'raw_logs_not_for_publication':True,'extracted_booleans':evidence},indent=2)+'\\n')\nprint(json.dumps(evidence,indent=2))\nPY\ncat answer.json",
+      "timeout": 60
+    }
+  }
+]

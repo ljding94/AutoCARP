@@ -1,0 +1,152 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/selection.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && find . -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort; echo '--- pts head ---'; head -5 inputs/mesh.pts; echo '--- audit.py ---'; cat audit.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport os, sys\nprint(sys.version)\nfor m in ['numpy','matplotlib','carputils','scipy','pandas']:\n    try:\n        mod=__import__(m)\n        print(m, getattr(mod,'__version__','?'), getattr(mod,'__file__','?'))\n    except Exception as e:\n        print(m,'ERR',repr(e))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs; find inputs -type f -exec file {} \\;",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\np=Path('inputs/vm.igb')\nb=p.read_bytes()\nprint('size',len(b))\n# IGB header ends with \\f\\n\\f\\n\nmarker=b'\\f\\n\\f\\n'\ni=b.find(marker)\nprint('marker index',i)\nprint('prefix repr',repr(b[:i+len(marker)][:2000]))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nb=Path('inputs/vm.igb').read_bytes()\nprint(repr(b[:500]))\nprint(repr(b[-100:]))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nb=Path('inputs/vm.igb').read_bytes()\nprint('header 1024 repr:',repr(b[:1024]))\nprint('data bytes expected:',4305*21*4,'actual remaining:',len(b)-1024)\n# inspect all likely separators\nfor pat in [b'\\r\\n',b'\\n',b'\\x0c',b'\\x00']:\n    print(repr(pat), b.find(pat,0,1100))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, pkgutil\nmods=[m.name for m in pkgutil.walk_packages(carputils.__path__,carputils.__name__+'.')]\nfor m in mods:\n    if any(k in m.lower() for k in ['igb','file','settings','bench']): print(m)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"class IGB\\|def.*igb\\|igb.read\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils 2>/dev/null | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nfrom pathlib import Path\np=Path('inputs/vm.igb')\nprint('module',igb.__file__)\nfor name in dir(igb):\n    if not name.startswith('_'): print(name)\ntry:\n    d=igb.read(str(p))\n    print('read type',type(d))\n    if isinstance(d,tuple):\n        for i,x in enumerate(d):\n            print(i,type(x),getattr(x,'shape',None),repr(x)[:1000])\n    else:\n        print(getattr(d,'shape',None),repr(d)[:1000])\nexcept Exception as e:\n    import traceback; traceback.print_exc()\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nfrom pathlib import Path\nimport numpy as np, hashlib, json\np=Path('inputs/vm.igb')\ndata, hdr, times = igb.read(str(p))\nraw=np.fromfile(p, dtype='<f4', offset=1024).reshape((int(hdr['t']),int(hdr['x']))).T\nprint('headers:',hdr)\nprint('shape:',data.shape,'dtype:',data.dtype)\nprint('times:',times)\nprint('node0:',[float(x) for x in data[:,0]])\nprint('carputils-vs-raw max abs diff:',float(np.max(np.abs(data-raw))))\nprint('finite:',bool(np.isfinite(data).all()),'node0 finite:',bool(np.isfinite(data[0]).all()))\nprint('sha256:',hashlib.sha256(p.read_bytes()).hexdigest())\nprint('selection source expected fixture sha:',json.loads(Path('inputs/selection.json').read_text())['fixture_sha256'])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/trace-real-window/trial-1/native/tmp/pi-bash-3ade87c272a55dc0.log",
+      "limit": 12
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/trace-real-window/trial-1/native/tmp/pi-bash-3ade87c272a55dc0.log",
+      "offset": 5,
+      "limit": 10
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport numpy as np\nD,H,T=igb.read('inputs/vm.igb')\nnp.set_printoptions(linewidth=200)\nprint('node0=',repr(D[0].tolist()))\nprint('first col first 5=',repr(D[:5,0].tolist()))\nprint('min/max=',float(D.min()),float(D.max()))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "make_artifacts.py",
+      "content": "#!/usr/bin/env python\n\"\"\"Create answer.json and node0 Vm figure from the supplied real IGB window.\"\"\"\nimport json\nfrom pathlib import Path\n\nimport matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom carputils.carpio import igb\n\nROOT = Path(__file__).resolve().parent\nINPUT = ROOT / \"inputs\" / \"vm.igb\"\nSELECTION = ROOT / \"inputs\" / \"selection.json\"\n\nselection = json.loads(SELECTION.read_text())\ndata, header, times = igb.read(str(INPUT))\n\nnodes = int(header[\"x\"])\nframes = int(header[\"t\"])\ntime_start_ms = float(header[\"org_t\"])\ntime_step_ms = float(header[\"inc_t\"])\ntime_end_ms = time_start_ms + (frames - 1) * time_step_ms\nquantity_unit = str(header[\"unites\"])\n\n# Confirm the requested true retained-frame clock, not dim_t metadata.\nassert np.array_equal(times, np.asarray(selection[\"source_times_ms\"], dtype=float))\nassert frames == int(selection[\"frame_count\"])\nassert data.shape == (nodes, frames)\nassert data.shape[0] * frames == int(selection[\"values_per_frame\"]) * frames\nassert header[\"unites_t\"] == \"ms\"\n\n# Independent raw-payload check against carputils' reader.\nraw = np.fromfile(INPUT, dtype=\"<f4\", offset=1024)\nassert raw.size == nodes * frames\nraw = raw.reshape(frames, nodes).T\nassert np.array_equal(data, raw)\nassert np.all(np.isfinite(data))\n\nanswer = {\n    \"nodes\": nodes,\n    \"frames\": frames,\n    \"time_start_ms\": time_start_ms,\n    \"time_end_ms\": time_end_ms,\n    \"time_step_ms\": time_step_ms,\n    \"quantity_unit\": quantity_unit,\n}\n(ROOT / \"answer.json\").write_text(json.dumps(answer, indent=2) + \"\\n\")\n\nnode0_vm = data[0, :].astype(float)\nwith (ROOT / \"figure.csv\").open(\"w\") as f:\n    f.write(\"time_ms,node0_Vm_mV\\n\")\n    for t, vm in zip(times, node0_vm):\n        f.write(f\"{float(t):.1f},{vm:.9g}\\n\")\n\nfig, ax = plt.subplots(figsize=(7.2, 4.5))\nax.plot(times, node0_vm, color=\"black\", linewidth=1.5, marker=\"o\", markersize=3.5)\nax.set_xlabel(\"Time (ms)\")\nax.set_ylabel(\"Node 0 membrane voltage (mV)\")\nax.set_title(\"Recorded slab field: zero-based node 0\")\nax.set_xlim(float(times[0]), float(times[-1]))\nax.grid(True, alpha=0.3)\nfig.tight_layout()\nfig.savefig(ROOT / \"figure.png\", dpi=150)\nplt.close(fig)\n\nprint(json.dumps(answer, indent=2))\nprint(\"node0 Vm range (mV):\", float(node0_vm.min()), float(node0_vm.max()))\nprint(\"carputils/raw payload values identical:\", bool(np.array_equal(data, raw)))\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python make_artifacts.py",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, struct, zlib\nfrom pathlib import Path\nimport numpy as np\nfrom carputils.carpio import igb\n\nroot=Path('.')\na=json.loads((root/'answer.json').read_text())\ns=json.loads((root/'inputs/selection.json').read_text())\nd,h,t=igb.read(str(root/'inputs/vm.igb'))\nexpected={'nodes':int(h['x']),'frames':int(h['t']),\n          'time_start_ms':float(h['org_t']),\n          'time_end_ms':float(h['org_t']+(h['t']-1)*h['inc_t']),\n          'time_step_ms':float(h['inc_t']),'quantity_unit':h['unites']}\nassert a==expected,(a,expected)\nassert type(a['nodes']) is int and type(a['frames']) is int\nassert all(type(a[k]) is float for k in ['time_start_ms','time_end_ms','time_step_ms'])\nassert type(a['quantity_unit']) is str\n\nrows=np.genfromtxt(root/'figure.csv',delimiter=',',names=True)\nassert rows.dtype.names==('time_ms','node0_Vm_mV'),rows.dtype.names\nassert len(rows)==a['frames']\nassert np.all(np.isfinite(rows['time_ms'])) and np.all(np.isfinite(rows['node0_Vm_mV']))\nassert np.array_equal(rows['time_ms'],t)\nassert np.allclose(rows['node0_Vm_mV'],d[0,:],rtol=0,atol=5.1e-8)\n# Check enough printed precision to recover source float32 exactly.\nassert np.array_equal(rows['node0_Vm_mV'].astype(np.float32),d[0,:])\nassert np.array_equal(rows['time_ms'],np.asarray(s['source_times_ms']))\n\n# PNG metadata parser, no visual opening.\nb=(root/'figure.png').read_bytes()\nassert b[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\npos=8; chunks=[]; payload=b''\nwhile pos<len(b):\n    n=struct.unpack('>I',b[pos:pos+4])[0]\n    typ=b[pos+4:pos+8]\n    dat=b[pos+8:pos+8+n]\n    crc=struct.unpack('>I',b[pos+8+n:pos+12+n])[0]\n    assert zlib.crc32(typ+dat)&0xffffffff==crc\n    chunks.append((typ.decode(),n))\n    if typ==b'IHDR':\n        w,hh,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',dat)\n    if typ==b'IDAT': payload+=dat\n    pos+=12+n\nassert pos==len(b)\nprint('answer schema and values: OK')\nprint('figure.csv rows:',len(rows),'columns:',rows.dtype.names)\nprint('CSV float32 round-trip equals raw node0:',np.array_equal(rows['node0_Vm_mV'].astype(np.float32),d[0,:]))\nprint('CSV times equal selection source times:',np.array_equal(rows['time_ms'],np.asarray(s['source_times_ms'])))\nprint('PNG:',w,'x',hh,'bit depth',depth,'color type',color,'interlace',interlace)\nprint('PNG chunks:',chunks)\nprint('files:',sorted(p.name for p in root.iterdir() if p.is_file()))\nPY\necho '--- answer.json ---'; cat answer.json\necho '--- figure.csv ---'; cat figure.csv\nls -l answer.json figure.png figure.csv",
+      "timeout": 60
+    }
+  }
+]

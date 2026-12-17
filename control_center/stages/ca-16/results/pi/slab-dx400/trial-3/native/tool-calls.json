@@ -1,0 +1,226 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- reference.md ---' && cat reference.md && printf '%s\\n' '--- audit.py ---' && cat audit.py && printf '%s\\n' '--- inputs ---' && ls -la inputs && head -50 inputs/nversion.par && printf '%s\\n' '--- tools ---' && which python3 && python3 --version && which openCARP || true && ls /opt 2>/dev/null || true",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/ && printf '\\n--- run.py ---\\n' && cat /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -v '^#' inputs/nversion.par | grep -v '^$' && printf '\\n--- sv ---\\n' && head -5 inputs/singlecell.sv && printf '\\n--- carp help simID/tend ---\\n' && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && openCARP --help 2>&1 | grep -i -E 'spacedt|gridout|vm_act|activation|lats|simID' | head -40",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP && cat > /tmp/gen.py <<'PY'\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils import mesh\ngeom = mesh.Block(size=(20,7,3), resolution=0.4, centre=(10,3.5,1.5))\ngeom.set_fibres(0,0,90,90)\nprint(mesh.generate(geom))\nprint(geom.shape())\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /tmp/gen.py 2>&1 | tail -20\nfind /home/ldq/Work/AutoCARP -maxdepth 2 -name '*.elem' -o -name '*.pts' | head",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/meshgen && cd original/meshgen && cat > gen.py <<'PY'\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils import mesh\ngeom = mesh.Block(size=(20,7,3), resolution=0.4, centre=(10,3.5,1.5))\ngeom.set_fibres(0,0,90,90)\nprint('MESHNAME', mesh.generate(geom))\nprint('SHAPE', geom.shape())\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python gen.py 2>&1 | tail -30\nfind . -maxdepth 3 -type f | head -30",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && cd original/meshgen && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY' 2>&1 | tail -30\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils import mesh, settings\nsettings.cli.dry=False\nsettings.cli.silent=False\nsettings.cli.overwrite=True\nsettings.cli.timestamp=0\ngeom = mesh.Block(size=(20,7,3), resolution=0.4, centre=(10,3.5,1.5))\ngeom.set_fibres(0,0,90,90)\nprint('MESHNAME', mesh.generate(geom))\nprint('SHAPE', geom.shape())\nPY\nfind . -maxdepth 3 -type f | head -30",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,180p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/settings.py && sed -n '1,150p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/mesh/generate.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && cd original/meshgen && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY' 2>&1 | tail -30\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils import mesh, settings\nsettings.cli = settings.default_cli(dry=False, silent=False, overwrite=True)\ngeom = mesh.Block(size=(20,7,3), resolution=0.4, centre=(10,3.5,1.5))\ngeom.set_fibres(0,0,90,90)\nprint('MESHNAME', mesh.generate(geom))\nprint('SHAPE', geom.shape())\nPY\nfind . -maxdepth 3 -type f | head -30",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export OPENCARP_PARAM_COMPARE=0 && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && cd original/meshgen && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY' 2>&1 | tail -30\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils import mesh, settings\nsettings.cli = settings.default_cli(dry=False, silent=False, overwrite=True)\ngeom = mesh.Block(size=(20,7,3), resolution=0.4, centre=(10,3.5,1.5))\ngeom.set_fibres(0,0,90,90)\nprint('MESHNAME', mesh.generate(geom))\nprint('SHAPE', geom.shape())\nPY\nfind . -maxdepth 3 -type f | head -30",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n 'spacedt\\|gridout\\|vm_act\\|lats\\|stimulus' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py && find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples -name '*.py' | xargs grep -ln 'vm_act' | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && openCARP --help 2>&1 | grep -i -A3 -B1 'vm_act\\|act_thresh\\|lats.measurand\\|lats\\[\\].measurand' | head -60",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && openCARP --help 2>&1 | grep -i -E 'activation|threshold|lat' | head -80",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n 'igb\\|igb_out\\|vm.igb\\|gridout' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools/*.py | head -40 && grep -n 'def carp_cmd' -A60 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools/carp.py | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils -maxdepth 2 -type f -name '*.py' | head -50 && grep -rn 'def carp_cmd' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '586,700p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools.py && grep -n 'igb\\|vm.igb' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools.py | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py original/run.py && cp inputs/nversion.par original/nversion.par && cp inputs/singlecell.sv original/singlecell.sv && cd original && export OPENCARP_PARAM_COMPARE=0 && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python run.py --tend 80 --dx 400 --dt 20 --massLumping 0 --simID slab --overwrite > run_stdout.log 2>&1; echo EXIT=$?; tail -30 run_stdout.log",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace/original && export OPENCARP_PARAM_COMPARE=0 && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python run.py --tend 80 --dx 400 --dt 20 --massLumping 0 --simID slab --overwrite-behaviour overwrite > run_stdout.log 2>&1; echo EXIT=$?; tail -40 run_stdout.log",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace/original && export OPENCARP_PARAM_COMPARE=0 && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python run.py --tend 80 --dx 400 --dt 20 --massLumping 0 --ID slab --overwrite-behaviour overwrite > run_stdout.log 2>&1; echo EXIT=$?; tail -40 run_stdout.log",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace/original && find slab -maxdepth 2 -type f | sort && printf '\\n--- header ---\\n' && head -c 500 slab/vm.igb | strings | head -20 && printf '\\n--- act ---\\n' && head -5 slab/init_acts_vm_act-thresh.dat && wc -l slab/init_acts_vm_act-thresh.dat",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace/original && grep -i 'act\\|lat\\|vm.igb\\|spacedt\\|gridout\\|mass_lumping\\|tend\\|dt ' slab/parameters.par | head -40 && printf '\\n--- igb info via python ---\\n' && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils.carpio import igb\nf=igb.IGBFile('slab/vm.igb')\nprint(f.header)\nprint('nnode',f.nnode(),'ntime',f.ntime())\nprint('dt',f.dt(),'tend',f.tend())\nprint('shape',f.data().shape)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n 'def ' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py | head -80 && grep -n 'class IGBFile' -A80 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py | head -120",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace/original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, numpy as np\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils.carpio import igb\nf=igb.IGBFile('slab/vm.igb')\nh=f.header()\nprint(h)\nd=f.data()\nprint(type(d), d.shape, d.dtype)\nprint('first frame',d[:,0][:10])\nprint('node0 min/max', d[0].min(), d[0].max())\nf.close()\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '109,230p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace/original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, numpy as np\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils.carpio import igb\nf=igb.IGBFile('slab/vm.igb')\nh=f.header(); d=f.data(); f.close()\nn=h['x']*h['y']*h['z']; nt=h['t']\nv=d.reshape((nt,n))\nprint('shape',v.shape,'dt',h['inc_t'],'tend header',h['dim_t'])\nprint('frame times', np.arange(nt)*h['inc_t'])\nprint('node0', v[:,0])\nprint('frame0 range',v[0].min(),v[0].max())\nprint('min/max overall',v.min(),v.max())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace/original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, numpy as np\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils.carpio import igb\nf=igb.IGBFile('slab/vm.igb'); h=f.header(); d=f.data(); f.close()\nv=d.reshape((h['t'], h['x']*h['y']*h['z']))\nlat=np.loadtxt('slab/init_acts_vm_act-thresh.dat')\nprint('lat shape',lat.shape,'minmax',lat.min(),lat.max(),'neg',(lat<0).sum())\n# activation via upward 0 crossing\ncross=np.full(v.shape[1], np.nan)\nfor j in range(v.shape[1]):\n    y=v[:,j]\n    idx=np.where((y[:-1]<0)&(y[1:]>=0))[0]\n    if len(idx):\n        i=idx[0]\n        cross[j]=i + (0-y[i])/(y[i+1]-y[i])*h['inc_t']\nact=np.isfinite(cross)\nprint('activated',act.sum(),'unactivated',(~act).sum())\nprint('first,last',np.nanmin(cross),np.nanmax(cross))\nprint('igb act first,last',lat.min(),lat.max())\nprint('corr',np.corrcoef(cross[act],lat[act])[0,1])\nprint('maxdiff',np.max(np.abs(cross[act]-lat[act])))\nprint('first nodes',np.argsort(cross)[:10],np.sort(cross)[:10])\nprint('last nodes',np.argsort(cross)[-10:],np.sort(cross)[-10:])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace/original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, numpy as np\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils.carpio import igb\nf=igb.IGBFile('slab/vm.igb'); h=f.header(); d=f.data(); f.close()\nv=d.reshape((h['t'], h['x']*h['y']*h['z']))\ny=v[:,0];t=np.arange(h['t'])*h['inc_t']\nidx=np.where((y[:-1]<0)&(y[1:]>=0))[0]\nprint('node0 cross idx',idx, 'values', y[idx],y[idx+1])\ni=idx[0]; print('node0 act',i+(0-y[i])/(y[i+1]-y[i]))\n# node0 at early frames\nfor k in range(0,6): print(t[k],y[k])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace && cat > original/analyze.py <<'PY'\nimport json, sys\nfrom pathlib import Path\nimport numpy as np\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils.carpio import igb\n\nROOT=Path(__file__).resolve().parent\nWS=ROOT.parent\nSIM=ROOT/'slab'\nf=igb.IGBFile(str(SIM/'vm.igb')); h=f.header(); raw=f.data(); f.close()\nnodes=h['x']*h['y']*h['z']; frames=h['t']\ndt_ms=h.get('inc_t', h['dim_t']/(frames-1))\ntime=np.arange(frames)*dt_ms\nvm=raw.reshape((frames,nodes))\n\nfirst_cross=np.full(nodes,np.nan)\nfor j in range(nodes):\n    y=vm[:,j]\n    idx=np.flatnonzero((y[:-1]<0.0)&(y[1:]>=0.0))\n    if idx.size:\n        i=idx[0]\n        first_cross[j]=time[i]+(0.0-y[i])/(y[i+1]-y[i])*dt_ms\nactivated=np.isfinite(first_cross)\n\nans={\n    'nodes':int(nodes),\n    'frames':int(frames),\n    'time_end_ms':float(time[-1]),\n    'activated_nodes':int(activated.sum()),\n    'unactivated_nodes':int((~activated).sum()),\n    'first_activation_ms':float(np.nanmin(first_cross)),\n    'last_activation_ms':float(np.nanmax(first_cross)),\n}\n(WS/'answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\n\nnode0=vm[:,0]\nwith open(WS/'figure.csv','w') as f:\n    f.write('time_ms,Vm_mV\\n')\n    for t,v in zip(time,node0):\n        f.write(f'{t:.1f},{v:.8f}\\n')\n\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nfig,ax=plt.subplots(figsize=(7,4.5))\nax.plot(time,node0,'b-',lw=1.5)\nax.set_xlabel('Time (ms)')\nax.set_ylabel('Vm (mV)')\nax.set_title('Niederer slab, node 0 (dx = 400 $\\mu$m, dt = 20 $\\mu$s)')\nax.grid(True,alpha=0.3)\nfig.tight_layout()\nfig.savefig(WS/'figure.png',dpi=150)\n\n# verification values\nlat=np.loadtxt(SIM/'init_acts_vm_act-thresh.dat')\nprint(json.dumps(ans,indent=2))\nprint('header:',h)\nprint('node0_activation_ms:',first_cross[0])\nprint('sim LAT min/max:',float(lat.min()),float(lat.max()))\nprint('csv rows:',len(time))\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/analyze.py && ls -la answer.json figure.png figure.csv && head -5 figure.csv && tail -3 figure.csv",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, sys\nfrom PIL import Image\nsys.path.insert(0,'/home/ldq/Work/AutoCARP')\nfrom carputils.carpio import igb\nans=json.load(open('answer.json'))\na=np.genfromtxt('figure.csv',delimiter=',',names=True)\nassert list(a.dtype.names)==['time_ms','Vm_mV']\nassert len(a)==81\nassert np.allclose(a['time_ms'],np.arange(81))\nassert abs(a['Vm_mV'][0]-(-85.23))<1e-5\nassert abs(a['time_ms'][-1]-80.0)<1e-12\n# verify csv against igb node0\nf=igb.IGBFile('original/slab/vm.igb'); h=f.header(); d=f.data(); f.close()\nv=d.reshape(h['t'],h['x'])[:,0]\nprint('csv vs igb max abs',np.max(np.abs(a['Vm_mV']-v)))\nim=Image.open('figure.png')\nprint('png', im.format, im.size, im.mode, im.getextrema())\n# check node count with mesh\npts=np.loadtxt('original/meshes/2026-12-16_rhGNoxXkqo/block.pts',skiprows=1)\nprint('mesh pts',pts.shape,'igb nodes',h['x'])\nprint('answer',ans)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace && git status --short && ls -la original && find original -maxdepth 2 -type f | sort | head -30 && cat answer.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace && diff <(grep -v '^#' original/nversion.par) <(grep -v '^#' inputs/nversion.par) && echo 'nversion matches' && cmp original/singlecell.sv inputs/singlecell.sv && echo 'sv matches'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dx400/trial-3/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom PIL import Image\nim=Image.open('figure.png').convert('RGB'); a=np.array(im)\n# count dark blue-ish pixels of plotted curve\nmask=(a[:,:,2]>100)&(a[:,:,0]<100)&(a[:,:,1]<150)\nprint('curve pixels',mask.sum())\nprint('csv rows',sum(1 for _ in open('figure.csv'))-1)\nPY",
+      "timeout": 30
+    }
+  }
+]

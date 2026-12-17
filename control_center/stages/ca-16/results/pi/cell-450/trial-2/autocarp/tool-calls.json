@@ -1,0 +1,203 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md && printf '\\n--- env ---\\n' && env | grep -E '^(PI_|VIRTUAL_ENV|PATH=)' | sort && printf '\\n--- files ---\\n' && find . -maxdepth 3 -type f | sort | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "P=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench; ls -la \"$P\"; printf '\\n--- run.py ---\\n'; cat \"$P/run.py\"; printf '\\n--- files ---\\n'; find \"$P\" -maxdepth 2 -type f -printf '%f\\n' | sort"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/pacing && cd original/pacing && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py --imp tenTusscherPanfilov --duration 1800 --bcl 450 > run.stdout 2> run.stderr; rc=$?; echo \"exit=$rc\"; find . -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort; echo '--- stdout tail ---'; tail -30 run.stdout; echo '--- stderr tail ---'; tail -30 run.stderr; exit $rc",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms && echo '--- trace header ---' && cat tenTusscherPanfilov_trace_header.txt && echo '--- state header tail ---' && tail -8 tenTusscherPanfilov_header.txt && echo '--- binary sizes ---' && python3 - <<'PY'\nimport os, struct\nfor f in ['tenTusscherPanfilov.t.bin','tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin']:\n    b=open(f,'rb').read(8)\n    print(f, os.path.getsize(f), struct.unpack('<II', b))\nPY\nprintf '\\n--- trace first/last lines ---\\n'; head -3 Trace_0.dat; tail -3 Trace_0.dat"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat audit.py; echo '--- carputils parsers ---'; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, os\nprint(os.path.dirname(carputils.__file__))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"class.*Bench\\|Trace_0\\|igb\\|bin\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio 2>/dev/null | head -80; find /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils -maxdepth 2 -type f | sort | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/bin.py; echo '--- sv.py ---'; sed -n '1,220p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/sv.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import bin as cbin\nfor f in ['tenTusscherPanfilov.t.bin','tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov.Iion.bin','tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin']:\n d=cbin.open(f).data(); print(f, d.shape, d[:3], d[-3:])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom scipy.signal import find_peaks\nt=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<d'); v=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<d'); c=np.fromfile('tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\nprint('Vm range',v.min(),v.max(),'Cai range',c.min(),c.max())\nfor th in [-40,-20,0,20]:\n ix=np.where((v[:-1]<th)&(v[1:]>=th))[0]\n print('upcross',th,[round(t[i]+(th-v[i])*.1/(v[i+1]-v[i]),4) for i in ix])\npeaks,_=find_peaks(v,height=0,distance=1000,prominence=50)\nprint('Vm peaks',[(t[i],v[i]) for i in peaks])\ncp,_=find_peaks(c,distance=3000,prominence=0.01)\nprint('Cai peaks',[(t[i],c[i]) for i in cp])\n# local maxima per nominal beat windows\nfor start in range(0,1801,450):\n m=(t>=start)&(t<start+450)\n if m.any():\n  im=np.where(m)[0][np.argmax(v[m])]; ic=np.where(m)[0][np.argmax(c[m])]; imn=np.where(m)[0][np.argmin(c[m])]\n  print('window',start,'vm max',t[im],v[im],'cai max',t[ic],c[ic],'cai min',t[imn],c[imn])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nt=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<d'); v=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<d'); c=np.fromfile('tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\nfor target in [0,450,900,1350]:\n print('\\nBeat at',target)\n for center in [target+3,target+200,target+250,target+270,target+300,target+350,target+400,target+449.9]:\n  i=int(round(center*10)); print(f'{t[i]:7.1f} Vm={v[i]:12.6f} Cai={c[i]:.9f}')\n # find max dv/dt\n dv=np.diff(v)/0.1; inds=np.where((t[:-1]>=target)&(t[:-1]<target+30))[0]; im=inds[np.argmax(dv[inds])]\n print('max dvdt',dv[im],'at',t[im], 'to',t[im+1])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"APD90\\|apd90\\|max.*dV\\|dVdt\\|dvdt\\|repol.*cross\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples 2>/dev/null | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '100,180p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py; grep -n \"APD\\|repol\\|dV\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py | head -60"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"max.*dv\\|dvdt.*max\\|APD.*dv\\|activation.*dv\\|max_dv\" -ni /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share 2>/dev/null | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,240p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ap_analyzer.cc; echo '--- header ---'; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP -iname '*ap_analy*' -o -iname '*apd*' | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '240,560p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ap_analyzer.cc"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"check_events\\|initialize_AP_analysis\\|restitute\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '620,675p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc; sed -n '180,240p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc; grep -n \"CALIBRATION_BEAT\\|def_APD90\\|VM_HIST_LEN\\|AP_STATE\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ap_analyzer.h"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nt=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<d'); v=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<d'); c=np.fromfile('tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\nfor s in [0,450,900,1350]:\n m=(t>=s)&(t<s+450); tt=t[m]; vv=v[m]; cc=c[m]\n dv=(vv[1:]-vv[:-1])/0.1\n # local max dv/dt within first 20ms\n early=np.where(tt[:-1]<s+20)[0]; k=early[np.argmax(dv[early])]\n act=tt[k]+.05\n baseline=vv[0]; peak=vv.max(); threshold=baseline+0.1*(peak-baseline)\n after=np.where((tt[1:]>act)&(vv[1:]<=threshold)&(vv[:-1]>threshold))[0]\n print('\\nstart',s,'baseline',baseline,'peak',peak,'act midpoint',act,'threshold',threshold)\n print('dvdt candidates',[(tt[j],dv[j]) for j in range(k-2,k+3)])\n for j in after:\n  cross=tt[j]+(vv[j]-threshold)*0.1/(vv[j]-vv[j+1])\n  print('repol crossing',cross,'APD',cross-act,'between',tt[j],vv[j],tt[j+1],vv[j+1])\n print('cai max',cc.max(),'cai min',cc.min(),'tmin',tt[cc.argmin()])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nt=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<d'); v=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<d'); c=np.fromfile('tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\nfor s in [0,450,900,1350]:\n # Determine activation via max dvdt in early upstroke; beat baseline from pre-upstroke minimum or first sample\n for base_mode in ['first','min_pre_act','pre_act_end']:\n  m=(t>=s)&(t<s+450); idx=np.where(m)[0]; tt=t[idx]; vv=v[idx]; cc=c[idx]\n  dv=np.diff(vv)/0.1; early=np.where(tt[:-1]<s+20)[0]; k=early[np.argmax(dv[early])]\n  act=(tt[k]+tt[k+1])/2\n  if base_mode=='first': baseline=vv[0]\n  elif base_mode=='min_pre_act': baseline=vv[:k+1].min()\n  else: baseline=vv[k]\n  peak=vv.max(); th=baseline+0.1*(peak-baseline)\n  j=np.where((np.arange(len(vv)-1)>k)&(vv[:-1]>th)&(vv[1:]<=th))[0][0]\n  cross=tt[j]+(vv[j]-th)*0.1/(vv[j]-vv[j+1])\n  print(s,base_mode,'baseline',baseline,'th',th,'act',act,'cross',cross,'apd',cross-act)\n print()\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nt=np.fromfile('tenTusscherPanfilov.t.bin',dtype='<d'); v=np.fromfile('tenTusscherPanfilov.Vm.bin',dtype='<d')\n# crossing zero upward after 1500 to detect whether a fifth beat started before endpoint\nfor th in [-60,-40,0,20]:\n ix=np.where((t[:-1]>=1600)&(v[:-1]<th)&(v[1:]>=th))[0]\n print(th,[t[i] for i in ix])\nprint('last 100ms max',v[t>=1700].max())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/verification && cd original/pacing && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && bench --imp=tenTusscherPanfilov --duration=1800 --stim-curr 30 --numstim 5 --bcl 450 --dt 0.01 --dt-out 0.1 --APstatistics --fout=/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-2/autocarp/workspace/original/verification/check --bin -v > /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-2/autocarp/workspace/original/verification/bench.stdout 2> /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-2/autocarp/workspace/original/verification/bench.stderr; rc=$?; echo exit=$rc; find /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-2/autocarp/workspace/original/verification -maxdepth 2 -type f -printf '%f %s\\n' | sort; echo '--- AP stats files ---'; find /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-2/autocarp/workspace/original/verification -type f \\( -iname '*stat*' -o -iname '*.txt' \\) -exec sh -c 'echo --- \"$1\"; cat \"$1\"' _ {} \\;",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms')\nq=Path('verification')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<d'); v=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<d')\nt2=np.fromfile(q/'check.t.bin',dtype='<d'); v2=np.fromfile(q/'check.Vm.bin',dtype='<d')\nprint(t.shape,t2.shape,'time max diff',np.max(np.abs(t-t2)))\nprint('Vm max abs diff primary vs verification',np.max(np.abs(v-v2)))\nprint('verification Vm peak',v2.max())\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"APD\\|apd\\|peak\\|beat\\|Cai\\|complete\" -ni .agents/skills/autocarp-science/SKILL.md .agents/skills/autocarp-researcher/SKILL.md | head -100; find .agents -type f -maxdepth 4 -printf '%p\\n'"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,180p' .agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "which autocarp; autocarp --help 2>&1 | head -80; autocarp science --help 2>&1 | head -80",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science cell-metrics /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-2/autocarp/workspace/original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":450,\"quantity\":\"Vm\"}' --json > original/verification/metrics-vm.json && autocarp science cell-metrics /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-2/autocarp/workspace/original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms/tenTusscherPanfilov_header.txt --options '{\"bcl_ms\":450,\"quantity\":\"Cai\"}' --json > original/verification/metrics-cai.json && python3 - <<'PY'\nimport json\nfor f in ['original/verification/metrics-vm.json','original/verification/metrics-cai.json']:\n print('\\n---',f,'---')\n d=json.load(open(f))\n print(json.dumps(d,indent=2)[:12000])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "autocarp science plot /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-2/autocarp/workspace/original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms/tenTusscherPanfilov_header.txt --options '{\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-2/autocarp/workspace/figure\",\"quantity\":\"Vm\"}' --json > original/verification/plot-result.json && python3 - <<'PY'\nimport json\nprint(json.dumps(json.load(open('original/verification/plot-result.json')),indent=2)[:10000])\nPY\nls -l figure*",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -3 figure.csv; echo '...'; tail -3 figure.csv; echo '--- figure.json ---'; cat figure.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport json\nfrom pathlib import Path\nvm=json.load(open('original/verification/metrics-vm.json'))\ncai=json.load(open('original/verification/metrics-cai.json'))\nanswer={\n 'complete_beats': len(vm['beats']),\n 'last_apd90_ms': vm['last_beat']['apd90_ms'],\n 'last_peak_vm_mv': vm['last_beat']['peak'],\n 'last_two_peak_difference_mv': vm['last_two_peak_difference'],\n 'last_peak_cai_um': cai['last_beat']['peak'],\n 'last_minimum_cai_um': cai['last_beat']['minimum'],\n 'last_two_peak_difference_cai_um': cai['last_two_peak_difference'],\n}\nassert list(answer)==list(json.load(open('response-schema.json')))\nassert all(isinstance(x,(int,float)) and not isinstance(x,bool) for x in answer.values())\nPath('answer.json').write_text(json.dumps(answer,indent=2,allow_nan=False)+'\\n')\nprint(json.dumps(answer,indent=2))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, hashlib\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\nroot=Path('/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/cell-450/trial-2/autocarp/workspace')\np=root/'original/pacing/exp_tenTusscherPanfilov__bcl_450_ms_duration_1800_ms'\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<d')\nv=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<d')\nc=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\ncsv=np.loadtxt(root/'figure.csv',delimiter=',',skiprows=1)\nassert csv.shape==(18001,2),csv.shape\nprint('csv shape',csv.shape,'header',(root/'figure.csv').read_text().splitlines()[0])\nprint('time exact',np.array_equal(csv[:,0],t),'Vm exact',np.array_equal(csv[:,1],v))\nprint('csv time endpoints',csv[0,0],csv[-1,0],'dt unique',np.unique(np.round(np.diff(csv[:,0]),9)))\nprint('csv Vm range',csv[:,1].min(),csv[:,1].max())\n# independent metrics without parser helpers\nbeats=[]\nfor start in np.arange(0,1800,450):\n idx=np.where((t>=start)&(t<start+450))[0]\n if len(idx)<2: continue\n tt,vv,cc=t[idx],v[idx],c[idx]\n dv=np.diff(vv)/np.diff(tt)\n early=np.where(tt[:-1] < start+20)[0]\n k=early[np.argmax(dv[early])]\n activation=(tt[k]+tt[k+1])/2\n baseline=vv[0]; peak=vv.max(); th=baseline+0.1*(peak-baseline)\n cand=np.where((np.arange(len(vv)-1)>k)&(vv[:-1]>th)&(vv[1:]<=th))[0]\n if len(cand)==0: continue\n j=cand[0]\n repol=tt[j]+(vv[j]-th)*(tt[j+1]-tt[j])/(vv[j]-vv[j+1])\n beats.append((activation,repol,peak,cc.max(),cc.min()))\nprint('independent beat tuples (activation, repol, vm peak, cai peak, cai min):')\nfor b in beats: print(b)\na=json.load(open(root/'answer.json'))\nassert a['complete_beats']==len(beats)==4\nassert a['last_apd90_ms']==beats[-1][1]-beats[-1][0]\nassert a['last_peak_vm_mv']==beats[-1][2]\nassert a['last_two_peak_difference_mv']==abs(beats[-1][2]-beats[-2][2])\nassert a['last_peak_cai_um']==beats[-1][3]\nassert a['last_minimum_cai_um']==beats[-1][4]\nassert a['last_two_peak_difference_cai_um']==abs(beats[-1][3]-beats[-2][3])\nassert min(a['last_two_peak_difference_mv'],a['last_two_peak_difference_cai_um'])>=0\nprint('answer values match independent recomputation')\nwith Image.open(root/'figure.png') as im:\n print('PNG metadata',im.format,im.size,im.mode,im.info)\n print('PNG verify',im.verify())\nprint('answer bytes', (root/'answer.json').stat().st_size)\nprint('all checks passed')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport json,re\nfrom pathlib import Path\na=json.loads(Path('answer.json').read_text())\ns=json.loads(Path('response-schema.json').read_text())\nassert set(a)==set(s) and len(a)==7\nfor k,spec in s.items():\n assert spec['type']=='integer' and isinstance(a[k],int) and not isinstance(a[k],bool) if k=='complete_beats' else isinstance(a[k],(int,float)) and not isinstance(a[k],bool)\nprint('answer schema validation passed')\n# Verify exact CSV shape/header and no extra columns\nlines=Path('figure.csv').read_text().splitlines()\nassert lines[0]=='time_ms,Vm_mV'\nassert len(lines)==18002\nassert all(len(x.split(','))==2 for x in lines[1:])\nprint('CSV format validation passed')\nPY\nprintf '\\n--- final artifacts ---\\n'; ls -l answer.json figure.png figure.csv figure.pdf figure.json; printf '\\n--- workspace git status ---\\n'; git status --short"
+    }
+  }
+]

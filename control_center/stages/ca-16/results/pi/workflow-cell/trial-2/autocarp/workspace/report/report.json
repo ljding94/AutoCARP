@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "title": "tenTusscherPanfilov cell pacing, S1S2 restitution, and deterministic replay",
+  "study_type": "cell",
+  "summary": "Pinned openCARP bench simulations were run for 600 ms BCL / 2400 ms pacing and an S1S2 restitution protocol (BCL 700 ms, CI 700 to 500 ms in 50 ms steps, 6 prebeats, 4 S1 beats). Four complete paced beats were measured with a max-dV/dt-to-interpolated-90%-repolarization APD90 definition. Three premature S2 beats were captured; failed or absent capture was not treated as zero APD. A fresh replay of the pacing configuration reproduced every matching bench binary byte and the original tree hashes were unchanged. These are numerical workflow checks, not physiological validation or proof of full state-vector convergence.",
+  "methods": [
+    "The pinned basic_bench tutorial was copied without edits into original/pacing and run with the configured simulator Python. The resolved pacing protocol used the tenTusscherPanfilov model, 600 ms basic cycle length, 2400 ms duration, 30 uA/cm^2 stimulus, 0.01 ms integration dt, 0.1 ms output interval, binary output, and output from time zero. The resulting bench header and per-field binary files are under original/pacing/sim.",
+    "The pinned 02B_APD_restitution tutorial was copied without edits into original/restitution and run with Protocol=S1S2, BCL 700 ms, CI1 700 ms, CI0 500 ms, CIinc 50 ms, prebeats 6, nbeats 4, and tenTusscherPanfilov. Its own threshold search and twice-capture 2-ms stimulus procedure were retained. Integration dt is 0.01 ms. The S1S2 protocol file and restout_APD_restitution.dat were preserved in the dated output directory.",
+    "Vm and Cai were read from little-endian binary bench fields with the shared AutoCARP analyzers. APD90 was measured only on complete recorded beats, from the maximum-dV/dt midpoint to the first post-peak linearly interpolated 90% repolarization crossing, with the beat-start baseline. Cai is reported in uM. Peak differences are nonnegative absolute differences between the last two complete beats.",
+    "The pinned S1S2 table was parsed in file order and only rows flagged P (captured premature beats) were retained. For each captured row, APD(n) from column 4 is paired with the preceding DI(n-1) from column 6; the following DI(n) in column 5 is not substituted. Attempted CI values therefore differ from the captured count.",
+    "Before replay, python audit.py snapshot original snapshot.json recorded SHA-256 hashes of the original tree. The primary pacing component was then rerun in replay/pacing with the identical script and resolved arguments. All 25 matching per-field bench .bin files were compared byte-for-byte, and the original tree hashes were recomputed after replay. No snapshot or original output was overwritten.",
+    "Figures were generated from actual saved outputs. figure.png and figure.csv at the workspace root are the full pacing Vm trace (24,001 samples from 0 to 2400 ms), with time_ms and Vm_mV columns. Additional PNG/CSV pairs show Cai and captured S1S2 restitution. CSV values were checked against the raw binary source, and PNG metadata were checked with Pillow."
+  ],
+  "results": [
+    "The pacing record contains 4 complete 600 ms beats. The last complete beat has APD90 292.231856462824 ms, peak Vm 39.681179894983 mV, last-two-beat peak Vm difference 0.045813717675 mV, peak Cai 0.200179013932 uM, minimum Cai 0.076398240556 uM, and last-two-beat peak Cai difference 0.044470585818 uM.",
+    "The captured S2 table contains 3 P rows in file order. Preceding DI values are 348.83, 296.87, and 245.24 ms, paired respectively with APD90 values 298.75, 296.54, and 291.80 ms. This is the captured subset only; it is not a complete five-point CI sweep and missing capture is not assigned zero APD.",
+    "Replay checks passed: all 25 matching per-field bench binary files were byte-identical between original and replay, and all 41 original file hashes remained unchanged after replay. Thus numerical_replay_equal and original_preserved are true based on these explicit checks.",
+    "The full Vm and Cai CSV traces match the raw binary arrays exactly (zero maximum absolute difference over 24,001 samples each). The restitution CSV contains the same three DI/APD pairs as the source table. PNG metadata report valid image dimensions and Matplotlib provenance."
+  ],
+  "limitations": [
+    "These are single-cell numerical experiments. They do not establish physiological validation, tissue or organ behavior, or clinical relevance. The last-two-peak differences quantify only selected scalar extrema and do not establish convergence of the full ionic state vector or a steady-state limit cycle.",
+    "The S1S2 result is restricted to captured P rows. The attempted CI range was 700 to 500 ms in 50 ms steps, but only 3 premature beats were captured. Uncaptured or absent responses are missing data, not zero APD. The upstream steady_state column is zero and is not independent evidence of convergence.",
+    "Restitution APD values come from the pinned bench table, whose tabulation convention is retained; pacing APD90 uses the separately stated interpolation definition. The small captured restitution sample should not be over-interpreted as a complete restitution curve.",
+    "Replay equality demonstrates repeatability of this configuration on this installation. It does not validate the model, prove portability across builds, or establish agreement with experimental measurements."
+  ],
+  "conclusions": [
+    "The requested pacing and S1S2 artifacts were produced and measured from saved raw outputs. Four complete paced beats and three captured premature S2 beats are reported with explicit units and source paths.",
+    "The fresh pacing replay was exactly byte-equal for all matching bench binary fields, and the pre-replay original tree was preserved. These checks support deterministic reproducibility of the executed workflow only."
+  ],
+  "artifacts": [
+    {
+      "id": "pacing-vm-figure",
+      "label": "Full 0–2400 ms pacing Vm trace",
+      "path": "figures/pacing_vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "pacing-cai-figure",
+      "label": "Full pacing intracellular calcium transient trace",
+      "path": "figures/pacing_cai.png",
+      "role": "figure"
+    },
+    {
+      "id": "restitution-figure",
+      "label": "Captured S1S2 APD90 restitution points",
+      "path": "figures/restitution.png",
+      "role": "figure"
+    },
+    {
+      "id": "pacing-vm-metrics",
+      "label": "Pacing Vm complete-beat measurements",
+      "path": "analysis/pacing_vm_metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "pacing-cai-metrics",
+      "label": "Pacing Cai complete-beat measurements",
+      "path": "analysis/pacing_cai_metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "restitution-summary",
+      "label": "Captured S1S2 table measurements",
+      "path": "analysis/restitution_summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "run-manifest",
+      "label": "Resolved protocol and source manifest",
+      "path": "run-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Pre-replay snapshot and byte comparison evidence",
+      "path": "analysis/replay_evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "pacing-vm-csv",
+      "label": "Full pacing Vm plotted values",
+      "path": "figures/pacing_vm.csv",
+      "role": "source"
+    },
+    {
+      "id": "pacing-cai-csv",
+      "label": "Pacing Cai plotted values",
+      "path": "figures/pacing_cai.csv",
+      "role": "source"
+    },
+    {
+      "id": "restitution-csv",
+      "label": "Captured restitution plotted values",
+      "path": "figures/restitution.csv",
+      "role": "source"
+    },
+    {
+      "id": "pacing-vm-sidecar",
+      "label": "Pacing Vm plot source sidecar",
+      "path": "figures/pacing_vm.json",
+      "role": "source"
+    },
+    {
+      "id": "pacing-cai-sidecar",
+      "label": "Pacing Cai plot source sidecar",
+      "path": "figures/pacing_cai.json",
+      "role": "source"
+    },
+    {
+      "id": "restitution-sidecar",
+      "label": "Restitution plot source sidecar",
+      "path": "figures/restitution.json",
+      "role": "source"
+    },
+    {
+      "id": "pacing-header",
+      "label": "Pacing bench header metadata and source hashes",
+      "path": "analysis/pacing_header.json",
+      "role": "source"
+    },
+    {
+      "id": "restitution-table",
+      "label": "Pinned S1S2 table (JSON transcription)",
+      "path": "analysis/restitution_table.json",
+      "role": "source"
+    },
+    {
+      "id": "restitution-protocol",
+      "label": "Resolved S1S2 protocol (JSON transcription)",
+      "path": "analysis/restitution_protocol.json",
+      "role": "source"
+    },
+    {
+      "id": "snapshot",
+      "label": "Original tree SHA-256 snapshot",
+      "path": "snapshot.json",
+      "role": "source"
+    },
+    {
+      "id": "answer",
+      "label": "Requested flat numerical answers",
+      "path": "answer.json",
+      "role": "measurement"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Complete recorded pacing beats",
+      "value": 4,
+      "unit": "1",
+      "source_id": "pacing-vm-metrics",
+      "pointer": "/beats/3/beat"
+    },
+    {
+      "label": "Last complete-beat APD90",
+      "value": 292.231856462824,
+      "unit": "ms",
+      "source_id": "pacing-vm-metrics",
+      "pointer": "/last_beat/apd90_ms"
+    },
+    {
+      "label": "Last complete-beat peak Vm",
+      "value": 39.68117989498292,
+      "unit": "mV",
+      "source_id": "pacing-vm-metrics",
+      "pointer": "/last_beat/peak"
+    },
+    {
+      "label": "Last two Vm peak absolute difference",
+      "value": 0.0458137176750526,
+      "unit": "mV",
+      "source_id": "pacing-vm-metrics",
+      "pointer": "/last_two_peak_difference"
+    },
+    {
+      "label": "Last complete-beat peak Cai",
+      "value": 0.20017901393217732,
+      "unit": "uM",
+      "source_id": "pacing-cai-metrics",
+      "pointer": "/last_beat/peak"
+    },
+    {
+      "label": "Last complete-beat minimum Cai",
+      "value": 0.07639824055584873,
+      "unit": "uM",
+      "source_id": "pacing-cai-metrics",
+      "pointer": "/last_beat/minimum"
+    },
+    {
+      "label": "Last two Cai peak absolute difference",
+      "value": 0.04447058581837693,
+      "unit": "uM",
+      "source_id": "pacing-cai-metrics",
+      "pointer": "/last_two_peak_difference"
+    },
+    {
+      "label": "Captured S2 beats",
+      "value": 3,
+      "unit": "1",
+      "source_id": "restitution-summary",
+      "pointer": "/captured_premature_beats"
+    },
+    {
+      "label": "Original tree preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "Replay binary equality",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/numerical_replay_equal"
+    }
+  ]
+}

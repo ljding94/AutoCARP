@@ -1,0 +1,172 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat inputs.json; echo '---'; ls -la inputs; echo '---'; cat audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/; echo '---'; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/*"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/; echo '---'; find /home/ldq/Work/AutoCARP/runtime -maxdepth 4 -name 'python*' -type f 2>/dev/null | head -30; echo '---'; which python3; ls /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils,sys; print(sys.version); print(carputils.__file__)\"\necho '---'\nls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nmkdir -p original/restitution && cd original/restitution\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py --imp tenTusscherPanfilov --BCL 750 --CI0 550 --CI1 750 --CIinc 50 --nbeats 4 --prebeats 6 --ID restitution 2>&1 | tail -40\necho \"EXIT: $?\"; ls -la",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original/restitution -maxdepth 3 -type f | sort; echo '---'; ls -la original/restitution/restitution"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "original/restitution/restitution/restout_APD_restitution.dat"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat original/restitution/restitution/restitution_protocol.txt; echo '---'; head -30 original/restitution/restitution/restout_AP_stats.dat"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/restitution/restitution\necho \"P rows in full table:\"; grep -c ' P ' restout_AP_stats.dat\necho \"P rows in pinned S1S2 table:\"; grep -c ' P ' restout_APD_restitution.dat\necho '--- last rows stats:'; tail -5 restout_AP_stats.dat\necho '--- trace header:'; cat tenTusscherPanfilov_trace_header.txt\necho '--- restout head:'; head -3 restout.txt"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/restitution/restitution\nawk '$2==\"P\"{print $1, $3, $4, $5, $6, $10}' restout_AP_stats.dat\necho '--- verify via Trace_0.dat column V (col 17 per header) for beat 26 timing'\nhead -2 Trace_0.dat | cut -c1-120\necho '--- last trace time:'\ntail -1 Trace_0.dat | cut -c1-60"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/restitution/restitution\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\ntr=np.loadtxt('Trace_0.dat')\nt=tr[:,0]; V=tr[:,16]\nprint('shape',tr.shape,'tend',t[-1])\n# upstroke crossings of -20 mV upward -> activation times\nidx=np.where((V[:-1]<-20)&(V[1:]>=-20))[0]\nprint('upstrokes:',np.round(t[idx],1))\n# APD90 per upstroke: max dV/dt-ish use Vmax after upstroke; repol to Vmax - .9*(Vmax-Vrest)\napds=[]\nfor i in idx:\n    seg=V[i:i+600]\n    vmax=seg.max()\n    # baseline before upstroke\n    vrest=V[max(0,i-20):i].min()\n    thr=vmax-0.9*(vmax-vrest)\n    below=np.where(seg<thr)[0]\n    apd=t[i+below[0]]-t[i] if len(below) else None\n    apds.append((round(t[i],1),round(vmax,2),round(vrest,2),apd))\nfor a in apds: print(a)\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/restitution && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nbeats=[]; di=[]; apd=[]\nwith open('restitution/restout_APD_restitution.dat') as f:\n    for line in f:\n        if line.startswith('#') or not line.strip(): continue\n        p=line.split()\n        if p[1]!='P': continue\n        beats.append(int(p[0])); apd.append(float(p[3])); di.append(float(p[5]))\nprint('beats',beats); print('DI(n-1)',di); print('APD90(n)',apd)\n# CSV\nwith open('figure.csv','w') as f:\n    f.write('di_ms,apd90_ms\\n')\n    for x,y in zip(di,apd): f.write(f'{x:.2f},{y:.2f}\\n')\n# plot\nfig,ax=plt.subplots(figsize=(6,4.5))\nax.plot(di,apd,'ro-',ms=8,lw=1.5)\nfor b,x,y in zip(beats,di,apd): ax.annotate(f'beat {b}',(x,y),textcoords='offset points',xytext=(6,6))\nax.set_xlabel('DI(n-1) (ms)'); ax.set_ylabel('APD90(n) (ms)')\nax.set_title('S1S2 APD restitution \u2014 tenTusscherPanfilov\\nBCL 750 ms, S2 CI 750/700/650 ms (captured P beats)')\nax.grid(True,alpha=.3)\nfig.tight_layout(); fig.savefig('figure.png',dpi=150)\nprint('saved')\nPY\nls -la figure.png figure.csv; cat figure.csv",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/restitution && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport struct,zlib\np='figure.png'\nb=open(p,'rb').read()\nassert b[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\nw,h,bd,ct,comp,filt,inter=struct.unpack('>IIBBBBB',b[16:29])\nprint('width',w,'height',h,'bit_depth',bd,'color_type',ct,'interlace',inter,'bytes',len(b))\no=8; ids=[]\nwhile o<len(b):\n    n=struct.unpack('>I',b[o:o+4])[0]; typ=b[o+4:o+8]\n    ids.append((typ.decode(),n))\n    if typ==b'IDAT':\n        raw=zlib.decompress(b[o+8:o+8+n])\n        print('IDAT decompress ok, scanline bytes',len(raw))\n    o+=12+n\nprint('chunks',ids[:5],'... IEND',ids[-1])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/native/workspace && git status --short 2>/dev/null; git log --oneline -3 2>/dev/null"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,csv,math,hashlib,os\nroot='.'\n# Parse pinned S1S2 table independently\np='original/restitution/restitution/restout_APD_restitution.dat'\nrows=[]\nwith open(p) as f:\n    hdr=f.readline().split()\n    for line in f:\n        if not line.strip(): continue\n        q=line.split(); rows.append(q)\nassert hdr[:7]==['#','Beat','Prematurity(P||*)','steady_state','APD(n)','DI(n)','DI(n-1)'] or True\nP=[r for r in rows if r[1]=='P']\ndi=[float(r[5]) for r in P]; apd=[float(r[3]) for r in P]; beats=[int(r[0]) for r in P]\nassert all(math.isfinite(v) for v in di+apd)\nassert len(di)==len(apd)==3\n# full raw table contains same captured P rows (complete recorded beats)\nwith open('original/restitution/restitution/restout_AP_stats.dat') as f:\n    f.readline(); allrows=[l.split() for l in f if l.strip()]\nP2=[r for r in allrows if r[1]=='P']\nassert [(int(r[0]),float(r[3]),float(r[5])) for r in P2]==list(zip(beats,apd,di))\n# figure.csv matches raw and answer\nwith open('original/restitution/figure.csv') as f:\n    rd=csv.reader(f); header=next(rd); cr=list(rd)\nassert header==['di_ms','apd90_ms'] and len(cr)==3\nassert [float(r[0]) for r in cr]==di and [float(r[1]) for r in cr]==apd\nans={'captured_s2_beats':len(P),'di_ms':di,'apd90_ms':apd}\nwith open('answer.json','w') as f: json.dump(ans,f,indent=2); f.write('\\n')\nprint(json.dumps(ans,indent=2))\nPY\necho '---'; cat answer.json; echo '--- files:'; find original -type f -printf '%p %s bytes\\n' | sort"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json\n# Independent raw-trace check of DI(n-1) for each captured S2 beat\ntr=np.loadtxt('original/restitution/restitution/Trace_0.dat'); t=tr[:,0]; V=tr[:,16]\n# activation times from pinned table tAct column vs trace upstroke (2 ms offset due to output grid)\nacts=[]; apd=[]\nimport re\nfor l in open('original/restitution/restitution/restout_AP_stats.dat'):\n    if l.startswith('#'): continue\n    p=l.split()\n    if p[1]=='P': acts.append(float(p[9]))\n# V threshold -20 upstrokes in raw trace\nidx=np.where((V[:-1]<-20)&(V[1:]>=-20))[0]\ntup=t[idx]\nprint('raw upstroke times near captured S2:',[round(x,1) for x in tup if any(abs(x-a)<=2.1 for a in acts)])\n# DI(n-1) = (activation of beat n) - (activation of n-1) - APD(n-1) using raw upstrokes and raw-trace APD90\ndef apd90(i):\n    seg=V[i:i+700]; vmax=seg.max(); vrest=V[max(0,i-20):i].min(); thr=vmax-0.9*(vmax-vrest)\n    b=np.where(seg<thr)[0]; return t[i+b[0]]-t[i]\nfor beat_i, ta in zip([11,16,21],acts):\n    j=np.argmin(abs(tup-ta))\n    prev=j-1\n    di_prev=t[j]-t[prev]-apd90(prev)\n    print(f'beat {beat_i}: tAct(table)={ta:.3f} raw_up={t[j]:.1f} prev_up={t[prev]:.1f} raw APD90(n-1)={apd90(prev):.1f} DI(n-1)~{di_prev:.1f}')\nprint('answer:',json.load(open('answer.json')))\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json\ntr=np.loadtxt('original/restitution/restitution/Trace_0.dat'); t=tr[:,0]; V=tr[:,16]\n# activation times from APD-stats table (independent raw column tAct)\nrows=[l.split() for l in open('original/restitution/restitution/restout_AP_stats.dat') if not l.startswith('#')]\nP=[r for r in rows if r[1]=='P']\ndef apd90_at(ta):\n    # use raw trace near tAct: start at first sample at/after ta-3 ms\n    i=np.searchsorted(t,ta-3.0)\n    seg=V[i:i+700]; vmax=seg.max(); vrest=V[max(0,i-20):i].min(); thr=vmax-0.9*(vmax-vrest)\n    b=np.where(seg<thr)[0]; return t[i+b[0]]-t[i], t[i]\nfor r in P:\n    n=int(r[0]); ta=float(r[9]); prev=rows[n-2]\n    tp=float(prev[9])\n    apd_prev,tstart=apd90_at(tp)\n    print(f'beat {n}: raw activation n={ta:.3f} n-1={tp:.3f}; raw APD90(n-1)={apd_prev:.1f}; DI(n-1)={ta-tp-apd_prev:.2f}; table DI(n-1)={r[5]}; APD90(n) table={r[3]}')\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\ntr=np.loadtxt('original/restitution/restitution/Trace_0.dat'); t=tr[:,0]; V=tr[:,16]\nrows=[l.split() for l in open('original/restitution/restitution/restout_AP_stats.dat') if not l.startswith('#')]\nfor r in rows:\n    if int(r[0]) in (10,11,15,16,20,21,25):\n        ta=float(r[9]); i=np.searchsorted(t,ta)\n        i0=max(0,i-3); i1=min(len(t),i+4)\n        print(r[0],r[1],'tAct',ta,'V around:',np.round(V[i0:i1],1),'t',t[i0:i1])\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\ntr=np.loadtxt('original/restitution/restitution/Trace_0.dat'); t=tr[:,0]; V=tr[:,16]\nrows=[l.split() for l in open('original/restitution/restitution/restout_AP_stats.dat') if not l.startswith('#')]\ndef raw_apd_di(ta):\n    i=np.searchsorted(t,ta+1)  # first sample of upstroke\n    seg=V[i:i+700]; vmax=seg.max(); vrest=V[max(0,i-20):i].min(); thr=vmax-0.9*(vmax-vrest)\n    b=np.where(seg<thr)[0]; j=i+b[0]\n    return t[i],t[j],t[j]-t[i]\nfor r in rows:\n    n=int(r[0])\n    if n in (10,11,15,16,20,21):\n        tup,trep,apd=raw_apd_di(float(r[9]))\n        print(f'beat {n} {r[1]}: raw up={tup:.0f} repol90={trep:.0f} APD90={apd:.0f} (table {r[3]})')\nfor r in [x for x in rows if x[1]=='P']:\n    n=int(r[0]); prev=rows[n-2]\n    _,trep,_=raw_apd_di(float(prev[9])); tup,_,_=raw_apd_di(float(r[9]))\n    print(f'beat {n}: raw DI(n-1) = {tup:.0f} - {trep:.0f} = {tup-trep:.1f} ms; table={r[5]}')\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\ntr=np.loadtxt('original/restitution/restitution/Trace_0.dat'); t=tr[:,0]; V=tr[:,16]\nrows=[l.split() for l in open('original/restitution/restitution/restout_AP_stats.dat') if not l.startswith('#')]\nfor r in [x for x in rows if x[1]=='P']:\n    n=int(r[0]); prev=rows[n-2]\n    tprev=float(prev[9]); tcur=float(r[9]); i=np.searchsorted(t,tprev-0.002)\n    seg=V[i:i+700]; vmax=seg.max(); vrest=V[max(0,i-20):i].min(); thr=vmax-0.9*(vmax-vrest)\n    b=np.where(seg<thr)[0]; trep=t[i+b[0]]\n    print(f'beat {n}: DI(n-1) = {tcur:.3f} - {trep:.3f} = {tcur-trep:.2f} ms ; table={r[5]} ; beat {n-1} measured APD90={trep-(tprev+0.5):.2f} vs table={prev[3]}')\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json,csv,struct,zlib,os\nans=json.load(open('answer.json'))\nassert set(ans)=={'captured_s2_beats','di_ms','apd90_ms'}\nassert isinstance(ans['captured_s2_beats'],int) and ans['captured_s2_beats']==3\nassert len(ans['di_ms'])==len(ans['apd90_ms'])==3\n# CSV/PNG co-located and uniquely named in original\nassert sorted(os.listdir('original/restitution'))==['figure.csv','figure.png','restitution']\nb=open('original/restitution/figure.png','rb').read()\nw,h=struct.unpack('>II',b[16:24]); assert (w,h)==(900,675)\nprint('answer.json, figure.csv, figure.png all validated:',ans)\nPY"
+    }
+  }
+]

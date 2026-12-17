@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "title": "Drouhard-Roberge cell-initialized biventricular organ pacing",
+  "study_type": "organ",
+  "summary": "A 1100 ms Drouhard-Roberge single-cell pacing run (BCL 550 ms) supplied a newly saved compatible state to a 200 ms monodomain simulation on the supplied coarse biventricular mesh. Activation was measured from the first upward 0 mV crossing interpolated between 5 ms Vm fields. Of 478820 nodes, 183648 activated and 295172 remained unactivated; the first and last measured crossings were 3.467491 ms and 199.957978 ms. The result is a bounded numerical propagation demonstration, not evidence of complete activation or physiological validation.",
+  "methods": [
+    "The configured simulator Python (/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python) and installed openCARP ffce19513ca90235192fff261160f53167921877 with carputils 49bc2a4eabc5efc019aab174142ddf89fda18812 were used. The single-cell arm followed the upstream 01_EP_single_cell/01_basic_bench protocol with model DrouhardRoberge, BCL 550 ms, duration 1100 ms, 30 uA/cm^2 stimulus, dt 0.01 ms, output every 0.1 ms, and state saved at 1100 ms.",
+    "The organ arm used the supplied inputs/organ.par copied to original/heart-organ.par without editing the supplied input. The copy resolved timedt=10, spacedt=5 ms, theta=0.5, pstrat=2, parab_solve=1, monodomain, cellSurfVolRatio=0.14, volFrac=1, and isotropic gi/ge=0.2 S/m. The mesh name pointed to the supplied heart.pts/.elem/.lon files, whose coordinates are micrometres. The stimulus was the 6 mm minimum-z slab encoded by the supplied electrode bounds, strength 100, duration 2 ms, start 0. Requested dt was 100 us and tend was 200 ms.",
+    "The new cell state was injected through -imp_region[0].im_sv_init. State loading was tested, not assumed: the simulator parameter record lists im_sv_init, and every node in saved Vm frame zero was compared with the saved-state Vm within 0.001 mV. Activation was computed from all 41 saved Vm fields at 5 ms intervals by detecting the first upward 0 mV crossing at each node and linearly interpolating between adjacent fields. Nodes without a crossing remained unactivated.",
+    "Before replay, audit.py wrote snapshot.json with SHA-256 hashes of every file under original/. The identical resolved organ configuration was rerun under replay/heart and the cell protocol was independently rerun under replay/heart-cell. Replay equality was assessed by comparing complete vm.igb bytes, activation dat bytes, and all saved cell binary/state files. After replay, original/ was re-hashed against snapshot.json.",
+    "Figures use matplotlib and Pillow. Spatial figures use one fixed uniform random sample of 8000 zero-based mesh node indices (seed 20241216) drawn without replacement from all 478820 nodes. The spatial panels are volume point clouds, not epicardial surfaces. The GIF contains all 41 actual saved Vm fields, with no interpolation or invented frames; playback is 4 frames/s (250 ms/frame), so 5 ms simulated time advances per displayed frame."
+  ],
+  "results": [
+    "The cell run completed 11001 saved samples from 0 to 1100 ms. Vm ranged from -86.926861 mV to -58.47313968201199 mV. The state saved at 1100 ms is DrouhardRoberge with Vm -86.9211 mV. The organ frame-zero Vm was -86.92109680175781 mV at node 0; the maximum absolute frame-zero discrepancy from the saved state over all 478820 nodes was 0.00000319824 mV, and all nodes met the 0.001 mV test.",
+    "The organ run saved 41 frames ending at 200 ms. Using first upward interpolated 0 mV crossings, 183648 nodes activated and 295172 did not. First activation was 3.4674912329820358 ms and the last measured activation was 199.95797820555345 ms. Because the last crossing is close to the 200 ms horizon, it must not be interpreted as complete ventricular activation.",
+    "The requested figure.png and figure.csv contain zero-based organ node 0 Vm at all 41 saved times. The CSV has header time_ms,Vm_mV; independent re-reading gave a maximum absolute Vm discrepancy of 4.95e-08 mV against the raw float32 IGB values, attributable to decimal serialization. Node 0 stays near the initialized resting potential throughout this stimulus protocol, so its trace is not representative of activated tissue.",
+    "Replay produced byte-identical organ vm.igb and init_acts_vm_act-thresh.dat files and byte-identical saved cell binaries/state files. The post-replay SHA-256 comparison against snapshot.json found no changed, added, or removed files under original/, so original_preserved and numerical_replay_equal are both true."
+  ],
+  "limitations": [
+    "The mesh is a coarse prepared biventricular anatomy with placeholder fibers and isotropic conductivities. It is not a patient-specific or physiologically validated heart model, and no clinical or full-activation claim is made.",
+    "The 200 ms simulation window captures only part of the activation sequence. Nearly 61.6% of nodes have no upward 0 mV crossing in the saved fields, and the latest crossing occurs just before the final frame. Activation times after the horizon, repolarization, and arrhythmia behavior are unknown.",
+    "The single-cell state is a new 1100 ms paced state at BCL 550 ms, not proof of steady-state convergence. The cell trace at this BCL shows only two elicited upstrokes and returns close to its initial rest value. No convergence, calibration-transfer, or experimental-validation claim is made.",
+    "Activation times are computed from 5 ms saved fields, so sub-frame timing depends on linear interpolation and differs from openCARP's internal-time LAT detector. The analysis intentionally uses saved fields and the task-specified interpolation. Gray/unactivated nodes are retained in the activation map. Spatial displays are a deterministic 8000-node volume sample rather than the full mesh or a surface rendering."
+  ],
+  "conclusions": [
+    "A compatible newly paced Drouhard-Roberge state was successfully loaded into the supplied organ mesh, verified by the saved parameter record and all-node frame-zero agreement within 0.001 mV. The 200 ms run and its exact replay provide reproducible measured activation counts and times, while the substantial unactivated fraction and short horizon bound the interpretation to partial propagation in a coarse numerical model."
+  ],
+  "artifacts": [
+    {"id":"answer","label":"Requested numerical answers","path":"answer.json","role":"measurement"},
+    {"id":"measurements","label":"Raw activation and state measurements","path":"measurements.json","role":"measurement"},
+    {"id":"verification","label":"Independent numerical and image verification","path":"verification.json","role":"measurement"},
+    {"id":"replay-evidence","label":"Hash and byte replay evidence","path":"replay-evidence.json","role":"replay-evidence"},
+    {"id":"snapshot","label":"Pre-replay original tree hashes","path":"snapshot.json","role":"replay-evidence"},
+    {"id":"protocol","label":"Resolved local organ protocol copy","path":"original/heart-organ.par","role":"source"},
+    {"id":"organ-parameters","label":"Simulator-resolved organ parameters","path":"original/heart/parameters.par","role":"run-manifest"},
+    {"id":"organ-vm","label":"Raw organ Vm IGB","path":"original/heart/vm.igb","role":"source"},
+    {"id":"cell-state","label":"New compatible Drouhard-Roberge saved state","path":"original/heart-cell/heart/heart_DrouhardRoberge_bcl_550_ms_dur_1100_ms.sv","role":"source"},
+    {"id":"cell-vm","label":"Cell Vm binary","path":"original/heart-cell/heart/DrouhardRoberge.Vm.bin","role":"source"},
+    {"id":"figure-csv","label":"Node 0 time/Vm CSV","path":"figure.csv","role":"source"},
+    {"id":"figure-main","label":"Node 0 organ Vm figure","path":"figure.png","role":"figure"},
+    {"id":"cell-vm-fig","label":"Cell Vm figure","path":"figures/cell_vm.png","role":"figure"},
+    {"id":"cell-cai-fig","label":"Cell Cai figure","path":"figures/cell_cai.png","role":"figure"},
+    {"id":"activation-fig","label":"Organ activation volume point cloud","path":"figures/organ_activation.png","role":"figure"},
+    {"id":"poster-fig","label":"Organ propagation poster","path":"figures/organ_propagation_poster.png","role":"figure"},
+    {"id":"node0-fig","label":"Node 0 organ Vm figure copy","path":"figures/organ_node0_vm.png","role":"figure"},
+    {"id":"movie","label":"Actual saved-frame organ Vm movie","path":"figures/organ_vm_movie.gif","role":"animation"}
+  ],
+  "claims": [
+    {"label":"Activated organ nodes","value":183648,"unit":"nodes","source_id":"measurements","pointer":"/activated_nodes"},
+    {"label":"Unactivated organ nodes","value":295172,"unit":"nodes","source_id":"measurements","pointer":"/unactivated_nodes"},
+    {"label":"First interpolated 0 mV activation","value":3.4674912329820358,"unit":"ms","source_id":"measurements","pointer":"/first_activation_ms"},
+    {"label":"Last interpolated 0 mV activation","value":199.95797820555345,"unit":"ms","source_id":"measurements","pointer":"/last_activation_ms"},
+    {"label":"Maximum frame-zero state discrepancy","value":3.1982421830889507e-06,"unit":"mV","source_id":"measurements","pointer":"/initial_vm_max_abs_error_mv"},
+    {"label":"Original tree preserved","value":true,"unit":"boolean","source_id":"replay-evidence","pointer":"/original_tree_hash_check/original_preserved"},
+    {"label":"Numerical replay equal","value":true,"unit":"boolean","source_id":"replay-evidence","pointer":"/numerical_replay_equal"}
+  ]
+}

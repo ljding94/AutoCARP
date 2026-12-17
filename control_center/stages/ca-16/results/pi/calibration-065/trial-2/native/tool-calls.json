@@ -1,0 +1,285 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la; cat /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin 2>/dev/null | head; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -name 'tuneCV*' -o -name 'carp' -type f 2>/dev/null | head -20"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"\nfrom carputils import settings\nprint('tuneCV:', settings.execs.TUNECV)\nprint('carp:', settings.execs.CARP)\n\" 2>&1 | tail -20",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nhead -5 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV\ngrep -n \"TUNECV\\|execs\\|tuneCV\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/*.py | head -30\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV3.py --help 2>&1 | head -60",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV3.py --experiment tuneCV --help 2>&1 | grep -A3 -i \"resolution\\|velocity\\|converge\\|--gi\\|--ge\\|--tol\\|--length\\|lumping\\|--model\" | head -80",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"add_argument\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV3.py | head -60; echo ---; sed -n '1,140' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV3.py"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV3.py",
+      "limit": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "file /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV; head -50 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/ | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '50,130p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV; echo ===; grep -n \"table.dat\\|results.dat\\|cvfile\\|iteration\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '125,160p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV; echo ===; grep -n \"table\\|iterat\\|cvfile\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning/*.py | head -60"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/ -name \"*tuning*\" -o -name \"tuning*\"; echo ===; grep -rn \"class.*Table\\|table.dat\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning* | head"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"tablefile\\|table\\|class \" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '420,480p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"vel_\\|self.vel\\b\\|CV =\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py | head -50; echo ===; sed -n '130,270p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '900,1030p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '480,520p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py; echo ===; sed -n '760,815p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/calibration && cd original/calibration && pwd && ls -la\necho \"---\"\nls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin 2>/dev/null || find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -maxdepth 4 -name 'carp*' -type f 2>/dev/null | head\necho \"--- python packages\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import numpy, matplotlib; print(numpy.__version__, matplotlib.__version__)\"",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\nnohup /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV \\\n  --resolution 250 --velocity 0.65 --gi 0.174 --ge 0.625 --model tenTusscherPanfilov \\\n  --converge 1 --length 0.25 --tol 0.0001 --table table.dat --log tuneCV.log \\\n  --ID calibration > run_stdout.txt 2>&1 &\necho \"PID $!\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sleep 30; cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration; ps -p 3226246 -o pid,etime,cmd --no-headers || echo DONE; echo ---; ls -la; echo ---; tail -5 run_stdout.txt 2>/dev/null | cut -c1-300",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\ncd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\nnohup /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV \\\n  --resolution 250 --velocity 0.65 --gi 0.174 --ge 0.625 --model tenTusscherPanfilov \\\n  --converge true --length 0.25 --tol 0.0001 --table table.dat --log tuneCV.log \\\n  --ID calibration > run_stdout.txt 2>&1 &\necho \"PID $!\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sleep 45; cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration; ps -p 3226467 -o pid,etime --no-headers || echo DONE; ls; echo ---; grep -a \"Conduction velocity\\|Tuning results\\|Error\\|error\" run_stdout.txt | tail -10 | cut -c1-250",
+      "timeout": 90
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\nexport OPENCARP_PARAM_COMPARE=0\nnohup /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/bin/tuneCV \\\n  --resolution 250 --velocity 0.65 --gi 0.174 --ge 0.625 --model tenTusscherPanfilov \\\n  --converge true --length 0.25 --tol 0.0001 --table table.dat --log tuneCV.log \\\n  --ID calibration > run_stdout.txt 2>&1 &\necho \"PID $!\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sleep 50; cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration; ps -p 3226766 -o pid,etime --no-headers || echo DONE; ls; echo ---; grep -a \"Conduction velocity\\|Tuning results\\|Error\\|error\" run_stdout.txt | tail -10 | cut -c1-250",
+      "timeout": 100
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\necho \"=== table.dat ===\"; cat table.dat\necho \"=== tune.json ===\"; cat tune.json; echo; echo \"=== results.dat ===\"; cat results.dat\necho \"=== dirs ===\"; ls -d calibration_It_* calibration"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\necho \"=== activation LATs It_5 ===\"; head -3 calibration_It_5/init_acts_lats-thresh.dat 2>/dev/null; echo \"=== check CV from last iteration lat file manually ===\"\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, os\nfor d in ['calibration_It_0','calibration_It_5','calibration']:\n    f=os.path.join(d,'init_acts_lats-thresh.dat')\n    if os.path.exists(f):\n        a=np.loadtxt(f)\n        print(d, a.shape, a[:3] if a.ndim>1 else a[:3])\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\ngrep -n \"obs_x\\|obs_nodes\\|def configLATs\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py | head -20; sed -n '735,762p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, os\nfor d in ['calibration_It_0','calibration_It_1','calibration_It_2','calibration_It_3','calibration_It_4','calibration_It_5','calibration']:\n    f=os.path.join(d,'init_acts_lats-thresh.dat')\n    if os.path.exists(f):\n        lats=np.loadtxt(f)\n        pts=np.loadtxt(os.path.join('meshes','strand.pts')) if os.path.exists(os.path.join('meshes','strand.pts')) else None\n        if pts is not None:\n            pts=pts[:,0]; n=len(pts); dx=pts[-1]/ (n-1) if n>1 else 0\n            L=pts[-1]\n            xs=[0, .25*L, .5*L, .75*L, L]\n            nodes=[]\n            for xi in xs:\n                idx=np.where(np.logical_and(pts >= xi-dx/2, pts < xi+dx/2))[0]\n                nodes.append(idx)\n            at=[lats[i].mean() for i in nodes]\n            cv=(xs[3]-xs[1])/(at[3]-at[1])\n            print(d, 'n=',n,'L=',L,'dx=',dx,'CV=',round(cv,6), 'at12,at34=',at[1],at[3])\nEOF\nls meshes | head",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\nls meshes/*/ | head -20; find meshes -name \"*.pts\" | head; echo ---; find calibration_It_5 -maxdepth 1 | head -20",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, os, glob\npts=np.loadtxt(glob.glob('meshes/*/block.pts')[0])[:,0]\nprint('pts shape',pts.shape,'first,last',pts[0],pts[-1])\nn=len(pts); L=pts[-1]; dx=(pts[-1]-pts[0])/(n-1)\nprint('n,L,dx',n,L,dx)\nfor d in ['calibration_It_0','calibration_It_1','calibration_It_2','calibration_It_3','calibration_It_4','calibration_It_5','calibration']:\n    f=os.path.join(d,'init_acts_lats-thresh.dat')\n    if os.path.exists(f):\n        lats=np.loadtxt(f)\n        xs=[0, .25*L, .5*L, .75*L, L]\n        ats=[]\n        for xi in xs:\n            idx=np.where(np.logical_and(pts >= xi-dx/2, pts < xi+dx/2))[0]\n            ats.append(lats[idx].mean())\n        cv=(xs[3]-xs[1])/(ats[3]-ats[1])\n        print(d,'CV=%.6f'%cv,'at12=%.6f at34=%.6f'%(ats[1],ats[3]),'n_lats',len(lats))\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\nhead -3 meshes/*/block.pts; echo ...; grep -c . meshes/*/block.pts",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, os, glob\npts=np.loadtxt(glob.glob('meshes/*/block.pts')[0],skiprows=1)[:,0]\nn=len(pts); L=pts[-1]-pts[0]; dx=(pts[-1]-pts[0])/(n-1)\nprint('n,L,dx,first,last',n,L,dx,pts[0],pts[-1])\nfor d in ['calibration_It_0','calibration_It_1','calibration_It_2','calibration_It_3','calibration_It_4','calibration_It_5','calibration']:\n    f=os.path.join(d,'init_acts_lats-thresh.dat')\n    if os.path.exists(f):\n        lats=np.loadtxt(f)\n        xs=[pts[0], pts[0]+.25*L, pts[0]+.5*L, pts[0]+.75*L, pts[-1]]\n        ats=[]\n        for xi in xs:\n            idx=np.where(np.logical_and(pts >= xi-dx/2, pts < xi+dx/2))[0]\n            ats.append(lats[idx].mean())\n        cv=(xs[3]-xs[1])/(ats[3]-ats[1])*1e-3  # um/ms -> m/s\n        print(d,'CV=%.6f'%cv,'at12=%.6f at34=%.6f'%(ats[1],ats[3]))\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\nsed -n '715,745p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, os, glob\npts=np.loadtxt(glob.glob('meshes/*/block.pts')[0],skiprows=1)[:,0]\nn=len(pts); length=pts[-1]-pts[0]; dx=length/(n-1)\nprint('n,L,dx',n,length,dx,pts[:5])\nL=length/10000.0  # um -> cm\nprint('L cm',L)\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, os, glob\npts=np.loadtxt(glob.glob('meshes/*/block.pts')[0],skiprows=1)[:,0]\nn=len(pts); length=pts[-1]-pts[0]; dx=250.0  # tuneCV uses self.geom.resolution()\nfor d in ['calibration_It_0','calibration_It_1','calibration_It_2','calibration_It_3','calibration_It_4','calibration_It_5','calibration']:\n    f=os.path.join(d,'init_acts_lats-thresh.dat')\n    if os.path.exists(f):\n        lats=np.loadtxt(f)\n        lo,up=pts.min(),pts.max(); slen=up-lo\n        xs=[lo+slen*r for r in [0.,.25,.5,.75,1.]]\n        ats=[]; xm=[]\n        for xi in xs:\n            idx=np.where(np.logical_and(pts >= xi-dx/2, pts < xi+dx/2))[0]\n            ats.append(lats[idx].mean()); xm.append(pts[idx,0].mean())\n        cv=(xm[3]-xm[1])/(ats[3]-ats[1])*1e-3\n        print(d,'CV=%.6f'%cv,'at12=%.6f at34=%.6f'%(ats[1],ats[3]),'xm1,xm3',xm[1],xm[3])\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace/original/calibration\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport numpy as np, os, glob\npts=np.loadtxt(glob.glob('meshes/*/block.pts')[0],skiprows=1)[:,0]\nlength=pts[-1]-pts[0]; dx=250.0\nfor d in ['calibration_It_0','calibration_It_1','calibration_It_2','calibration_It_3','calibration_It_4','calibration_It_5','calibration']:\n    f=os.path.join(d,'init_acts_lats-thresh.dat')\n    if os.path.exists(f):\n        lats=np.loadtxt(f)\n        lo,up=pts.min(),pts.max(); slen=up-lo\n        xs=[lo+slen*r for r in [0.,.25,.5,.75,1.]]\n        ats=[]; xm=[]\n        for xi in xs:\n            idx=np.where(np.logical_and(pts >= xi-dx/2, pts < xi+dx/2))[0]\n            ats.append(lats[idx].mean()); xm.append(pts[idx].mean())\n        cv=(xm[3]-xm[1])/(ats[3]-ats[1])*1e-3\n        print(d,'CV=%.6f'%cv,'at12=%.6f at34=%.6f'%(ats[1],ats[3]),'xm1,xm3',xm[1],xm[3])\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace\ncat > answer.json <<'EOF'\n{\n  \"speed_m_per_s\": 0.6500221137523098,\n  \"intracellular_conductivity_S_per_m\": 0.23303272739014896,\n  \"extracellular_conductivity_S_per_m\": 0.8370428426370293\n}\nEOF\ncat > original/calibration/make_figure.py <<'PY'\nimport json, os\nimport numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nbase = os.path.dirname(os.path.abspath(__file__))\ntable = os.path.join(base, 'table.dat')\n\n# Parse tuneCV table.dat (whitespace separated, one header line).\nwith open(table) as f:\n    header = f.readline().split()\nrows = [line.split() for line in open(table) if line.strip()]\nprint('columns:', header)\nprint('n rows:', len(rows))\n\n# Last column 'CV' is the measured conduction velocity per iteration.\ncv = np.array([float(r[header.index('CV')]) for r in rows])\ngi = np.array([float(r[header.index('gi')]) for r in rows])\nge = np.array([float(r[header.index('ge')]) for r in rows])\nit = np.arange(len(cv))  # zero-based iteration index\n\n# Plotted values: zero-based iteration, measured CV.\nwith open(os.path.join(base, 'figure.csv'), 'w') as f:\n    f.write('iteration,conduction_velocity_m_per_s\\n')\n    for k, v in zip(it, cv):\n        f.write('%d,%.4f\\n' % (k, v))\n\nfig, ax = plt.subplots(figsize=(6.0, 4.2))\nax.plot(it, cv, 'o-', color='#0072B2', lw=1.8, ms=5, label='measured CV')\nax.axhline(0.65, color='#D55E00', ls='--', lw=1.2, label='target 0.65 m/s')\nfor x, y, a, b in zip(it, cv, gi, ge):\n    ax.annotate('gi=%.4f\\nge=%.4f' % (a, b), (x, y),\n                textcoords='offset points', xytext=(6, -20 if x % 2 == 0 else 8),\n                fontsize=6.5, color='0.35')\nax.set_xlabel('tuneCV iteration (zero-based)')\nax.set_ylabel('Conduction velocity (m/s)')\nax.set_title('Cable CV calibration: tenTusscherPanfilov, 250 um')\nax.set_xticks(it)\nax.set_ylim(min(cv.min(), 0.65) - 0.03, max(cv.max(), 0.65) + 0.03)\nax.grid(True, alpha=0.3)\nax.legend(loc='best', fontsize=8)\nfig.tight_layout()\nfig.savefig(os.path.join(base, 'figure.png'), dpi=160)\nprint('wrote figure.png and figure.csv')\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/calibration/make_figure.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace\nwc -l original/calibration/table.dat; grep -n \"CV\" original/calibration/table.dat",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\np='original/calibration/make_figure.py'\ns=open(p).read()\ns=s.replace(\"rows = [line.split() for line in open(table) if line.strip()]\", \"rows = [line.split() for line in open(table) if line.strip() and not line.startswith('res')]\\nprint('first row:', rows[0])\")\nopen(p,'w').write(s)\nEOF\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/calibration/make_figure.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'EOF'\nimport json, os, struct, zlib\nimport numpy as np\nbase='original/calibration'\n# validate answer\nans=json.load(open('answer.json'))\ntune=json.load(open(os.path.join(base,'tune.json')))['results']\nprint('answer:',ans)\nassert abs(ans['speed_m_per_s']-tune['vel'])<1e-15\nassert abs(ans['intracellular_conductivity_S_per_m']-tune['gi'])<1e-15\nassert abs(ans['extracellular_conductivity_S_per_m']-tune['ge'])<1e-15\n# csv\nraw=np.loadtxt(os.path.join(base,'figure.csv'),delimiter=',',skiprows=1)\ntab=np.loadtxt(os.path.join(base,'table.dat'),skiprows=1,usecols=[13])\nprint('csv shape',raw.shape,'iterations',raw[:,0])\nprint('csv CV',raw[:,1]); print('table CV',tab)\nassert np.array_equal(raw[:,0],np.arange(len(tab)))\nassert np.allclose(raw[:,1],tab,atol=5e-5)\n# independent re-measurement from LATs + mesh\nimport glob\npts=np.loadtxt(glob.glob(os.path.join(base,'meshes/*/block.pts'))[0],skiprows=1)[:,0]\nlo,up=pts.min(),pts.max(); slen=up-lo; dx=250.0\nxs=[lo+slen*r for r in [0.,.25,.5,.75,1.]]\nfor k in range(6):\n    lats=np.loadtxt(os.path.join(base,'calibration_It_%d'%k,'init_acts_lats-thresh.dat'))\n    ats=[]; xm=[]\n    for xi in xs:\n        idx=np.where((pts>=xi-dx/2)&(pts<xi+dx/2))[0]\n        ats.append(lats[idx].mean()); xm.append(pts[idx].mean())\n    cv=(xm[3]-xm[1])/(ats[3]-ats[1])*1e-3\n    assert abs(cv-raw[k,1])<0.000051, (k,cv,raw[k,1])\n    print('iter',k,'independent CV %.6f matches CSV %.4f'%(cv,raw[k,1]))\n# png metadata\np=os.path.join(base,'figure.png')\ndata=open(p,'rb').read()\nassert data[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\nw,h=struct.unpack('>II',data[16:24])\nprint('PNG signature OK, width',w,'height',h,'bytes',len(data))\nprint('IHDR CRC OK', zlib.crc32(data[12:29])&0xffffffff == struct.unpack('>I',data[29:33])[0])\n# walk chunks\npos=8; chunks=[]\nwhile pos<len(data):\n    ln=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8].decode('latin1'); chunks.append((typ,ln)); pos+=12+ln\nprint('chunks',chunks)\nprint('csv contents:'); print(open(os.path.join(base,'figure.csv')).read())\nprint('ALL CHECKS PASSED')\nEOF",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/calibration-065/trial-2/native/workspace\nfind . -maxdepth 3 -not -path './.git*' | sort; echo \"=== answer.json ===\"; cat answer.json",
+      "timeout": 120
+    }
+  }
+]

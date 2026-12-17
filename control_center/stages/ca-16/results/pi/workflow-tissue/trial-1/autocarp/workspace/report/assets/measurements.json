@@ -1,0 +1,142 @@
+{
+  "calibration": {
+    "study": "conduction-velocity",
+    "model": "tenTusscherPanfilov",
+    "resolution_um": 250.0,
+    "target_velocity_m_per_s": 0.5,
+    "converge": 1,
+    "initial_gi_S_per_m": 0.174,
+    "initial_ge_S_per_m": 0.625,
+    "final_speed_m_per_s": 0.49073964475553417,
+    "intracellular_conductivity_S_per_m": 0.1518835602150376,
+    "extracellular_conductivity_S_per_m": 0.5455587651402213,
+    "monodomain_harmonic_mean_S_per_m": 0.1188075408440532,
+    "iterations_completed": 2,
+    "iteration_history": [
+      {
+        "iteration": 0,
+        "measured_velocity_m_per_s": 0.5453,
+        "gi_S_per_m": 0.174,
+        "ge_S_per_m": 0.625,
+        "gm_S_per_m": 0.1361
+      },
+      {
+        "iteration": 1,
+        "measured_velocity_m_per_s": 0.4907,
+        "gi_S_per_m": 0.14630967592168925,
+        "ge_S_per_m": 0.5255376290290562,
+        "gm_S_per_m": null
+      }
+    ],
+    "final_iteration_conductivities_S_per_m": {
+      "gi": 0.1518835602150376,
+      "ge": 0.5455587651402213,
+      "gm": 0.1188075408440532
+    },
+    "source": "original/calibration/tune.json",
+    "table": "original/calibration/table.dat",
+    "note": "Final tuned conductivities are from tune.json after second update; no third cable simulation was executed. Final measured speed 0.4907 m/s is from iteration 1 (table.dat)."
+  },
+  "slab": {
+    "study": "niederer",
+    "nodes": 4305,
+    "frames": 101,
+    "time_end_ms": 100.0,
+    "dt_us": 10.0,
+    "dx_um": 500.0,
+    "duration_ms": 100.0,
+    "massLumping": 0,
+    "field_interval_ms": 1.0,
+    "activated_nodes": 4305,
+    "unactivated_nodes": 0,
+    "first_activation_ms": 1.450661301612854,
+    "last_activation_ms": 58.605336248874664,
+    "activation_method": "first upward 0 mV crossing linearly interpolated between saved Vm frames; never-crossing nodes unactivated",
+    "clock": "IGB header: org_t=0 (implicit), inc_t=1 ms, t=101 frames; times = org_t + frame*inc_t",
+    "vm_igb": "original/slab/sim/vm.igb",
+    "points": "original/slab/meshes/2026-12-16_AavJBBEouZ/block.pts",
+    "coordinate_unit": "um",
+    "vm_units": "mV",
+    "initial_state": "inputs/singlecell.sv copied unchanged to original/slab/singlecell.sv",
+    "parameter_file": "inputs/nversion.par copied unchanged to original/slab/nversion.par",
+    "saved_activation_crosscheck": {
+      "file": "original/slab/sim/init_acts_vm_act-thresh.dat",
+      "min_ms": 1.232155,
+      "max_ms": 58.218489,
+      "nonnegative": 4305,
+      "note": "Simulator threshold uses -40 mV LAT detector in parameters.par; not the requested 0 mV measure."
+    },
+    "independent_crosscheck": {
+      "tool": "autocarp science activation",
+      "file": "analysis/autocarp-activation.json",
+      "threshold_mv": 0.0,
+      "activated_nodes": 4305,
+      "unactivated_nodes": 0,
+      "first_activation_ms": 1.450661310276128,
+      "last_activation_ms": 58.60533623745167,
+      "max_abs_difference_from_primary_activation_ms": 8.209037360984439e-08,
+      "definition": "First upward Vm threshold crossing, linearly interpolated between recorded frames. Nodes initially above threshold have no inferred activation."
+    },
+    "igb_info_file": "analysis/igb-info.json",
+    "state_load_evidence": {
+      "read_sv_line_present": true,
+      "parameters_has_im_sv_init": true,
+      "raw_log_published": false
+    }
+  },
+  "replay": {
+    "original_preserved": true,
+    "numerical_replay_equal": true,
+    "comparison": "complete Vm IGB byte comparison",
+    "original_vm_igb": "original/slab/sim/vm.igb",
+    "replay_vm_igb": "replay/slab/vm.igb",
+    "original_vm_igb_sha256": "67950cdcd14e649556d35fed8a99ec785ecfdb43369776345d9ea691073f8cc5",
+    "replay_vm_igb_sha256": "67950cdcd14e649556d35fed8a99ec785ecfdb43369776345d9ea691073f8cc5",
+    "original_vm_igb_bytes": 1740244,
+    "replay_vm_igb_bytes": 1740244,
+    "snapshot": "snapshot.json",
+    "snapshot_file_count": 51,
+    "original_file_count_after_replay": 58,
+    "missing": [],
+    "changed": [],
+    "extra": [],
+    "matching_per_field_files": {
+      "init_acts_vm_act-thresh.dat": {
+        "bytes": 47003,
+        "equal": true
+      },
+      "petsc_err_log.txt": {
+        "bytes": 0,
+        "equal": true
+      }
+    },
+    "replay_manifest": "replay/run-manifest.json",
+    "compared_field": "Vm (complete IGB bytes)",
+    "per_field_comparison_note": "init_acts_vm_act-thresh.dat also byte-identical; parameters.par and timing/log files differ only in fresh paths/IDs or wall-clock timings, not a required criterion.",
+    "original_run_manifest": "original/slab/run-manifest.json",
+    "replay_run_manifest": "replay/run-manifest.json",
+    "snapshot_comparison": {
+      "method": "pre-replay audit.py snapshot original snapshot.json; verify after replay",
+      "snapshot_file_count": 51,
+      "current_original_file_count": 58,
+      "missing": [],
+      "changed": [],
+      "added_after_snapshot": [
+        "calibration/run-manifest.json",
+        "calibration/results.csv",
+        "calibration/table.csv",
+        "slab/run-manifest.json",
+        "slab/sim/vm-igb-source.json",
+        "slab/sim/parameters.json",
+        "slab/meshes/2026-12-16_AavJBBEouZ/block-points-source.json"
+      ],
+      "unchanged_snapshot_entries": 51,
+      "interpretation": "All 51 snapshotted simulation/source files are present and byte-identical. Seven report-packaging sidecars were added and three intermediate NumPy analysis arrays (vm.npy, times.npy, activation_ms.npy) were removed after use; raw IGB, simulator outputs, inputs and logs were not modified.",
+      "deleted_after_snapshot_analysis_helpers": [
+        "slab/vm.npy",
+        "slab/times.npy",
+        "slab/activation_ms.npy"
+      ]
+    }
+  }
+}

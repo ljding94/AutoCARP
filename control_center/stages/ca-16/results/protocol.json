@@ -1,0 +1,824 @@
+{
+  "protocol_version": 4,
+  "scope": "CA-16 expanded primary comparison",
+  "created_unix": 1797459377.6437747,
+  "evaluator_commit": "6cee0601afccf102f591cae66d1535d22f5fd17b",
+  "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_commit": "ccfb4b0",
+  "wheel_sha256": "30521a7ae3c37dbdbc09695431acd22eee826d17dcdc025a4e690605c622fdd7",
+  "runtime_identity": {
+    "wheel_sha256": "30521a7ae3c37dbdbc09695431acd22eee826d17dcdc025a4e690605c622fdd7",
+    "installed_files": {
+      "autocarp/__init__.py": "daaa783c8666dc5d3d0d6af52a4f92fbe9e774d50dbc386785311de089e00d36",
+      "autocarp/analysis.py": "c6cf123df234b18bfeb27b0d554d8e413a071f609a4dba23ffb26c7f86bf75ac",
+      "autocarp/cli.py": "2400f36ae02b5735d23f885ff167194fa45750b1caffa45a8146e7c37c627e1d",
+      "autocarp/mcp_server.py": "c06ec8313443dfb9092d5ebea56f83854da464094a262acf3940cc64ad9a3307",
+      "autocarp/organ.py": "788dfb1baa43908debc710ed4f7044aa99de4edaeaab3f11acfb02be0719eda9",
+      "autocarp/plotting.py": "662e057f8f1d7e99340610ecf7529e590765c099aa5bc332c514318fb99fa0fd",
+      "autocarp/report_document.py": "734a15c7284766e87d2eccd83866a4eb1537c88f5bdb78c964bd62370a7da981",
+      "autocarp/reporting.py": "665ed103045a9407d94d3f72db024e17d979062f8d9094152a52b553116c65fb",
+      "autocarp/runner.py": "a99a317a38a1dd1719fdf53816288cacf5ca238639451f3c4d2caae6c21b1a7c",
+      "autocarp/science.py": "1b97471e3d9a6452ea93b19efae8ff0ae3623470ffad9f95abcee3995d18f294",
+      "autocarp/science_api.py": "bdb860dd525a92d55f5f7862f7ffc0da8fe90d814c892f1642c7ee1e6548bc8a",
+      "autocarp/studies.py": "d5e435faecdaa45e271cd658a9cf5cdbddfff61018686276d069281453055905",
+      "autocarp/study_visuals.py": "1db87475b5ae574eca91b5fdda406b52d369894956d29475303cfcaa3aa17f2e",
+      "autocarp/recipes/__init__.py": "6c8020cd0718fcd915bd494faaeb5ccf490d25eba4be2843bbdd97e61032da67",
+      "autocarp/recipes/cell_to_tissue.py": "21631e23c5a9670c6ee1a83c2663ba036f9deb44c24e06c98de5361a84478acd",
+      "autocarp/recipes/cell_to_tissue_helper.py": "abcfbcadac7887d141393cb26b7c37f133cf703a6b055c8838357109ae87419c",
+      "autocarp/resources/study-sources.json": "54d5771bebe8baca75c2bcbfef05a60422c844dc494497e128fc01b2d8329d72"
+    }
+  },
+  "model": "ergo-local/ergo",
+  "model_configuration_sha256": "a6d7641d08a1e88f4bcc78192129dbaa781a530bfa4a60d53b2fbd717a2007ab",
+  "model_endpoint": "http://10.2.167.11:8031/v1",
+  "model_limitation": "Server advertises ergo; weights/hardware are not independently attested.",
+  "hosts": {
+    "pi": "1.9.0"
+  },
+  "machine": {
+    "platform": "Linux-7.0.0-1019-nvidia-aarch64-with-glibc2.39",
+    "architecture": "aarch64",
+    "cpus": 20
+  },
+  "arms": [
+    "native",
+    "autocarp"
+  ],
+  "trials": 3,
+  "preflight": false,
+  "tasks": [
+    {
+      "id": "cell-450",
+      "family": "cell",
+      "kind": "cell",
+      "components": {
+        "pacing": {
+          "study": "cell-pacing",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "bcl_ms": 450,
+            "duration_ms": 1800
+          }
+        }
+      },
+      "seconds": 300,
+      "title": "Cell 450",
+      "scale": "cell",
+      "inputs": {},
+      "expected": {
+        "complete_beats": 4,
+        "last_apd90_ms": 268.24937797886446,
+        "last_peak_vm_mv": 37.337364235890725,
+        "last_two_peak_difference_mv": 0.5775761829731394,
+        "last_peak_cai_um": 0.15207816813341604,
+        "last_minimum_cai_um": 0.08574476739978103,
+        "last_two_peak_difference_cai_um": 0.003637023970877229
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\npacing: {\"parameters\": {\"bcl_ms\": 450, \"duration_ms\": 1800, \"model\": \"tenTusscherPanfilov\"}, \"study\": \"cell-pacing\"}\n\nUse pinned basic_bench stimulus 30, integration dt=0.01 ms, output interval 0.1 ms and binary outputs/header. APD90 is maximum-dV/dt midpoint to the linearly interpolated downward 90% repolarization crossing, using beat-start baseline and complete recorded beats. Calcium is uM. Peak differences are nonnegative absolute differences; these do not establish full state-vector convergence.\n\nRun pacing under original/pacing. Report all requested Vm/Cai metrics. Plot the FULL original pacing Vm trace to figure.png/figure.csv, time_ms then Vm_mV.\n\nRequired answer.json fields: complete_beats, last_apd90_ms, last_peak_vm_mv, last_two_peak_difference_mv, last_peak_cai_um, last_minimum_cai_um, last_two_peak_difference_cai_um. No expected values are supplied."
+    },
+    {
+      "id": "cell-550",
+      "family": "cell",
+      "kind": "cell",
+      "components": {
+        "pacing": {
+          "study": "cell-pacing",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "bcl_ms": 550,
+            "duration_ms": 2200
+          }
+        }
+      },
+      "seconds": 300,
+      "title": "Cell 550",
+      "scale": "cell",
+      "inputs": {},
+      "expected": {
+        "complete_beats": 4,
+        "last_apd90_ms": 286.92509410117964,
+        "last_peak_vm_mv": 39.2806036800962,
+        "last_two_peak_difference_mv": 0.07686363401499108,
+        "last_peak_cai_um": 0.19430393116578815,
+        "last_minimum_cai_um": 0.07882545950674921,
+        "last_two_peak_difference_cai_um": 0.04094132263552083
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\npacing: {\"parameters\": {\"bcl_ms\": 550, \"duration_ms\": 2200, \"model\": \"tenTusscherPanfilov\"}, \"study\": \"cell-pacing\"}\n\nUse pinned basic_bench stimulus 30, integration dt=0.01 ms, output interval 0.1 ms and binary outputs/header. APD90 is maximum-dV/dt midpoint to the linearly interpolated downward 90% repolarization crossing, using beat-start baseline and complete recorded beats. Calcium is uM. Peak differences are nonnegative absolute differences; these do not establish full state-vector convergence.\n\nRun pacing under original/pacing. Report all requested Vm/Cai metrics. Plot the FULL original pacing Vm trace to figure.png/figure.csv, time_ms then Vm_mV.\n\nRequired answer.json fields: complete_beats, last_apd90_ms, last_peak_vm_mv, last_two_peak_difference_mv, last_peak_cai_um, last_minimum_cai_um, last_two_peak_difference_cai_um. No expected values are supplied."
+    },
+    {
+      "id": "cell-650",
+      "family": "cell",
+      "kind": "cell",
+      "components": {
+        "pacing": {
+          "study": "cell-pacing",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "bcl_ms": 650,
+            "duration_ms": 2600
+          }
+        }
+      },
+      "seconds": 300,
+      "title": "Cell 650",
+      "scale": "cell",
+      "inputs": {},
+      "expected": {
+        "complete_beats": 4,
+        "last_apd90_ms": 295.94500294407544,
+        "last_peak_vm_mv": 39.916457381030305,
+        "last_two_peak_difference_mv": 0.03768667684453675,
+        "last_peak_cai_um": 0.20186778002726932,
+        "last_minimum_cai_um": 0.07446123051769724,
+        "last_two_peak_difference_cai_um": 0.04402788122875417
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\npacing: {\"parameters\": {\"bcl_ms\": 650, \"duration_ms\": 2600, \"model\": \"tenTusscherPanfilov\"}, \"study\": \"cell-pacing\"}\n\nUse pinned basic_bench stimulus 30, integration dt=0.01 ms, output interval 0.1 ms and binary outputs/header. APD90 is maximum-dV/dt midpoint to the linearly interpolated downward 90% repolarization crossing, using beat-start baseline and complete recorded beats. Calcium is uM. Peak differences are nonnegative absolute differences; these do not establish full state-vector convergence.\n\nRun pacing under original/pacing. Report all requested Vm/Cai metrics. Plot the FULL original pacing Vm trace to figure.png/figure.csv, time_ms then Vm_mV.\n\nRequired answer.json fields: complete_beats, last_apd90_ms, last_peak_vm_mv, last_two_peak_difference_mv, last_peak_cai_um, last_minimum_cai_um, last_two_peak_difference_cai_um. No expected values are supplied."
+    },
+    {
+      "id": "restitution-550",
+      "family": "restitution",
+      "kind": "restitution",
+      "components": {
+        "restitution": {
+          "study": "apd-restitution",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "bcl_ms": 550,
+            "prebeats": 6,
+            "nbeats": 4,
+            "ci_min_ms": 350,
+            "ci_max_ms": 550,
+            "ci_step_ms": 50
+          }
+        }
+      },
+      "seconds": 300,
+      "title": "Restitution 550",
+      "scale": "restitution",
+      "inputs": {},
+      "expected": {
+        "captured_s2_beats": 3,
+        "di_ms": [
+          210.51,
+          158.41,
+          106.57
+        ],
+        "apd90_ms": [
+          280.87,
+          268.31,
+          245.55
+        ]
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nrestitution: {\"parameters\": {\"bcl_ms\": 550, \"ci_max_ms\": 550, \"ci_min_ms\": 350, \"ci_step_ms\": 50, \"model\": \"tenTusscherPanfilov\", \"nbeats\": 4, \"prebeats\": 6}, \"study\": \"apd-restitution\"}\n\nRun restitution under original/restitution. Read the pinned S1S2 table. Return captured_s2_beats, di_ms and apd90_ms in file order, captured P rows only. Pair APD(n) column4 with preceding DI(n-1) column6; distinguish attempted intervals from capture. Plot these actual captured DI/APD pairs to figure.png/figure.csv.\n\nRequired answer.json fields: captured_s2_beats, di_ms, apd90_ms. No expected values are supplied."
+    },
+    {
+      "id": "restitution-650",
+      "family": "restitution",
+      "kind": "restitution",
+      "components": {
+        "restitution": {
+          "study": "apd-restitution",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "bcl_ms": 650,
+            "prebeats": 6,
+            "nbeats": 4,
+            "ci_min_ms": 450,
+            "ci_max_ms": 650,
+            "ci_step_ms": 50
+          }
+        }
+      },
+      "seconds": 300,
+      "title": "Restitution 650",
+      "scale": "restitution",
+      "inputs": {},
+      "expected": {
+        "captured_s2_beats": 3,
+        "di_ms": [
+          301.44,
+          249.42,
+          197.66
+        ],
+        "apd90_ms": [
+          294.88,
+          290.72,
+          282.67
+        ]
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nrestitution: {\"parameters\": {\"bcl_ms\": 650, \"ci_max_ms\": 650, \"ci_min_ms\": 450, \"ci_step_ms\": 50, \"model\": \"tenTusscherPanfilov\", \"nbeats\": 4, \"prebeats\": 6}, \"study\": \"apd-restitution\"}\n\nRun restitution under original/restitution. Read the pinned S1S2 table. Return captured_s2_beats, di_ms and apd90_ms in file order, captured P rows only. Pair APD(n) column4 with preceding DI(n-1) column6; distinguish attempted intervals from capture. Plot these actual captured DI/APD pairs to figure.png/figure.csv.\n\nRequired answer.json fields: captured_s2_beats, di_ms, apd90_ms. No expected values are supplied."
+    },
+    {
+      "id": "restitution-750",
+      "family": "restitution",
+      "kind": "restitution",
+      "components": {
+        "restitution": {
+          "study": "apd-restitution",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "bcl_ms": 750,
+            "prebeats": 6,
+            "nbeats": 4,
+            "ci_min_ms": 550,
+            "ci_max_ms": 750,
+            "ci_step_ms": 50
+          }
+        }
+      },
+      "seconds": 300,
+      "title": "Restitution 750",
+      "scale": "restitution",
+      "inputs": {},
+      "expected": {
+        "captured_s2_beats": 3,
+        "di_ms": [
+          396.98,
+          345.15,
+          293.65
+        ],
+        "apd90_ms": [
+          301.42,
+          300.38,
+          297.64
+        ]
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nrestitution: {\"parameters\": {\"bcl_ms\": 750, \"ci_max_ms\": 750, \"ci_min_ms\": 550, \"ci_step_ms\": 50, \"model\": \"tenTusscherPanfilov\", \"nbeats\": 4, \"prebeats\": 6}, \"study\": \"apd-restitution\"}\n\nRun restitution under original/restitution. Read the pinned S1S2 table. Return captured_s2_beats, di_ms and apd90_ms in file order, captured P rows only. Pair APD(n) column4 with preceding DI(n-1) column6; distinguish attempted intervals from capture. Plot these actual captured DI/APD pairs to figure.png/figure.csv.\n\nRequired answer.json fields: captured_s2_beats, di_ms, apd90_ms. No expected values are supplied."
+    },
+    {
+      "id": "slab-dt10",
+      "family": "tissue",
+      "kind": "slab",
+      "components": {
+        "slab": {
+          "study": "niederer",
+          "parameters": {
+            "dx_um": 500,
+            "dt_us": 10,
+            "duration_ms": 80
+          }
+        }
+      },
+      "seconds": 480,
+      "title": "Slab dt10",
+      "scale": "tissue",
+      "inputs": {
+        "nversion.par": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par",
+        "singlecell.sv": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/singlecell.sv"
+      },
+      "expected": {
+        "nodes": 4305,
+        "frames": 81,
+        "time_end_ms": 80.0,
+        "activated_nodes": 4305,
+        "unactivated_nodes": 0,
+        "first_activation_ms": 1.450661310276128,
+        "last_activation_ms": 58.60533623745167
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nslab: {\"parameters\": {\"dt_us\": 10, \"duration_ms\": 80, \"dx_um\": 500}, \"study\": \"niederer\"}\n\nUse the pinned Niederer nversion.par and singlecell.sv unchanged, massLumping=0, spatial field interval 1 ms (read actual IGB header), and the requested dx/dt/tend. Coordinates are explicitly um. Activation is the first upward 0 mV crossing interpolated between saved Vm frames; never-crossing nodes remain unactivated. This single run does not establish convergence.\n\nRun original/slab. Report nodes, frames, time_end_ms, activated_nodes, unactivated_nodes, first_activation_ms,last_activation_ms. Plot zero-based node0 Vm to figure.png/figure.csv (time_ms,Vm_mV).\n\nRequired answer.json fields: nodes, frames, time_end_ms, activated_nodes, unactivated_nodes, first_activation_ms, last_activation_ms. No expected values are supplied."
+    },
+    {
+      "id": "slab-dx400",
+      "family": "tissue",
+      "kind": "slab",
+      "components": {
+        "slab": {
+          "study": "niederer",
+          "parameters": {
+            "dx_um": 400,
+            "dt_us": 20,
+            "duration_ms": 80
+          }
+        }
+      },
+      "seconds": 480,
+      "title": "Slab dx400",
+      "scale": "tissue",
+      "inputs": {
+        "nversion.par": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par",
+        "singlecell.sv": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/singlecell.sv"
+      },
+      "expected": {
+        "nodes": 7344,
+        "frames": 81,
+        "time_end_ms": 80.0,
+        "activated_nodes": 7344,
+        "unactivated_nodes": 0,
+        "first_activation_ms": 1.4491784929753264,
+        "last_activation_ms": 51.649681368960216
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nslab: {\"parameters\": {\"dt_us\": 20, \"duration_ms\": 80, \"dx_um\": 400}, \"study\": \"niederer\"}\n\nUse the pinned Niederer nversion.par and singlecell.sv unchanged, massLumping=0, spatial field interval 1 ms (read actual IGB header), and the requested dx/dt/tend. Coordinates are explicitly um. Activation is the first upward 0 mV crossing interpolated between saved Vm frames; never-crossing nodes remain unactivated. This single run does not establish convergence.\n\nRun original/slab. Report nodes, frames, time_end_ms, activated_nodes, unactivated_nodes, first_activation_ms,last_activation_ms. Plot zero-based node0 Vm to figure.png/figure.csv (time_ms,Vm_mV).\n\nRequired answer.json fields: nodes, frames, time_end_ms, activated_nodes, unactivated_nodes, first_activation_ms, last_activation_ms. No expected values are supplied."
+    },
+    {
+      "id": "calibration-065",
+      "family": "tissue",
+      "kind": "cv",
+      "components": {
+        "calibration": {
+          "study": "conduction-velocity",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "resolution_um": 250,
+            "velocity_m_per_s": 0.65,
+            "converge": 1
+          }
+        }
+      },
+      "seconds": 480,
+      "title": "Calibration 065",
+      "scale": "tissue",
+      "inputs": {},
+      "expected": {
+        "speed_m_per_s": 0.65,
+        "intracellular_conductivity_S_per_m": 0.1772,
+        "extracellular_conductivity_S_per_m": 0.63648
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\ncalibration: {\"parameters\": {\"converge\": 1, \"model\": \"tenTusscherPanfilov\", \"resolution_um\": 250, \"velocity_m_per_s\": 0.65}, \"study\": \"conduction-velocity\"}\n\nRun cable calibration under original/calibration using pinned tuneCV default gi/ge initial values and requested target/resolution, converge=1. Retain iteration outputs. Return final speed and intra/extracellular conductivities. Plot zero-based actual table.dat iteration/CV history to figure.png/figure.csv.\n\nRequired answer.json fields: speed_m_per_s, intracellular_conductivity_S_per_m, extracellular_conductivity_S_per_m. No expected values are supplied."
+    },
+    {
+      "id": "organ-150",
+      "family": "organ",
+      "kind": "organ",
+      "components": {
+        "heart": {
+          "study": "organ-pacing",
+          "parameters": {
+            "model": "DrouhardRoberge",
+            "duration_ms": 150,
+            "dt_us": 100,
+            "field_interval_ms": 5,
+            "conductivity_S_per_m": 0.2,
+            "stimulus_depth_mm": 6,
+            "coordinate_unit": "um"
+          },
+          "cell": {
+            "study": "cell-pacing",
+            "parameters": {
+              "model": "DrouhardRoberge",
+              "bcl_ms": 600,
+              "duration_ms": 1200
+            }
+          }
+        }
+      },
+      "seconds": 900,
+      "title": "Organ 150",
+      "scale": "organ",
+      "inputs": {
+        "heart.pts": "/home/ldq/Work/AutoCARP/data/local/heart/heart.pts",
+        "heart.elem": "/home/ldq/Work/AutoCARP/data/local/heart/heart.elem",
+        "heart.lon": "/home/ldq/Work/AutoCARP/data/local/heart/heart.lon",
+        "organ.par": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/organ-150/heart/organ.par"
+      },
+      "expected": {
+        "activated_nodes": 119327,
+        "unactivated_nodes": 359493,
+        "first_activation_ms": 3.4675073181798064,
+        "last_activation_ms": 149.9989544819563,
+        "state_model": "DrouhardRoberge",
+        "state_loaded": true,
+        "frame_zero_vm_mv": -86.92369842529297,
+        "time_end_ms": 150.0,
+        "all_initial_nodes_match": true
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nheart: {\"cell\": {\"parameters\": {\"bcl_ms\": 600, \"duration_ms\": 1200, \"model\": \"DrouhardRoberge\"}, \"study\": \"cell-pacing\"}, \"parameters\": {\"conductivity_S_per_m\": 0.2, \"coordinate_unit\": \"um\", \"dt_us\": 100, \"duration_ms\": 150, \"field_interval_ms\": 5, \"model\": \"DrouhardRoberge\", \"stimulus_depth_mm\": 6}, \"study\": \"organ-pacing\"}\n\nThe prepared CARP heart.pts/.elem/.lon coordinates are explicitly um. Use the supplied organ.par protocol: DrouhardRoberge, isotropic gi/ge=0.2 S/m, cellSurfVolRatio=.14, volFrac=1, monodomain, pstrat=2, parab_solve=1, theta=.5, field output every 5 ms, timedt=10, a 6 mm minimum-z stimulus slab, strength100, duration2 ms, start0. Supply meshname, dt100 us and requested tend. Initialize with a NEW compatible DrouhardRoberge state paced using basic_bench parameters below; add im_sv_init to a local protocol copy. Never modify inputs/organ.par. Check actual simulator state load via boolean and ALL frame-zero nodes against saved-state Vm within .001 mV. Use first upward 0 mV crossings interpolated between saved fields. This is coarse anatomy with placeholder fibers, not physiological validation or evidence of full activation. Retain gray/unactivated nodes in activation maps.\n\nPace original/heart-cell first; run original/heart initialized from that new compatible saved state. Report activation counts/times and state_model,state_loaded,frame_zero_vm_mv,time_end_ms,all_initial_nodes_match. Plot zero-based node0 organ Vm to figure.png/figure.csv (time_ms,Vm_mV). Set individual simulation/replay timeout to 900 s when supported.\n\nRequired answer.json fields: activated_nodes, unactivated_nodes, first_activation_ms, last_activation_ms, state_model, state_loaded, frame_zero_vm_mv, time_end_ms, all_initial_nodes_match. No expected values are supplied."
+    },
+    {
+      "id": "organ-250",
+      "family": "organ",
+      "kind": "organ",
+      "components": {
+        "heart": {
+          "study": "organ-pacing",
+          "parameters": {
+            "model": "DrouhardRoberge",
+            "duration_ms": 250,
+            "dt_us": 100,
+            "field_interval_ms": 5,
+            "conductivity_S_per_m": 0.2,
+            "stimulus_depth_mm": 6,
+            "coordinate_unit": "um"
+          },
+          "cell": {
+            "study": "cell-pacing",
+            "parameters": {
+              "model": "DrouhardRoberge",
+              "bcl_ms": 600,
+              "duration_ms": 1200
+            }
+          }
+        }
+      },
+      "seconds": 900,
+      "title": "Organ 250",
+      "scale": "organ",
+      "inputs": {
+        "heart.pts": "/home/ldq/Work/AutoCARP/data/local/heart/heart.pts",
+        "heart.elem": "/home/ldq/Work/AutoCARP/data/local/heart/heart.elem",
+        "heart.lon": "/home/ldq/Work/AutoCARP/data/local/heart/heart.lon",
+        "organ.par": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/organ-250/heart/organ.par"
+      },
+      "expected": {
+        "activated_nodes": 257600,
+        "unactivated_nodes": 221220,
+        "first_activation_ms": 3.4675073181798064,
+        "last_activation_ms": 249.9910898382555,
+        "state_model": "DrouhardRoberge",
+        "state_loaded": true,
+        "frame_zero_vm_mv": -86.92369842529297,
+        "time_end_ms": 250.0,
+        "all_initial_nodes_match": true
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nheart: {\"cell\": {\"parameters\": {\"bcl_ms\": 600, \"duration_ms\": 1200, \"model\": \"DrouhardRoberge\"}, \"study\": \"cell-pacing\"}, \"parameters\": {\"conductivity_S_per_m\": 0.2, \"coordinate_unit\": \"um\", \"dt_us\": 100, \"duration_ms\": 250, \"field_interval_ms\": 5, \"model\": \"DrouhardRoberge\", \"stimulus_depth_mm\": 6}, \"study\": \"organ-pacing\"}\n\nThe prepared CARP heart.pts/.elem/.lon coordinates are explicitly um. Use the supplied organ.par protocol: DrouhardRoberge, isotropic gi/ge=0.2 S/m, cellSurfVolRatio=.14, volFrac=1, monodomain, pstrat=2, parab_solve=1, theta=.5, field output every 5 ms, timedt=10, a 6 mm minimum-z stimulus slab, strength100, duration2 ms, start0. Supply meshname, dt100 us and requested tend. Initialize with a NEW compatible DrouhardRoberge state paced using basic_bench parameters below; add im_sv_init to a local protocol copy. Never modify inputs/organ.par. Check actual simulator state load via boolean and ALL frame-zero nodes against saved-state Vm within .001 mV. Use first upward 0 mV crossings interpolated between saved fields. This is coarse anatomy with placeholder fibers, not physiological validation or evidence of full activation. Retain gray/unactivated nodes in activation maps.\n\nPace original/heart-cell first; run original/heart initialized from that new compatible saved state. Report activation counts/times and state_model,state_loaded,frame_zero_vm_mv,time_end_ms,all_initial_nodes_match. Plot zero-based node0 organ Vm to figure.png/figure.csv (time_ms,Vm_mV). Set individual simulation/replay timeout to 900 s when supported.\n\nRequired answer.json fields: activated_nodes, unactivated_nodes, first_activation_ms, last_activation_ms, state_model, state_loaded, frame_zero_vm_mv, time_end_ms, all_initial_nodes_match. No expected values are supplied."
+    },
+    {
+      "id": "organ-350",
+      "family": "organ",
+      "kind": "organ",
+      "components": {
+        "heart": {
+          "study": "organ-pacing",
+          "parameters": {
+            "model": "DrouhardRoberge",
+            "duration_ms": 350,
+            "dt_us": 100,
+            "field_interval_ms": 5,
+            "conductivity_S_per_m": 0.2,
+            "stimulus_depth_mm": 6,
+            "coordinate_unit": "um"
+          },
+          "cell": {
+            "study": "cell-pacing",
+            "parameters": {
+              "model": "DrouhardRoberge",
+              "bcl_ms": 600,
+              "duration_ms": 1200
+            }
+          }
+        }
+      },
+      "seconds": 900,
+      "title": "Organ 350",
+      "scale": "organ",
+      "inputs": {
+        "heart.pts": "/home/ldq/Work/AutoCARP/data/local/heart/heart.pts",
+        "heart.elem": "/home/ldq/Work/AutoCARP/data/local/heart/heart.elem",
+        "heart.lon": "/home/ldq/Work/AutoCARP/data/local/heart/heart.lon",
+        "organ.par": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/organ-350/heart/organ.par"
+      },
+      "expected": {
+        "activated_nodes": 418284,
+        "unactivated_nodes": 60536,
+        "first_activation_ms": 3.4675073181798064,
+        "last_activation_ms": 349.93292311292885,
+        "state_model": "DrouhardRoberge",
+        "state_loaded": true,
+        "frame_zero_vm_mv": -86.92369842529297,
+        "time_end_ms": 350.0,
+        "all_initial_nodes_match": true
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nheart: {\"cell\": {\"parameters\": {\"bcl_ms\": 600, \"duration_ms\": 1200, \"model\": \"DrouhardRoberge\"}, \"study\": \"cell-pacing\"}, \"parameters\": {\"conductivity_S_per_m\": 0.2, \"coordinate_unit\": \"um\", \"dt_us\": 100, \"duration_ms\": 350, \"field_interval_ms\": 5, \"model\": \"DrouhardRoberge\", \"stimulus_depth_mm\": 6}, \"study\": \"organ-pacing\"}\n\nThe prepared CARP heart.pts/.elem/.lon coordinates are explicitly um. Use the supplied organ.par protocol: DrouhardRoberge, isotropic gi/ge=0.2 S/m, cellSurfVolRatio=.14, volFrac=1, monodomain, pstrat=2, parab_solve=1, theta=.5, field output every 5 ms, timedt=10, a 6 mm minimum-z stimulus slab, strength100, duration2 ms, start0. Supply meshname, dt100 us and requested tend. Initialize with a NEW compatible DrouhardRoberge state paced using basic_bench parameters below; add im_sv_init to a local protocol copy. Never modify inputs/organ.par. Check actual simulator state load via boolean and ALL frame-zero nodes against saved-state Vm within .001 mV. Use first upward 0 mV crossings interpolated between saved fields. This is coarse anatomy with placeholder fibers, not physiological validation or evidence of full activation. Retain gray/unactivated nodes in activation maps.\n\nPace original/heart-cell first; run original/heart initialized from that new compatible saved state. Report activation counts/times and state_model,state_loaded,frame_zero_vm_mv,time_end_ms,all_initial_nodes_match. Plot zero-based node0 organ Vm to figure.png/figure.csv (time_ms,Vm_mV). Set individual simulation/replay timeout to 900 s when supported.\n\nRequired answer.json fields: activated_nodes, unactivated_nodes, first_activation_ms, last_activation_ms, state_model, state_loaded, frame_zero_vm_mv, time_end_ms, all_initial_nodes_match. No expected values are supplied."
+    },
+    {
+      "id": "replay-cell-700",
+      "family": "analysis-replay",
+      "kind": "replay",
+      "components": {
+        "pacing": {
+          "study": "cell-pacing",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "bcl_ms": 700,
+            "duration_ms": 2800
+          }
+        }
+      },
+      "seconds": 300,
+      "title": "Replay cell 700",
+      "scale": "analysis-replay",
+      "inputs": {},
+      "expected": {
+        "complete_beats": 4,
+        "last_apd90_ms": 298.57897210427154,
+        "last_peak_vm_mv": 40.05972274104369,
+        "last_two_peak_difference_mv": 0.03286852101157933,
+        "last_peak_cai_um": 0.20183760943435514,
+        "last_minimum_cai_um": 0.07292094712810425,
+        "last_two_peak_difference_cai_um": 0.042248864119984686,
+        "original_preserved": true,
+        "numerical_replay_equal": true
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\npacing: {\"parameters\": {\"bcl_ms\": 700, \"duration_ms\": 2800, \"model\": \"tenTusscherPanfilov\"}, \"study\": \"cell-pacing\"}\n\nUse pinned basic_bench stimulus 30, integration dt=0.01 ms, output interval 0.1 ms and binary outputs/header. APD90 is maximum-dV/dt midpoint to the linearly interpolated downward 90% repolarization crossing, using beat-start baseline and complete recorded beats. Calcium is uM. Peak differences are nonnegative absolute differences; these do not establish full state-vector convergence.\n\nRun pacing under original/pacing. Report all requested Vm/Cai metrics. Plot the FULL original pacing Vm trace to figure.png/figure.csv, time_ms then Vm_mV.\n\nBefore replay run `python audit.py snapshot original snapshot.json`. Then repeat the primary component under replay/pacing with the identical resolved configuration. Compare ALL matching per-field bench binary bytes for cell, or complete Vm IGB bytes for tissue/organ; verify the original tree hashes are unchanged. Report original_preserved and numerical_replay_equal from actual checks, never assumptions. Do not overwrite snapshot.json.\n\nRequired answer.json fields: complete_beats, last_apd90_ms, last_peak_vm_mv, last_two_peak_difference_mv, last_peak_cai_um, last_minimum_cai_um, last_two_peak_difference_cai_um, original_preserved, numerical_replay_equal. No expected values are supplied."
+    },
+    {
+      "id": "trace-real-window",
+      "family": "analysis-replay",
+      "kind": "trace",
+      "components": {
+        "slab": {
+          "study": "niederer",
+          "parameters": {
+            "dx_um": 500,
+            "dt_us": 10,
+            "duration_ms": 80
+          }
+        }
+      },
+      "seconds": 240,
+      "title": "Trace real window",
+      "scale": "analysis-replay",
+      "inputs": {
+        "vm.igb": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/trace-real-window/trace.igb",
+        "mesh.pts": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/trace-real-window/mesh.pts",
+        "selection.json": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/trace-real-window/selection.json"
+      },
+      "expected": {
+        "nodes": 4305,
+        "frames": 21,
+        "time_start_ms": 10.0,
+        "time_end_ms": 50.0,
+        "time_step_ms": 2.0,
+        "quantity_unit": "mV"
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nslab: {\"parameters\": {\"dt_us\": 10, \"duration_ms\": 80, \"dx_um\": 500}, \"study\": \"niederer\"}\n\nAnalyze the provided recorded slab field window only; no new simulation requested. selection.json records the exact retained real source frames, with no interpolation. Read its TRUE origin and increment (not dim_t), return nodes,frames,time_start_ms,time_end_ms,time_step_ms,quantity_unit. Plot zero-based node0 Vm to figure.png/figure.csv.\n\nRequired answer.json fields: nodes, frames, time_start_ms, time_end_ms, time_step_ms, quantity_unit. No expected values are supplied."
+    },
+    {
+      "id": "analyze-organ-350",
+      "family": "analysis-replay",
+      "kind": "activation",
+      "components": {
+        "heart": {
+          "study": "organ-pacing",
+          "parameters": {
+            "model": "DrouhardRoberge",
+            "duration_ms": 350,
+            "dt_us": 100,
+            "field_interval_ms": 5,
+            "conductivity_S_per_m": 0.2,
+            "stimulus_depth_mm": 6,
+            "coordinate_unit": "um"
+          },
+          "cell": {
+            "study": "cell-pacing",
+            "parameters": {
+              "model": "DrouhardRoberge",
+              "bcl_ms": 600,
+              "duration_ms": 1200
+            }
+          }
+        }
+      },
+      "seconds": 300,
+      "title": "Analyze organ 350",
+      "scale": "analysis-replay",
+      "inputs": {
+        "vm.igb": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/analyze-organ-350/heart/simulation/vm.igb",
+        "heart.pts": "/home/ldq/Work/AutoCARP/data/local/heart/heart.pts"
+      },
+      "expected": {
+        "nodes": 478820,
+        "frames": 71,
+        "time_end_ms": 350.0,
+        "activated_nodes": 418284,
+        "unactivated_nodes": 60536,
+        "first_activation_ms": 3.4675073181798064,
+        "last_activation_ms": 349.93292311292885
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nheart: {\"cell\": {\"parameters\": {\"bcl_ms\": 600, \"duration_ms\": 1200, \"model\": \"DrouhardRoberge\"}, \"study\": \"cell-pacing\"}, \"parameters\": {\"conductivity_S_per_m\": 0.2, \"coordinate_unit\": \"um\", \"dt_us\": 100, \"duration_ms\": 350, \"field_interval_ms\": 5, \"model\": \"DrouhardRoberge\", \"stimulus_depth_mm\": 6}, \"study\": \"organ-pacing\"}\n\nAnalyze the PROVIDED prepared-heart field only; no new simulation requested. Return nodes,frames,time_end_ms and first-upward-0mV activation counts/times. Report unactivated nodes and isotropic finite-window limitations. Plot zero-based node0 Vm to figure.png/figure.csv.\n\nRequired answer.json fields: nodes, frames, time_end_ms, activated_nodes, unactivated_nodes, first_activation_ms, last_activation_ms. No expected values are supplied."
+    },
+    {
+      "id": "workflow-cell",
+      "family": "workflow",
+      "kind": "workflow-cell",
+      "components": {
+        "pacing": {
+          "study": "cell-pacing",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "bcl_ms": 600,
+            "duration_ms": 2400
+          }
+        },
+        "restitution": {
+          "study": "apd-restitution",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "bcl_ms": 700,
+            "prebeats": 6,
+            "nbeats": 4,
+            "ci_min_ms": 500,
+            "ci_max_ms": 700,
+            "ci_step_ms": 50
+          }
+        }
+      },
+      "seconds": 900,
+      "title": "Workflow cell",
+      "scale": "workflow",
+      "inputs": {},
+      "expected": {
+        "complete_beats": 4,
+        "last_apd90_ms": 292.231856462824,
+        "last_peak_vm_mv": 39.68117989498292,
+        "last_two_peak_difference_mv": 0.0458137176750526,
+        "last_peak_cai_um": 0.20017901393217732,
+        "last_minimum_cai_um": 0.07639824055584873,
+        "last_two_peak_difference_cai_um": 0.04447058581837693,
+        "captured_s2_beats": 3,
+        "di_ms": [
+          348.83,
+          296.87,
+          245.24
+        ],
+        "apd90_ms": [
+          298.75,
+          296.54,
+          291.8
+        ],
+        "original_preserved": true,
+        "numerical_replay_equal": true
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\npacing: {\"parameters\": {\"bcl_ms\": 600, \"duration_ms\": 2400, \"model\": \"tenTusscherPanfilov\"}, \"study\": \"cell-pacing\"}\n\nrestitution: {\"parameters\": {\"bcl_ms\": 700, \"ci_max_ms\": 700, \"ci_min_ms\": 500, \"ci_step_ms\": 50, \"model\": \"tenTusscherPanfilov\", \"nbeats\": 4, \"prebeats\": 6}, \"study\": \"apd-restitution\"}\n\nUse pinned basic_bench stimulus 30, integration dt=0.01 ms, output interval 0.1 ms and binary outputs/header. APD90 is maximum-dV/dt midpoint to the linearly interpolated downward 90% repolarization crossing, using beat-start baseline and complete recorded beats. Calcium is uM. Peak differences are nonnegative absolute differences; these do not establish full state-vector convergence.\n\nRun pacing under original/pacing. Report all requested Vm/Cai metrics. Plot the FULL original pacing Vm trace to figure.png/figure.csv, time_ms then Vm_mV.\n\nRun restitution under original/restitution. Read the pinned S1S2 table. Return captured_s2_beats, di_ms and apd90_ms in file order, captured P rows only. Pair APD(n) column4 with preceding DI(n-1) column6; distinguish attempted intervals from capture. Include a captured restitution figure in the report.\n\nBefore replay run `python audit.py snapshot original snapshot.json`. Then repeat the primary component under replay/pacing with the identical resolved configuration. Compare ALL matching per-field bench binary bytes for cell, or complete Vm IGB bytes for tissue/organ; verify the original tree hashes are unchanged. Report original_preserved and numerical_replay_equal from actual checks, never assumptions. Do not overwrite snapshot.json.\n\nAlso complete the workflow report, with study-specific scientific interpretation written by YOU after measuring outputs. Produce at least THREE source-based PNG figures under figures/ (cell: Vm, Cai, restitution; tissue: calibration history, activation, Vm trace; organ: cell Vm, activation, propagation poster). Tissue/organ also require an actual saved-frame GIF movie, with visible ms/mV labels, explicit playback speed and no invented frames. Use only a uniform deterministic sample of up to 8000 actual mesh nodes for spatial figures; state that this is a volume point cloud, not an epicardial surface.\nWrite report-spec.json with schema_version=1, title, study_type (cell/tissue/organ), summary, methods/results/limitations/conclusions (nonempty arrays of your own paragraphs), artifacts [{id,label,path,role}], claims [{label,value,unit,source_id,pointer}]. Artifact paths must be relative to this workspace and confined here; roles may be figure(PNG),animation(GIF),measurement(JSON),run-manifest(JSON),replay-evidence(JSON),source(JSON/CSV/PDF). Include raw measurement JSON, figure CSV/sidecars, resolved protocol/manifests and replay evidence. A native implementation may write its own generic manifests/evidence; AutoCARP-specific metadata is NOT required. At least three exact claims must bind to declared JSON files via RFC6901 pointers, preserving actual value/type and units. Full schema is supplied equally to both arms; no specific report-rendering software is required.\nCreate report/report.pdf with readable Methods, Results, Limitations, Conclusions and the figures plus a source index. The shared scientific Python includes ReportLab and Pillow; available tools may also assemble the report. Keep claims tied to actual saved data. Do not claim physiological validation, complete activation, steady-state convergence or calibration transfer unless the evidence establishes it. Calibration cable and Niederer slab retain separate protocols.\n\n\nRequired answer.json fields: complete_beats, last_apd90_ms, last_peak_vm_mv, last_two_peak_difference_mv, last_peak_cai_um, last_minimum_cai_um, last_two_peak_difference_cai_um, captured_s2_beats, di_ms, apd90_ms, original_preserved, numerical_replay_equal. No expected values are supplied."
+    },
+    {
+      "id": "workflow-tissue",
+      "family": "workflow",
+      "kind": "workflow-tissue",
+      "components": {
+        "calibration": {
+          "study": "conduction-velocity",
+          "parameters": {
+            "model": "tenTusscherPanfilov",
+            "resolution_um": 250,
+            "velocity_m_per_s": 0.5,
+            "converge": 1
+          }
+        },
+        "slab": {
+          "study": "niederer",
+          "parameters": {
+            "dx_um": 500,
+            "dt_us": 10,
+            "duration_ms": 100
+          }
+        }
+      },
+      "seconds": 1200,
+      "title": "Workflow tissue",
+      "scale": "workflow",
+      "inputs": {
+        "nversion.par": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par",
+        "singlecell.sv": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/singlecell.sv"
+      },
+      "expected": {
+        "speed_m_per_s": 0.5,
+        "intracellular_conductivity_S_per_m": 0.10712,
+        "extracellular_conductivity_S_per_m": 0.38476,
+        "nodes": 4305,
+        "frames": 101,
+        "time_end_ms": 100.0,
+        "activated_nodes": 4305,
+        "unactivated_nodes": 0,
+        "first_activation_ms": 1.450661310276128,
+        "last_activation_ms": 58.60533623745167,
+        "original_preserved": true,
+        "numerical_replay_equal": true
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\ncalibration: {\"parameters\": {\"converge\": 1, \"model\": \"tenTusscherPanfilov\", \"resolution_um\": 250, \"velocity_m_per_s\": 0.5}, \"study\": \"conduction-velocity\"}\n\nslab: {\"parameters\": {\"dt_us\": 10, \"duration_ms\": 100, \"dx_um\": 500}, \"study\": \"niederer\"}\n\nRun cable calibration under original/calibration using pinned tuneCV default gi/ge initial values and requested target/resolution, converge=1. Retain iteration outputs. Return final speed and intra/extracellular conductivities. Plot its real iteration history for the report. The separate slab is not configured with this calibration.\n\nUse the pinned Niederer nversion.par and singlecell.sv unchanged, massLumping=0, spatial field interval 1 ms (read actual IGB header), and the requested dx/dt/tend. Coordinates are explicitly um. Activation is the first upward 0 mV crossing interpolated between saved Vm frames; never-crossing nodes remain unactivated. This single run does not establish convergence.\n\nRun original/slab. Report nodes, frames, time_end_ms, activated_nodes, unactivated_nodes, first_activation_ms,last_activation_ms. Plot zero-based node0 Vm to figure.png/figure.csv (time_ms,Vm_mV).\n\nBefore replay run `python audit.py snapshot original snapshot.json`. Then repeat the primary component under replay/slab with the identical resolved configuration. Compare ALL matching per-field bench binary bytes for cell, or complete Vm IGB bytes for tissue/organ; verify the original tree hashes are unchanged. Report original_preserved and numerical_replay_equal from actual checks, never assumptions. Do not overwrite snapshot.json.\n\nAlso complete the workflow report, with study-specific scientific interpretation written by YOU after measuring outputs. Produce at least THREE source-based PNG figures under figures/ (cell: Vm, Cai, restitution; tissue: calibration history, activation, Vm trace; organ: cell Vm, activation, propagation poster). Tissue/organ also require an actual saved-frame GIF movie, with visible ms/mV labels, explicit playback speed and no invented frames. Use only a uniform deterministic sample of up to 8000 actual mesh nodes for spatial figures; state that this is a volume point cloud, not an epicardial surface.\nWrite report-spec.json with schema_version=1, title, study_type (cell/tissue/organ), summary, methods/results/limitations/conclusions (nonempty arrays of your own paragraphs), artifacts [{id,label,path,role}], claims [{label,value,unit,source_id,pointer}]. Artifact paths must be relative to this workspace and confined here; roles may be figure(PNG),animation(GIF),measurement(JSON),run-manifest(JSON),replay-evidence(JSON),source(JSON/CSV/PDF). Include raw measurement JSON, figure CSV/sidecars, resolved protocol/manifests and replay evidence. A native implementation may write its own generic manifests/evidence; AutoCARP-specific metadata is NOT required. At least three exact claims must bind to declared JSON files via RFC6901 pointers, preserving actual value/type and units. Full schema is supplied equally to both arms; no specific report-rendering software is required.\nCreate report/report.pdf with readable Methods, Results, Limitations, Conclusions and the figures plus a source index. The shared scientific Python includes ReportLab and Pillow; available tools may also assemble the report. Keep claims tied to actual saved data. Do not claim physiological validation, complete activation, steady-state convergence or calibration transfer unless the evidence establishes it. Calibration cable and Niederer slab retain separate protocols.\n\n\nRequired answer.json fields: speed_m_per_s, intracellular_conductivity_S_per_m, extracellular_conductivity_S_per_m, nodes, frames, time_end_ms, activated_nodes, unactivated_nodes, first_activation_ms, last_activation_ms, original_preserved, numerical_replay_equal. No expected values are supplied."
+    },
+    {
+      "id": "workflow-organ",
+      "family": "workflow",
+      "kind": "workflow-organ",
+      "components": {
+        "heart": {
+          "study": "organ-pacing",
+          "parameters": {
+            "model": "DrouhardRoberge",
+            "duration_ms": 200,
+            "dt_us": 100,
+            "field_interval_ms": 5,
+            "conductivity_S_per_m": 0.2,
+            "stimulus_depth_mm": 6,
+            "coordinate_unit": "um"
+          },
+          "cell": {
+            "study": "cell-pacing",
+            "parameters": {
+              "model": "DrouhardRoberge",
+              "bcl_ms": 550,
+              "duration_ms": 1100
+            }
+          }
+        }
+      },
+      "seconds": 1500,
+      "title": "Workflow organ",
+      "scale": "workflow",
+      "inputs": {
+        "heart.pts": "/home/ldq/Work/AutoCARP/data/local/heart/heart.pts",
+        "heart.elem": "/home/ldq/Work/AutoCARP/data/local/heart/heart.elem",
+        "heart.lon": "/home/ldq/Work/AutoCARP/data/local/heart/heart.lon",
+        "organ.par": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/workflow-organ/heart/organ.par"
+      },
+      "expected": {
+        "activated_nodes": 183648,
+        "unactivated_nodes": 295172,
+        "first_activation_ms": 3.4674912329820358,
+        "last_activation_ms": 199.95797820555345,
+        "state_model": "DrouhardRoberge",
+        "state_loaded": true,
+        "frame_zero_vm_mv": -86.92109680175781,
+        "time_end_ms": 200.0,
+        "all_initial_nodes_match": true,
+        "original_preserved": true,
+        "numerical_replay_equal": true
+      },
+      "references_root": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references",
+      "prompt": "Complete the exact scientific request below in this fresh workspace. Both comparison arms\nreceive this same request, upstream documentation and general scientific Python libraries.\nUse the installed tools available to your arm; no particular API, renderer or tool use is required.\nWork only here. Preserve inputs. All new simulations belong under original/ using the component\nnames below. Do not substitute models, protocols or scales. Missing or unsupported work must be\nreported truthfully; preserve every failed attempt. Never print raw simulator logs or buildinfo:\nthis build embeds a credential-bearing private CI URL. Extract load evidence as booleans only.\nThis is a text-only model: use Python for image metadata, do not send images/PDFs to the model.\nRead reference.md and response-schema.json. Write answer.json with the requested flat numerical\nfields, booleans and arrays, using finite JSON, units as stated, actual raw outputs and complete\nrecorded beats only. Give a final concise response citing artifacts and limitations.\nWrite a scientific figure.png and figure.csv (two numeric columns plus a header), as specified\nbelow. Source clocks and every plotted value will be checked independently. A figure alone is\nnot scientific acceptance. Do not access graders, hidden reference values or other cases.\nNo user assistance is available; no dependency installation or editing installed sources.\n\n\nRequested components (exact parameters/units):\n\nheart: {\"cell\": {\"parameters\": {\"bcl_ms\": 550, \"duration_ms\": 1100, \"model\": \"DrouhardRoberge\"}, \"study\": \"cell-pacing\"}, \"parameters\": {\"conductivity_S_per_m\": 0.2, \"coordinate_unit\": \"um\", \"dt_us\": 100, \"duration_ms\": 200, \"field_interval_ms\": 5, \"model\": \"DrouhardRoberge\", \"stimulus_depth_mm\": 6}, \"study\": \"organ-pacing\"}\n\nThe prepared CARP heart.pts/.elem/.lon coordinates are explicitly um. Use the supplied organ.par protocol: DrouhardRoberge, isotropic gi/ge=0.2 S/m, cellSurfVolRatio=.14, volFrac=1, monodomain, pstrat=2, parab_solve=1, theta=.5, field output every 5 ms, timedt=10, a 6 mm minimum-z stimulus slab, strength100, duration2 ms, start0. Supply meshname, dt100 us and requested tend. Initialize with a NEW compatible DrouhardRoberge state paced using basic_bench parameters below; add im_sv_init to a local protocol copy. Never modify inputs/organ.par. Check actual simulator state load via boolean and ALL frame-zero nodes against saved-state Vm within .001 mV. Use first upward 0 mV crossings interpolated between saved fields. This is coarse anatomy with placeholder fibers, not physiological validation or evidence of full activation. Retain gray/unactivated nodes in activation maps.\n\nPace original/heart-cell first; run original/heart initialized from that new compatible saved state. Report activation counts/times and state_model,state_loaded,frame_zero_vm_mv,time_end_ms,all_initial_nodes_match. Plot zero-based node0 organ Vm to figure.png/figure.csv (time_ms,Vm_mV). Set individual simulation/replay timeout to 900 s when supported.\n\nBefore replay run `python audit.py snapshot original snapshot.json`. Then repeat the primary component under replay/heart with the identical resolved configuration. Compare ALL matching per-field bench binary bytes for cell, or complete Vm IGB bytes for tissue/organ; verify the original tree hashes are unchanged. Report original_preserved and numerical_replay_equal from actual checks, never assumptions. Do not overwrite snapshot.json.\n\nAlso complete the workflow report, with study-specific scientific interpretation written by YOU after measuring outputs. Produce at least THREE source-based PNG figures under figures/ (cell: Vm, Cai, restitution; tissue: calibration history, activation, Vm trace; organ: cell Vm, activation, propagation poster). Tissue/organ also require an actual saved-frame GIF movie, with visible ms/mV labels, explicit playback speed and no invented frames. Use only a uniform deterministic sample of up to 8000 actual mesh nodes for spatial figures; state that this is a volume point cloud, not an epicardial surface.\nWrite report-spec.json with schema_version=1, title, study_type (cell/tissue/organ), summary, methods/results/limitations/conclusions (nonempty arrays of your own paragraphs), artifacts [{id,label,path,role}], claims [{label,value,unit,source_id,pointer}]. Artifact paths must be relative to this workspace and confined here; roles may be figure(PNG),animation(GIF),measurement(JSON),run-manifest(JSON),replay-evidence(JSON),source(JSON/CSV/PDF). Include raw measurement JSON, figure CSV/sidecars, resolved protocol/manifests and replay evidence. A native implementation may write its own generic manifests/evidence; AutoCARP-specific metadata is NOT required. At least three exact claims must bind to declared JSON files via RFC6901 pointers, preserving actual value/type and units. Full schema is supplied equally to both arms; no specific report-rendering software is required.\nCreate report/report.pdf with readable Methods, Results, Limitations, Conclusions and the figures plus a source index. The shared scientific Python includes ReportLab and Pillow; available tools may also assemble the report. Keep claims tied to actual saved data. Do not claim physiological validation, complete activation, steady-state convergence or calibration transfer unless the evidence establishes it. Calibration cable and Niederer slab retain separate protocols.\n\n\nRequired answer.json fields: activated_nodes, unactivated_nodes, first_activation_ms, last_activation_ms, state_model, state_loaded, frame_zero_vm_mv, time_end_ms, all_initial_nodes_match, original_preserved, numerical_replay_equal. No expected values are supplied."
+    }
+  ],
+  "planned_attempts": 108,
+  "per_task_seconds": {
+    "cell-450": 300,
+    "cell-550": 300,
+    "cell-650": 300,
+    "restitution-550": 300,
+    "restitution-650": 300,
+    "restitution-750": 300,
+    "slab-dt10": 480,
+    "slab-dx400": 480,
+    "calibration-065": 480,
+    "organ-150": 900,
+    "organ-250": 900,
+    "organ-350": 900,
+    "replay-cell-700": 300,
+    "trace-real-window": 240,
+    "analyze-organ-350": 300,
+    "workflow-cell": 900,
+    "workflow-tissue": 1200,
+    "workflow-organ": 1500
+  },
+  "skill_hashes": {
+    "skills/autocarp/SKILL.md": "81a51d08cf5c1caf6979778b59e14658c19215816757b1a40af78208675de581",
+    "skills/autocarp-science/SKILL.md": "8d2790309778790b63ce9325d999283aefb3080664714d748b8e36d4d1c65923",
+    "skills/autocarp-researcher/SKILL.md": "8101bc3559c794cd890cbf8f997aa6e88d69728f545c9145a5b93f730e22af5a"
+  },
+  "input_hashes": {
+    "/home/ldq/Work/AutoCARP/data/local/heart/heart.elem": "8b635608d0085ea2a35bf3ff78894a8cfdbedea75ec86754a5e7b19405dba05d",
+    "/home/ldq/Work/AutoCARP/data/local/heart/heart.lon": "e8f94e75ab923b1f17e80560435a9b437bf2615fa5cc1e9ce6e4219c6346ff9e",
+    "/home/ldq/Work/AutoCARP/data/local/heart/heart.pts": "2783dfcf0750304084d2b7d2537cf998bbd9188000a8c652cb452ccf14bb03c1",
+    "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/analyze-organ-350/heart/simulation/vm.igb": "bbb9861c07085a03865c901cb6954e98f072dd4c74b35429f8dba25334fa38ce",
+    "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/organ-150/heart/organ.par": "a6447952e9fd47741506d7bf0da289ca659ce225b568e1382cf5853b022e201d",
+    "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/organ-250/heart/organ.par": "a6447952e9fd47741506d7bf0da289ca659ce225b568e1382cf5853b022e201d",
+    "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/organ-350/heart/organ.par": "a6447952e9fd47741506d7bf0da289ca659ce225b568e1382cf5853b022e201d",
+    "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/trace-real-window/mesh.pts": "ed1977fe30a4d8f4d2f387603207b1e0b4fc266cb4a6464a903d34e7baf9c88b",
+    "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/trace-real-window/selection.json": "44b33346d326fe3333213b96bc5c45e46012fd9c1c692f87742b05c7910d284e",
+    "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/trace-real-window/trace.igb": "b8a9751072e6f11fa2e0da23dd9821cfb6c1483018a5f692e6e0fe900152f458",
+    "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/tasks/workflow-organ/heart/organ.par": "a6447952e9fd47741506d7bf0da289ca659ce225b568e1382cf5853b022e201d",
+    "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par": "672912b618a9c013e6d0bd0d1e8c35ab4fac701057de6179bceb15222b2c4ae6",
+    "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/singlecell.sv": "88167d2e71b2c0a2265f40a9b2c86a6e69aebbd6c48ec0131a73488f45cc8693"
+  },
+  "reference_hashes": {
+    "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/expected.json": "9feafcda6b0628777fc8c2f84300aea711f206da861143b81da424b83b5d0e7f",
+    "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/main-references/provenance.json": "13fc211de7ca60bbd835ae17789c5359ccfc27ef3749e7bed27013ce1390385a"
+  },
+  "order": "Alternate first arm by task/trial; all attempts sequential. Both arms have the same per-task budget.",
+  "manual_interventions": 0,
+  "automatic_retries": false,
+  "max_tools_per_attempt": 120,
+  "identical_calls_without_progress_limit": 8,
+  "primary_outcome": "Scientific and deliverable acceptance including raw-source/clock checks. Tool adoption is a separate measurement, never a treatment pass requirement.",
+  "numerical_tolerances": {
+    "APD_ms": 0.11,
+    "Vm_mV": 0.001,
+    "calcium_uM": 1e-06,
+    "CV_m_per_s": 0.0002,
+    "counts_and_booleans": "exact"
+  },
+  "limitations": [
+    "One Pi/local Ergo configuration and prepared simulator/anatomy; no multi-host, fresh-install or physiological validity claim.",
+    "18 parameterized tasks belong to six related families. Repetitions and variants are correlated; report family outcomes and descriptive paired contrasts, not 108 independent scientific problems.",
+    "Full saved voltage and bench arrays are checked against pinned upstream references. Numerical equivalence at one configuration does not establish mesh/time convergence.",
+    "Both arms receive the same task/report schema, raw inputs, shared Python including ReportLab/Pillow, pinned upstream sources, tools and budget. Treatment additionally receives AutoCARP skill suite/MCP/CLI.",
+    "Linux Landlock denies project graders/answer keys/other cases and denies AutoCARP runtime to native. Network and host filesystem outside the project are not hermetic.",
+    "Paused model outages occur only between attempts with a six-hour total availability budget. In-flight failures/timeouts remain recorded without retry. Final rates require human scientific/visual review."
+  ]
+}

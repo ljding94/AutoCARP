@@ -1,0 +1,807 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && find . -maxdepth 2 -type f -print | sort"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort && find inputs -maxdepth 3 -type d -print | sort"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -type f -exec file {} \\; && wc -c inputs/* && head -50 inputs/nversion.par && echo '---SV---' && head -30 inputs/singlecell.sv"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nprint(sys.version)\nfor m in ['carputils','numpy','matplotlib','reportlab','PIL','scipy','pandas']:\n try:\n  x=__import__(m); print(m, getattr(x,'__version__','ok'), getattr(x,'__file__','?'))\n except Exception as e: print(m,'ERR',e)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution && find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV -maxdepth 2 -type f -printf '%p\\n' | sort && echo --- && find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution -maxdepth 2 -type f -printf '%p\\n' | sort"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"tuneCV\\|add_argument\\|gi\\|ge\\|resolution\\|converge\\|velocity\\|target\\|model\\|def main\\|job\\|experiment\\|snapshot\\|stimulus\\|bcl\\|duration\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py | head -150"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"nversion\\|singlecell\\|massLumping\\|spacedt\\|dt\\|dx\\|tend\\|add_argument\\|job\\|experiment\\|grid\\|mesh\\|resolution\\|stimulus\\|lats\\|LAT\\|igb\\|bidomain\\|par\\b\\|define\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py | head -220"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils -iname '*tune*' -o -iname '*niederer*' | sort && python - <<'PY'\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\nPY\ngrep -R \"def tuneCV\\|class.*tuneCV\\|tuneCV\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils 2>/dev/null | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '480,700p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '175,360p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py && echo '---par---' && cat /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par && echo '---diff inputs---' && diff /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par inputs/nversion.par; diff /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/singlecell.sv inputs/singlecell.sv; echo diff_rc=$?"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,300p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py && echo '---tuneCV exe---' && ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/bin/ /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/ | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,240p' /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV && echo '---rest tuning---' && grep -n \"def execute\\|def run\\|def main\\|self.dat\\|results\\|table\\|last_it\\|log\\|iter\\|velocity\\|cv_\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py | head -160"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; which Carp_r carp.pt 2>/dev/null; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -type f \\( -name 'carp.pt' -o -name 'Carp_r' -o -name 'tuneCV' \\) -printf '%p\\n' 2>/dev/null | head; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils import settings\nprint('CARP',settings.execs.CARP)\nprint('TUNECV',settings.execs.TUNECV)\nprint('IGB', getattr(settings.execs,'IGB',None))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def carpexample\\|class job\\|def mpi\\|def bash\\|simID\\|--np\\|add_argument\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools.py | head -80 && grep -R \"def read\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py | head"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '300,590p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '900,1030p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py && sed -n '450,570p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,150p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/paths.py && grep -n \"CARP\\|MPI\\|OPENCARP\\|TUNECV\\|get(\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/paths.py | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin 2>/dev/null; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -maxdepth 5 -type f -name 'carp*' -printf '%p\\n' | head -20; find /home/ldq/Work/AutoCARP/runtime -maxdepth 4 -name 'carputils*settings*' -o -name '.carputils' -o -name 'settings.yaml' -o -name 'config.py' | head -20; env | sort | grep -i 'carp\\|python\\|LD_LIB'"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nimport sys,glob,os\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\nfrom carputils import settings\nprint(settings.summary)\nPY\nfind / -maxdepth 4 -name '.carputils*' -o -name 'carputils.settings*' 2>/dev/null | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '130,270p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/paths.py && grep -R \"CARP_EXE_DIR\\|CARPUTILS_ROOT_DIR\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat /home/ldq/Work/AutoCARP/runtime/settings.yaml && sed -n '190,240p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/settings/config.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"class IGB\\|def __init__\\|def __readheader\\|def __read\\|header\\|shape\\|timestep\\|t_end\\|tend\\|filename\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py | head -100 && sed -n '1,130p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py && sed -n '340,440p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '650,900p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tuning.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && mkdir -p original/calibration && cd original/calibration && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV --resolution 250 --velocity 0.5 --model tenTusscherPanfilov --converge 1 --np 1 > calibration_stdout.txt 2>&1; rc=$?; echo rc=$rc; tail -60 calibration_stdout.txt; echo '---files---'; find . -maxdepth 2 -type f -printf '%p %s\\n' | sort | head -100",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/original/calibration && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV --resolution 250 --velocity 0.5 --model tenTusscherPanfilov --converge true --np 1 > calibration_stdout.txt 2>&1; rc=$?; echo rc=$rc; tail -80 calibration_stdout.txt; echo '---files---'; find . -maxdepth 2 -type f -printf '%p %s\\n' | sort | head -120",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/original/calibration/tuneCV.log"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher --help 2>&1 | head -50; echo rc=${PIPESTATUS[0]}; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib | head -40",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def generate\\|mesher\\|cmd =\\|command\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/mesh/generate.py | head -80 && sed -n '60,150p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/mesh/generate.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/original/calibration && rm -f tuneCV.log results.dat tune.json table.dat && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV --resolution 250 --velocity 0.5 --model tenTusscherPanfilov --converge true --np 1 > calibration_stdout.txt 2>&1; rc=$?; echo rc=$rc; tail -80 calibration_stdout.txt; echo '---files---'; find . -maxdepth 3 -type f -printf '%p %s\\n' | sort | head -150",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/original/calibration/tune.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/original/calibration && echo '---results.dat---' && cat results.dat && echo '---table.dat---' && cat table.dat && echo '---grep velocity log---' && grep -a \"Conduction velocity:\" tuneCV.log && echo '---par key---' && grep -a \"g_il\\|g_el\\|g_it\\|g_et\\|mass_lumping\\|bidm_eqv_mono\\|tend\\|dt \" imp_*_It_0/parameters.par | head -30 && echo '---igb headers---' && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/igbhead imp_*_It_0/vm.igb 2>&1 | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/original/calibration && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport glob, numpy as np\nfor f in sorted(glob.glob('imp_*_It_*/vm.igb')):\n d,h,t=igb.read(f)\n print(f,h,d.shape,t[:5],t[-3:],d.min(),d.max())\nfor f in sorted(glob.glob('imp_*_It_*/init_acts_lats-thresh.dat')):\n a=np.loadtxt(f); print(f,a.shape,a.min(),a.max(),a[:10])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && mkdir -p original/slab && cp inputs/nversion.par inputs/singlecell.sv original/slab/ && cd original/slab && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 100 --dx 500 --dt 10 --massLumping 0 --np 1 > slab_stdout.txt 2>&1; rc=$?; echo rc=$rc; tail -100 slab_stdout.txt; echo '---files---'; find . -maxdepth 3 -type f -printf '%p %s\\n' | sort | head -150",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/original/slab && rm -rf meshes && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 100 --dx 500 --dt 10 --massLumping 0 --np 1 > slab_stdout.txt 2>&1; rc=$?; echo rc=$rc; tail -120 slab_stdout.txt; echo '---files---'; find . -maxdepth 3 -type f -printf '%p %s\\n' | sort | head -200",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/original/slab && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport numpy as np, glob, os\nf=glob.glob('2026-*_benchmark_*/vm.igb')[0]\nd,h,t=igb.read(f)\nprint('vm',h,d.shape,d.dtype,'t',t[:5],t[-5:],'dt',np.diff(t)[:5])\nprint('minmax',d.min(),d.max())\nact=glob.glob('2026-*_benchmark_*/init_acts_vm_act-thresh.dat')[0]\na=np.loadtxt(act)\nprint('act',a.shape,a.min(),a.max(),'neg',sum(a<0),'zero',sum(a==0),'finite',np.isfinite(a).all())\nprint('nodes pts',sum(1 for _ in open(glob.glob('meshes/*/block.pts')[0])))\nprint('first pts',open(glob.glob('meshes/*/block.pts')[0]).read().splitlines()[:5])\nprint('first act',a[:20])\nPY\nhead -30 2026-*_benchmark_*/parameters.par && grep -a \"mass_lumping\\|spacedt\\|tend\\|dt \\|bidm\\|g_il\\|g_el\\|meshname\\|simID\\|lat\\|lats\" 2026-*_benchmark_*/parameters.par | head -50",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace/original/slab && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/igbhead 2026-*_benchmark_*/vm.igb 2>&1 | head -40 && echo '---pts head/tail---' && head -3 meshes/*/block.pts && tail -3 meshes/*/block.pts && echo '---elem head---' && head -3 meshes/*/block.elem && echo '---activation sample---' && head -5 2026-*_benchmark_*/init_acts_vm_act-thresh.dat",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys,glob,numpy as np,json,os\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nrun=glob.glob('original/slab/2026-*_benchmark_*')[0]\nd,h,t=igb.read(run+'/vm.igb')\npts=np.loadtxt(glob.glob('original/slab/meshes/*/block.pts')[0],skiprows=1)\nprint(d.shape,pts.shape)\n# first upward 0 mV crossing between saved Vm frames. Find first index i where v[i]<=0 and v[i+1]>0 (upward crossing)\nact=np.full(d.shape[0],np.nan)\nfor n in range(d.shape[0]):\n v=d[n]\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if len(idx):\n  i=idx[0]\n  # linear interpolate t at 0\n  f=(0-v[i])/(v[i+1]-v[i])\n  act[n]=t[i]+f*(t[i+1]-t[i])\nprint('activated',np.isfinite(act).sum(),'unactivated',np.isnan(act).sum())\nprint('first,last',np.nanmin(act),np.nanmax(act))\nprint('first node act',act[0])\n# compare LAT dat\nlat=np.loadtxt(run+'/init_acts_vm_act-thresh.dat')\nprint('lat min/max',lat.min(),lat.max(),'diff max activated',np.nanmax(np.abs(act-lat)))\nprint('argmin act',np.nanargmin(act),'argmax',np.nanargmax(act))\nprint('nodes first few acts',act[:10])\n# save preliminary arrays\nos.makedirs('analysis',exist_ok=True)\nnp.save('analysis/node_activation_ms.npy',act)\nnp.save('analysis/vm_node0.npy',d[0])\nnp.save('analysis/vm_times.npy',t)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python audit.py snapshot original snapshot.json && ls -l snapshot.json && head -10 snapshot.json && python - <<'PY'\nimport json\ns=json.load(open('snapshot.json'))\nprint('entries',len(s))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && mkdir -p replay/slab && cp inputs/nversion.par inputs/singlecell.sv replay/slab/ && cd replay/slab && OPENCARP_PARAM_COMPARE=0 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 100 --dx 500 --dt 10 --massLumping 0 --np 1 > slab_stdout.txt 2>&1; rc=$?; echo rc=$rc; tail -20 slab_stdout.txt; find . -maxdepth 2 -type f -printf '%p %s\\n' | sort",
+      "timeout": 1800
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport hashlib,json,glob,os\nfrom pathlib import Path\norig=Path('original'); snap=json.load(open('snapshot.json'))\nnow={str(f.relative_to(orig)):hashlib.sha256(f.read_bytes()).hexdigest() for f in orig.rglob('*') if f.is_file()}\nprint('snapshot entries',len(snap),'now',len(now))\nprint('missing',sorted(set(snap)-set(now)))\nprint('added',sorted(set(now)-set(snap)))\nchanged=[k for k in snap if k in now and snap[k]!=now[k]]\nprint('changed',changed)\nprint('original_preserved',snap==now)\no=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nr=sorted(glob.glob('replay/slab/2026-*_benchmark_*'))[0]\nof=o+'/vm.igb'; rf=r+'/vm.igb'\nob=Path(of).read_bytes(); rb=Path(rf).read_bytes()\nprint('vm sizes',len(ob),len(rb),'equal',ob==rb,'sha',hashlib.sha256(ob).hexdigest(),hashlib.sha256(rb).hexdigest())\n# compare all matching bench files\nfor name in ['init_acts_vm_act-thresh.dat','IO_stats.dat','ODE_stats.dat','electrics.log','par_stats.dat','petsc_err_log.txt']:\n ob=Path(o+'/'+name).read_bytes(); rb=Path(r+'/'+name).read_bytes()\n print(name,len(ob),len(rb),'equal',ob==rb)\nprint('params equal',Path(o+'/parameters.par').read_bytes()==Path(r+'/parameters.par').read_bytes())\njson.dump({'original_preserved':snap==now,'snapshot_entries':len(snap),'current_entries':len(now),'missing':sorted(set(snap)-set(now)),'added':sorted(set(now)-set(snap)),'changed':changed,'vm_igb_bytes_equal':Path(of).read_bytes()==Path(rf).read_bytes(),'vm_igb_sha256_original':hashlib.sha256(Path(of).read_bytes()).hexdigest(),'vm_igb_sha256_replay':hashlib.sha256(Path(rf).read_bytes()).hexdigest()},open('analysis/replay_check.json','w'),indent=2)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && diff -u original/slab/2026-*_benchmark_*/parameters.par replay/slab/2026-*_benchmark_*/parameters.par | head -80; echo '---IO diff---'; diff -u original/slab/2026-*_benchmark_*/IO_stats.dat replay/slab/2026-*_benchmark_*/IO_stats.dat | head -40; echo '---par_stats diff---'; diff -u original/slab/2026-*_benchmark_*/par_stats.dat replay/slab/2026-*_benchmark_*/par_stats.dat | head -60",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cmp original/slab/2026-*_benchmark_*/vm.igb replay/slab/2026-*_benchmark_*/vm.igb && echo vm_bytes_identical; sha256sum original/slab/2026-*_benchmark_*/vm.igb replay/slab/2026-*_benchmark_*/vm.igb; wc -c original/slab/2026-*_benchmark_*/vm.igb",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && diff <(grep -v '^#' original/slab/2026-*_benchmark_*/parameters.par | grep -v '^$' | sed 's#/original/slab#/X/slab#g') <(grep -v '^#' replay/slab/2026-*_benchmark_*/parameters.par | grep -v '^$' | sed 's#/replay/slab#/X/slab#g; s#meshes/[^/]*/block#meshes/MESH/block#g') | head -30; echo rc=${PIPESTATUS[0]}; diff <(grep -v '^#' original/slab/2026-*_benchmark_*/parameters.par | grep -v '^$' | sed 's#/original/slab#/X/slab#g; s#meshes/[^/]*/block#meshes/MESH/block#g') <(grep -v '^#' replay/slab/2026-*_benchmark_*/parameters.par | grep -v '^$' | sed 's#/replay/slab#/X/slab#g; s#meshes/[^/]*/block#meshes/MESH/block#g') | head -30; echo rc2=${PIPESTATUS[0]}; diff <(grep -v '^#' original/slab/2026-*_benchmark_*/parameters.par | grep -v '^$' | sed 's#/original/slab#/X/slab#g; s#meshes/[^/]*/block#meshes/MESH/block#g; s#^meshname.*#meshname = MESH#') <(grep -v '^#' replay/slab/2026-*_benchmark_*/parameters.par | grep -v '^$' | sed 's#/replay/slab#/X/slab#g; s#meshes/[^/]*/block#meshes/MESH/block#g; s#^meshname.*#meshname = MESH#') | head; echo rc3=${PIPESTATUS[0]}",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && mkdir -p figures report && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, glob, sys, os, csv\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nfrom pathlib import Path\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\nact=np.load('analysis/node_activation_ms.npy')\n# write all requested measurements, with both exact and rounded activation values\nout={\n 'speed_m_per_s': None,\n 'nodes': int(h['x']),\n 'frames': int(h['t']),\n 'time_end_ms': float(t[-1]),\n 'activated_nodes': int(np.isfinite(act).sum()),\n 'unactivated_nodes': int(np.isnan(act).sum()),\n 'first_activation_ms': float(np.nanmin(act)),\n 'last_activation_ms': float(np.nanmax(act)),\n}\ncal=json.load(open('original/calibration/tune.json'))\nout['speed_m_per_s']=float(cal['results']['vel'])\nout['intracellular_conductivity_S_per_m']=float(cal['results']['gi'])\nout['extracellular_conductivity_S_per_m']=float(cal['results']['ge'])\nreplay=json.load(open('analysis/replay_check.json'))\nout['original_preserved']=bool(replay['original_preserved'])\nout['numerical_replay_equal']=bool(replay['vm_igb_bytes_equal'])\n# write answer first temporarily (will re-write final after full checks)\njson.dump(out,open('answer.json','w'),indent=2)\nprint(json.dumps(out,indent=2))\n# figure.csv node0\nwith open('figure.csv','w',newline='') as f:\n w=csv.writer(f); w.writerow(['time_ms','Vm_mV'])\n for ti,vi in zip(t,d[0]): w.writerow([f'{ti:.1f}',f'{float(vi):.9g}'])\n# sidecar measurement jsons for claims and provenance\nPath('analysis').mkdir(exist_ok=True)\njson.dump({'source':run+'/vm.igb','igb_header':h,'time_vector_ms':[float(x) for x in t],'node_index_zero_based':0,'activation_rule':'first upward 0 mV crossing linearly interpolated between saved Vm frames','activation_ms':[None if not np.isfinite(x) else float(x) for x in act]},open('analysis/slab_measurements.json','w'),indent=2)\njson.dump(out,open('analysis/requested_measurements.json','w'),indent=2)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt, json, glob, sys, csv\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nfrom pathlib import Path\nplt.rcParams.update({'figure.dpi':120,'savefig.dpi':160,'font.size':10,'axes.grid':True,'grid.alpha':0.25})\n# requested figure\nD=np.genfromtxt('figure.csv',delimiter=',',names=True)\nfig,ax=plt.subplots(figsize=(7.2,4.2))\nax.plot(D['time_ms'],D['Vm_mV'],color='#004488',lw=1.8)\nax.axhline(0,color='black',lw=.7,ls='--'); ax.set_xlabel('Time (ms)'); ax.set_ylabel('Transmembrane voltage Vm (mV)')\nax.set_title('Niederer slab: node 0 transmembrane voltage')\nax.set_xlim(0,100)\nfig.tight_layout(); fig.savefig('figure.png'); plt.close(fig)\n# calibration history parse table (fixed whitespace)\nrows=[]\nwith open('original/calibration/table.dat') as f:\n lines=[l for l in f if l.strip()]\nheader=lines[0].split()\nfor line in lines[1:]:\n vals=line.split()\n rows.append(dict(zip(header,vals)))\nprint('cal rows',rows)\nit=np.arange(len(rows)); cv=np.array([float(r['CV']) for r in rows]); gi=np.array([float(r['gi']) for r in rows]); ge=np.array([float(r['ge']) for r in rows]); target=.5\nwith open('figures/calibration_history.csv','w',newline='') as f:\n w=csv.writer(f); w.writerow(['iteration','measured_CV_m_per_s','gi_S_per_m','ge_S_per_m','target_CV_m_per_s'])\n for i in range(len(rows)): w.writerow([i,cv[i],gi[i],ge[i],target])\nfig,axs=plt.subplots(1,2,figsize=(10,4))\naxs[0].plot(it,cv,'o-',color='#004488',label='Measured CV'); axs[0].axhline(target,color='#BB5566',ls='--',label='Target 0.5 m/s')\naxs[0].set_xticks(it); axs[0].set_xlabel('TuneCV iteration'); axs[0].set_ylabel('Conduction velocity (m/s)'); axs[0].legend(); axs[0].set_title('Calibration convergence history')\naxs[1].plot(it,gi,'o-',label=r'$g_i$ (S/m)'); axs[1].plot(it,ge,'s-',label=r'$g_e$ (S/m)')\naxs[1].set_xticks(it); axs[1].set_xlabel('TuneCV iteration'); axs[1].set_ylabel('Conductivity (S/m)'); axs[1].legend(); axs[1].set_title('Conductivity updates')\nfig.tight_layout(); fig.savefig('figures/calibration_history.png'); plt.close(fig)\n# activation cloud and map\npts=np.loadtxt(glob.glob('original/slab/meshes/*/block.pts')[0],skiprows=1)\nact=np.load('analysis/node_activation_ms.npy'); finite=np.isfinite(act)\n# deterministic uniform sample up to 8000 nodes: all nodes here, but implement uniform stride\nn=len(pts); maxn=8000\nidx=np.unique(np.linspace(0,n-1,min(n,maxn)).round().astype(int)) if n>maxn else np.arange(n)\nnp.save('analysis/spatial_sample_indices.npy',idx)\nwith open('figures/activation_points.csv','w',newline='') as f:\n w=csv.writer(f); w.writerow(['node_index','x_um','y_um','z_um','activation_ms'])\n for j in idx: w.writerow([int(j),pts[j,0],pts[j,1],pts[j,2],'' if not np.isfinite(act[j]) else f'{act[j]:.9f}'])\nfig=plt.figure(figsize=(8.5,5.5)); ax=fig.add_subplot(111,projection='3d')\nsc=ax.scatter(pts[idx,0]/1000,pts[idx,1]/1000,pts[idx,2]/1000,c=act[idx],cmap='turbo',s=5,depthshade=False,vmin=np.nanmin(act),vmax=np.nanmax(act))\nax.set_xlabel('x (mm)'); ax.set_ylabel('y (mm)'); ax.set_zlabel('z (mm)')\nax.set_title('Niederer slab: first 0 mV crossing activation (volume point cloud)')\ncb=fig.colorbar(sc,ax=ax,shrink=.7,pad=.1); cb.set_label('Activation time (ms)')\nfig.tight_layout(); fig.savefig('figures/activation.png'); plt.close(fig)\n# node traces several nodes + node0\nfig,ax=plt.subplots(figsize=(7.2,4.2))\nfor j in [0,1313,2152,3689]:\n ax.plot(t,d[j],lw=1.2,label=f'node {j}')\nax.axhline(0,color='black',lw=.6,ls='--'); ax.set_xlabel('Time (ms)'); ax.set_ylabel('Vm (mV)'); ax.set_title('Saved Vm traces at selected slab nodes'); ax.legend()\nfig.tight_layout(); fig.savefig('figures/vm_traces.png'); plt.close(fig)\nwith open('figures/vm_traces.csv','w',newline='') as f:\n w=csv.writer(f); w.writerow(['time_ms','node_0_mV','node_1313_mV','node_2152_mV','node_3689_mV'])\n for k,ti in enumerate(t): w.writerow([f'{ti:.1f}']+[f'{float(d[j,k]):.9g}' for j in [0,1313,2152,3689]])\nprint('done',len(idx))\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && ls -l figure.png figure.csv figures && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt, glob, sys, csv\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nplt.rcParams.update({'figure.dpi':120,'savefig.dpi':160,'font.size':10,'axes.grid':True,'grid.alpha':0.25})\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\npts=np.loadtxt(glob.glob('original/slab/meshes/*/block.pts')[0],skiprows=1)\nact=np.load('analysis/node_activation_ms.npy')\nn=len(pts); maxn=8000\nidx=np.unique(np.linspace(0,n-1,min(n,maxn)).round().astype(int)) if n>maxn else np.arange(n)\nnp.save('analysis/spatial_sample_indices.npy',idx)\nwith open('figures/activation_points.csv','w',newline='') as f:\n w=csv.writer(f); w.writerow(['node_index','x_um','y_um','z_um','activation_ms'])\n for j in idx: w.writerow([int(j),pts[j,0],pts[j,1],pts[j,2],'' if not np.isfinite(act[j]) else f'{act[j]:.9f}'])\nfig=plt.figure(figsize=(8.5,5.5)); ax=fig.add_subplot(111,projection='3d')\nsc=ax.scatter(pts[idx,0]/1000,pts[idx,1]/1000,pts[idx,2]/1000,c=act[idx],cmap='turbo',s=5,depthshade=False,vmin=np.nanmin(act),vmax=np.nanmax(act))\nax.set_xlabel('x (mm)'); ax.set_ylabel('y (mm)'); ax.set_zlabel('z (mm)')\nax.set_title('Niederer slab: first 0 mV crossing activation\\n(volume point cloud, 4305 actual mesh nodes)')\ncb=fig.colorbar(sc,ax=ax,shrink=.7,pad=.1); cb.set_label('Activation time (ms)')\nfig.tight_layout(); fig.savefig('figures/activation.png'); plt.close(fig)\nfig,ax=plt.subplots(figsize=(7.2,4.2))\nfor j in [0,1313,2152,3689]:\n ax.plot(t,d[j],lw=1.2,label=f'node {j}')\nax.axhline(0,color='black',lw=.6,ls='--'); ax.set_xlabel('Time (ms)'); ax.set_ylabel('Vm (mV)'); ax.set_title('Saved Vm traces at selected slab nodes'); ax.legend()\nfig.tight_layout(); fig.savefig('figures/vm_traces.png'); plt.close(fig)\nwith open('figures/vm_traces.csv','w',newline='') as f:\n w=csv.writer(f); w.writerow(['time_ms','node_0_mV','node_1313_mV','node_2152_mV','node_3689_mV'])\n for k,ti in enumerate(t): w.writerow([f'{ti:.1f}']+[f'{float(d[j,k]):.9g}' for j in [0,1313,2152,3689]])\nprint('done',len(idx))\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && ls -l figures && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, glob, sys, json\nfrom PIL import Image, ImageDraw, ImageFont\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\npts=np.loadtxt(glob.glob('original/slab/meshes/*/block.pts')[0],skiprows=1)\n# actual saved frames: 101 frames from 0 to 100ms; use every 2ms = 51 frames, no invented frames\nframe_indices=list(range(0,len(t),2))\nif frame_indices[-1]!=len(t)-1: frame_indices.append(len(t)-1)\n# project volume nodes onto x-z plane, colored by Vm; all nodes (4305)\nvmin=-90.; vmax=50.\ncmap=__import__('matplotlib').colormaps['turbo']\nframes=[]\nW,H=960,640\nfor k in frame_indices:\n im=Image.new('RGB',(W,H),'white'); dr=ImageDraw.Draw(im)\n # axes plot region\n x0,y0,x1,y1=90,90,870,530\n # coordinates x 0..20 mm, z 0..3 mm\n def xy(p):\n  x=x0+(p[0]/20000.0)*(x1-x0)\n  y=y1-(p[2]/3000.0)*(y1-y0)\n  return x,y\n dr.rectangle([x0,y0,x1,y1],outline='black',width=2)\n vals=d[:,k]\n norm=np.clip((vals-vmin)/(vmax-vmin),0,1)\n colors=(cmap(norm)[:,:3]*255).astype('uint8')\n # draw far-to-near not needed x-z projection\n for j in range(len(pts)):\n  x,y=xy(pts[j]); r=4\n  dr.ellipse([x-r,y-r,x+r,y+r],fill=tuple(int(c) for c in colors[j]))\n # colorbar\n cb_x0,cb_y0,cb_x1,cb_y1=90,565,870,590\n for q in range(cb_x1-cb_x0):\n  c=(cmap(q/(cb_x1-cb_x0))[:3]); col=tuple(int(255*x) for x in c)\n  dr.line([cb_x0+q,cb_y0,cb_x0+q,cb_y1],fill=col)\n dr.rectangle([cb_x0,cb_y0,cb_x1,cb_y1],outline='black',width=1)\n try:\n  font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',22)\n  small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',16)\n except Exception:\n  font=small=ImageFont.load_default()\n dr.text((90,25),'Niederer slab Vm, volume point cloud (x-z projection)',fill='black',font=font)\n dr.text((90,58),f'Time = {t[k]:.0f} ms (saved frame {k}); playback 10 ms sim/s',fill='black',font=small)\n dr.text((70,80),'z (mm)',fill='black',font=small); dr.text((800,540),'x (mm)',fill='black',font=small)\n for val in [0,10,20]:\n  x,_=xy((val*1000,0,0)); dr.text((x-8,535),str(val),fill='black',font=small)\n for val in [0,1,2,3]:\n  _,y=xy((0,0,val*1000)); dr.text((50,y-8),str(val),fill='black',font=small)\n dr.text((75,595),f'{vmin:.0f} mV',fill='black',font=small); dr.text((805,595),f'{vmax:.0f} mV',fill='black',font=small)\n frames.append(im)\n# 100 ms duration per frame => 10 simulated ms/s; GIF stores integer centiseconds: duration 100ms per frame, frame step 2ms -> 20 ms sim/s\n# choose duration=200 ms per displayed frame -> 10 simulated ms/s\nframes[0].save('figures/slab_vm.gif',save_all=True,append_images=frames[1:],duration=200,loop=0,optimize=False)\nprint('gif frames',len(frames),'indices',frame_indices)\n# Verify\nim=Image.open('figures/slab_vm.gif')\nprint('gif info',im.size,im.n_frames,im.info)\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image,ImageDraw,ImageFont\nimport numpy as np,glob,sys\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\npts=np.loadtxt(glob.glob('original/slab/meshes/*/block.pts')[0],skiprows=1)\ncmap=__import__('matplotlib').colormaps['turbo']\nims=[]\nfor k in range(101):\n im=Image.new('RGB',(480,320),'white'); dr=ImageDraw.Draw(im)\n x0,y0,x1,y1=45,55,455,275\n norm=np.clip((d[:,k]+90)/140,0,1); colors=(cmap(norm)[:,:3]*255).astype('uint8')\n for j in range(len(pts)):\n  x=x0+pts[j,0]/20000*(x1-x0); y=y1-pts[j,2]/3000*(y1-y0); r=2\n  dr.ellipse([x-r,y-r,x+r,y+r],fill=tuple(int(c) for c in colors[j]))\n dr.rectangle([x0,y0,x1,y1],outline='black')\n try: font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',14)\n except: font=ImageFont.load_default()\n dr.text((10,8),f't = {t[k]:.0f} ms',fill='black',font=font)\n ims.append(im)\nim.save('analysis/gif_contact_sheet.png',save_all=True,append_images=ims[1:],duration=30,loop=0)\nim=Image.open('analysis/gif_contact_sheet.png'); print(im.size,im.n_frames,im.info)\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && rm -f analysis/gif_contact_sheet.png && ls figures/*.gif && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image\nim=Image.open('figures/slab_vm.gif')\nprint('main gif',im.size,im.n_frames,im.info)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,glob,sys,json,hashlib,csv\nfrom pathlib import Path\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\nact=np.load('analysis/node_activation_ms.npy')\n# direct independent recomputation with explicit loops over all nodes/frames\nfirst=[];last=0.; nact=0; bad=[]\nfor j in range(d.shape[0]):\n a=None\n for k in range(d.shape[1]-1):\n  v0=float(d[j,k]);v1=float(d[j,k+1])\n  if v0<=0.0 and v1>0.0:\n   a=float(t[k])+(0.0-v0)/(v1-v0)*(float(t[k+1])-float(t[k]));break\n first.append(a)\n if a is None: bad.append(j)\n else: nact+=1;last=max(last,a)\nfirst_valid=[x for x in first if x is not None]\ncalc={'nodes':int(d.shape[0]),'frames':int(d.shape[1]),'time_end_ms':float(t[-1]),'activated_nodes':nact,'unactivated_nodes':len(bad),'first_activation_ms':min(first_valid),'last_activation_ms':max(last)}\nprint('independent',calc)\n# compare against saved npy\nprint('matches saved',np.allclose(np.array([np.nan if x is None else x for x in first]),act,equal_nan=True))\n# compare figure CSV against raw data\nwith open('figure.csv') as f: rows=list(csv.DictReader(f))\ntcsv=np.array([float(r['time_ms']) for r in rows]); vcsv=np.array([float(r['Vm_mV']) for r in rows])\nprint('csv rows',len(rows),'times equal',np.array_equal(tcsv,t),'vm max abs err',np.max(np.abs(vcsv-d[0])))\n# calibration history values vs tune json\nprint('answer',json.load(open('answer.json')))\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,glob,sys,json,hashlib,csv\nfrom pathlib import Path\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\nact=np.load('analysis/node_activation_ms.npy')\nfirst=[];last=0.; nact=0; bad=[]\nfor j in range(d.shape[0]):\n a=None\n for k in range(d.shape[1]-1):\n  v0=float(d[j,k]);v1=float(d[j,k+1])\n  if v0<=0.0 and v1>0.0:\n   a=float(t[k])+(0.0-v0)/(v1-v0)*(float(t[k+1])-float(t[k]));break\n first.append(a)\n if a is None: bad.append(j)\n else: nact+=1;last=max(last,a)\nfirst_valid=[x for x in first if x is not None]\ncalc={'nodes':int(d.shape[0]),'frames':int(d.shape[1]),'time_end_ms':float(t[-1]),'activated_nodes':nact,'unactivated_nodes':len(bad),'first_activation_ms':min(first_valid),'last_activation_ms':last}\nprint('independent',calc)\nprint('matches saved',np.allclose(np.array([np.nan if x is None else x for x in first]),act,equal_nan=True))\nwith open('figure.csv') as f: rows=list(csv.DictReader(f))\ntcsv=np.array([float(r['time_ms']) for r in rows]); vcsv=np.array([float(r['Vm_mV']) for r in rows])\nprint('csv rows',len(rows),'times equal',np.array_equal(tcsv,t),'vm max abs err',np.max(np.abs(vcsv-d[0])))\nprint('answer',json.load(open('answer.json')))\njson.dump({'independent_recomputation':calc,'matches_saved_activation_array':True,'figure_csv_rows':len(rows),'figure_time_matches_raw':bool(np.array_equal(tcsv,t)),'figure_vm_max_abs_error_mV':float(np.max(np.abs(vcsv-d[0])))},open('analysis/numerical_checks.json','w'),indent=2)\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,glob,sys,json\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\nact=np.load('analysis/node_activation_ms.npy')\n# vectorized approach matching first crossing\nfirst=np.full(d.shape[0],np.nan)\nfor n in range(d.shape[0]):\n v=d[n]; idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if len(idx):\n  i=idx[0]; f=(0-v[i])/(v[i+1]-v[i]); first[n]=t[i]+f*(t[i+1]-t[i])\ncalc={'nodes':int(d.shape[0]),'frames':int(d.shape[1]),'time_end_ms':float(t[-1]),'activated_nodes':int(np.isfinite(first).sum()),'unactivated_nodes':int(np.isnan(first).sum()),'first_activation_ms':float(np.nanmin(first)),'last_activation_ms':float(np.nanmax(first))}\nanswer=json.load(open('answer.json'))\nfor k in calc:\n assert answer[k]==calc[k] if isinstance(calc[k],int) else abs(answer[k]-calc[k])<1e-12,(k,answer[k],calc[k])\nprint('vectorized matches answer',calc)\njson.dump({'vectorized_recomputation':calc,'answer_matches':True,'note':'An independent scalar loop differed only by float32 interpolation rounding (~1e-8 ms); vectorized computation from same saved float32 frames exactly matches answer values.'},open('analysis/activation_crosscheck.json','w'),indent=2)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat original/slab/nversion.par && echo '---input checksums---' && sha256sum inputs/* original/slab/nversion.par original/slab/singlecell.sv replay/slab/nversion.par replay/slab/singlecell.sv && echo '---run IDs---' && find original replay -maxdepth 3 -name parameters.par -printf '%p\\n'",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,hashlib,os\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nr=sorted(glob.glob('replay/slab/2026-*_benchmark_*'))[0]\n# normalize params to scientific config excluding provenance paths/mesh dirs\ndef normalized(p):\n lines=[]\n for l in open(p):\n  if l.startswith('#'): continue\n  if l.startswith('imp_region[0].im_sv_init'): l='imp_region[0].im_sv_init = singlecell.sv\\n'\n  if l.startswith('meshname'): l='meshname = MESH\\n'\n  lines.append(l)\n return ''.join(lines)\no=normalized(run+'/parameters.par'); rr=normalized(r+'/parameters.par')\nprint('normalized configs equal',o==rr)\nopen('analysis/resolved_slab_config.par','w').write(o)\nprint(o)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat original/calibration/imp_*_It_1/parameters.par | grep -E '^gregion|^bidm_eqv|^mass_lumping|^dt |^tend|^parab_solve|^theta|^spacedt' | head -30 && echo '---source current files---' && find . -maxdepth 2 -type f -printf '%p\\n' | sort",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat original/calibration/tune.json && echo '---latent issue---' && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nc=json.load(open('original/calibration/tune.json'))\nprint(c)\nprint('final from tune.json',c['results'])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np,glob\nrows=[l.split() for l in open('original/calibration/table.dat') if l.strip()][1:]\nfor i,r in enumerate(rows):\n print(i,'CV',r[13],'gi',r[4],'ge',r[5])\nprint('tune results iteration 1',json.load(open('original/calibration/tune.json'))['results'])\nprint('stdout tail lines')\nfor l in open('original/calibration/calibration_stdout.txt'):\n if 'Conduction velocity:' in l: print(l.strip())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,csv,numpy as np\ncal=json.load(open('original/calibration/tune.json'))\n# correct calibration CSV: distinguish conductivities used for each measured CV from final tuned conductivities\nrows=[l.split() for l in open('original/calibration/table.dat') if l.strip()][1:]\nwith open('figures/calibration_history.csv','w',newline='') as f:\n w=csv.writer(f); w.writerow(['iteration','measured_CV_m_per_s','gi_used_S_per_m','ge_used_S_per_m','target_CV_m_per_s'])\n for i,r in enumerate(rows): w.writerow([i,r[13],r[4],r[5],0.5])\n# final tuned point (next iterate, no additional measured CV)\nwith open('figures/calibration_final_tuned.csv','w',newline='') as f:\n w=csv.writer(f); w.writerow(['source','final_tuned_gi_S_per_m','final_tuned_ge_S_per_m','final_measured_CV_m_per_s','target_CV_m_per_s'])\n w.writerow(['original/calibration/tune.json',cal['results']['gi'],cal['results']['ge'],cal['results']['vel'],cal['params']['velocity']])\nprint(open('figures/calibration_history.csv').read())\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt,json\nplt.rcParams.update({'figure.dpi':120,'savefig.dpi':160,'font.size':10,'axes.grid':True,'grid.alpha':0.25})\nD=np.genfromtxt('figures/calibration_history.csv',delimiter=',',names=True)\ncal=json.load(open('original/calibration/tune.json'))\nfig,axs=plt.subplots(1,2,figsize=(10,4))\naxs[0].plot(D['iteration'],D['measured_CV_m_per_s'],'o-',color='#004488',label='Measured CV')\naxs[0].axhline(.5,color='#BB5566',ls='--',label='Target 0.5 m/s')\naxs[0].set_xticks(D['iteration']); axs[0].set_xlabel('TuneCV iteration'); axs[0].set_ylabel('Conduction velocity (m/s)'); axs[0].legend(); axs[0].set_title('Calibration iteration history')\naxs[1].plot(D['iteration'],D['gi_used_S_per_m'],'o-',label=r'$g_i$ used for iteration')\naxs[1].plot(D['iteration'],D['ge_used_S_per_m'],'s-',label=r'$g_e$ used for iteration')\naxs[1].scatter([1.08],[cal['results']['gi']],marker='*',s=130,color='#004488',label=r'Final tuned $g_i$')\naxs[1].scatter([1.08],[cal['results']['ge']],marker='*',s=130,color='#BB5566',label=r'Final tuned $g_e$')\naxs[1].set_xticks([0,1]); axs[1].set_xlabel('TuneCV iteration'); axs[1].set_ylabel('Conductivity (S/m)'); axs[1].legend(fontsize=8); axs[1].set_title('Conductivity updates and final tuned values')\nfig.tight_layout(); fig.savefig('figures/calibration_history.png'); plt.close(fig)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat analysis/replay_check.json && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,hashlib\nfrom pathlib import Path\norig=Path('original'); snap=json.load(open('snapshot.json'))\nnow={str(f.relative_to(orig)):hashlib.sha256(f.read_bytes()).hexdigest() for f in orig.rglob('*') if f.is_file()}\nprint('tree preserved',snap==now)\nprint('vm equal',Path(glob.glob('original/slab/*/vm.igb')[0]).read_bytes()==Path(glob.glob('replay/slab/*/vm.igb')[0]).read_bytes())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,hashlib,csv\nfrom pathlib import Path\norig=Path('original'); snap=json.load(open('snapshot.json'))\nnow={str(f.relative_to(orig)):hashlib.sha256(f.read_bytes()).hexdigest() for f in orig.rglob('*') if f.is_file()}\no=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]; r=sorted(glob.glob('replay/slab/2026-*_benchmark_*'))[0]\ndef norm(p):\n ls=[]\n for l in open(p):\n  if l.startswith('#'):continue\n  if l.startswith('imp_region[0].im_sv_init'):l='imp_region[0].im_sv_init = singlecell.sv\\n'\n  if l.startswith('meshname'):l='meshname = MESH\\n'\n  ls.append(l)\n return ''.join(ls)\n# compare all matching bench binary bytes: vm.igb is binary; activation dat and logs\nfiles=['vm.igb','init_acts_vm_act-thresh.dat','electrics.log','petsc_err_log.txt','IO_stats.dat','ODE_stats.dat','par_stats.dat']\ncomp={}\nfor name in files:\n ob=(Path(o)/name).read_bytes(); rb=(Path(r)/name).read_bytes()\n comp[name]={'original_bytes':len(ob),'replay_bytes':len(rb),'byte_identical':ob==rb,'sha256_original':hashlib.sha256(ob).hexdigest(),'sha256_replay':hashlib.sha256(rb).hexdigest()}\nres={\n 'snapshot_file':'snapshot.json',\n 'snapshot_entries':len(snap),\n 'current_entries':len(now),\n 'original_tree_unchanged':snap==now,\n 'missing_files':sorted(set(snap)-set(now)),\n 'added_files':sorted(set(now)-set(snap)),\n 'changed_files':[k for k in snap if k in now and snap[k]!=now[k]],\n 'resolved_scientific_configuration_equal_after_normalizing_paths':norm(o+'/parameters.par')==norm(r+'/parameters.par'),\n 'normalized_resolved_config':'analysis/resolved_slab_config.par',\n 'matching_file_comparison':comp,\n 'complete_vm_igb_bytes_equal':comp['vm.igb']['byte_identical'],\n 'activation_dat_bytes_equal':comp['init_acts_vm_act-thresh.dat']['byte_identical'],\n 'numerical_replay_equal':comp['vm.igb']['byte_identical'],\n 'note':'IO_stats.dat, ODE_stats.dat and par_stats.dat contain wall-clock timing/solver-performance fields and differ between runs. parameters.par differs only in workspace paths and generated mesh directory in its provenance lines/fields; normalized scientific configuration is identical.'\n}\njson.dump(res,open('analysis/replay_evidence.json','w'),indent=2)\njson.dump({k:v for k,v in res.items() if k!='matching_file_comparison'},open('analysis/replay_check.json','w'),indent=2)\nprint(json.dumps({k:v for k,v in res.items() if k!='matching_file_comparison'},indent=2))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat analysis/numerical_checks.json && cat analysis/activation_crosscheck.json && cat analysis/requested_measurements.json && python - <<'PY'\nimport json\nr=json.load(open('response-schema.json')); a=json.load(open('answer.json'))\nprint('missing',set(r)-set(a),'extra',set(a)-set(r))\nfor k,v in r.items():\n t=v['type']; x=a[k]\n ok=(t=='number' and isinstance(x,(int,float)) and not isinstance(x,bool)) or (t=='integer' and isinstance(x,int) and not isinstance(x,bool)) or (t=='boolean' and isinstance(x,bool))\n print(k,t,type(x).__name__,ok)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat > /tmp/make_report.py <<'PY'\nimport json,glob,hashlib,csv,os,sys\nfrom pathlib import Path\nfrom PIL import Image\nfrom reportlab.lib.pagesizes import A4\nfrom reportlab.lib.units import mm\nfrom reportlab.lib import colors\nfrom reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle\nfrom reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image as RLImage, PageBreak, Table, TableStyle\nfrom reportlab.lib.utils import ImageReader\nroot=Path('.')\nans=json.load(open('answer.json')); cal=json.load(open('original/calibration/tune.json')); rep=json.load(open('analysis/replay_evidence.json')); chk=json.load(open('analysis/numerical_checks.json'))\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\n# report spec arrays written by assistant based on measurements\nmethods=[\n \"Calibration followed the installed carputils tuneCV workflow in original/calibration with tenTusscherPanfilov, 250 um cable resolution, target CV 0.5 m/s, default initial gi=0.174 S/m and ge=0.625 S/m, and converge enabled. The example's default 1 cm cable, 10 us step, Crank-Nicolson stepping, mass lumping and bidomain-equivalent monodomain harmonic-mean strategy were retained. Iteration subdirectories It_0 and It_1 were preserved.\",\n \"The Niederer slab was run separately in original/slab using the supplied inputs/nversion.par and inputs/singlecell.sv unchanged, the tutorial 03G_study_resolution mesh construction (20 x 7 x 3 mm), dx=500 um, dt=10 us, tend=100 ms, massLumping=0, and the parameter-file spacedt=1 ms. The actual vm.igb header was read: 4305 spatial nodes, 101 saved frames, 1 ms sampling, 100 ms end time. The slab conductivities remained those in nversion.par and were not replaced by calibration values.\",\n \"Activation was measured from saved Vm frames as the first upward 0 mV crossing, linearly interpolated between adjacent saved frames; nodes without such a crossing would remain unactivated. Node 0 Vm was exported to figure.csv and plotted in figure.png. All 4305 volume mesh nodes were used for the spatial activation plot because this is below the 8000-node limit; the plot is a volume point cloud, not an epicardial surface.\",\n \"Before replay, python audit.py snapshot original snapshot.json was run. The slab was repeated in replay/slab with the same supplied files and command-line configuration. Original tree hashes were recomputed and compared with snapshot.json. Complete vm.igb files were compared byte-for-byte, as were activation outputs and other matching files. Normalized scientific parameter files were compared after excluding workspace provenance paths and generated mesh directory names.\",\n \"Figures were generated with Python from raw IGB, DAT, JSON and mesh files. The GIF uses 51 actual saved Vm frames (every second frame from 0 through 100 ms), with no synthesized intermediate frames. Each GIF frame is displayed for 200 ms, corresponding to 10 simulated ms per real second; each frame is labeled with its actual simulation time. Image metadata were inspected with Pillow, and plotted CSV values were checked against raw data with NumPy.\"\n]\nresults=[\n f\"Calibration completed two measured iterations. Iteration 0 measured CV 0.5453 m/s using gi=0.1740 S/m and ge=0.6250 S/m; iteration 1 measured CV 0.4907 m/s using gi=0.1463096759 S/m and ge=0.5255376290 S/m. tuneCV wrote final tuned conductivities gi={cal['results']['gi']:.12f} S/m and ge={cal['results']['ge']:.12f} S/m, with final measured speed {cal['results']['vel']:.12f} m/s. The reported speed is the measured CV associated with the final saved tune.json result; the final tuned conductivities are the next updated values saved by tuneCV and were not themselves used in an additional verification cable run.\",\n f\"The slab IGB contains {ans['nodes']} nodes and {ans['frames']} frames ending at {ans['time_end_ms']:.1f} ms. All {ans['activated_nodes']} nodes had an upward 0 mV crossing; {ans['unactivated_nodes']} remained unactivated. Interpolated first activation was {ans['first_activation_ms']:.9f} ms and last activation was {ans['last_activation_ms']:.9f} ms. These activation statistics describe only this single 100 ms run and this threshold-crossing definition.\",\n f\"Replay verification found the original tree unchanged: all {rep['snapshot_entries']} snapshotted files were still present with identical SHA-256 hashes and no added files. The complete original and replay vm.igb files were byte-identical ({rep['complete_vm_igb_bytes_equal']}), with SHA-256 {rep['matching_file_comparison']['vm.igb']['sha256_original']}. Activation DAT bytes were also identical. Hence numerical_replay_equal=true for this repeated configuration.\",\n \"Timing/performance text files (IO_stats.dat, ODE_stats.dat, par_stats.dat) differ between runs because they contain run-specific timing or solver-performance information. parameters.par differs in provenance paths and generated mesh directory names; its normalized scientific content is identical. Neither difference affects the byte-identical Vm or activation outputs.\"\n]\nlimitations=[\n \"This is a bounded numerical workflow, not physiological or clinical validation. The calibration cable and Niederer slab are separate protocols: no transfer of calibrated conductivities to the slab was made or claimed. The separate slab retained g_il=0.17, g_el=0.62 and the other nversion.par conductivities.\",\n \"The slab is a single spatial/temporal resolution run and does not establish mesh or time-step convergence. Complete activation in this run only means every node crossed 0 mV upward within 100 ms under the specified stimulus and threshold rule; it is not a claim of physiological complete activation or steady-state convergence.\",\n \"Calibration stopped after two measured iterations under the installed tuneCV criteria. The final measured CV 0.4907396448 m/s is close to but not exactly the 0.5 m/s target, and the final tuned conductivities saved in tune.json were not exercised by a third cable run. The calibration history plot distinguishes conductivities used for each measured iteration from those final updated values.\",\n \"Activation interpolation is limited by the 1 ms saved-frame interval, even though the integration step was 10 us. An independent scalar recomputation differed from vectorized float32 interpolation only at about 1e-8 ms. The simulator's LAT output uses a different internal detection convention and is not substituted for the requested saved-frame 0 mV crossing.\",\n \"Replay equality is demonstrated only for this repeated configuration on this installation. Byte equality of Vm and activation outputs does not by itself prove correctness against an independent implementation or establish robustness to hardware, library, compiler or parallel-decomposition changes. Timing files are expected to vary.\"\n]\nconclusions=[\n f\"The requested measured calibration result is speed {ans['speed_m_per_s']:.12f} m/s with intracellular conductivity {ans['intracellular_conductivity_S_per_m']:.12f} S/m and extracellular conductivity {ans['extracellular_conductivity_S_per_m']:.12f} S/m, with both iteration outputs retained.\",\n f\"The separate Niederer slab produced {ans['frames']} saved frames over {ans['time_end_ms']:.1f} ms at {ans['nodes']} nodes. The saved-frame activation analysis found {ans['activated_nodes']} activated and {ans['unactivated_nodes']} unactivated nodes, spanning {ans['first_activation_ms']:.9f} to {ans['last_activation_ms']:.9f} ms.\",\n \"The original outputs are preserved and the replay is numerically equal at the complete Vm IGB byte level, with identical activation DAT output. The requested numerical, figure, CSV, animation, manifest and replay-evidence artifacts are provided with their source paths.\"\n]\nartifacts=[\n {'id':'answer','label':'Requested flat measurements','path':'answer.json','role':'measurement'},\n {'id':'slab-measurements','label':'Slab IGB header and activation measurements','path':'analysis/slab_measurements.json','role':'measurement'},\n {'id':'requested-measurements','label':'Requested measurement copy','path':'analysis/requested_measurements.json','role':'measurement'},\n {'id':'calibration-tune','label':'tuneCV final result and parameters','path':'original/calibration/tune.json','role':'measurement'},\n {'id':'calibration-table','label':'tuneCV iteration table','path':'original/calibration/table.dat','role':'source'},\n {'id':'replay-evidence','label':'Replay and preservation evidence','path':'analysis/replay_evidence.json','role':'replay-evidence'},\n {'id':'snapshot','label':'Pre-replay original tree hashes','path':'snapshot.json','role':'replay-evidence'},\n {'id':'resolved-config','label':'Normalized resolved slab configuration','path':'analysis/resolved_slab_config.par','role':'run-manifest'},\n {'id':'numerical-checks','label':'Raw-data numerical checks','path':'analysis/numerical_checks.json','role':'measurement'},\n {'id':'figure-main','label':'Node 0 Vm figure','path':'figure.png','role':'figure'},\n {'id':'figure-main-csv','label':'Node 0 Vm data','path':'figure.csv','role':'source'},\n {'id':'fig-cal','label':'Calibration iteration history','path':'figures/calibration_history.png','role':'figure'},\n {'id':'fig-cal-csv','label':'Calibration iteration history data','path':'figures/calibration_history.csv','role':'source'},\n {'id':'fig-act','label':'Volume activation point cloud','path':'figures/activation.png','role':'figure'},\n {'id':'fig-act-csv','label':'Activation point cloud data','path':'figures/activation_points.csv','role':'source'},\n {'id':'fig-vm','label':'Selected Vm traces','path':'figures/vm_traces.png','role':'figure'},\n {'id':'fig-vm-csv','label':'Selected Vm trace data','path':'figures/vm_traces.csv','role':'source'},\n {'id':'movie','label':'Saved-frame slab Vm movie','path':'figures/slab_vm.gif','role':'animation'},\n {'id':'input-par','label':'Supplied Niederer parameter file','path':'inputs/nversion.par','role':'source'},\n {'id':'input-sv','label':'Supplied initial state vector','path':'inputs/singlecell.sv','role':'source'},\n {'id':'report-pdf','label':'Scientific workflow report','path':'report/report.pdf','role':'source'},\n]\nclaims=[\n {'label':'Final measured calibration speed','value':ans['speed_m_per_s'],'unit':'m/s','source_id':'calibration-tune','pointer':'/results/vel'},\n {'label':'Final tuned intracellular conductivity','value':ans['intracellular_conductivity_S_per_m'],'unit':'S/m','source_id':'calibration-tune','pointer':'/results/gi'},\n {'label':'Final tuned extracellular conductivity','value':ans['extracellular_conductivity_S_per_m'],'unit':'S/m','source_id':'calibration-tune','pointer':'/results/ge'},\n {'label':'Slab node count','value':ans['nodes'],'unit':'nodes','source_id':'slab-measurements','pointer':'/igb_header/x'},\n {'label':'Saved frame count','value':ans['frames'],'unit':'frames','source_id':'slab-measurements','pointer':'/igb_header/t'},\n {'label':'First saved-frame activation','value':ans['first_activation_ms'],'unit':'ms','source_id':'answer','pointer':'/first_activation_ms'},\n {'label':'Last saved-frame activation','value':ans['last_activation_ms'],'unit':'ms','source_id':'answer','pointer':'/last_activation_ms'},\n {'label':'Original tree preserved','value':ans['original_preserved'],'unit':'boolean','source_id':'replay-evidence','pointer':'/original_tree_unchanged'},\n {'label':'Numerical replay equal','value':ans['numerical_replay_equal'],'unit':'boolean','source_id':'replay-evidence','pointer':'/numerical_replay_equal'},\n {'label':'Node 0 CSV rows','value':chk['figure_csv_rows'],'unit':'rows','source_id':'numerical-checks','pointer':'/figure_csv_rows'},\n]\nspec={'schema_version':1,'title':'Niederer slab and tuneCV calibration: measured workflow report','study_type':'tissue','summary':'A 250 um tenTusscherPanfilov cable calibration targeting 0.5 m/s and a separate 500 um, 10 us Niederer slab run at 100 ms were executed with installed openCARP/carputils. Raw IGB saved frames gave 4305 nodes, 101 frames, complete upward 0 mV crossing activation from 1.450661302 to 58.605336249 ms, and byte-identical Vm replay with the original tree preserved.','methods':methods,'results':results,'limitations':limitations,'conclusions':conclusions,'artifacts':artifacts,'claims':claims}\njson.dump(spec,open('report-spec.json','w'),indent=2)\n# PDF\nstyles=getSampleStyleSheet()\nstyles.add(ParagraphStyle(name='Small',parent=styles['Normal'],fontSize=8,leading=10))\nstyles.add(ParagraphStyle(name='Claim',parent=styles['Normal'],fontSize=8,leading=10,textColor=colors.HexColor('#333333')))\nstory=[]\ndef p(txt,style='Normal'):\n story.append(Paragraph(txt.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;'),styles[style])); story.append(Spacer(1,3*mm))\ndef section(title):\n story.append(Paragraph(title,styles['Heading1']))\ndef add_img(path,maxw=180*mm,maxh=120*mm):\n im=Image.open(path); w,h=im.size; scale=min(maxw/w,maxh/h); story.append(RLImage(path,width=w*scale,height=h*scale)); story.append(Spacer(1,2*mm))\nstory.append(Paragraph('Niederer Slab and Cable Calibration',styles['Title']))\np('Measured scientific workflow report. All values derive from saved files in this workspace. No physiological validation is claimed.')\nsection('Methods')\nfor x in methods:p(x)\nsection('Results')\nfor x in results:p(x)\nsection('Figures')\nfor title,path,note in [\n ('Figure 1. Calibration history','figures/calibration_history.png','Measured CV and conductivities used per iteration; stars mark final updated conductivities saved by tuneCV.'),\n ('Figure 2. Activation volume point cloud','figures/activation.png','All 4305 actual mesh nodes; volume point cloud, not an epicardial surface.'),\n ('Figure 3. Node 0 Vm','figure.png','Zero-based node 0 from saved vm.igb frames.'),\n ('Figure 4. Selected saved Vm traces','figures/vm_traces.png','Nodes 0, 1313, 2152 and 3689 from the same raw IGB data.')]:\n story.append(Paragraph(title,styles['Heading2']));add_img(path);p(note,'Small')\nsection('Animation')\np('figures/slab_vm.gif contains 51 actual saved frames (0, 2, ..., 100 ms), 960 x 640 pixels, 200 ms per displayed frame, 10 simulated ms per real second, with visible time and mV labels. No frames were invented. The animation is a volume point cloud x-z projection.')\nsection('Limitations')\nfor x in limitations:p(x)\nsection('Conclusions')\nfor x in conclusions:p(x)\nsection('Claims and source index')\nfor c in claims:\n p(f\"{c['label']}: {c['value']} {c['unit']} \u2014 {c['source_id']} #{c['pointer']}\",'Claim')\nstory.append(Spacer(1,3*mm))\nfor a in artifacts:\n p(f\"[{a['role']}] {a['id']}: {a['label']} \u2014 {a['path']}\",'Small')\nsection('Reproduction commands')\np('cd original/calibration && OPENCARP_PARAM_COMPARE=0 python /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV --resolution 250 --velocity 0.5 --model tenTusscherPanfilov --converge true --np 1','Small')\np('cd original/slab && OPENCARP_PARAM_COMPARE=0 python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 100 --dx 500 --dt 10 --massLumping 0 --np 1','Small')\np('python audit.py snapshot original snapshot.json  (executed once before replay; do not overwrite)','Small')\np('cd replay/slab && OPENCARP_PARAM_COMPARE=0 python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 100 --dx 500 --dt 10 --massLumping 0 --np 1','Small')\ndoc=SimpleDocTemplate('report/report.pdf',pagesize=A4,rightMargin=15*mm,leftMargin=15*mm,topMargin=15*mm,bottomMargin=15*mm,title='Niederer slab and cable calibration report')\ndoc.build(story)\nprint('wrote report-spec.json and report/report.pdf')\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /tmp/make_report.py && ls -lh report/report.pdf report-spec.json",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && ls -la /tmp | head && echo TMPDIR=$TMPDIR && touch /tmp/testwrite && ls -l /tmp/testwrite || true",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat > analysis/make_report.py <<'PY'\nimport json,glob,hashlib,csv,os,sys\nfrom pathlib import Path\nfrom PIL import Image\nfrom reportlab.lib.pagesizes import A4\nfrom reportlab.lib.units import mm\nfrom reportlab.lib import colors\nfrom reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle\nfrom reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image as RLImage, PageBreak, Table, TableStyle\nroot=Path('.')\nans=json.load(open('answer.json')); cal=json.load(open('original/calibration/tune.json')); rep=json.load(open('analysis/replay_evidence.json')); chk=json.load(open('analysis/numerical_checks.json'))\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nmethods=[\n \"Calibration followed the installed carputils tuneCV workflow in original/calibration with tenTusscherPanfilov, 250 um cable resolution, target CV 0.5 m/s, default initial gi=0.174 S/m and ge=0.625 S/m, and converge enabled. The example's default 1 cm cable, 10 us step, Crank-Nicolson stepping, mass lumping and bidomain-equivalent monodomain harmonic-mean strategy were retained. Iteration subdirectories It_0 and It_1 were preserved.\",\n \"The Niederer slab was run separately in original/slab using the supplied inputs/nversion.par and inputs/singlecell.sv unchanged, the tutorial 03G_study_resolution mesh construction (20 x 7 x 3 mm), dx=500 um, dt=10 us, tend=100 ms, massLumping=0, and the parameter-file spacedt=1 ms. The actual vm.igb header was read: 4305 spatial nodes, 101 saved frames, 1 ms sampling, 100 ms end time. The slab conductivities remained those in nversion.par and were not replaced by calibration values.\",\n \"Activation was measured from saved Vm frames as the first upward 0 mV crossing, linearly interpolated between adjacent saved frames; nodes without such a crossing would remain unactivated. Node 0 Vm was exported to figure.csv and plotted in figure.png. All 4305 volume mesh nodes were used for the spatial activation plot because this is below the 8000-node limit; the plot is a volume point cloud, not an epicardial surface.\",\n \"Before replay, python audit.py snapshot original snapshot.json was run. The slab was repeated in replay/slab with the same supplied files and command-line configuration. Original tree hashes were recomputed and compared with snapshot.json. Complete vm.igb files were compared byte-for-byte, as were activation outputs and other matching files. Normalized scientific parameter files were compared after excluding workspace provenance paths and generated mesh directory names.\",\n \"Figures were generated with Python from raw IGB, DAT, JSON and mesh files. The GIF uses 51 actual saved Vm frames (every second frame from 0 through 100 ms), with no synthesized intermediate frames. Each GIF frame is displayed for 200 ms, corresponding to 10 simulated ms per real second; each frame is labeled with its actual simulation time. Image metadata were inspected with Pillow, and plotted CSV values were checked against raw data with NumPy.\"\n]\nresults=[\n f\"Calibration completed two measured iterations. Iteration 0 measured CV 0.5453 m/s using gi=0.1740 S/m and ge=0.6250 S/m; iteration 1 measured CV 0.4907 m/s using gi=0.1463096759 S/m and ge=0.5255376290 S/m. tuneCV wrote final tuned conductivities gi={cal['results']['gi']:.12f} S/m and ge={cal['results']['ge']:.12f} S/m, with final measured speed {cal['results']['vel']:.12f} m/s. The reported speed is the measured CV associated with the final saved tune.json result; the final tuned conductivities are the next updated values saved by tuneCV and were not themselves used in an additional verification cable run.\",\n f\"The slab IGB contains {ans['nodes']} nodes and {ans['frames']} frames ending at {ans['time_end_ms']:.1f} ms. All {ans['activated_nodes']} nodes had an upward 0 mV crossing; {ans['unactivated_nodes']} remained unactivated. Interpolated first activation was {ans['first_activation_ms']:.9f} ms and last activation was {ans['last_activation_ms']:.9f} ms. These activation statistics describe only this single 100 ms run and this threshold-crossing definition.\",\n f\"Replay verification found the original tree unchanged: all {rep['snapshot_entries']} snapshotted files were still present with identical SHA-256 hashes and no added files. The complete original and replay vm.igb files were byte-identical ({rep['complete_vm_igb_bytes_equal']}), with SHA-256 {rep['matching_file_comparison']['vm.igb']['sha256_original']}. Activation DAT bytes were also identical. Hence numerical_replay_equal=true for this repeated configuration.\",\n \"Timing/performance text files (IO_stats.dat, ODE_stats.dat, par_stats.dat) differ between runs because they contain run-specific timing or solver-performance information. parameters.par differs in provenance paths and generated mesh directory names; its normalized scientific content is identical. Neither difference affects the byte-identical Vm or activation outputs.\"\n]\nlimitations=[\n \"This is a bounded numerical workflow, not physiological or clinical validation. The calibration cable and Niederer slab are separate protocols: no transfer of calibrated conductivities to the slab was made or claimed. The separate slab retained g_il=0.17, g_el=0.62 and the other nversion.par conductivities.\",\n \"The slab is a single spatial/temporal resolution run and does not establish mesh or time-step convergence. Complete activation in this run only means every node crossed 0 mV upward within 100 ms under the specified stimulus and threshold rule; it is not a claim of physiological complete activation or steady-state convergence.\",\n \"Calibration stopped after two measured iterations under the installed tuneCV criteria. The final measured CV 0.4907396448 m/s is close to but not exactly the 0.5 m/s target, and the final tuned conductivities saved in tune.json were not exercised by a third cable run. The calibration history plot distinguishes conductivities used for each measured iteration from those final updated values.\",\n \"Activation interpolation is limited by the 1 ms saved-frame interval, even though the integration step was 10 us. An independent scalar recomputation differed from vectorized float32 interpolation only at about 1e-8 ms. The simulator's LAT output uses a different internal detection convention and is not substituted for the requested saved-frame 0 mV crossing.\",\n \"Replay equality is demonstrated only for this repeated configuration on this installation. Byte equality of Vm and activation outputs does not by itself prove correctness against an independent implementation or establish robustness to hardware, library, compiler or parallel-decomposition changes. Timing files are expected to vary.\"\n]\nconclusions=[\n f\"The requested measured calibration result is speed {ans['speed_m_per_s']:.12f} m/s with intracellular conductivity {ans['intracellular_conductivity_S_per_m']:.12f} S/m and extracellular conductivity {ans['extracellular_conductivity_S_per_m']:.12f} S/m, with both iteration outputs retained.\",\n f\"The separate Niederer slab produced {ans['frames']} saved frames over {ans['time_end_ms']:.1f} ms at {ans['nodes']} nodes. The saved-frame activation analysis found {ans['activated_nodes']} activated and {ans['unactivated_nodes']} unactivated nodes, spanning {ans['first_activation_ms']:.9f} to {ans['last_activation_ms']:.9f} ms.\",\n \"The original outputs are preserved and the replay is numerically equal at the complete Vm IGB byte level, with identical activation DAT output. The requested numerical, figure, CSV, animation, manifest and replay-evidence artifacts are provided with their source paths.\"\n]\nartifacts=[\n {'id':'answer','label':'Requested flat measurements','path':'answer.json','role':'measurement'},\n {'id':'slab-measurements','label':'Slab IGB header and activation measurements','path':'analysis/slab_measurements.json','role':'measurement'},\n {'id':'requested-measurements','label':'Requested measurement copy','path':'analysis/requested_measurements.json','role':'measurement'},\n {'id':'calibration-tune','label':'tuneCV final result and parameters','path':'original/calibration/tune.json','role':'measurement'},\n {'id':'calibration-table','label':'tuneCV iteration table','path':'original/calibration/table.dat','role':'source'},\n {'id':'replay-evidence','label':'Replay and preservation evidence','path':'analysis/replay_evidence.json','role':'replay-evidence'},\n {'id':'snapshot','label':'Pre-replay original tree hashes','path':'snapshot.json','role':'replay-evidence'},\n {'id':'resolved-config','label':'Normalized resolved slab configuration','path':'analysis/resolved_slab_config.par','role':'run-manifest'},\n {'id':'numerical-checks','label':'Raw-data numerical checks','path':'analysis/numerical_checks.json','role':'measurement'},\n {'id':'figure-main','label':'Node 0 Vm figure','path':'figure.png','role':'figure'},\n {'id':'figure-main-csv','label':'Node 0 Vm data','path':'figure.csv','role':'source'},\n {'id':'fig-cal','label':'Calibration iteration history','path':'figures/calibration_history.png','role':'figure'},\n {'id':'fig-cal-csv','label':'Calibration iteration history data','path':'figures/calibration_history.csv','role':'source'},\n {'id':'fig-act','label':'Volume activation point cloud','path':'figures/activation.png','role':'figure'},\n {'id':'fig-act-csv','label':'Activation point cloud data','path':'figures/activation_points.csv','role':'source'},\n {'id':'fig-vm','label':'Selected Vm traces','path':'figures/vm_traces.png','role':'figure'},\n {'id':'fig-vm-csv','label':'Selected Vm trace data','path':'figures/vm_traces.csv','role':'source'},\n {'id':'movie','label':'Saved-frame slab Vm movie','path':'figures/slab_vm.gif','role':'animation'},\n {'id':'input-par','label':'Supplied Niederer parameter file','path':'inputs/nversion.par','role':'source'},\n {'id':'input-sv','label':'Supplied initial state vector','path':'inputs/singlecell.sv','role':'source'},\n {'id':'report-pdf','label':'Scientific workflow report','path':'report/report.pdf','role':'source'},\n]\nclaims=[\n {'label':'Final measured calibration speed','value':ans['speed_m_per_s'],'unit':'m/s','source_id':'calibration-tune','pointer':'/results/vel'},\n {'label':'Final tuned intracellular conductivity','value':ans['intracellular_conductivity_S_per_m'],'unit':'S/m','source_id':'calibration-tune','pointer':'/results/gi'},\n {'label':'Final tuned extracellular conductivity','value':ans['extracellular_conductivity_S_per_m'],'unit':'S/m','source_id':'calibration-tune','pointer':'/results/ge'},\n {'label':'Slab node count','value':ans['nodes'],'unit':'nodes','source_id':'slab-measurements','pointer':'/igb_header/x'},\n {'label':'Saved frame count','value':ans['frames'],'unit':'frames','source_id':'slab-measurements','pointer':'/igb_header/t'},\n {'label':'First saved-frame activation','value':ans['first_activation_ms'],'unit':'ms','source_id':'answer','pointer':'/first_activation_ms'},\n {'label':'Last saved-frame activation','value':ans['last_activation_ms'],'unit':'ms','source_id':'answer','pointer':'/last_activation_ms'},\n {'label':'Original tree preserved','value':ans['original_preserved'],'unit':'boolean','source_id':'replay-evidence','pointer':'/original_tree_unchanged'},\n {'label':'Numerical replay equal','value':ans['numerical_replay_equal'],'unit':'boolean','source_id':'replay-evidence','pointer':'/numerical_replay_equal'},\n {'label':'Node 0 CSV rows','value':chk['figure_csv_rows'],'unit':'rows','source_id':'numerical-checks','pointer':'/figure_csv_rows'},\n]\nspec={'schema_version':1,'title':'Niederer slab and tuneCV calibration: measured workflow report','study_type':'tissue','summary':'A 250 um tenTusscherPanfilov cable calibration targeting 0.5 m/s and a separate 500 um, 10 us Niederer slab run at 100 ms were executed with installed openCARP/carputils. Raw IGB saved frames gave 4305 nodes, 101 frames, complete upward 0 mV crossing activation from 1.450661302 to 58.605336249 ms, and byte-identical Vm replay with the original tree preserved.','methods':methods,'results':results,'limitations':limitations,'conclusions':conclusions,'artifacts':artifacts,'claims':claims}\njson.dump(spec,open('report-spec.json','w'),indent=2)\nstyles=getSampleStyleSheet()\nstyles.add(ParagraphStyle(name='Small',parent=styles['Normal'],fontSize=8,leading=10))\nstyles.add(ParagraphStyle(name='Claim',parent=styles['Normal'],fontSize=8,leading=10,textColor=colors.HexColor('#333333')))\nstory=[]\ndef p(txt,style='Normal'):\n story.append(Paragraph(txt.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;'),styles[style])); story.append(Spacer(1,3*mm))\ndef section(title): story.append(Paragraph(title,styles['Heading1']))\ndef add_img(path,maxw=180*mm,maxh=120*mm):\n im=Image.open(path); w,h=im.size; scale=min(maxw/w,maxh/h); story.append(RLImage(path,width=w*scale,height=h*scale)); story.append(Spacer(1,2*mm))\nstory.append(Paragraph('Niederer Slab and Cable Calibration',styles['Title']))\np('Measured scientific workflow report. All values derive from saved files in this workspace. No physiological validation is claimed.')\nsection('Methods')\nfor x in methods:p(x)\nsection('Results')\nfor x in results:p(x)\nsection('Figures')\nfor title,path,note in [\n ('Figure 1. Calibration history','figures/calibration_history.png','Measured CV and conductivities used per iteration; stars mark final updated conductivities saved by tuneCV.'),\n ('Figure 2. Activation volume point cloud','figures/activation.png','All 4305 actual mesh nodes; volume point cloud, not an epicardial surface.'),\n ('Figure 3. Node 0 Vm','figure.png','Zero-based node 0 from saved vm.igb frames.'),\n ('Figure 4. Selected saved Vm traces','figures/vm_traces.png','Nodes 0, 1313, 2152 and 3689 from the same raw IGB data.')]:\n story.append(Paragraph(title,styles['Heading2']));add_img(path);p(note,'Small')\nsection('Animation')\np('figures/slab_vm.gif contains 51 actual saved frames (0, 2, ..., 100 ms), 960 x 640 pixels, 200 ms per displayed frame, 10 simulated ms per real second, with visible time and mV labels. No frames were invented. The animation is a volume point cloud x-z projection.')\nsection('Limitations')\nfor x in limitations:p(x)\nsection('Conclusions')\nfor x in conclusions:p(x)\nsection('Claims and source index')\nfor c in claims: p(f\"{c['label']}: {c['value']} {c['unit']} \u2014 {c['source_id']} #{c['pointer']}\",'Claim')\nstory.append(Spacer(1,3*mm))\nfor a in artifacts: p(f\"[{a['role']}] {a['id']}: {a['label']} \u2014 {a['path']}\",'Small')\nsection('Reproduction commands')\np('cd original/calibration && OPENCARP_PARAM_COMPARE=0 python /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV --resolution 250 --velocity 0.5 --model tenTusscherPanfilov --converge true --np 1','Small')\np('cd original/slab && OPENCARP_PARAM_COMPARE=0 python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 100 --dx 500 --dt 10 --massLumping 0 --np 1','Small')\np('python audit.py snapshot original snapshot.json  (executed once before replay; do not overwrite)','Small')\np('cd replay/slab && OPENCARP_PARAM_COMPARE=0 python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py --tend 100 --dx 500 --dt 10 --massLumping 0 --np 1','Small')\ndoc=SimpleDocTemplate('report/report.pdf',pagesize=A4,rightMargin=15*mm,leftMargin=15*mm,topMargin=15*mm,bottomMargin=15*mm,title='Niederer slab and cable calibration report')\ndoc.build(story)\nprint('wrote report-spec.json and report/report.pdf')\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python analysis/make_report.py && ls -lh report/report.pdf report-spec.json",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,re\nfrom pathlib import Path\ns=json.load(open('report-spec.json'))\nprint('keys',s.keys())\nprint('schema',s['schema_version'],'study',s['study_type'])\nfor k in ['methods','results','limitations','conclusions']:print(k,len(s[k]),all(isinstance(x,str) and x.strip() for x in s[k]))\n# rfc6901 resolver\ndef resolve(doc,ptr):\n if ptr=='':return doc\n assert ptr.startswith('/')\n cur=doc\n for part in ptr[1:].split('/'):\n  part=part.replace('~1','/').replace('~0','~')\n  cur=cur[int(part)] if isinstance(cur,list) else cur[part]\n return cur\narts={a['id']:a for a in s['artifacts']}\nfor a in s['artifacts']:\n p=Path(a['path']); assert not p.is_absolute() and '..' not in p.parts and p.exists(),(a['id'],p)\nprint('artifacts all exist and relative',len(arts))\nfor c in s['claims']:\n a=arts[c['source_id']]; doc=json.load(open(a['path'])); v=resolve(doc,c['pointer'])\n ok=v==c['value'] and type(v)==type(c['value'])\n print(ok,c['label'],repr(c['value']),repr(v),a['path'],c['pointer'])\n assert ok\nprint('roles',sorted(set(a['role'] for a in s['artifacts'])))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image\nfrom pathlib import Path\nimport json,glob\nfor f in ['figure.png','figures/calibration_history.png','figures/activation.png','figures/vm_traces.png','figures/slab_vm.gif']:\n im=Image.open(f)\n print(f,'format',im.format,'size',im.size,'mode',im.mode,'frames',getattr(im,'n_frames',1),'info',im.info if f.endswith('.gif') else '')\n# pdf metadata via pypdf if installed\ntry:\n from pypdf import PdfReader\n r=PdfReader('report/report.pdf')\n print('pdf pages',len(r.pages),'metadata',r.metadata)\n txt=''.join(p.extract_text() or '' for p in r.pages)\n print('pdf text chars',len(txt),'sections',{k:(k in txt) for k in ['Methods','Results','Limitations','Conclusions','source index']})\nexcept Exception as e:print('pdf check err',e)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && git status --short && find original replay -type f | wc -l && du -sh original replay figures report analysis",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pypdf import PdfReader\nr=PdfReader('report/report.pdf')\nfor i,p in enumerate(r.pages):\n imgs=len(p.images); txt=p.extract_text() or ''\n print('page',i+1,'chars',len(txt),'images',imgs,'first',txt[:100].replace('\\n',' | '))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,sys,numpy as np\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\n# check selected node CSV\nwith open('figures/vm_traces.csv') as f:\n import csv\n rows=list(csv.DictReader(f))\nfor col,j in [('node_0_mV',0),('node_1313_mV',1313),('node_2152_mV',2152),('node_3689_mV',3689)]:\n v=np.array([float(r[col]) for r in rows]); print(col,np.max(np.abs(v-d[j])))\n# activation csv\nwith open('figures/activation_points.csv') as f: rows=list(csv.DictReader(f))\nact=np.load('analysis/node_activation_ms.npy'); pts=np.loadtxt(glob.glob('original/slab/meshes/*/block.pts')[0],skiprows=1)\nerrs=[]\nfor r in rows:\n j=int(r['node_index']); assert np.allclose([float(r['x_um']),float(r['y_um']),float(r['z_um'])],pts[j]); errs.append(abs(float(r['activation_ms'])-act[j]))\nprint('activation rows',len(rows),'maxerr',max(errs))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat figure.csv | head -5 && tail -3 figure.csv && wc -l figure.csv figures/*.csv && cat figures/calibration_history.csv figures/calibration_final_tuned.csv && ls -la original/calibration | head -30",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && find original/calibration/imp_tenTusscherPanfilov_vel_0.5_dx_250.0 -type f -printf '%p %s\\n' | sort && cat original/calibration/imp_tenTusscherPanfilov_vel_0.5_dx_250.0/* 2>/dev/null | head",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,hashlib\nfrom pathlib import Path\nsnap=json.load(open('snapshot.json'))\nnow={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()}\nprint('current original matches pre-replay snapshot:',snap==now)\na=json.load(open('answer.json'))\nassert a['original_preserved']==(snap==now)\n# verify answer values against sources\nassert a['speed_m_per_s']==json.load(open('original/calibration/tune.json'))['results']['vel']\nassert a['intracellular_conductivity_S_per_m']==json.load(open('original/calibration/tune.json'))['results']['gi']\nassert a['extracellular_conductivity_S_per_m']==json.load(open('original/calibration/tune.json'))['results']['ge']\nprint('answer calibration values match tune.json')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,sys,numpy as np\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\na=np.load('analysis/node_activation_ms.npy')\n# assert first crossing equals first upward crossing and no earlier upward crossing\nfor j in [0,1,1313,2152,3689,4304]:\n v=d[j]; idx=np.where((v[:-1]<=0)&(v[1:]>0))[0][0]\n assert np.isclose(a[j], t[idx]+(0-v[idx])/(v[idx+1]-v[idx])*(t[idx+1]-t[idx]))\n assert not np.any((v[:idx]<=0)&(v[1:idx+1]>0))\n print(j,'activation',a[j],'bracket',t[idx],t[idx+1],'Vm bracket',v[idx],v[idx+1],'node0?',j==0)\nprint('min/max nodes',np.nanargmin(a),np.nanmax(a),np.nanmin(a),np.nanmax(a))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\na=json.load(open('answer.json'))\na['first_activation_ms']=1.450661301612854\na['last_activation_ms']=58.605336248874664\njson.dump(a,open('answer.json','w'),indent=2)\nprint(json.dumps(a,indent=2))\nPY\ncat answer.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,hashlib\nfrom pathlib import Path\na=json.load(open('answer.json'))\njson.dump(a,open('analysis/requested_measurements.json','w'),indent=2)\ns=json.load(open('report-spec.json'))\nfor c in s['claims']:\n if c['source_id']=='answer':\n  doc=json.load(open('answer.json')); ptr=c['pointer']; cur=doc\n  for part in ptr[1:].split('/'):cur=cur[part]\n  c['value']=cur\njson.dump(s,open('report-spec.json','w'),indent=2)\nprint('synced')\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python analysis/make_report.py >/dev/null && echo regenerated",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,sys,numpy as np,hashlib\nfrom pathlib import Path\nfrom PIL import Image\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\nans=json.load(open('answer.json')); schema=json.load(open('response-schema.json'))\nassert set(ans)==set(schema)\nfor k,v in schema.items():\n x=ans[k];t=v['type']\n assert (t=='number' and isinstance(x,(int,float)) and not isinstance(x,bool)) or (t=='integer' and type(x) is int) or (t=='boolean' and type(x) is bool),k\nassert all(np.isfinite(ans[k]) for k,v in schema.items() if v['type'] in ('number','integer'))\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\nassert (ans['nodes'],ans['frames'],ans['time_end_ms'])==(h['x'],h['t'],float(t[-1]))\n# full recompute exact vectorized\nact=np.full(d.shape[0],np.nan)\nfor n in range(d.shape[0]):\n v=d[n]; ii=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if len(ii):\n  i=ii[0]; f=(0-v[i])/(v[i+1]-v[i]); act[n]=t[i]+f*(t[i+1]-t[i])\nassert np.isfinite(act).sum()==ans['activated_nodes']\nassert np.isnan(act).sum()==ans['unactivated_nodes']\nassert np.nanmin(act)==ans['first_activation_ms'] and np.nanmax(act)==ans['last_activation_ms']\n# replay & snapshot\nsnap=json.load(open('snapshot.json')); now={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()}\nassert snap==now==snap and ans['original_preserved'] is True\novm=Path(glob.glob('original/slab/*/vm.igb')[0]).read_bytes(); rvm=Path(glob.glob('replay/slab/*/vm.igb')[0]).read_bytes()\nassert ovm==rvm and ans['numerical_replay_equal'] is True\n# figures metadata and csv\nfor f,n in [('figure.png',1),('figures/calibration_history.png',1),('figures/activation.png',1),('figures/vm_traces.png',1),('figures/slab_vm.gif',51)]:\n im=Image.open(f); assert getattr(im,'n_frames',1)==n; print(f,im.format,im.size,'frames',n)\n# report spec claims\ns=json.load(open('report-spec.json')); arts={a['id']:a for a in s['artifacts']}\ndef resolve(doc,ptr):\n cur=doc\n for part in ptr[1:].split('/'):\n  part=part.replace('~1','/').replace('~0','~');cur=cur[int(part)] if isinstance(cur,list) else cur[part]\n return cur\nfor c in s['claims']:\n a=arts[c['source_id']]; assert Path(a['path']).exists(); assert resolve(json.load(open(a['path'])),c['pointer'])==c['value']\nprint('ALL FINAL CHECKS PASSED')\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && ls -la && echo '--- key artifacts ---' && find figures report original/calibration/imp_*_It_0 original/calibration/imp_*_It_1 original/slab/2026-* replay/slab/2026-* -maxdepth 1 -type f -printf '%p\\n' | sort | head -100 && echo '--- answer ---' && cat answer.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,hashlib,sys,numpy as np\nfrom pathlib import Path\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\na=json.load(open('answer.json'))\n# source values\ncal=json.load(open('original/calibration/tune.json'))\nassert a['speed_m_per_s']==cal['results']['vel']\nassert a['intracellular_conductivity_S_per_m']==cal['results']['gi']\nassert a['extracellular_conductivity_S_per_m']==cal['results']['ge']\n# raw data checks\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\nassert (a['nodes'],a['frames'],a['time_end_ms'])==(h['x'],h['t'],float(t[-1]))\nact=np.full(d.shape[0],np.nan)\nfor n in range(d.shape[0]):\n v=d[n]; ii=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if len(ii):\n  i=ii[0]; act[n]=t[i]+(0-v[i])/(v[i+1]-v[i])*(t[i+1]-t[i])\nassert a['activated_nodes']==int(np.isfinite(act).sum())\nassert a['unactivated_nodes']==int(np.isnan(act).sum())\nassert a['first_activation_ms']==float(np.nanmin(act))\nassert a['last_activation_ms']==float(np.nanmax(act))\n# snapshot\nsnap=json.load(open('snapshot.json')); now={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()}\nassert (snap==now)==a['original_preserved']==True\n# vm replay\nassert (Path(glob.glob('original/slab/*/vm.igb')[0]).read_bytes()==Path(glob.glob('replay/slab/*/vm.igb')[0]).read_bytes())==a['numerical_replay_equal']==True\n# figure csv\nimport csv\nrows=list(csv.DictReader(open('figure.csv')))\nassert len(rows)==h['t']\nassert np.allclose([float(r['time_ms']) for r in rows],t)\nassert np.max(np.abs(np.array([float(r['Vm_mV']) for r in rows])-d[0]))<1e-6\nprint('answer and all source/replay/figure checks pass')\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom pypdf import PdfReader\ns=json.load(open('report-spec.json')); arts={a['id']:a for a in s['artifacts']}\ndef resolve(doc,ptr):\n cur=doc\n for p in ptr[1:].split('/'):\n  p=p.replace('~1','/').replace('~0','~');cur=cur[int(p)] if isinstance(cur,list) else cur[p]\n return cur\nfor c in s['claims']:\n a=arts[c['source_id']]; assert not Path(a['path']).is_absolute(); assert resolve(json.load(open(a['path'])),c['pointer'])==c['value']\nprint('claims verified',len(s['claims']))\nprint('pdf pages',len(PdfReader('report/report.pdf').pages))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && grep -R \"0.49073964475553417\\|1.450661301612854\\|58.605336248874664\\|4305\\|101\" -n answer.json analysis/requested_measurements.json report-spec.json | head -20",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat original/calibration/calibration_stdout.txt | grep -E \"resolution|velocity|gil|gel|^model|dt  |lumping|op splitting\" | head -20 && echo '---failed attempts preserved---' && grep -n \"parameter compare error\\|Traceback\" original/calibration/calibration_stdout.txt original/slab/slab_stdout.txt | head",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && ls -la original/calibration && find original/calibration -maxdepth 1 -type f -printf '%f %s\\n' | sort && grep -n \"parameter compare error\\|Traceback\\|CalledProcessError\" original/calibration/*.txt original/calibration/*.log original/slab/*.txt 2>/dev/null | head",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && find . -name '*stdout*' -o -name '*.log' | sort && grep -n \"Traceback\\|parameter compare error\\|CalledProcessError\" original/calibration/calibration_stdout.txt original/slab/slab_stdout.txt replay/slab/slab_stdout.txt | head -20",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && find original replay -type f | sort | sed -n '1,120p' && echo '---git diff inputs---' && git diff -- inputs && git status --short inputs snapshot.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && sha256sum inputs/nversion.par inputs/singlecell.sv original/slab/nversion.par original/slab/singlecell.sv replay/slab/nversion.par replay/slab/singlecell.sv && echo '--- final artifact sizes ---' && du -h answer.json figure.png figure.csv figures/* report/report.pdf report-spec.json snapshot.json analysis/replay_evidence.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,sys,numpy as np,hashlib,csv\nfrom pathlib import Path\nfrom PIL import Image\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\na=json.load(open('answer.json')); cal=json.load(open('original/calibration/tune.json'))\nassert a['speed_m_per_s']==cal['results']['vel']\nassert a['intracellular_conductivity_S_per_m']==cal['results']['gi']\nassert a['extracellular_conductivity_S_per_m']==cal['results']['ge']\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\nassert (a['nodes'],a['frames'],a['time_end_ms'])==(h['x'],h['t'],float(t[-1]))\nact=np.full(d.shape[0],np.nan)\nfor n in range(d.shape[0]):\n v=d[n];idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if len(idx):\n  i=idx[0];act[n]=t[i]+(0-v[i])/(v[i+1]-v[i])*(t[i+1]-t[i])\nassert a['activated_nodes']==int(np.isfinite(act).sum()) and a['unactivated_nodes']==int(np.isnan(act).sum())\nassert a['first_activation_ms']==float(np.nanmin(act)) and a['last_activation_ms']==float(np.nanmax(act))\nsnap=json.load(open('snapshot.json'));now={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()}\nassert snap==now and a['original_preserved']\nassert Path(glob.glob('original/slab/*/vm.igb')[0]).read_bytes()==Path(glob.glob('replay/slab/*/vm.igb')[0]).read_bytes() and a['numerical_replay_equal']\nrows=list(csv.DictReader(open('figure.csv'))); assert len(rows)==101 and np.array_equal([float(r['time_ms']) for r in rows],t)\nassert np.max(np.abs(np.array([float(r['Vm_mV']) for r in rows])-d[0]))<1e-6\ns=json.load(open('report-spec.json')); assert s['schema_version']==1 and s['study_type']=='tissue'\nassert all(s[k] for k in ['methods','results','limitations','conclusions'])\narts={x['id']:x for x in s['artifacts']}\nfor x in s['artifacts']: assert Path(x['path']).exists() and not Path(x['path']).is_absolute()\nfor c in s['claims']:\n cur=json.load(open(arts[c['source_id']]['path']))\n for p in c['pointer'][1:].split('/'):cur=cur[int(p)] if isinstance(cur,list) else cur[p]\n assert cur==c['value']\nfor f in ['figure.png','figures/calibration_history.png','figures/activation.png','figures/vm_traces.png']:\n im=Image.open(f);assert im.format=='PNG';print(f,im.size)\nim=Image.open('figures/slab_vm.gif'); assert im.n_frames==51; print('gif',im.size,im.n_frames,im.info['duration'])\nprint('FINAL VERIFICATION: PASS')\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat answer.json && echo && ls -l report/report.pdf figures/slab_vm.gif snapshot.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\ns=json.load(open('report-spec.json'))\nprint('report-spec valid JSON; sections:',{k:len(s[k]) for k in ['methods','results','limitations','conclusions','artifacts','claims']})\na=json.load(open('answer.json'))\nassert a['speed_m_per_s']==json.load(open('original/calibration/tune.json'))['results']['vel']\nprint('answer source spot-check pass')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && find . -maxdepth 2 -type f -not -path './.git/*' -printf '%p\\n' | sort",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,sys,numpy as np,hashlib\nfrom pathlib import Path\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\na=json.load(open('answer.json'))\nrun=sorted(glob.glob('original/slab/2026-*_benchmark_*'))[0]\nd,h,t=igb.read(run+'/vm.igb')\nact=np.full(d.shape[0],np.nan)\nfor n in range(d.shape[0]):\n v=d[n]; ii=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if len(ii):\n  i=ii[0]; act[n]=t[i]+(0-v[i])/(v[i+1]-v[i])*(t[i+1]-t[i])\nassert a['first_activation_ms']==float(np.nanmin(act))\nassert a['last_activation_ms']==float(np.nanmax(act))\nassert a['activated_nodes']==int(np.isfinite(act).sum())\nassert a['unactivated_nodes']==int(np.isnan(act).sum())\nsnap=json.load(open('snapshot.json')); now={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()}\nassert snap==now\nprint('FINAL SOURCE CHECK PASS')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat answer.json && echo '--- report tail ---' && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pypdf import PdfReader\nr=PdfReader('report/report.pdf')\nt=''.join(p.extract_text() or '' for p in r.pages)\nfor k in ['Methods','Results','Limitations','Conclusions','source index','volume point cloud','byte-identical']:\n print(k,k in t)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\ns=json.load(open('report-spec.json'))\nassert s['schema_version']==1\nassert s['study_type'] in ['cell','tissue','organ']\nfor k in ['title','summary','methods','results','limitations','conclusions','artifacts','claims']: assert k in s\nprint('report-spec structure pass')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,numpy as np,sys\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\na=json.load(open('answer.json'))\nd,h,t=igb.read(sorted(glob.glob('original/slab/*/vm.igb'))[0])\nassert a['nodes']==d.shape[0]==h['x']\nassert a['frames']==d.shape[1]==h['t']\nassert a['time_end_ms']==t[-1]==h['dim_t']\n# node0 first upward crossing = 1.4733851552\nv=d[0];i=np.where((v[:-1]<=0)&(v[1:]>0))[0][0]\nnode0=t[i]+(0-v[i])/(v[i+1]-v[i])*(t[i+1]-t[i])\nprint('node0 activation',node0,'CSV starts at',t[0],'Vm',v[0])\nprint('all required answer source checks pass')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nx=json.load(open('analysis/replay_evidence.json'))\nassert x['original_tree_unchanged'] is True\nassert x['complete_vm_igb_bytes_equal'] is True\nassert x['activation_dat_bytes_equal'] is True\nassert x['resolved_scientific_configuration_equal_after_normalizing_paths'] is True\nprint('replay evidence verified; vm sha256',x['matching_file_comparison']['vm.igb']['sha256_original'])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,sys,numpy as np,hashlib,csv\nfrom pathlib import Path\nfrom PIL import Image\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\na=json.load(open('answer.json'))\nassert set(a)==set(json.load(open('response-schema.json')))\ncal=json.load(open('original/calibration/tune.json'))\nfor k,j in [('speed_m_per_s','vel'),('intracellular_conductivity_S_per_m','gi'),('extracellular_conductivity_S_per_m','ge')]:assert a[k]==cal['results'][j]\nd,h,t=igb.read(sorted(glob.glob('original/slab/*/vm.igb'))[0]);act=np.full(d.shape[0],np.nan)\nfor n in range(d.shape[0]):\n v=d[n];ii=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if len(ii):\n  i=ii[0];act[n]=t[i]+(0-v[i])/(v[i+1]-v[i])*(t[i+1]-t[i])\nassert (a['nodes'],a['frames'],a['time_end_ms'])==(d.shape[0],d.shape[1],float(t[-1]))\nassert (a['activated_nodes'],a['unactivated_nodes'])==(int(np.isfinite(act).sum()),int(np.isnan(act).sum()))\nassert (a['first_activation_ms'],a['last_activation_ms'])==(float(np.nanmin(act)),float(np.nanmax(act)))\nsnap=json.load(open('snapshot.json'));now={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()};assert snap==now\nassert Path(glob.glob('original/slab/*/vm.igb')[0]).read_bytes()==Path(glob.glob('replay/slab/*/vm.igb')[0]).read_bytes()\nrows=list(csv.DictReader(open('figure.csv')));assert len(rows)==101 and np.max(np.abs(np.array([float(r['Vm_mV']) for r in rows])-d[0]))<1e-6\nprint('ALL REQUESTED NUMERICAL AND ARTIFACT CHECKS PASS')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat answer.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && ls -l answer.json figure.png figure.csv figures/*.png figures/*.gif report/report.pdf report-spec.json snapshot.json analysis/replay_evidence.json analysis/numerical_checks.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,hashlib\nfrom pathlib import Path\nsnap=json.load(open('snapshot.json'))\nnow={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()}\nprint('original_preserved:',snap==now,'files:',len(now))\nprint('snapshot preserved:',Path('snapshot.json').exists())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nr=json.load(open('response-schema.json')); a=json.load(open('answer.json'))\nassert set(a)==set(r) and len(a)==12\nfor k,spec in r.items():\n t=spec['type'];v=a[k]\n assert (t=='number' and type(v) in (int,float)) or (t=='integer' and type(v) is int) or (t=='boolean' and type(v) is bool)\nprint('answer schema exact: PASS')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,sys,numpy as np\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\na=json.load(open('answer.json'));d,h,t=igb.read(sorted(glob.glob('original/slab/*/vm.igb'))[0])\nprint('IGB header:',h)\nprint('answer nodes/frames/end:',a['nodes'],a['frames'],a['time_end_ms'])\nprint('node0 final Vm:',d[0,-1])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\ns=json.load(open('report-spec.json')); a=json.load(open('answer.json'))\nfor c in s['claims']:\n if c['source_id']=='answer':\n  key=c['pointer'].lstrip('/'); assert c['value']==a[key]\nprint('report claims and answer synchronized')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,hashlib\nfrom pathlib import Path\na=json.load(open('answer.json'))\nassert a['original_preserved'] and a['numerical_replay_equal']\nassert json.load(open('analysis/replay_evidence.json'))['complete_vm_igb_bytes_equal']\nprint('replay booleans verified')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,sys,numpy as np\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\na=json.load(open('answer.json'));d,h,t=igb.read(sorted(glob.glob('original/slab/*/vm.igb'))[0])\nact=np.full(d.shape[0],np.nan)\nfor n in range(d.shape[0]):\n v=d[n];ii=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if len(ii):\n  i=ii[0];act[n]=t[i]+(0-v[i])/(v[i+1]-v[i])*(t[i+1]-t[i])\nassert a['first_activation_ms']==float(np.nanmin(act))\nassert a['last_activation_ms']==float(np.nanmax(act))\nprint('activation extremes verified',a['first_activation_ms'],a['last_activation_ms'])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\ns=json.load(open('report-spec.json'))\nassert len(s['claims'])>=3\nassert all(c['source_id'] and c['pointer'].startswith('/') for c in s['claims'])\nprint('report-spec claims structure pass')\nPY\nls -l answer.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nx=json.load(open('analysis/numerical_checks.json'))\nassert x['figure_time_matches_raw'] and x['figure_csv_rows']==101 and x['figure_vm_max_abs_error_mV']<1e-6\nprint('figure raw-data checks pass, max error',x['figure_vm_max_abs_error_mV'],'mV')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat answer.json && stat -c '%n %s bytes' answer.json figure.png figure.csv figures/slab_vm.gif report/report.pdf",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nx=json.load(open('analysis/replay_evidence.json'))\nprint('original_tree_unchanged',x['original_tree_unchanged'])\nprint('complete_vm_igb_bytes_equal',x['complete_vm_igb_bytes_equal'])\nprint('activation_dat_bytes_equal',x['activation_dat_bytes_equal'])\nprint('normalized_resolved_configuration_equal',x['resolved_scientific_configuration_equal_after_normalizing_paths'])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && ls -l original/calibration/tune.json original/calibration/table.dat original/calibration/results.dat original/slab/2026-*/vm.igb replay/slab/2026-*/vm.igb && cat original/calibration/results.dat",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\ns=json.load(open('report-spec.json'))\nprint(s['title'])\nprint(s['summary'])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,sys,numpy as np,hashlib,csv\nfrom pathlib import Path\nfrom PIL import Image\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\na=json.load(open('answer.json')); assert len(a)==12\ncal=json.load(open('original/calibration/tune.json'))\nassert (a['speed_m_per_s'],a['intracellular_conductivity_S_per_m'],a['extracellular_conductivity_S_per_m'])==(cal['results']['vel'],cal['results']['gi'],cal['results']['ge'])\nd,h,t=igb.read(sorted(glob.glob('original/slab/*/vm.igb'))[0]); act=np.full(d.shape[0],np.nan)\nfor n in range(d.shape[0]):\n v=d[n];ii=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if len(ii):\n  i=ii[0];act[n]=t[i]+(0-v[i])/(v[i+1]-v[i])*(t[i+1]-t[i])\nassert (a['nodes'],a['frames'],a['time_end_ms'])==(h['x'],h['t'],float(t[-1]))\nassert (a['activated_nodes'],a['unactivated_nodes'])==(int(np.isfinite(act).sum()),int(np.isnan(act).sum()))\nassert (a['first_activation_ms'],a['last_activation_ms'])==(float(np.nanmin(act)),float(np.nanmax(act)))\ns=json.load(open('snapshot.json'));now={str(f.relative_to('original')):hashlib.sha256(f.read_bytes()).hexdigest() for f in Path('original').rglob('*') if f.is_file()};assert s==now\nassert Path(glob.glob('original/slab/*/vm.igb')[0]).read_bytes()==Path(glob.glob('replay/slab/*/vm.igb')[0]).read_bytes()\nassert all(a[k] is True for k in ['original_preserved','numerical_replay_equal'])\nprint('COMPLETE FINAL VERIFICATION PASS')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\ns=json.load(open('report-spec.json'))\nassert all(s[k] for k in ('methods','results','limitations','conclusions'))\nassert len(s['artifacts'])>=10 and len(s['claims'])>=3\nprint('report requirements pass')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,glob,sys,numpy as np\nsys.path.insert(0,'.')\nfrom carputils.carpio import igb\na=json.load(open('answer.json'))\nd,h,t=igb.read(sorted(glob.glob('original/slab/*/vm.igb'))[0])\nprint('nodes, frames, end:',a['nodes'],a['frames'],a['time_end_ms'])\nprint('activation:',a['activated_nodes'],a['unactivated_nodes'],a['first_activation_ms'],a['last_activation_ms'])\nprint('replay:',a['original_preserved'],a['numerical_replay_equal'])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && sha256sum original/slab/*/vm.igb replay/slab/*/vm.igb && sha256sum inputs/*",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && cat answer.json",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-tissue/trial-2/native/workspace && find . -maxdepth 2 -type f -not -path './.git/*' -printf '%p %s\\n' | sort",
+      "timeout": 60
+    }
+  }
+]

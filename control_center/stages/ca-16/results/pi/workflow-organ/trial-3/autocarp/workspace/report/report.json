@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "title": "Bounded Drouhard\u2013Roberge organ pacing with compatible cell-state initialization",
+  "study_type": "organ",
+  "summary": "A new Drouhard\u2013Roberge single-cell state was paced at 550 ms basic cycle length for 1100 ms and then used to initialize the supplied 478,820-node biventricular organ mesh. A 200 ms monodomain simulation used the supplied 6 mm minimum-z stimulus slab, 0.2 S/m isotropic conductivities and 5 ms saved-field interval. Activation was measured independently as the first upward 0 mV crossing interpolated between saved Vm fields; replay was assessed by complete Vm IGB byte comparison and the pre-replay original tree snapshot.",
+  "methods": [
+    "Cell initialization used the configured bench executable with DrouhardRoberge, 550 ms BCL, 1100 ms duration, three 30 uA/cm2 stimuli at 0, 550 and 1100 ms, 0.01 ms integration step and 0.1 ms output step. The saved state was copied without modification to original/heart/INIT.sv. The bench record contains two complete inter-stimulus intervals; the final state is at the requested 1100 ms save time.",
+    "The supplied inputs/organ.par was preserved. A local protocol copy, original/heart/initialized.par, retains all supplied parameters and appends imp_region[0].im_sv_init pointing to the new compatible cell state. openCARP was invoked with explicit meshname inputs/heart, dt 100 us, tend 200 ms, and simID simulation. No model, protocol, anatomy or scale substitution was made.",
+    "The Vm IGB clock was read from its header: 41 frames at 5 ms increments from 0 through 200 ms, with 478,820 float32 node values per frame. State loading was checked from simulator stdout and by comparing every frame-zero node to the saved-state Vm within 0.001 mV. Activation uses only upward crossings from Vm < 0 to Vm >= 0, linearly interpolated within the bracketing saved fields. Nodes without a crossing are assigned -1 and counted unactivated within this observation window.",
+    "Before replay, the required command `python audit.py snapshot original snapshot.json` recorded 33 original files. The heart replay used the identical resolved protocol and parameters in replay/heart. Numerical replay equality compares the complete original and replay vm.igb files, including header and all 19,631,620 Vm values. A separate heart-cell replay compared all nine bench binary outputs and saved state bytes. The original tree was re-hashed after replay.",
+    "The main figure.csv contains time_ms and Vm_mV for zero-based node 0, read directly from the original vm.igb. Spatial figures use only a deterministic uniform sample of 8,000 actual mesh node indices. This is a volume point cloud, not an epicardial surface. Gray activation-map markers preserve unactivated nodes. The GIF uses all 41 actual saved frames in order at 4 fps (250 ms per frame), which is 20 times slower than real time; no frames were synthesized."
+  ],
+  "results": [
+    "State initialization was successful: read_sv evidence is present, the state model is DrouhardRoberge, and all 478,820 frame-zero Vm values equal the saved -86.9211 mV state value to float32 precision, so all_initial_nodes_match is true. Node 0 at frame zero is -86.92109680175781 mV and the final saved time is 200 ms.",
+    "Independent saved-field crossing analysis identified 183,648 activated nodes and 295,172 unactivated nodes. First activation is 3.4674912329820358 ms and last activation among crossings observed through the final field is 199.95797820555345 ms. The resulting activated/unactivated mask exactly matches the simulator LAT mask, although per-node LAT values themselves differ from the coarse-field interpolation because openCARP detects crossings at finer internal time resolution.",
+    "The original tree remained unchanged after replay: no files missing, added or changed relative to snapshot.json. The original and replay vm.igb files are byte-identical with SHA-256 e2c41127402c1832e9b0e6f13c9f78b8ec0e5ba7a2ebe4b61731f165de0ce130. Thus original_preserved and numerical_replay_equal are both true. The cell replay also matched all nine compared binary files and the saved state bytes.",
+    "All 41 node-0 CSV rows were checked against vm.igb and agree to within 4.97e-10 mV after decimal serialization; time values match exactly. Python/Pillow metadata checks confirm four readable PNGs and a 640 by 480, 41-frame GIF with 250 ms frame duration. Every GIF frame is nonempty."
+  ],
+  "limitations": [
+    "Unactivated means only that no upward 0 mV crossing was present in saved fields through 200 ms. It does not establish permanent conduction block, and no claim of full activation is made. The last activation time is right-censored by the simulation duration and the 5 ms field sampling.",
+    "The supplied anatomy is coarse and has placeholder fibers with isotropic conductivities. These results are a bounded numerical workflow evaluation, not physiological or clinical validation, and do not establish calibration transfer, steady-state convergence, or complete activation.",
+    "Only a uniform 8,000-node volume sample is rendered in spatial figures to keep images tractable. Spatial plots are not epicardial surface maps. Full-node activation values and full-node Vm fields remain available in the source artifacts.",
+    "Cell pacing used three stimuli over 1100 ms, yielding two complete 550 ms inter-stimulus intervals. No S1S2 restitution protocol was run. The cell beat-peak figure is descriptive and is not a restitution curve. LAT values from openCARP and coarse-field interpolation are not interchangeable at sub-output-frame resolution."
+  ],
+  "conclusions": [
+    "The requested compatible cell-state initialization and organ pacing workflow completed with verified state loading and exact numerical replay of all saved Vm values. Activation counts and times are reported from actual saved fields, with unactivated nodes retained and explicitly right-censored.",
+    "The evidence supports reproducibility of this specific model, protocol and mesh execution, not physiological validity. Longer simulations, finer output sampling and anatomically validated fiber/conductivity fields would be needed for broader scientific interpretation."
+  ],
+  "artifacts": [
+    {
+      "id": "answer",
+      "label": "Requested flat measurements",
+      "path": "answer.json",
+      "role": "measurement"
+    },
+    {
+      "id": "measurements",
+      "label": "Raw measurement and state-load evidence",
+      "path": "measurements.json",
+      "role": "measurement"
+    },
+    {
+      "id": "figure-csv",
+      "label": "Node 0 time and Vm values",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "main-figure",
+      "label": "Node 0 Vm figure",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "cell-vm",
+      "label": "Cell Vm figure",
+      "path": "figures/cell-vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "cell-cai",
+      "label": "Cell Cai figure",
+      "path": "figures/cell-cai.png",
+      "role": "figure"
+    },
+    {
+      "id": "cell-peaks",
+      "label": "Cell beat peak summary",
+      "path": "figures/cell-beat-peaks.png",
+      "role": "figure"
+    },
+    {
+      "id": "organ-vm",
+      "label": "Organ node 0 Vm figure",
+      "path": "figures/organ-cell-vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-map",
+      "label": "Activation volume point-cloud map",
+      "path": "figures/activation-map.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-csv",
+      "label": "Activation map source values",
+      "path": "figures/activation-map.csv",
+      "role": "source"
+    },
+    {
+      "id": "propagation",
+      "label": "Six-frame propagation poster",
+      "path": "figures/propagation-poster.png",
+      "role": "figure"
+    },
+    {
+      "id": "movie",
+      "label": "Actual saved-field Vm movie",
+      "path": "figures/organ-vm-movie.gif",
+      "role": "animation"
+    },
+    {
+      "id": "movie-meta",
+      "label": "Movie frames, speed and source metadata",
+      "path": "figures/organ-vm-movie.json",
+      "role": "source"
+    },
+    {
+      "id": "cell-manifest",
+      "label": "Resolved cell run manifest",
+      "path": "original/heart-cell/run-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "organ-manifest",
+      "label": "Resolved organ run manifest",
+      "path": "original/heart/run-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "protocol",
+      "label": "Initialized local organ protocol",
+      "path": "original/heart/initialized.par",
+      "role": "source"
+    },
+    {
+      "id": "state",
+      "label": "New paced cell saved state",
+      "path": "original/heart/INIT.sv",
+      "role": "source"
+    },
+    {
+      "id": "activation-full",
+      "label": "Full-node activation and simulator LAT values",
+      "path": "analysis/activation_times.csv",
+      "role": "source"
+    },
+    {
+      "id": "replay",
+      "label": "Replay byte and original-tree evidence",
+      "path": "replay/replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "cell-replay",
+      "label": "Cell binary replay evidence",
+      "path": "analysis/cell-replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "figure-check",
+      "label": "Figure raw-value and metadata verification",
+      "path": "analysis/figure-verification.json",
+      "role": "measurement"
+    },
+    {
+      "id": "snapshot",
+      "label": "Pre-replay original tree hashes",
+      "path": "snapshot.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "final-checks",
+      "label": "Final cross-artifact numerical and preservation checks",
+      "path": "analysis/final-checks.json",
+      "role": "measurement"
+    },
+    {
+      "id": "report-pdf",
+      "label": "Scientific PDF report",
+      "path": "report/report.pdf",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Activated nodes",
+      "value": 183648,
+      "unit": "nodes",
+      "source_id": "answer",
+      "pointer": "/activated_nodes"
+    },
+    {
+      "label": "Unactivated nodes",
+      "value": 295172,
+      "unit": "nodes",
+      "source_id": "answer",
+      "pointer": "/unactivated_nodes"
+    },
+    {
+      "label": "First activation",
+      "value": 3.4674912329820358,
+      "unit": "ms",
+      "source_id": "answer",
+      "pointer": "/first_activation_ms"
+    },
+    {
+      "label": "Last observed activation",
+      "value": 199.95797820555345,
+      "unit": "ms",
+      "source_id": "answer",
+      "pointer": "/last_activation_ms"
+    },
+    {
+      "label": "State model",
+      "value": "DrouhardRoberge",
+      "unit": "model",
+      "source_id": "answer",
+      "pointer": "/state_model"
+    },
+    {
+      "label": "State loaded",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "answer",
+      "pointer": "/state_loaded"
+    },
+    {
+      "label": "All initial nodes match",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "answer",
+      "pointer": "/all_initial_nodes_match"
+    },
+    {
+      "label": "Original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "answer",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "Numerical replay equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "answer",
+      "pointer": "/numerical_replay_equal"
+    },
+    {
+      "label": "Compared Vm values in replay",
+      "value": 19631620,
+      "unit": "float32 values",
+      "source_id": "replay",
+      "pointer": "/replay/values_compared"
+    },
+    {
+      "label": "GIF frame duration",
+      "value": 250,
+      "unit": "ms",
+      "source_id": "movie-meta",
+      "pointer": "/frame_duration_ms"
+    },
+    {
+      "label": "Figure CSV maximum Vm serialization error",
+      "value": 4.960867272529867e-10,
+      "unit": "mV",
+      "source_id": "figure-check",
+      "pointer": "/figure_csv/max_abs_vm_error"
+    },
+    {
+      "label": "All final checks pass",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "final-checks",
+      "pointer": "/all_checks_pass"
+    }
+  ]
+}

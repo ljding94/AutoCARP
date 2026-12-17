@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "title": "Single-cell pacing and S1S2 APD restitution with deterministic replay",
+  "study_type": "cell",
+  "summary": "A ten Tusscher\u2013Panfilov human ventricular cell was paced at BCL 600 ms for 2400 ms with the pinned basic_bench stimulus 30, 0.01 ms integration and 0.1 ms output. Four complete recorded beats were measured using a maximum-dV/dt midpoint activation and interpolated 90% repolarization crossing. A separate S1S2 protocol at BCL 700 ms with 6 prebeats, 4 S1 beats and CI from 700 to 500 ms in 50 ms steps captured three premature beats. The primary pacing component was replayed and all 25 matching per-field bench binary files were byte-identical; the original tree retained all 39 snapshot hashes.",
+  "methods": [
+    "Simulations used the configured simulator Python and the installed openCARP/carputils tutorials without editing installed sources. The pacing command ran the basic_bench run.py in original/pacing with tenTusscherPanfilov, BCL 600 ms, duration 2400 ms and job ID pacing. Its native bench command used stimulus current 30, five stimuli, dt 0.01 ms, output interval 0.1 ms, binary output and a text header.",
+    "Raw pacing values were read from the little-endian float64 time, Vm and Cai vectors in original/pacing/pacing. For each 600 ms beat, activation was the midpoint of the integration interval with maximum forward dV/dt in the first 30 ms. Baseline was the median Vm in the 1 ms pre-upstroke interval. The Vm peak was found from activation through beat end, and the downward 90% repolarization threshold was peak minus 0.9*(peak-baseline). The crossing was linearly interpolated between adjacent 0.1 ms output samples. The final recorded beat was included because its AP and Cai transient were fully captured before the 2400 ms record end.",
+    "Restitution used the installed 02B_APD_restitution run.py with S1S2, BCL 700 ms, prebeats 6, nbeats 4, CI1 700 ms, CI0 500 ms and CIinc 50 ms. The example first determines capture threshold and doubles it before invoking bench --restitute S1S2. Only P rows of restout_APD_restitution.dat were counted as captured, in file order, pairing column 4 APD(n) with column 6 DI(n-1).",
+    "Before replay, audit.py recorded SHA-256 hashes of all files under original in snapshot.json. The primary component was rerun under replay/pacing with the same resolved arguments. All 25 matching .bin outputs were compared byte-for-byte. Original integrity was checked again after replay; the snapshot was not overwritten.",
+    "Figures were generated from raw binary outputs with matplotlib. The primary figure.csv contains all 24,001 samples (0.0 to 2400.0 ms) as time_ms,Vm_mV. Restitution plots contain only the three captured P rows. PNG dimensions, format, mode and dpi were read back with Pillow, and CSV values were compared with the raw arrays and table."
+  ],
+  "results": [
+    "Pacing produced four complete recorded beats. The last beat had APD90 292.2319709 ms and peak Vm 39.6811799 mV. The absolute peak Vm difference between beats 3 and 4 was 0.04581372 mV. These are beat-to-beat peak differences only and do not demonstrate whole-state convergence.",
+    "The last-beat peak Cai was 0.200179014 \u00b5M and its minimum Cai was 0.0763982406 \u00b5M; the absolute peak Cai difference between the last two beats was 0.0444705858 \u00b5M. The fourth-beat Cai peak was larger than the preceding two, so the short record does not establish a calcium limit cycle.",
+    "The S1S2 table contains three captured P rows despite four attempted shortened coupling intervals in the example trigger-list implementation. DI(n-1) values in file order are 348.83, 296.87 and 245.24 ms, paired with APD90(n) values 298.75, 296.54 and 291.80 ms. The shortest attempted 500 ms CI had no captured P row in the pinned S1S2 table.",
+    "Replay comparison found all 25 matching pacing .bin files byte-identical. All 39 original files still match the pre-replay snapshot, with no missing, added, or changed files. Numerical replay equality is therefore reported from direct byte evidence; it is not inferred from printed logs."
+  ],
+  "limitations": [
+    "Only four paced beats and three captured S2 beats are reported. This is not evidence of steady-state convergence, full state-vector agreement, physiological validity, or clinical applicability. Peak differences are nonnegative absolute differences between the last two complete beats only.",
+    "The S1S2 example attempts four shortened coupling intervals under its trigger-list formula, but the final 500 ms attempt did not yield a captured P row. The report distinguishes attempted intervals from captured rows and does not extrapolate a restitution curve to the lost-capture interval.",
+    "APD90 uses the task-specified maximum-dV/dt midpoint and linearly interpolated downward 90% crossing from beat-start baseline. The pinned restitution table uses its own internal AP-analysis thresholding and rounding; its APD values are reported as simulator-table values rather than replaced by the pacing-trace measurement convention.",
+    "No tissue or organ simulation, calibration transfer, complete activation map, epicardial surface reconstruction, or saved-frame animation is part of this cell study. Simulator logs are not embedded because this build records a credential-bearing private CI URL; only boolean load evidence and numerical artifacts are retained for reporting."
+  ],
+  "conclusions": [
+    "The requested cell measurements were obtained from actual raw bench outputs and are internally consistent with the source CSVs and P-row table. Four complete pacing beats and three captured S2 beats are the supported scope of this run.",
+    "The identical resolved pacing replay is bitwise reproducible for all matching per-field binary outputs, and the original output tree is unchanged. This supports deterministic local replay only; it does not establish scientific convergence or physiological validation."
+  ],
+  "artifacts": [
+    {
+      "id": "answer",
+      "label": "Requested numerical answer",
+      "path": "answer.json",
+      "role": "measurement"
+    },
+    {
+      "id": "measurements",
+      "label": "Raw-output measurement record",
+      "path": "original/measurements.json",
+      "role": "measurement"
+    },
+    {
+      "id": "protocol",
+      "label": "Resolved simulation protocol",
+      "path": "resolved_protocol.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay",
+      "label": "Replay and original-integrity evidence",
+      "path": "replay_evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "load",
+      "label": "Boolean simulator load evidence",
+      "path": "load_evidence.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "figure_vm",
+      "label": "Full pacing Vm trace",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "figure_vm_csv",
+      "label": "Full pacing Vm source data",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "figure_cai",
+      "label": "Pacing intracellular calcium trace",
+      "path": "figures/cai.png",
+      "role": "figure"
+    },
+    {
+      "id": "figure_cai_csv",
+      "label": "Pacing Cai source data",
+      "path": "figures/cai.csv",
+      "role": "source"
+    },
+    {
+      "id": "figure_restitution",
+      "label": "Captured S1S2 restitution curve",
+      "path": "figures/restitution.png",
+      "role": "figure"
+    },
+    {
+      "id": "figure_restitution_csv",
+      "label": "Captured S1S2 restitution source data",
+      "path": "figures/restitution.csv",
+      "role": "source"
+    },
+    {
+      "id": "figure_metadata",
+      "label": "Figure metadata and source-column record",
+      "path": "figures/figure_metadata.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "pacing_s1s2",
+      "label": "Original pacing stimulus/protocol directory",
+      "path": "original/pacing/pacing",
+      "role": "source"
+    },
+    {
+      "id": "restitution_protocol",
+      "label": "Pinned S1S2 protocol file",
+      "path": "original/restitution/restitution/restitution_protocol.txt",
+      "role": "source"
+    },
+    {
+      "id": "restitution_table",
+      "label": "Pinned S1S2 captured-P-row table",
+      "path": "original/restitution/restitution/restout_APD_restitution.dat",
+      "role": "source"
+    },
+    {
+      "id": "report_pdf",
+      "label": "Scientific workflow report",
+      "path": "report/report.pdf",
+      "role": "source"
+    },
+    {
+      "id": "snapshot",
+      "label": "Pre-replay original SHA-256 snapshot",
+      "path": "snapshot.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "measurement_script",
+      "label": "Raw-output measurement script",
+      "path": "work/plan_measurements.py",
+      "role": "source"
+    },
+    {
+      "id": "figure_script",
+      "label": "Figure generation script",
+      "path": "work/make_figures.py",
+      "role": "source"
+    },
+    {
+      "id": "artifact_verification",
+      "label": "Artifact and numerical checks",
+      "path": "verification.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "report_validation",
+      "label": "Report-spec validation",
+      "path": "report/validation.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "artifact_index",
+      "label": "Concise artifact and limitation index",
+      "path": "artifact_index.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "final_audit",
+      "label": "Final numerical and artifact audit",
+      "path": "final_audit.json",
+      "role": "replay-evidence"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Complete recorded pacing beats",
+      "value": 4,
+      "unit": "beats",
+      "source_id": "measurements",
+      "pointer": "/pacing/complete_beats"
+    },
+    {
+      "label": "Last complete beat APD90",
+      "value": 292.2319709188978,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/pacing/last_apd90_ms"
+    },
+    {
+      "label": "Last complete beat peak Vm",
+      "value": 39.68117989498292,
+      "unit": "mV",
+      "source_id": "measurements",
+      "pointer": "/pacing/last_peak_vm_mv"
+    },
+    {
+      "label": "Absolute peak Vm difference, last two complete beats",
+      "value": 0.0458137176750526,
+      "unit": "mV",
+      "source_id": "measurements",
+      "pointer": "/pacing/last_two_peak_difference_mv"
+    },
+    {
+      "label": "Last complete beat peak Cai",
+      "value": 0.20017901393217732,
+      "unit": "uM",
+      "source_id": "measurements",
+      "pointer": "/pacing/last_peak_cai_um"
+    },
+    {
+      "label": "Last complete beat minimum Cai",
+      "value": 0.07639824055584873,
+      "unit": "uM",
+      "source_id": "measurements",
+      "pointer": "/pacing/last_minimum_cai_um"
+    },
+    {
+      "label": "Captured S2 beats",
+      "value": 3,
+      "unit": "beats",
+      "source_id": "measurements",
+      "pointer": "/restitution/captured_s2_beats"
+    },
+    {
+      "label": "Captured DI(n-1) values",
+      "value": [
+        348.83,
+        296.87,
+        245.24
+      ],
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/restitution/di_ms"
+    },
+    {
+      "label": "Captured APD90(n) values",
+      "value": [
+        298.75,
+        296.54,
+        291.8
+      ],
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/restitution/apd90_ms"
+    },
+    {
+      "label": "Original tree preserved under replay",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay",
+      "pointer": "/original_tree_hashes_unchanged"
+    },
+    {
+      "label": "All matching pacing binaries replay-equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay",
+      "pointer": "/all_matching_per_field_bench_binary_bytes_equal"
+    },
+    {
+      "label": "Independent artifact checks passed",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "artifact_verification",
+      "pointer": "/all_passed"
+    }
+  ]
+}

@@ -202,7 +202,7 @@ globalThis.autocarpRoadmap = {
       "title": "Broaden scientific tasks and compare native agents",
       "status": "in_progress",
       "area": "Shared scientific tools, pinned study execution, and multiscale evaluation",
-      "summary": "Multiscale tools and pinned references are implemented. CA-12 recorded 34/39 AutoCARP versus 28/39 native Pi passes. CA-14/15 verified complete development reports. Broader-host efficacy and comparative report autonomy remain unverified; CA-16 is now running as a separate expanded Spark cohort.",
+      "summary": "Expanded CA-16 Pi/local Ergo results favor AutoCARP (36/54 versus 17/54 native complete passes), with all 108 attempts retained. Complete tissue/organ reporting remains weak; broader-host efficacy and detailed scientific/visual adjudication are still unverified. Earlier CA-12 and development demos remain separate.",
       "depends_on": [
         "CA-08"
       ],
@@ -418,7 +418,7 @@ globalThis.autocarpRoadmap = {
       "title": "Expand the matched native-agent comparison on Spark",
       "status": "in_progress",
       "area": "Frozen 18-task paired evaluation, independent references and unattended execution",
-      "summary": "Submitted the detached Spark pipeline: environment/reference checks, 12 unscored pilot attempts, automatic gate, 108 primary attempts, source-linked visuals/reports and nine controls. Both local and Spark suites passed 183 tests with one platform/evidence skip. Pilot is running; no primary efficacy result yet.",
+      "summary": "All 108 primary attempts completed on Spark: AutoCARP 36/54 versus native 17/54 passes; median 81.5 versus 190.0 s, including failures. Nine separate controls finished, 7/9 passed. Publishing repaired with the frozen archive unchanged. Results/PDF/108 source-linked views are available; detailed human scientific review remains pending.",
       "depends_on": [
         "CA-15"
       ],
@@ -437,7 +437,13 @@ globalThis.autocarpRoadmap = {
         "Required suite: local 184 tests, 183 passed/one Linux-only skip in 24.410 s; Spark 184 tests, 183 passed/one Mac-local Hermes-evidence skip in 15.377 s, simulator/MCP enabled.",
         "Eleven additional manager checks on actual reference/previously verified data passed, including exact raw output binding, rejection of one changed organ sample, real field-window clocks and native/AutoCARP report compatibility. Linked real-grader-checks.json is separate from agent outcomes.",
         "Separate publication mechanics fixture produced six source-linked views and two saved-source movies plus a preliminary PDF; no agent-performance claim. Linked publication-smoke.json.",
-        "Worker and loopback-only progress viewer verified from subsequent SSH connections. Three pilot attempts were checkpointed at final handoff; the main 108 attempts start automatically after the frozen non-performance pilot gate. Launch receipt and viewing/check commands are on the CA-16 page."
+        "Worker and loopback-only progress viewer verified from subsequent SSH connections. Three pilot attempts were checkpointed at final handoff; the main 108 attempts start automatically after the frozen non-performance pilot gate. Launch receipt and viewing/check commands are on the CA-16 page.",
+        "Frozen primary summary SHA256 53cc0947a9b135e76e43e463bf35300fe3b8d6efc3a6011fab5a3e26dc7dde56; raw archive content matched before/after finalization, primary_reruns=0 and regrading=false. Completion in control_center/stages/ca-16/completion.json.",
+        "Observed family counts (AutoCARP/native, each /9): cell 9/1, restitution 8/6, tissue 5/3, organ 5/0, analysis/replay 7/6, workflows 2/1. Full tissue/organ reports had no complete passes in either arm. These are one-host descriptive outcomes.",
+        "control_center/stages/ca-16/results/ publishes all 108 records, matched inspection, saved-source movies, submitted report PDFs and a four-page preliminary comparison PDF. Nine separate controls: 7/9 full passes; both failures are explained in controls-summary.json and review.json.",
+        "Publication-only repair sources 15aafd4/e1ce67a/0f39ad2 handle bracketed citation hosts, private diagnostic stubs and confined HTML image copies. One unbound tool-call diagnostic omitted publicly; scientific assets and grades preserved. Original failure and partial publication retained on Spark.",
+        "All 108 entries opened in desktop WebKit; an offline 390 px organ pair rendered without overflow. Aggregate PDF pages rendered and reviewed. 1887 relative result links resolved; 142 report asset hashes matched; all 19 submitted/aggregate PDFs parsed with no URL userinfo matches. Detailed review limits are in review.json.",
+        "Recovery delivery suite: 188 tests, 187 passed, one Linux-only skip on Mac, 34.575 seconds with real simulator/MCP. Canonical frozen-grade digest c6c84521904d646b0a55660efe15d6b406d29d4ec9aff660acac02881f5bccc7 matches all 108 published case answers/checks/outcomes. Results overview also passed HTTP desktop and offline mobile WebKit checks."
       ]
     }
   ]

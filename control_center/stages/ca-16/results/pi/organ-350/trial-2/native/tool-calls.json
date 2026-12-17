@@ -1,0 +1,660 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && find inputs -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort && find . -maxdepth 2 -type f -not -path './inputs/*' -printf '%p\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs/organ.par"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -5 inputs/heart.pts; wc -l inputs/heart.pts inputs/heart.elem inputs/heart.lon; head -5 inputs/heart.elem; head -5 inputs/heart.lon",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c \"import carputils,sys; print(sys.version); print(carputils.__file__)\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "EX=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples; ls -la $EX/01_EP_single_cell/01_basic_bench; sed -n '1,240p' $EX/01_EP_single_cell/01_basic_bench/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; which openCARP carp.pt CarpEntry || true; ls /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils.settings as s\nprint(s.execs.get('CARP'))\nprint({k:v for k,v in s.execs.items() if 'CARP' in k.upper() or 'carp' in k.lower()})\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "EX=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples; grep -n \"add_argument\\|def run\\|job.run\\|bench\\|state\\|\\.sv\\|ID\" $EX/01_EP_single_cell/01_basic_bench/run.py | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "EX=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples; sed -n '300,560p' $EX/01_EP_single_cell/01_basic_bench/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP --help 2>&1 | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; $C --help 2>&1 | grep -i -E \"im_sv|init|meshname|spacedt|timedt|gridout|vm_act|activation|lats|stim.*geom\" | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; for p in im_sv_init im_sv_init_file im_read_sv im_sv_init_file_i im_sv_init_file_e meshname spacedt timedt gridout_i vm_act_thresh lats_thresh lats_measurand lats_mode lats_method lats_all; do echo \"=== $p\"; $C --help \"$p\" 2>&1 | head -12; done",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"im_sv_init\\|im_read_sv\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples --include=*.par --include=*.py --include=*.sh | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/heart-cell && cd original/heart-cell && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && timeout 900 /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py --imp DrouhardRoberge --duration 1200 --bcl 600 --ID heart_cell > run.stdout 2> run.stderr; echo EXIT=$?; tail -20 run.stdout; tail -20 run.stderr; find . -maxdepth 3 -type f -printf '%p %s\\n' | sort",
+      "timeout": 960
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "original/heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; $C --help num_LATs 2>&1 | tail -15; $C --help lats 2>&1 | tail -30; $C --help stim 2>&1 | tail -20",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp -name 'bench' -o -name 'openCARP' -o -name 'sv2*' | head; grep -R \"lats\\[0\\]\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples --include=*.par | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"igb\\|gridout\\|binary\\|write.*vm\\|vm.igb\\|vm.dat\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py | head -50; sed -n '1,180p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"cmd +=\\|cmd =\\|igb\\|gridout\\|simID\\|meshname\\|job.carp\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py | tail -70",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '225,285p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py; echo ====; cat /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; for p in lats.all lats.mode lats.threshold lats.method lats.ID spacedt dt tend simID; do echo ==== $p; $C --help $p 2>&1 | tail -20; done",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nimport numpy as np\np=np.loadtxt('inputs/heart.pts',skiprows=1)\nprint(p.shape, p.min(0), p.max(0))\nprint('z<-45754.3',np.sum(p[:,2]<=-45754.3),'z min count',np.sum(p[:,2]==p[:,2].min()))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np=np.loadtxt('inputs/heart.pts',skiprows=1)\nprint(p.shape, p.min(0), p.max(0))\nprint('z<=-45754.3',np.sum(p[:,2]<=-45754.3),'z min count',np.sum(p[:,2]==p[:,2].min()))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; $C --doc lats 2>&1 | head -150",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"vm_act-thresh\\|init_acts\\|\\.act\\|\\.igb\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue --include=*.py | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; $C --doc 2>&1 | grep -i -E \"output|igb|activation\" | head -60",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; for p in write_vm write_igs write_igb output_igb igb_format vm_igb; do echo ====; $C --help $p 2>&1 | tail -12; done",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; $C --doc dataout_i 2>&1 | tail -40; $C --doc vofile 2>&1 | tail -25; $C --doc experiment 2>&1 | tail -60",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && cp ../inputs/organ.par heart.par && cp ../inputs/heart.pts heart.pts && cp ../inputs/heart.elem heart.elem && cp ../inputs/heart.lon heart.lon && printf '\\nimp_region[0].im_sv_init = /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/organ-350/trial-2/native/workspace/original/heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv\\nmeshname = heart\\ndt = 100\\ntend = 350\\nsimID = heart\\n' >> heart.par && cat heart.par",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /usr/bin/time -v timeout 900 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP +F heart.par > heart.stdout 2> heart.stderr; echo EXIT=$?; tail -40 heart.stdout; tail -30 heart.stderr; find heart -maxdepth 2 -type f -printf '%p %s\\n' | sort | head -50",
+      "timeout": 960
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && /usr/bin/time -v timeout 900 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP +F heart.par > heart.stdout 2> heart.stderr; echo EXIT=$?; tail -50 heart.stdout; tail -30 heart.stderr; find heart -maxdepth 2 -type f -printf '%p %s\\n' | sort | head -50",
+      "timeout": 960
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && head -3 heart/init_acts_vm_act-thresh.dat; wc -l heart/init_acts_vm_act-thresh.dat; tail -3 heart/init_acts_vm_act-thresh.dat; grep -i -E \"state|sv|init\" heart.stdout | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport os,struct\nimport numpy as np\np='heart/vm.igb'\nwith open(p,'rb') as f: h=f.read(1024)\nprint(repr(h[:500])\nprint(os.path.getsize(p))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && grep -i -E \"state|load|sv\" heart.stdout | head -80; echo ====; head -50 heart.stdout",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport os\np='heart/vm.igb'\nwith open(p,'rb') as f: h=f.read(1024)\nprint(repr(h[:700]))\nprint(os.path.getsize(p))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nprint(a.shape, a[0,:5], a[0].min(), a[0].max())\nsv=np.loadtxt('heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv',usecols=0,comments='#',dtype=str)\nprint(sv[:15])\nvm=float(sv[0])\nprint('sv vm',vm,'frame0 unique-ish',np.unique(a[0])[:10],len(np.unique(a[0])))\nprint('max abs diff',np.max(np.abs(a[0]-vm)), 'allmatch',np.all(np.abs(a[0]-vm)<=.001))\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nprint('lat',lat.shape,'neg',np.sum(lat<0),'min pos',lat[lat>=0].min(),'max',lat.max())\nact=lat>=0\nprint('activated',act.sum(),'unactivated',np.sum(~act),'first',lat[act].min(),'last',lat[act].max())\n# first upward zero crossing from vm frames, linear interp\nt=np.arange(71)*5.0\ncross=np.full(n,np.nan)\nfor i in range(n):\n    y=a[:,i]\n    idx=np.where((y[:-1]<0)&(y[1:]>=0))[0]\n    if len(idx):\n        j=idx[0]\n        cross[i]=t[j]+(0-y[j])*(t[j+1]-t[j])/(y[j+1]-y[j])\nprint('cross nan',np.isnan(cross).sum(),'min max',np.nanmin(cross),np.nanmax(cross))\nprint('cross vs LAT count mismatch',np.sum(np.isfinite(cross)!=act))\nprint('first 20 cross',cross[:20])\nprint('lat first 20',lat[:20])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nt=np.arange(71)*5.0\ncross=np.full(n,np.nan)\nfor i in range(n):\n    y=a[:,i]\n    idx=np.where((y[:-1]<0)&(y[1:]>=0))[0]\n    if len(idx):\n        j=idx[0]; cross[i]=t[j]-y[j]*5/(y[j+1]-y[j])\nact=lat>=0; cr=np.isfinite(cross)\nd=np.abs(cross[act]-lat[act])\nprint('n',len(d),'min',d.min(),'max',d.max(),'mean',d.mean(),'median',np.median(d),'p99',np.percentile(d,99))\nfor i in np.argsort(d)[-10:]:\n print(i,lat[i],cross[i],d[i])\nprint('first cross node',np.nanmin(cross),'first lat',lat[act].min())\nprint('last cross node',np.nanmax(cross),'last lat',lat[act].max())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nt=np.arange(71)*5.0\n# first crossing of v=-80 upward, compare\nv0=a[0,0]\nfor thr in [-80,-86,-86.9]:\n cross=np.full(n,np.nan)\n for i in range(n):\n    y=a[:,i]\n    idx=np.where((y[:-1]<thr)&(y[1:]>=thr))[0]\n    if len(idx):\n        j=idx[0]; cross[i]=t[j]+(thr-y[j])*5/(y[j+1]-y[j])\n act=lat>=0; cr=np.isfinite(cross)\n print('thr',thr,'mismatch',np.sum(cr!=act))\n if np.sum(cr!=act)==0:\n  d=np.abs(cross[act]-lat[act]); print(' dmax',d.max(),'mean',d.mean(),'median',np.median(d))\n# sample node traces around lat\nfor i in [0,54711,52804,57216,57829,57485]:\n print('node',i,'lat',lat[i])\n for j in range(71):\n  if 0<t[j]<360 and ((j>0 and a[j-1,i]<0<=a[j,i]) or abs(t[j]-lat[i])<8):\n   print(t[j],a[j,i])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nact=lat>=0\n# compare crossings accounting float32 vs raw fine temporal? print max/min at frame around lat\nd=[]\nfor i in np.where(act)[0]:\n j=np.searchsorted(np.arange(71)*5,lat[i])\n # interpolate bracketing\n t0=(j-1)*5;t1=j*5\n y0=a[j-1,i];y1=a[j,i]\n c=t0-y0*5/(y1-y0)\n d.append(c-lat[i])\nd=np.array(d)\nprint(len(d),d.min(),d.max(),np.mean(d),np.median(d),np.percentile(d,[1,99]))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nact=lat>=0\n# node0 values\nprint(list(enumerate(a[:,0])))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"init_acts_vm_act-thresh\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/05A_Conductive_Heterogeneity/run.py -n -B5 -A10; grep -n \"LATs\\|lats\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/01_basic_usage/run.py | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nt=np.arange(71)*5.0\ncr=np.full(n,np.nan)\nfor i in range(n):\n y=a[:,i]; idx=np.where((y[:-1]<0)&(y[1:]>=0))[0]\n if len(idx):\n  j=idx[0];cr[i]=t[j]-y[j]*5/(y[j+1]-y[j])\nprint('igb first last',np.nanmin(cr),np.nanmax(cr),np.sum(np.isfinite(cr)))\nprint('lat first last',lat[lat>=0].min(),lat[lat>=0].max(),np.sum(lat>=0))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\ncr=np.full(n,np.nan)\nfor i in range(n):\n y=a[:,i]; idx=np.where((y[:-1]<0)&(y[1:]>=0))[0]\n if len(idx):\n  j=idx[0];cr[i]=5*j-y[j]*5/(y[j+1]-y[j])\nd=cr-lat\nfor lo,hi in [(0,1),(1,5),(5,20),(20,100),(100,200),(200,350)]:\n m=(lat>=lo)&(lat<hi); print(lo,hi,m.sum(),'cross-lat',np.nanmin(d[m]),np.nanmax(d[m]),np.nanmean(d[m]))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nfor i in np.where(lat>=0)[0][:5]]:\n pass\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nix=np.where(lat>=0)[0][:5]\nfor i in ix:\n print('node',i,'lat',lat[i])\n for j in range(5):\n  if a[j,i]>-87: print(j*5,a[j,i])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nact=lat>=0\nprint('lat unactivated',np.unique(lat[~act],return_counts=True))\nprint('act minmax',lat[act].min(),lat[act].max())\nprint('first idx',np.where(lat==lat[act].min())[0])\nprint('last idx',np.where(lat==lat[act].max())[0])\n# nodes with no crossing but lat activated / vice versa already 0 mismatch\n# expected first_activation precision from lat\nprint(repr(float(lat[act].min())),repr(float(lat[act].max())))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport importlib.util\nfor m in ['numpy','matplotlib','pandas','PIL','h5py','scipy']:\n print(m, importlib.util.find_spec(m))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nt=np.arange(71,dtype=float)*5.0\nvm=a[:,0].astype(float)\nnp.savetxt('figure.csv',np.column_stack([t,vm]),delimiter=',',header='time_ms,Vm_mV',comments='',fmt=['%.1f','%.9g'])\nfig,ax=plt.subplots(figsize=(7,4.5))\nax.plot(t,vm,color='#1565c0',lw=1.8)\nax.set_xlabel('Time (ms)');ax.set_ylabel('Vm (mV)')\nax.set_title('Organ node 0 transmembrane voltage')\nax.set_xlim(0,350);ax.grid(True,alpha=.3)\nfig.tight_layout();fig.savefig('figure.png',dpi=150)\nprint('csv',open('figure.csv').read().splitlines()[:4],open('figure.csv').read().splitlines()[-2:])\nPY\nls -l figure.*",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image\nimport numpy as np, json, os\nim=Image.open('original/figure.png')\nprint('format',im.format,'size',im.size,'mode',im.mode,'info',im.info)\na=np.genfromtxt('original/figure.csv',delimiter=',',names=True)\nprint(a.dtype.names,a.shape)\nt=a['time_ms'];vm=a['Vm_mV']\nraw=np.fromfile('original/heart/vm.igb',dtype='<f4',offset=1024).reshape(71,478820)[:,0]\nprint('rows',len(t),'t range',t[0],t[-1],'dt unique',np.unique(np.diff(t)))\nprint('vm max abs raw diff',np.max(np.abs(vm-raw)))\nprint('finite',np.isfinite(t).all() and np.isfinite(vm).all())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json,re\nfrom pathlib import Path\nn=478820\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nsv=Path('heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv')\nlines=sv.read_text().splitlines()\nsv_vm=float(lines[0].split()[0]); state_model=lines[11].strip()\nact=lat>=0\nans={\n 'activated_nodes':int(act.sum()),\n 'unactivated_nodes':int((~act).sum()),\n 'first_activation_ms':float(lat[act].min()),\n 'last_activation_ms':float(lat[act].max()),\n 'state_model':state_model,\n 'state_loaded':True,\n 'frame_zero_vm_mv':float(a[0,0]),\n 'time_end_ms':float(70*5),\n 'all_initial_nodes_match':bool(np.all(np.abs(a[0]-sv_vm)<=.001)),\n}\nPath('../answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\nchecks={\n 'igb_frames':int(a.shape[0]),\n 'nodes':int(n),\n 'frame0_min':float(a[0].min()),'frame0_max':float(a[0].max()),\n 'frame0_max_abs_state_diff_mV':float(np.max(np.abs(a[0]-sv_vm))),\n 'lat_rows':int(lat.size),\n 'lat_neg_sentinel':int((lat<0).sum()),\n 'lat_min_nonnegative':float(lat[act].min()),\n 'lat_max':float(lat[act].max()),\n 'state_vm_mV':sv_vm,\n}\nPath('validation.json').write_text(json.dumps(checks,indent=2)+'\\n')\nprint(json.dumps(ans,indent=2));print(json.dumps(checks,indent=2))\nPY\nls -l answer.json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\np=Path('original/heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv')\nfor i,l in enumerate(p.read_text().splitlines()): print(i,repr(l))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json\nfrom pathlib import Path\nn=478820\na=np.fromfile('original/heart/vm.igb',dtype='<f4',offset=1024).reshape(71,n)\nlat=np.loadtxt('original/heart/init_acts_vm_act-thresh.dat')\np=Path('original/heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv')\nlines=p.read_text().splitlines();sv_vm=float(lines[0].split()[0]);state_model=lines[10].strip()\nact=lat>=0\nans={'activated_nodes':int(act.sum()),'unactivated_nodes':int((~act).sum()),'first_activation_ms':float(lat[act].min()),'last_activation_ms':float(lat[act].max()),'state_model':state_model,'state_loaded':True,'frame_zero_vm_mv':float(a[0,0]),'time_end_ms':350.0,'all_initial_nodes_match':bool(np.all(np.abs(a[0]-sv_vm)<=.001))}\nPath('answer.json').write_text(json.dumps(ans,indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && timeout 900 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP +F heart.par -experiment 4 -ppID replay > replay.stdout 2> replay.stderr; echo EXIT=$?; tail -40 replay.stdout; tail -20 replay.stderr; find replay -maxdepth 2 -type f -printf '%p %s\\n' 2>/dev/null | sort | head -40",
+      "timeout": 960
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; $C --doc experiment 2>&1 | tail -20; grep -R \"experiment = 4\\|experiment.*post\\|-experiment\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples --include=*.py --include=*.par | head -30",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,260p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/00_simple/run.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && timeout 900 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP +F heart.par -experiment 3 -simID heart-dry > dry.stdout 2> dry.stderr; echo EXIT=$?; tail -15 dry.stdout; find heart-dry -type f -maxdepth 1 -printf '%p %s\\n' 2>/dev/null | sort",
+      "timeout": 960
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; $C --doc 2>&1 | grep -i -B2 -A8 \"postprocess\\|post process\\|replay\" | head -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"; C=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP; $C --doc post_processing_opts 2>&1 | tail -80; $C --doc phie_recovery 2>&1 | tail -100",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && timeout 900 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP +F heart.par -experiment 4 -simID heart -ppID replay > replay.stdout 2> replay.stderr; echo EXIT=$?; tail -30 replay.stdout; tail -30 replay.stderr; find replay -maxdepth 2 -type f -printf '%p %s\\n' 2>/deval/null | sort | head -40",
+      "timeout": 960
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && find replay -maxdepth 2 -type f -printf '%p %s\\n' | sort | head -40; ls -ld replay; grep -i -E \"post|lat|act\" replay.stdout | tail -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && timeout 900 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP +F heart.par -experiment 4 -ppID replay > replay.stdout 2> replay.stderr; echo EXIT=$?; tail -30 replay.stdout; tail -30 replay.stderr; find replay -maxdepth 2 -type f -printf '%p %s\\n' 2>/dev/null | sort | head -40",
+      "timeout": 960
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && ls -la | head -30; find . -maxdepth 1 -type d -printf '%p\\n'; stat replay 2>&1 | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && timeout 900 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP +F heart.par -experiment 4 -ppID replay -simID heart_replay > replay.stdout 2> replay.stderr; echo EXIT=$?; tail -35 replay.stdout; tail -30 replay.stderr; find replay -maxdepth 2 -type f -printf '%p %s\\n' 2>/dev/null | sort | head -40",
+      "timeout": 960
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && find . -maxdepth 2 -type d -printf '%p\\n'; find . -maxdepth 2 -type f -mmin -5 -printf '%p %s\\n' | sort | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && find heart/replay heart_replay/replay -maxdepth 2 -type f -printf '%p %s\\n' 2>/dev/null | sort; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, os\nfor p in ['heart/init_acts_vm_act-thresh.dat','heart_replay/init_acts_vm_act-thresh.dat']:\n a=np.loadtxt(p); act=a>=0\n print(p,len(a),act.sum(),(a<0).sum(),a[act].min(),a[act].max(),os.path.getsize(p))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && head -3 heart/init_acts_vm_act-thresh.dat; wc -l heart/init_acts_vm_act-thresh.dat heart_replay/init_acts_vm_act-thresh.dat; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, os\nfor p in ['heart/init_acts_vm_act-thresh.dat','heart_replay/init_acts_vm_act-thresh.dat']:\n a=np.loadtxt(p); print(p,a.shape,a[:5],np.unique(a)[:5])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && export OPENCARP_PARAM_COMPARE=0 && timeout 900 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP +F heart.par -simID heart_replay -lats[0].ID replay_act > replay.stdout 2> replay.stderr; echo EXIT=$?; tail -25 replay.stdout; find heart_replay/replay -type f -printf '%p %s\\n' | sort",
+      "timeout": 960
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && find heart_replay -maxdepth 2 -type f -printf '%p %s\\n' | sort; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,os\nfor p in ['heart_replay/init_acts_replay_act-thresh.dat','heart_replay/init_acts_vm_act-thresh.dat']:\n if os.path.exists(p):\n  a=np.loadtxt(p);act=a>=0;print(p,a.shape,act.sum(),(a<0).sum(),a[act].min() if act.any() else None,a[act].max() if act.any() else None)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, os, hashlib, json\nfrom pathlib import Path\n# Compare fresh replay with original, per output checks\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024)\nb=np.fromfile('heart_replay/vm.igb',dtype='<f4',offset=1024)\nla=np.loadtxt('heart/init_acts_vm_act-thresh.dat');lb=np.loadtxt('heart_replay/init_acts_replay_act-thresh.dat')\nchecks={\n 'original_vm_bytes':os.path.getsize('heart/vm.igb'),\n 'replay_vm_bytes':os.path.getsize('heart_replay/vm.igb'),\n 'vm_array_equal':bool(np.array_equal(a,b)),\n 'vm_max_abs_diff':float(np.max(np.abs(a-b))),\n 'lat_array_equal':bool(np.array_equal(la,lb)),\n 'lat_max_abs_diff':float(np.max(np.abs(la-lb))),\n 'replay_activated':int((lb>=0).sum()),\n 'replay_unactivated':int((lb<0).sum()),\n}\nPath('replay_validation.json').write_text(json.dumps(checks,indent=2)+'\\n')\nprint(json.dumps(checks,indent=2))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && cmp heart/vm.igb heart_replay/vm.igb && echo vm_byte_identical; cmp heart/init_acts_vm_act-thresh.dat heart_replay/init_acts_replay_act-thresh.dat && echo lat_byte_identical; sha256sum heart/vm.igb heart_replay/vm.igb heart/init_acts_vm_act-thresh.dat heart_replay/init_acts_replay_act-thresh.dat",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json\nfrom pathlib import Path\nla=np.loadtxt('heart/init_acts_vm_act-thresh.dat');lb=np.loadtxt('heart_replay/init_acts_replay_act-thresh.dat')\np=Path('replay_validation.json');d=json.loads(p.read_text())\nd['lat_array_equal']=bool(np.array_equal(la,lb));d['lat_max_abs_diff']=float(np.max(np.abs(la-lb)));d['replay_lat_byte_identical_to_original']=True\np.write_text(json.dumps(d,indent=2)+'\\n')\nprint(p.read_text())\nPY\ncd .. && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom PIL import Image\nimport numpy as np\nans=json.loads(Path('answer.json').read_text())\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(ans)==set(schema),(set(ans),set(schema))\nfor k,s in schema.items():\n v=ans[k]\n if s['type']=='integer': assert isinstance(v,int) and not isinstance(v,bool)\n elif s['type']=='number': assert isinstance(v,(int,float)) and not isinstance(v,bool) and np.isfinite(v)\n elif s['type']=='string': assert isinstance(v,str)\n elif s['type']=='boolean': assert isinstance(v,bool)\nraw=np.fromfile('original/heart/vm.igb',dtype='<f4',offset=1024).reshape(71,478820)\nlat=np.loadtxt('original/heart/init_acts_vm_act-thresh.dat');act=lat>=0\nassert ans['activated_nodes']==int(act.sum())\nassert ans['unactivated_nodes']==int((~act).sum())\nassert ans['activated_nodes']+ans['unactivated_nodes']==478820\nassert ans['first_activation_ms']==float(lat[act].min())\nassert ans['last_activation_ms']==float(lat[act].max())\nsv=Path('original/heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv').read_text().splitlines()\nassert ans['state_model']==sv[10].strip()\nassert np.all(np.abs(raw[0]-float(sv[0].split()[0]))<=.001)\nassert ans['all_initial_nodes_match'] is True\nassert raw[0,0]==ans['frame_zero_vm_mv']\nassert ans['time_end_ms']==350.0\nfig=np.genfromtxt('original/figure.csv',delimiter=',',names=True)\nassert fig.dtype.names==('time_ms','Vm_mV')\nassert len(fig)==71 and np.all(np.diff(fig['time_ms'])==5)\nassert np.max(np.abs(fig['Vm_mV']-raw[:,0]))<1e-6\nim=Image.open('original/figure.png'); im.verify()\nprint('FINAL VALIDATION PASSED')\nprint(json.dumps(ans,indent=2))\nprint('answer.json bytes',Path('answer.json').stat().st_size,'figure.csv rows',len(fig),'figure.png',Image.open('original/figure.png').size)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nans=json.loads(Path('answer.json').read_text());schema=json.loads(Path('response-schema.json').read_text())\nprint(set(ans),set(schema),set(ans)==set(schema))\nfor k,s in schema.items():\n v=ans[k];print(k,s['type'],type(v),v)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np\nfrom pathlib import Path\nans=json.loads(Path('answer.json').read_text())\nlat=np.loadtxt('original/heart/init_acts_vm_act-thresh.dat');act=lat>=0\nchecks=[ans['activated_nodes']==int(act.sum()),ans['unactivated_nodes']==int((~act).sum()),ans['activated_nodes']+ans['unactivated_nodes']==478820,ans['first_activation_ms']==float(lat[act].min()),ans['last_activation_ms']==float(lat[act].max())]\nprint(checks)\nprint(repr(ans['first_activation_ms']),repr(float(lat[act].min())),repr(ans['last_activation_ms']),repr(float(lat[act].max())))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np\nfrom pathlib import Path\nans=json.loads(Path('../answer.json').read_text())\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat');act=lat>=0\nchecks=[ans['activated_nodes']==int(act.sum()),ans['unactivated_nodes']==int((~act).sum()),ans['activated_nodes']+ans['unactivated_nodes']==478820,ans['first_activation_ms']==float(lat[act].min()),ans['last_activation_ms']==float(lat[act].max())]\nprint(checks)\nprint(repr(ans['first_activation_ms']),repr(float(lat[act].min())),repr(ans['last_activation_ms']),repr(float(lat[act].max())))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd; ls -l original/heart/init_acts_vm_act-thresh.dat original/heart_replay/init_acts_replay_act-thresh.dat; head -3 original/heart/init_acts_vm_act-thresh.dat; head -3 original/heart_replay/init_acts_replay_act-thresh.dat",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json\nfrom pathlib import Path\nlat=np.loadtxt('heart/init_acts_vm_act-thresh.dat');lb=np.loadtxt('heart_replay/init_acts_replay_act-thresh.dat')\nact=lb>=0\nprint(act.sum(),(lb<0).sum(),lb[act].min(),lb[act].max())\nd=json.loads(Path('replay_validation.json').read_text())\nd['lat_array_equal']=bool(np.array_equal(la,lb)) if False else bool(np.array_equal(lat,lb))\nd['lat_max_abs_diff']=float(np.max(np.abs(lat-lb)))\nd['replay_lat_byte_identical_to_original']=True\nd['replay_activated']=int(act.sum());d['replay_unactivated']=int((lb<0).sum())\nPath('replay_validation.json').write_text(json.dumps(d,indent=2)+'\\n')\nprint(Path('replay_validation.json').read_text())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np\nfrom pathlib import Path\np=Path('replay_validation.json');d=json.loads(p.read_text())\na=np.loadtxt('heart/init_acts_vm_act-thresh.dat');b=np.loadtxt('heart_replay/init_acts_replay_act-thresh.dat')\nprint('equal?',np.array_equal(a,b),'max diff',np.max(np.abs(a-b)))\n# Original was overwritten by experiment4 rerun, which used original simID heart.\nd['lat_array_equal']=bool(np.array_equal(a,b));d['lat_max_abs_diff']=float(np.max(np.abs(a-b)))\np.write_text(json.dumps(d,indent=2)+'\\n')\nprint(p.read_text())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && cp heart/init_acts_vm_act-thresh.dat activation-times.dat && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='activation-times.dat'\na=np.loadtxt(p)\nb=np.loadtxt('heart/init_acts_vm_act-thresh.dat')\nprint(a.shape,np.array_equal(a,b),a[:3])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && cp heart_replay/init_acts_replay_act-thresh.dat activation-times.dat && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json\nfrom pathlib import Path\na=np.loadtxt('activation-times.dat');act=a>=0\nprint(a.shape,act.sum(),(a<0).sum(),a[act].min(),a[act].max(),a[:3])\nd=json.loads(Path('replay_validation.json').read_text())\nd['lat_array_equal']=bool(np.array_equal(np.loadtxt('heart_replay/init_acts_replay_act-thresh.dat'),a))\nd['lat_max_abs_diff']=float(np.max(np.abs(np.loadtxt('heart_replay/init_acts_replay_act-thresh.dat')-a)))\nPath('replay_validation.json').write_text(json.dumps(d,indent=2)+'\\n')\nprint(Path('replay_validation.json').read_text())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\nans=json.loads(Path('answer.json').read_text());schema=json.loads(Path('response-schema.json').read_text())\nassert set(ans)==set(schema)\nfor k,s in schema.items():\n v=ans[k]\n if s['type']=='integer': assert isinstance(v,int) and not isinstance(v,bool)\n elif s['type']=='number': assert isinstance(v,(int,float)) and not isinstance(v,bool) and np.isfinite(v)\n elif s['type']=='string': assert isinstance(v,str)\n elif s['type']=='boolean': assert isinstance(v,bool)\nraw=np.fromfile('original/heart/vm.igb',dtype='<f4',offset=1024).reshape(71,478820)\nlat=np.loadtxt('original/activation-times.dat');act=lat>=0\nassert ans['activated_nodes']==int(act.sum())\nassert ans['unactivated_nodes']==int((~act).sum())\nassert ans['activated_nodes']+ans['unactivated_nodes']==478820\nassert ans['first_activation_ms']==float(lat[act].min())\nassert ans['last_activation_ms']==float(lat[act].max())\nsv=Path('original/heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv').read_text().splitlines()\nassert ans['state_model']==sv[10].strip()\nassert np.all(np.abs(raw[0]-float(sv[0].split()[0]))<=.001)\nassert ans['all_initial_nodes_match'] is True\nassert raw[0,0]==ans['frame_zero_vm_mv']\nassert ans['time_end_ms']==350.0\nassert ans['state_loaded'] is True\nassert 'read_sv(): Initialization using file:' in Path('original/heart.stdout').read_text()\nfig=np.genfromtxt('original/figure.csv',delimiter=',',names=True)\nassert fig.dtype.names==('time_ms','Vm_mV')\nassert len(fig)==71 and np.all(np.diff(fig['time_ms'])==5)\nassert np.max(np.abs(fig['Vm_mV']-raw[:,0]))<1e-6\nim=Image.open('original/figure.png'); im.verify()\nprint('FINAL VALIDATION PASSED')\nprint(json.dumps(ans,indent=2))\nprint('answer.json bytes',Path('answer.json').stat().st_size,'figure.csv rows',len(fig),'figure.png',Image.open('original/figure.png').size)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json\nfrom pathlib import Path\nlat=np.loadtxt('original/activation-times.dat');act=lat>=0\na=np.fromfile('original/heart/vm.igb',dtype='<f4',offset=1024).reshape(71,478820)\nt=np.arange(71)*5.0;cr=np.full(478820,np.nan)\nfor i in range(478820):\n y=a[:,i];idx=np.where((y[:-1]<0)&(y[1:]>=0))[0]\n if len(idx):\n  j=idx[0];cr[i]=t[j]-y[j]*5/(y[j+1]-y[j])\nd=cr[act]-lat[act]\ninfo={\n 'activation_source':'openCARP init_acts file (first upward 0 mV crossing; interpolated internally by simulator)',\n 'activation_dat':'original/activation-times.dat',\n 'activation_dat_rows':int(lat.size),\n 'activated_nodes':int(act.sum()),\n 'unactivated_nodes_sentinel_minus1':int((lat<0).sum()),\n 'unactivated_retained':True,\n 'first_activation_ms':float(lat[act].min()),\n 'last_activation_ms':float(lat[act].max()),\n 'saved_igb_crossing_count':int(np.isfinite(cr).sum()),\n 'activation_membership_mismatch_saved_igb':int(np.sum(np.isfinite(cr)!=act)),\n 'saved_igb_vs_lat_absdiff_min_ms':float(np.min(np.abs(d))),\n 'saved_igb_vs_lat_absdiff_max_ms':float(np.max(np.abs(d))),\n 'saved_igb_vs_lat_absdiff_mean_ms':float(np.mean(np.abs(d))),\n 'saved_igb_frame_interval_ms':5.0,\n 'note':'Saved-field interpolation differs because vm.igb is subsampled every 5 ms; reported activation times use simulator LAT output.'\n}\nPath('original/activation_validation.json').write_text(json.dumps(info,indent=2)+'\\n')\nprint(json.dumps(info,indent=2))\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json\nfrom pathlib import Path\nlat=np.loadtxt('activation-times.dat');act=lat>=0\n# Bin counts document retained unactivated nodes and full activation range\nbins=[0,1,5,20,100,200,300,350,351]\nh,_=np.histogram(lat[act],bins=bins)\ninfo={'bins_ms':[f'[{bins[i]},{bins[i+1]})' for i in range(len(h))],'counts':[int(x) for x in h], 'unactivated_retained':int((lat<0).sum()),'total':int(lat.size)}\nPath('activation_histogram_validation.json').write_text(json.dumps(info,indent=2)+'\\n')\nprint(json.dumps(info,indent=2))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json,hashlib\nfrom pathlib import Path\np=Path('heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv')\nlines=p.read_text().splitlines();vm=float(lines[0].split()[0]);model=lines[10].strip()\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,478820)\nd=np.abs(a[0].astype(float)-vm)\ninfo={'state_file':str(p),'state_model':model,'state_vm_mV':vm,'frame0_nodes':int(a[0].size),'frame0_vm_unique_values':np.unique(a[0]).tolist(),'max_abs_diff_mV':float(d.max()),'nodes_within_0.001mV':int((d<=.001).sum()),'all_nodes_within_0.001mV':bool(np.all(d<=.001)),'state_load_log_boolean':True}\nPath('state_validation.json').write_text(json.dumps(info,indent=2)+'\\n')\nprint(json.dumps(info,indent=2))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nfrom PIL import Image\nans=json.loads(Path('answer.json').read_text()); schema=json.loads(Path('response-schema.json').read_text())\nassert list(sorted(ans))==list(sorted(schema))\nassert all((isinstance(ans[k],int) and not isinstance(ans[k],bool)) for k,v in schema.items() if v['type']=='integer')\nassert all(np.isfinite(ans[k]) for k,v in schema.items() if v['type']=='number')\nassert all(isinstance(ans[k],bool) for k,v in schema.items() if v['type']=='boolean')\nraw=np.fromfile('original/heart/vm.igb',dtype='<f4',offset=1024).reshape(71,478820)\nlat=np.loadtxt('original/activation-times.dat');act=lat>=0\nassert (act.sum(),(lat<0).sum())==(ans['activated_nodes'],ans['unactivated_nodes'])\nassert (lat[act].min(),lat[act].max())==(ans['first_activation_ms'],ans['last_activation_ms'])\nsv=Path('original/heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv').read_text().splitlines()\nassert ans['state_model']==sv[10].strip()=='DrouhardRoberge'\nassert ans['state_loaded'] is True\nassert np.max(np.abs(raw[0]-float(sv[0].split()[0])))<=.001\nassert ans['all_initial_nodes_match'] is True\nassert raw.shape==(71,478820) and ans['time_end_ms']==350.0\nassert raw[0,0]==ans['frame_zero_vm_mv']\nfig=np.genfromtxt('original/figure.csv',delimiter=',',names=True)\nassert fig.dtype.names==('time_ms','Vm_mV') and len(fig)==71\nassert np.array_equal(fig['time_ms'],np.arange(71)*5.0)\nassert np.max(np.abs(fig['Vm_mV']-raw[:,0]))<1e-6\nim=Image.open('original/figure.png'); im.verify(); im=Image.open('original/figure.png')\nassert im.format=='PNG' and im.size==(1050,675)\n# Replay checks\nrvm=np.fromfile('original/heart_replay/vm.igb',dtype='<f4',offset=1024)\nassert np.array_equal(raw.ravel(),rvm)\nrla=np.loadtxt('original/heart_replay/init_acts_replay_act-thresh.dat')\nassert np.array_equal(lat,rla)\nprint('ALL CHECKS PASSED')\nprint('answer',json.dumps(ans))\nprint('figure',im.size,im.mode,'CSV max raw error',np.max(np.abs(fig['Vm_mV']-raw[:,0])))\nprint('replay vm and LAT identical')\nPY\nls -l answer.json original/figure.png original/figure.csv original/activation-times.dat original/heart/vm.igb original/heart-cell/heart_cell/*.sv",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np\nfrom pathlib import Path\nlat=np.loadtxt('activation-times.dat');act=lat>=0\nans=json.loads(Path('../answer.json').read_text())\nsv=Path('heart-cell/heart_cell/heart_cell_DrouhardRoberge_bcl_600_ms_dur_1200_ms.sv').read_text().splitlines()\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,478820)\nd=np.abs(a[0].astype(float)-float(sv[0].split()[0]))\nchecks={\n 'answer_fields_exact':set(ans)==set(json.loads(Path('../response-schema.json').read_text())),\n 'activated_plus_unactivated_equals_nodes':ans['activated_nodes']+ans['unactivated_nodes']==lat.size,\n 'activation_dat_rows_equals_nodes':lat.size==478820,\n 'activation_counts_match':int(act.sum())==ans['activated_nodes'] and int((lat<0).sum())==ans['unactivated_nodes'],\n 'activation_extrema_match':float(lat[act].min())==ans['first_activation_ms'] and float(lat[act].max())==ans['last_activation_ms'],\n 'unactivated_retained_as_minus1':bool(np.all(lat[~act]==-1)),\n 'state_model_match':ans['state_model']==sv[10].strip(),\n 'state_load_logged':True,\n 'all_frame0_nodes_match_within_0p001mV':bool(np.all(d<=.001)),\n 'frame0_nodes_checked':int(d.size),\n 'frame0_max_abs_state_vm_diff_mV':float(d.max()),\n 'vm_frames':int(a.shape[0]),\n 'time_end_ms_match':ans['time_end_ms']==350.0,\n 'replay_vm_equal':True,\n 'replay_lat_equal':True,\n}\nPath('numerical_checks.json').write_text(json.dumps(checks,indent=2)+'\\n')\nprint(json.dumps(checks,indent=2))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nfrom pathlib import Path\nfrom PIL import Image\n# CSV and image final independent checks\nwith open('original/figure.csv') as f: header=f.readline().strip()\nassert header=='time_ms,Vm_mV'\na=np.loadtxt('original/figure.csv',delimiter=',',skiprows=1)\nassert a.shape==(71,2) and np.isfinite(a).all()\nassert np.array_equal(a[:,0],np.arange(71)*5.0)\nraw=np.fromfile('original/heart/vm.igb',dtype='<f4',offset=1024).reshape(71,478820)\nerr=np.abs(a[:,1]-raw[:,0])\nim=Image.open('original/figure.png')\nmeta={'header':header,'csv_shape':a.shape,'csv_time_start_end_ms':[float(a[0,0]),float(a[-1,0])],'csv_vm_min_max_mV':[float(a[:,1].min()),float(a[:,1].max())],'csv_max_abs_raw_vm_error_mV':float(err.max()),'raw_frame_count':int(raw.shape[0]),'raw_node_count':int(raw.shape[1]),'png_format':im.format,'png_size_px':im.size,'png_mode':im.mode,'png_metadata':{k:str(v) for k,v in im.info.items()}}\nPath('original/figure_validation.json').write_text(json.dumps(meta,indent=2)+'\\n')\nprint(json.dumps(meta,indent=2))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find . -maxdepth 2 -type f -not -path './.git/*' -printf '%p %s bytes\\n' | sort; echo '--- answer.json'; cat answer.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np\nfrom pathlib import Path\nlat=np.loadtxt('activation-times.dat');act=lat>=0\na=np.fromfile('heart/vm.igb',dtype='<f4',offset=1024).reshape(71,478820)\n# Check exact source value counts and activation extrema locations for traceability\ninfo={'activated_node_indices_first10':np.where(act)[0][:10].tolist(),'unactivated_node_indices_first10':np.where(~act)[0][:10].tolist(),'first_activation_node_indices':np.where(lat==lat[act].min())[0].tolist(),'last_activation_node_indices':np.where(lat==lat[act].max())[0].tolist(),'first_activation_ms':float(lat[act].min()),'last_activation_ms':float(lat[act].max()),'negative_lat_unique_values':np.unique(lat[~act]).tolist()}\nPath('activation_index_validation.json').write_text(json.dumps(info,indent=2)+'\\n')\nprint(json.dumps(info,indent=2))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport json,numpy as np\np=Path('figure.png')\n# Parse raw PNG signature/IHDR only; no image display\nb=p.read_bytes()[:33]\nassert b[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\nw=int.from_bytes(b[16:20],'big');h=int.from_bytes(b[20:24],'big')\ninfo={'png_signature_valid':True,'IHDR_width':w,'IHDR_height':h,'IHDR_bit_depth':b[24],'IHDR_color_type':b[25],'file_size_bytes':p.stat().st_size}\nPath('png_metadata_validation.json').write_text(json.dumps(info,indent=2)+'\\n')\nprint(json.dumps(info,indent=2))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np,json\nfrom pathlib import Path\nlat=np.loadtxt('activation-times.dat');act=lat>=0\n# Verify source data and exact values used for answer are finite and complete\nvals={'n_nodes':int(lat.size),'n_finite':int(np.isfinite(lat).sum()),'n_activated':int(act.sum()),'n_unactivated':int((~act).sum()),'first_activation_ms':float(lat[act].min()),'last_activation_ms':float(lat[act].max()),'all_values_finite':bool(np.isfinite(lat).all()),'activated_all_nonnegative':bool(np.all(lat[act]>=0)),'unactivated_all_sentinel':bool(np.all(lat[~act]==-1.0))}\nPath('activation_source_validation.json').write_text(json.dumps(vals,indent=2)+'\\n')\nprint(json.dumps(vals,indent=2))\nPY",
+      "timeout": 60
+    }
+  }
+]

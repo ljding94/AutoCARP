@@ -1,0 +1,768 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && printf '\\n--- files ---\\n' && find . -maxdepth 3 -type f | sort | head -200"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs && printf '\\n--- organ.par ---\\n' && cat inputs/organ.par && printf '\\n--- mesh sizes ---\\n' && wc -l inputs/heart.pts inputs/heart.elem inputs/heart.lon && printf '\\n--- tools ---\\n' && which python python3 openCARP carp.pt 2>/dev/null; python --version; python3 --version; env | grep -E '^(CARP|OPEN|CARPUTIL|PYTHON|VIRTUAL|PATH|SIM)' | sort"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nprint(sys.version)\nfor m in ['carputils','carp','numpy','matplotlib','scipy','reportlab','PIL','igb','pandas']:\n try:\n  x=__import__(m); print(m, getattr(x,'__version__','ok'), getattr(x,'__file__',''))\n except Exception as e: print(m,'ERR',e)\nPY\nprintf '\\n--- settings ---\\n'; cat /home/ldq/Work/AutoCARP/runtime/settings.yaml\nprintf '\\n--- opencarp examples ---\\n'; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples -maxdepth 3 -type f | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- pts head/tail ---'; head -3 inputs/heart.pts; tail -2 inputs/heart.pts; printf '%s\\n' '--- elem head ---'; head -3 inputs/heart.elem; printf '%s\\n' '--- lon head ---'; head -3 inputs/heart.lon; printf '%s\\n' '--- git ---'; git log --oneline -5; git status --short"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples -path '*03*study*' -name '*.par' -o -path '*03*study*' -name '*.py' | sort | head -100; printf '\\n--- carputils top ---\\n'; find /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils -maxdepth 2 -type f | sort | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nsys.path.insert(0,'.')\nimport igb\nprint(igb.__file__)\nPY\nfind /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils -iname '*igb*' -o -iname '*bench*' | sort\npython - <<'PY'\nimport sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\ntry:\n import carputils.carpio.igb as i; print('carpio igb',i.__file__)\nexcept Exception as e: print(e)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"im_sv_init\\|sv_init\\|read_sv\\|load_state\\|init_file\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03A_study_prep_tuneCV /home/ldq/Work/AutoCARP/runtime/openCARP-src 2>/dev/null | head -80; printf '\\n--- openCARP help relevant ---\\n'; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; openCARP --help 2>&1 | grep -i -A2 -B2 'state\\|init.*sv\\|im_sv' | head -120",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"im_sv_init\\|meshname\\|dt =\\|tend\\|timedt\\|spacedt\\|stimulus\\|stim\\[\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init/run.py | head -100; printf '\\n--- run around config ---\\n'; sed -n '130,290p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init/run.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def igb\\|class igb\\|def read\\|def write\\|header\\|magic\\|def__\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py | head -100; sed -n '1,180p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"class Job\\|def bench\\|def carp\\|def _run\\|def run\\|timeout\\|mpiexec\\|np\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/job.py | head -120; printf '\\n--- bench ---\\n'; sed -n '1,220p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/bench.py; printf '\\n--- tools standard ---\\n'; grep -n \"standard_parser\\|carpexample\\|np\\b\\|--np\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools.py | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '290,340p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init/run.py; printf '\\n--- doc Drouhard ---\\n'; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; openCARP +Doc im_sv_init 2>&1 | head -80; openCARP +Doc meshname 2>&1 | head -40",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,240p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/imps_src/DrouhardRoberge.h; printf '\\n--- DR cc state names ---\\n'; grep -n \"state\\|Vm\\|Cai\\|sv\\[\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/imps_src/DrouhardRoberge.cc | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"state_loaded\\|loaded\\|im_sv_init\\|read_sv\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/*.cc /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/*.h /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/imps_src/DrouhardRoberge.cc 2>/dev/null | head -100; printf '\\n--- carp output parameters docs ---\\n'; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; for p in im_sv_init dt tend stim.elec.geom_type stim.elec.p0 stim.elec.p1 stim.pulse.strength stim.ptcl.duration stim.ptcl.start num_stim lats.method lats.measurand lats.threshold; do echo \"=== $p\"; openCARP +Doc \"$p\" 2>&1 | head -20; done",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"geom_type = 2\\|geom_type.*2\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples /home/ldq/Work/AutoCARP/runtime/openCARP-src 2>/dev/null | head -50; printf '\\n--- stim docs source ---\\n'; grep -R \"geom_type\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics /home/ldq/Work/AutoCARP/runtime/openCARP-src/Numerics 2>/dev/null | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '160,210p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/perl/generate_sv_init.pl; printf '\\n--- read_sv implementation generated ---\\n'; sed -n '150,230p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/perl/generate_sv_init.pl; printf '\\n--- DR read_svs ---\\n'; grep -n \"read_svs\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/imps_src/DrouhardRoberge.cc; sed -n '600,700p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/imps_src/DrouhardRoberge.cc"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"read_svs\\|write_svs\\|get_sv_list\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/imps_src/DrouhardRoberge.cc; grep -n \"DrouhardRoberge\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/imps_src/DrouhardRoberge.cc | tail -30; tail -150 /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/imps_src/DrouhardRoberge.cc"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def carp_cmd\\|def gen_physics_opts\\|def standard_parser\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools.py; sed -n '132,190p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools.py; sed -n '463,560p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools.py; sed -n '250,380p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/job.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '560,720p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/tools.py; printf '\\n--- command classes ---\\n'; sed -n '1,260p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/job/command.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"def runSingleCell\\|bench\\|--imp\\|--stim-curr\\|--numstim\\|--bcl\\|dt-out\\|save-ini\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py | tail -40; printf '\\n--- generated SV generic docs ---\\n'; sed -n '230,320p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/perl/generate_sv_init.pl"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '130,210p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/imps_src/DrouhardRoberge.cc; sed -n '255,325p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/imps_src/DrouhardRoberge.cc"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/openCARP-src -path '*DrouhardRoberge*' -type f | sort; grep -R \"DrouhardRobergeIonType::read_svs\\|DrouhardRobergeIonType::write_svs\\|DrouhardRobergeIonType::get_sv_list\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src 2>/dev/null | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"read_svs\\|write_svs\\|get_sv_list\\|get_sv_offset\\|get_sv_type\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/ION_IF.h | head -80; grep -n \"read_svs\\|write_svs\\|get_sv_list\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/ION_IF.cc | head -80; sed -n '380,500p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/ION_IF.cc"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"state\\|sv\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/models/DrouhardRoberge.model | head -100; sed -n '1,160p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/models/DrouhardRoberge.model"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nfrom pathlib import Path\nimport numpy as np, re\np=Path('inputs/heart.pts')\nwith p.open() as f:\n n=int(f.readline())\nxyz=np.loadtxt(f)\nprint('n',n,'xyz',xyz.shape,'min',xyz.min(0),'max',xyz.max(0))\nprint('z min node',xyz[xyz[:,2].argmin()])\nz=xyz[:,2]; dz=6000.0\nsel=z <= z.min()+dz\nprint('slab nodes',sel.sum(),'z range',z[sel].min(),z[sel].max(),'bbox',xyz[sel].min(0),xyz[sel].max(0))\n# organ.par relative points p0/p1 in block coordinates\np0=np.array([-77620.0,-43520.3,-51754.3]); p1=np.array([31441.8,55655.9,-45754.3])\nsel2=np.all((xyz>=p0)&(xyz<=p1),axis=1)\nprint('organ.par slab nodes',sel2.sum(),'z range',z[sel2].min() if sel2.any() else None,z[sel2].max() if sel2.any() else None)\nprint('first nodes')\nfor i in np.flatnonzero(sel2)[:5]: print(i,xyz[i])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"class IGBFile\" -A360 /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py | sed -n '150,360p'; sed -n '350,430p' /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio/igb.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('inputs/heart.pts')\nwith p.open() as f:\n n=int(f.readline())\nxyz=np.loadtxt(f)\nprint('n',n,'xyz',xyz.shape,'min',xyz.min(0),'max',xyz.max(0))\nz=xyz[:,2]; dz=6000.0\nsel=z <= z.min()+dz\nprint('slab nodes',sel.sum(),'z range',z[sel].min(),z[sel].max())\nprint('slab bbox',xyz[sel].min(0),xyz[sel].max(0))\np0=np.array([-77620.0,-43520.3,-51754.3]); p1=np.array([31441.8,55655.9,-45754.3])\nsel2=np.all((xyz>=p0)&(xyz<=p1),axis=1)\nprint('organ.par slab nodes',sel2.sum(),'z range',z[sel2].min() if sel2.any() else None,z[sel2].max() if sel2.any() else None)\nprint('first nodes')\nfor i in np.flatnonzero(sel2)[:5]: print(i,xyz[i])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"struct SV\\|class SV\\|write_sv\\|read_sv\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/sv* /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/ION_IF* | head -100; find /home/ldq/Work/AutoCARP/runtime/openCARP-src -iname '*sv*' -type f | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('inputs/heart.pts')\nwith p.open() as f:\n n=int(f.readline())\nxyz=np.loadtxt(f)\nprint('n',n,'xyz',xyz.shape,'min',xyz.min(0),'max',xyz.max(0))\nz=xyz[:,2]; dz=6000.0\nsel=z <= z.min()+dz\nprint('slab nodes',sel.sum(),'z range',z[sel].min(),z[sel].max())\nprint('slab bbox',xyz[sel].min(0),xyz[sel].max(0))\np0=np.array([-77620.0,-43520.3,-51754.3]); p1=np.array([31441.8,55655.9,-45754.3])\nsel2=np.all((xyz>=p0)&(xyz<=p1),axis=1)\nprint('organ.par slab nodes',sel2.sum(),'z range',z[sel2].min() if sel2.any() else None,z[sel2].max() if sel2.any() else None)\nprint('first nodes')\nfor i in np.flatnonzero(sel2)[:5]: print(i,xyz[i])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"SV_TAB::\\|get_sv_list\\|get_sv_offset\\|get_sv_type\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\nwith open('inputs/heart.pts','rb') as f:\n n=int(f.readline())\n xyz=np.loadtxt(f)\nprint('n',n,'xyz',xyz.shape,'min',xyz.min(0),'max',xyz.max(0))\nz=xyz[:,2]; dz=6000.0\nsel=z <= z.min()+dz\nprint('slab nodes',sel.sum(),'z range',z[sel].min(),z[sel].max())\nprint('slab bbox',xyz[sel].min(0),xyz[sel].max(0))\np0=np.array([-77620.0,-43520.3,-51754.3]); p1=np.array([31441.8,55655.9,-45754.3])\nsel2=np.all((xyz>=p0)&(xyz<=p1),axis=1)\nprint('organ.par slab nodes',sel2.sum(),'z range',z[sel2].min() if sel2.any() else None,z[sel2].max() if sel2.any() else None)\nprint('first nodes')\nfor i in np.flatnonzero(sel2)[:5]: print(i,xyz[i])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '280,370p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/ION_IF.cc; sed -n '400,500p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/python/limpetcommon.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"read_svs\\|write_svs\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/python/limpetcommon.py | head -30; sed -n '300,400p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/limpet/src/python/limpetcommon.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; openCARP +Doc imp_region 2>&1 | grep -A8 -B2 'im_sv_init'; openCARP +Doc imp_region.im_sv_init 2>&1 | tail -30; openCARP +Doc start_statef 2>&1 | tail -30",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/heart-cell && cd original/heart-cell && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py --imp DrouhardRoberge --duration 1100 --bcl 550 --ID heart --np 1 --overwrite-behaviour overwrite > run.stdout 2> run.stderr; echo EXIT:$?; printf '\\n--- stdout tail ---\\n'; tail -30 run.stdout; printf '\\n--- stderr tail ---\\n'; tail -30 run.stderr; printf '\\n--- files ---\\n'; find . -maxdepth 3 -type f -printf '%p %s\\n' | sort",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/heart-cell && printf '%s\\n' '--- state ---'; cat heart/*.sv; printf '%s\\n' '--- header ---'; cat heart/DrouhardRoberge_header.txt; printf '%s\\n' '--- bin head ---'; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, os\nfor f in sorted(os.listdir('heart')):\n if f.endswith('.bin'):\n  a=np.fromfile('heart/'+f,dtype='<f8')\n  print(f,a.shape,a[:5],a[-3:])\nPY\nprintf '%s\\n' '--- stdout sanitized load evidence ---'; grep -iE 'state|load|save_sv|initial|Drouhard|ERROR|WARNING' run.stdout | tail -40"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"load.*state\\|state.*load\\|im_sv_init\\|Initialization using file\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src --include='*.cc' --include='*.h' --include='*.cpp' | head -100; printf '\\n--- MULTI sv init ---\\n'; grep -n \"im_sv_init\" /home/ldq/Work/AutoCARP/runtime/openCARP-src -R --include='*.cc' --include='*.h' --include='*.cpp' | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '170,215p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/ionics.cc; printf '\\n--- IGB writer defaults ---\\n'; grep -R \"igb_out\\|igb.*header\\|org_t\\|inc_t\\|dim_t\\|file_out.*vm\\|vm.igb\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics /home/ldq/Work/AutoCARP/runtime/openCARP-src/Numerics /home/ldq/Work/AutoCARP/runtime/openCARP-src/common 2>/dev/null | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '130,180p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/stimulate.cc; sed -n '540,640p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/stimulate.cc; grep -R \"shape_t\\|BLOCK\\|block\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/stimulate* /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/*stim* 2>/dev/null | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"class igb_output_manager\\|igb_output_manager::\\|void.*igb_output_manager\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -80; grep -R \"inc_t\\|dim_t\\|org_t\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics /home/ldq/Work/AutoCARP/runtime/openCARP-src/Numerics 2>/dev/null | head -120"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"gridout_i\\|vm.igb\\|vm_igb\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc | head -100; grep -n \"IGBheader\\|igb_output_manager\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '2700,2990p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc; sed -n '320,430p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.h"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"IGBheader::IGBheader\\|IGBheader::write\\|IGBheader::set\\|inc_t(\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '200,235p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/async_io.cc; grep -n \"igb_output_manager output_manager\\|output_manager.register_output\\|vm.igb\\|vm\\\"\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.h | head -100; grep -R \"register_output.*vm\\|register_output\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"igb_output_manager\\|output_manager.register_output\\|register_output\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/ionics.cc | head -80; grep -n \"vm.igb\\|phie.igb\\|simID\\|fout\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc | head -120"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '680,780p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc; grep -n \"vofile\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/param/src/*.cc /home/ldq/Work/AutoCARP/runtime/openCARP-src -R --include='*.cc' --include='*.h' | head -50; sed -n '590,640p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/ionics.cc"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"timedt\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -80; grep -R \"numIOs\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1600,1680p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc; grep -n \"class timer\\|numIOs\\|initialize_eq_timer\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.h | head -100; grep -n \"initialize_eq_timer\" -A100 /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc | head -150; sed -n '1700,1730p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"dataout_i\\b\\|dataout_i \" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm | head -30; grep -n \"vofile\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm | head -20; grep -n \"variable spacedt\\|variable timedt\\|variable dataout_i\" -A20 /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > original/heart-cell/run_manifest.json <<'EOF'\n{\n  \"component\": \"heart-cell\",\n  \"study\": \"cell-pacing\",\n  \"model\": \"DrouhardRoberge\",\n  \"bcl_ms\": 550,\n  \"duration_ms\": 1100,\n  \"bench_dt_ms\": 0.01,\n  \"bench_dt_out_ms\": 0.1,\n  \"stimulus_current\": 30.0,\n  \"numstim\": 3,\n  \"save_state_file\": \"heart_DrouhardRoberge_bcl_550_ms_dur_1100_ms.sv\",\n  \"save_state_time_ms\": 1100,\n  \"source\": \"reference.md\",\n  \"tutorial\": \"01_EP_single_cell/01_basic_bench/run.py\",\n  \"executable\": \"bench\"\n}\nEOF\ncd original/heart-cell && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,numpy as np,re\nfrom pathlib import Path\np=Path('heart')\nsv={}\nfor line in (p/'heart_DrouhardRoberge_bcl_550_ms_dur_1100_ms.sv').read_text().splitlines():\n m=re.match(r'\\s*(\\S+)\\s*#\\s*(\\S+)',line)\n if m: sv[m.group(2)]=m.group(1)\nt=np.fromfile(p/'DrouhardRoberge.t.bin',dtype='<f8')\nvm=np.fromfile(p/'DrouhardRoberge.Vm.bin',dtype='<f8')\ncai=np.fromfile(p/'DrouhardRoberge_DrouhardRoberge.Cai.bin',dtype='<f8')\nout={'state_model':'DrouhardRoberge','state_file':str(p/'heart_DrouhardRoberge_bcl_550_ms_dur_1100_ms.sv'),'state_vm_mv':float(sv['Vm']),'state_Cai_uM':float(sv['Cai']),'time_start_ms':float(t[0]),'time_end_ms':float(t[-1]),'n_samples':int(t.size),'Vm_min_mV':float(vm.min()),'Vm_max_mV':float(vm.max()),'Cai_min_uM':float(cai.min()),'Cai_max_uM':float(cai.max()),'state_values':sv}\nPath('cell-measurements.json').write_text(json.dumps(out,indent=2)+'\\n')\nprint(json.dumps({k:v for k,v in out.items() if k!='state_values'},indent=2))\nPY\nfind . -maxdepth 2 -type f -printf '%p %s\\n' | sort",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/heart-cell && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('heart/DrouhardRoberge.Vm.bin',dtype='<f8'); t=np.fromfile('heart/DrouhardRoberge.t.bin',dtype='<f8'); c=np.fromfile('heart/DrouhardRoberge_DrouhardRoberge.Cai.bin',dtype='<f8')\nprint('max vm',vm.max(),'t',t[vm.argmax()])\nfor tt in [0,1,2,5,10,20,50,100,200,300,400,500,549,550,551,552,560,600,700,800,900,1000,1100]:\n i=int(round(tt*10)); print(t[i],vm[i],c[i])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/heart-cell && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nvm=np.fromfile('heart/DrouhardRoberge.Vm.bin',dtype='<f8'); t=np.fromfile('heart/DrouhardRoberge.t.bin',dtype='<f8')\nfor i in range(1,len(vm)):\n if vm[i-1]<-40 and vm[i]>=-40: print('cross -40',i,t[i-1],vm[i-1],t[i],vm[i])\n if vm[i-1]<0 and vm[i]>=0: print('cross 0',i,t[i-1],vm[i-1],t[i],vm[i])\nPY\nhead -3 heart/Trace_0.dat; wc -l heart/Trace_0.dat; cat heart/DrouhardRoberge_trace_header.txt"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"class geom_shape\\|struct geom_shape\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -20; grep -R \"indices_from_geom_shape\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -20"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"variable cellSurfVolRatio\\|variable volFrac\\|variable parab_solve\\|variable theta\\|variable pstrat\\|variable bidomain\" -A12 /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm | head -120; grep -n \"gregion.*g_il\\|variable g_il\\|g_il\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '360,430p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/numerics/basics.h; sed -n '150,240p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem/fem_utils.cc"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1000,1060p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm; grep -n \"cellSurfVolRatio\\|volFrac\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"bool point_in_shape\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -20; grep -R \"point_in_shape\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/numerics /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '850,900p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm; grep -n \"variable num_imp_regions\" -A12 /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm | head -30; grep -n \"num_gregions\" -A10 /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '225,280p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/numerics/basics.cc; cat > /tmp/organ-test.par <<'EOF'\nnum_imp_regions = 1\nimp_region[0].name = Ventricles\nimp_region[0].im = DrouhardRoberge\nimp_region[0].im_sv_init = /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-organ/trial-1/native/workspace/original/heart-cell/heart/heart_DrouhardRoberge_bcl_550_ms_dur_1100_ms.sv\nimp_region[0].cellSurfVolRatio = 0.14\nimp_region[0].volFrac = 1\nnum_gregions = 1\nnum_stim = 1\nstim[0].elec.geom_type = 2\nstim[0].pulse.strength = 100\nstim[0].ptcl.duration = 2\nstim[0].ptcl.start = 0\nnum_LATs = 1\nlats[0].measurand = 0\nlats[0].all = 0\nlats[0].mode = 0\nlats[0].threshold = 0\nlats[0].method = 1\nbidomain = 0\npstrat = 2\nparab_solve = 1\ntheta = 0.5\nspacedt = 5\ntimedt = 10\ngregion[0].g_il = 0.2\ngregion[0].g_it = 0.2\ngregion[0].g_in = 0.2\ngregion[0].g_el = 0.2\ngregion[0].g_et = 0.2\ngregion[0].g_en = 0.2\nstim[0].elec.p0[0] = -77620.0\nstim[0].elec.p1[0] = 31441.8\nstim[0].elec.p0[1] = -43520.3\nstim[0].elec.p1[1] = 55655.9\nstim[0].elec.p0[2] = -51754.3\nstim[0].elec.p1[2] = -45754.3\nmeshname = /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-organ/trial-1/native/workspace/inputs/heart\ndt = 100\ntend = 200\nsimID = original/heart-test\nEOF\nexport LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\ncd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-organ/trial-1/native/workspace && timeout 900 openCARP +F /tmp/organ-test.par > original/heart-test.stdout 2> original/heart-test.stderr; echo EXIT:$?; printf '\\n--- stderr ---\\n'; tail -50 original/heart-test.stderr; printf '\\n--- stdout tail ---\\n'; tail -80 original/heart-test.stdout; printf '\\n--- output files ---\\n'; find original/heart-test -maxdepth 2 -type f -printf '%p %s\\n' 2>/dev/null | sort | head -100",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > original/heart-organ-test.par <<'EOF'\nnum_imp_regions = 1\nimp_region[0].name = Ventricles\nimp_region[0].im = DrouhardRoberge\nimp_region[0].im_sv_init = /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-organ/trial-1/native/workspace/original/heart-cell/heart/heart_DrouhardRoberge_bcl_550_ms_dur_1100_ms.sv\nimp_region[0].cellSurfVolRatio = 0.14\nimp_region[0].volFrac = 1\nnum_gregions = 1\nnum_stim = 1\nstim[0].elec.geom_type = 2\nstim[0].pulse.strength = 100\nstim[0].ptcl.duration = 2\nstim[0].ptcl.start = 0\nnum_LATs = 1\nlats[0].measurand = 0\nlats[0].all = 0\nlats[0].mode = 0\nlats[0].threshold = 0\nlats[0].method = 1\nbidomain = 0\npstrat = 2\nparab_solve = 1\ntheta = 0.5\nspacedt = 5\ntimedt = 10\ngregion[0].g_il = 0.2\ngregion[0].g_it = 0.2\ngregion[0].g_in = 0.2\ngregion[0].g_el = 0.2\ngregion[0].g_et = 0.2\ngregion[0].g_en = 0.2\nstim[0].elec.p0[0] = -77620.0\nstim[0].elec.p1[0] = 31441.8\nstim[0].elec.p0[1] = -43520.3\nstim[0].elec.p1[1] = 55655.9\nstim[0].elec.p0[2] = -51754.3\nstim[0].elec.p1[2] = -45754.3\nmeshname = /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/workflow-organ/trial-1/native/workspace/inputs/heart\ndt = 100\ntend = 200\nsimID = heart-test\nEOF\nexport LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\ncd original && timeout 900 openCARP +F heart-organ-test.par > heart-test.stdout 2> heart-test.stderr; echo EXIT:$?; printf '\\n--- stderr ---\\n'; tail -50 heart-test.stderr; printf '\\n--- stdout tail ---\\n'; tail -100 heart-test.stdout; printf '\\n--- output files ---\\n'; find heart-test -maxdepth 2 -type f -printf '%p %s\\n' 2>/dev/null | sort | head -100",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export OPENCARP_PARAM_COMPARE=0; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; cd original && timeout 900 openCARP +F heart-organ-test.par > heart-test.stdout 2> heart-test.stderr; echo EXIT:$?; printf '\\n--- stderr ---\\n'; tail -80 heart-test.stderr; printf '\\n--- stdout tail ---\\n'; tail -100 heart-test.stdout; printf '\\n--- output files ---\\n'; find heart-test -maxdepth 2 -type f -printf '%p %s\\n' 2>/dev/null | sort | head -100",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && printf '%s\\n' '--- parameters.par ---'; cat heart-test/parameters.par; printf '\\n--- electrics.log ---\\n'; cat heart-test/electrics.log; printf '\\n--- acts head/tail ---\\n'; head -5 heart-test/init_acts_vm_act-thresh.dat; tail -5 heart-test/init_acts_vm_act-thresh.dat; printf '\\n--- igb header ---\\n'; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport numpy as np\nf='heart-test/vm.igb'\nobj=igb.IGBFile(f); h=obj.header(); print(h); d=obj.data(); print('raw data',d.shape,d.dtype,d[:5],d[-5:]); obj.close()\ndata,h,t=igb.read(f)\nprint('read shape',data.shape,'t',t.shape,t[:5],t[-5:])\nprint('first node first 10',data[0,:10])\nprint('first frame stats',data[:,0].min(),data[:,0].max(),data[:,0].mean())\nprint('all min/max',data.min(),data.max())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"init_acts\\|act-thresh\\|activation\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/ionics.cc | head -80; sed -n '1520,1640p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/ionics.cc; sed -n '1700,1845p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/ionics.cc"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"init_acts\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -50; grep -R \"act-thresh\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb')\nacts=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\nprint('acts shape',acts.shape,'min',acts.min(),'max',acts.max(),'nonneg',(acts>=0).sum(),'neg',(acts<0).sum())\nprint('first 20 acts',acts[:20])\n# activation from frames threshold 0 upward, first crossing only\nvm=D; times=t\nact=np.full(vm.shape[0],np.nan)\nfor i in range(vm.shape[0]):\n v=vm[i]\n idx=np.where((v[:-1]<0)&(v[1:]>=0))[0]\n if idx.size:\n  j=idx[0]; act[i]=times[j]+(0-v[j])*(times[j+1]-times[j])/(v[j+1]-v[j])\nprint('computed activated',np.isfinite(act).sum(),'unactivated',np.isnan(act).sum())\nprint('first,last',np.nanmin(act),np.nanmax(act))\nprint('first 20 computed',act[:20])\nprint('compare acts finite',np.isfinite(acts).sum())\nprint('max abs diff where both',np.max(np.abs(act[np.isfinite(act)&np.isfinite(acts)]-acts[np.isfinite(act)&np.isfinite(acts)])))\n# where acts >=0 vs our active\nfor i in range(10):\n print(i,act[i],acts[i],vm[i].min(),vm[i].max())\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1500,1600p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc; grep -n \"init_acts\\|activation\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb')\na=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\n# compare active masks and offsets\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<0)&(v[1:]>=0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*(t[j+1]-t[j])/(v[j+1]-v[j])\nmask=np.isfinite(act); am=a>=0\nprint('mask equal',np.array_equal(mask,am),'ours only',(mask&~am).sum(),'acts only',(am&~mask).sum())\nfor i in np.flatnonzero(mask)[:20]:\n print(i,'ours',act[i],'file',a[i],'diff',act[i]-a[i], 'vminmax',D[i].min(),D[i].max())\n# maybe acts uses time step 1ms? x100? units sec? compare ratio\nsel=mask&am\nprint('ratio stats',np.percentile((a[sel]/act[sel]),[0,1,25,50,75,99,100]))\nprint('diff stats',np.percentile(a[sel]-act[sel],[0,1,25,50,75,99,100]))\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1640,1860p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1860,1995p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc; grep -R \"ACT_THRESH\\|ACT_DERIV\\|check_activation\\|d_trigger_dur\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.h | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*(t[j+1]-t[j])/(v[j+1]-v[j])\nprint('finite',np.isfinite(act).sum(), 'first,last',np.nanmin(act),np.nanmax(act))\nsel=np.isfinite(act)&(a>=0)\nprint('diff stats ours - file',np.percentile(act[sel]-a[sel],[0,1,25,50,75,99,100]))\n# try detection formula exact: from frame j (time tj) to j+1, acts file formulas tm=tend? check example using time interpolation based on simulation time tm and dt\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb')\nfor i in [0,5214,10000,100000,200000,400000]:\n v=D[i]; idx=np.where((v[:-1]<0)&(v[1:]>=0))[0]\n print('node',i,'cross idx',idx)\n for j in idx[:2]: print('frame',j,'t',t[j],v[j],t[j+1],v[j+1])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\na=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\nprint(a[:20]); print('unique negative',np.unique(a[a<0])[:10])\nfor i in [5214,10000,200000,400000,478819]: print(i,a[i])\nPY\nprintf '\\n--- check all output names in stdout ---\\n'; grep -iE 'activation|LAT|init_acts|threshold|output|space|time' heart-test.stdout | tail -50; printf '\\n--- log files ---\\n'; cat heart-test/IO_stats.dat | head -10; cat heart-test/ODE_stats.dat | head -10",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"check_acts\" -B10 -A10 /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc | head -100; grep -R \"check_acts\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\n# exact simulator formula using output frame previous = p and current = c, tm=current frame time, dt=0.1, threshold 0\nfor dt in [0.1,5.0,0.0]:\n act=np.full(D.shape[0],np.nan)\n for i,v in enumerate(D):\n  idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n  if idx.size:\n   j=idx[0]; tm=t[j+1]\n   act[i]=tm-dt+(0-v[j])/(v[j+1]-v[j])*dt\n sel=np.isfinite(act)&(a>=0)\n print('dt',dt,'mask',np.array_equal(np.isfinite(act),a>=0),'maxabs',np.max(np.abs(act[sel]-a[sel])),'median',np.median(act[sel]-a[sel]),'first,last',np.nanmin(act),np.nanmax(act))\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"class timer_manager\" -A180 /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.h | head -220; grep -R \"class.*timer\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"numIOs\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -100; grep -R \"class base_timer\\|class.*timer_manager\\|initialize_eq_timer\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -100"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*(t[j+1]-t[j])/(v[j+1]-v[j])\nsel=np.isfinite(act)&(a>=0)\nd=a[sel]-act[sel]\nprint('file-ours percentiles',np.percentile(d,[0,1,10,25,50,75,90,99,100]))\nfor i in np.flatnonzero(sel)[::10000]:\n j=np.where((D[i,:-1]<=0)&(D[i,1:]>0))[0][0]\n print(i,'frame',j,'vals',D[i,j],D[i,j+1],'ours',act[i],'file',a[i],'diff',a[i]-act[i])\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,240p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/numerics/timer_utils.cc; sed -n '1,180p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/numerics/timer_utils.h"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"time_step\\|update_timers\\|time =\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc | head -80; grep -R \"lat.check_acts\" -B20 -A5 /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1830,1900p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc; sed -n '1960,2020p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/sim_utils.cc; grep -n \"compute_step()\" -B15 -A15 /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc | head -120"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\n# try frame phase variants: act = t[j] + frac*5, compare to all above\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]+(0-v[j])/(v[j+1]-v[j])*5\nsel=np.isfinite(act)&(a>=0)\n# find ratio/linear relation\nx=act[sel]; y=a[sel]\nA=np.vstack([x,np.ones_like(x)]).T\ncoef=np.linalg.lstsq(A,y,rcond=None)[0]\nprint('fit y=ax+b',coef,'resid std',np.std(y-A@coef),'max',np.max(np.abs(y-A@coef)))\nfor lo,hi in [(0,20),(20,40),(40,60),(60,80),(80,100),(100,120),(120,140),(140,160),(160,180),(180,201)]:\n s=sel&(act>=lo)&(act<hi)\n if s.sum():\n  d=a[s]-act[s]\n  print(lo,hi,s.sum(),'diff mean/std/min/max',d.mean(),d.std(),d.min(),d.max())\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*5/(v[j+1]-v[j])\nsel=np.isfinite(act)&(a>=0)\nd=a[sel]-act[sel]\n# fit d to fraction maybe dependent on v\nfrac=np.zeros(D.shape[0])\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; frac[i]=(0-v[j])/(v[j+1]-v[j])\nfor lo,hi in [(0,20),(20,40),(40,60),(60,80),(80,100),(100,120),(120,140),(140,160),(160,180),(180,201)]:\n s=sel&(act>=lo)&(act<hi)\n print(lo,hi,'mean frac',frac[s].mean(),'mean d',d[(act[sel]>=lo)&(act[sel]<hi)].mean())\nprint('corr d frac',np.corrcoef(d,frac[sel])[0,1])\n# does file equal interpolation between actual fine values? infer fine threshold crossing from act file, compare neighbor output voltage slope sign patterns\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*5/(v[j+1]-v[j])\n# reconstruct actual activation from act file's fractional value and compare with fine threshold crossing approximating linearly between output samples but from activation time\nsel=np.isfinite(act)&(a>=0)\n# compute equivalent fine crossing time modulo 0.1: should be near multiples? \nr=np.mod(a[sel],0.1)\nprint('act file modulo .1',np.percentile(r,[0,1,10,25,50,75,90,99,100]))\nr2=np.mod(act[sel],0.1)\nprint('ours modulo .1',np.percentile(r2,[0,1,10,25,50,75,90,99,100]))\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && cat > /tmp/organ2.par <<'EOF'\nEOF\ncp heart-organ-test.par organ2-tmp.par\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\np='organ2-tmp.par'\ns=open(p).read().replace('simID = heart-test','simID = heart-test2').replace('tend = 200','tend = 20').replace('stim[0].ptcl.duration = 2','stim[0].ptcl.duration = 2\\nstim[0].ptcl.npls = 1')\ns+='\\nnum_gvecs = 1\\ngvec[0].name = vm_fine.igb\\ngvec[0].imp = DrouhardRoberge\\ngvec[0].sv = Vm\\ngvec[0].type = 0\\n'\nopen(p,'w').write(s)\nPY\nexport OPENCARP_PARAM_COMPARE=0; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; timeout 900 openCARP +F organ2-tmp.par > heart-test2.stdout 2> heart-test2.stderr; echo EXIT:$?; tail -20 heart-test2.stderr; grep -iE 'gvec|error|warning' heart-test2.stdout | tail -30; find heart-test2 -maxdepth 1 -type f -printf '%f %s\\n' | sort",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; openCARP +Doc gvec 2>&1 | head -100",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"structure gvec\\|\\$variable num_gvecs\\|gvec\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm | head -50; grep -n \"structure gvec\" -A80 /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm | head -120"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '940,990p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator/openCARP.prm; cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\np='organ2-tmp.par';s=open(p).read();s=s.replace('gvec[0].sv = Vm\\ngvec[0].type = 0','gvec[0].ID[0] = Vm\\ngvec[0].units = mV');open(p,'w').write(s)\nPY\nexport OPENCARP_PARAM_COMPARE=0; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; timeout 900 openCARP +F organ2-tmp.par > heart-test2.stdout 2> heart-test2.stderr; echo EXIT:$?; tail -20 heart-test2.stderr; grep -iE 'gvec|error|warning|SV\\(' heart-test2.stdout | tail -30; find heart-test2 -maxdepth 1 -type f -printf '%f %s\\n' | sort",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/heart-cell && export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/bench --imp=DrouhardRoberge --imp-info 2>&1 | head -150",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"find_SV_in_IMP\" -A80 /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/ionics.cc | head -120"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && cp heart-organ-test.par organ3-tmp.par && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\np='organ3-tmp.par';s=open(p).read().replace('simID = heart-test','simID = heart-test3').replace('tend = 200','tend = 20');s+='\\nnum_gvecs = 1\\ngvec[0].name = cai_fine.igb\\ngvec[0].ID[0] = Cai\\ngvec[0].units = uM\\n';open(p,'w').write(s)\nPY\nexport OPENCARP_PARAM_COMPARE=0; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; timeout 900 openCARP +F organ3-tmp.par > heart-test3.stdout 2> heart-test3.stderr; echo EXIT:$?; tail -10 heart-test3.stderr; grep -iE 'gvec|error|warning|SV\\(' heart-test3.stdout | tail -20; find heart-test3 -maxdepth 1 -type f -printf '%f %s\\n' | sort",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test3/vm.igb'); a=np.loadtxt('heart-test3/init_acts_vm_act-thresh.dat')\nprint(h,t)\n# exact formula: check_acts at time t, p=previous Vm (t-dt), c=current Vm, then tm - dt + frac*dt\nfor dt in [0.1]:\n act=np.full(D.shape[0],np.nan)\n for i,v in enumerate(D):\n  idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n  if idx.size:\n   j=idx[0]; tm=t[j+1]\n   act[i]=tm-dt+(0-v[j])/(v[j+1]-v[j])*dt\n sel=np.isfinite(act)&(a>=0)\n print('mask',np.array_equal(np.isfinite(act),a>=0))\n print('n',sel.sum(),'maxabs',np.max(np.abs(act[sel]-a[sel])),'mean',np.mean(act[sel]-a[sel]))\n for i in np.flatnonzero(sel)[:10]: print(i,act[i],a[i],act[i]-a[i])\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test3/vm.igb'); a=np.loadtxt('heart-test3/init_acts_vm_act-thresh.dat')\n# compare activation after first 5 ms only. simulator check_acts sees Vm at every dt, output frames at 0,5,... but compute_step checks acts BEFORE ionics and parabolic update at current time, so 'c' at time tm is state from prior compute step at tm-dt?\n# At first call time=0, c initialized from vm initial. then update timers -> time=.1; check_acts(time=.1) uses current state after one compute at t=0, so c(t=.1)=Vm after step 0. Output at t=0 is initial. So frame 5 corresponds state at time 5 before compute, c at check_acts time=5 is Vm after step 4.9 = frame 5. p at check acts 5 is Vm after step 4.8.\n# between output frames at t=5 and 10 crossing at check_acts tm=5.1 uses p=frame5 (state at 5) c=frame5 advanced 0.1. Cross time=tm-dt + frac*dt = 5+frac*dt.\n# We only know frame5 and frame10. But activation file is true crossing using fine c,p and can differ from secant interpolation over 5 ms.\n# Verify by comparing file to approximate exact crossing using linear interp between fine-ish values not available. We can still check monotonic ordering.\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*5/(v[j+1]-v[j])\nsel=np.isfinite(act)&(a>=0)\nprint('monotonic pairs',sel.sum())\n# output frame where activation falls should match actual crossing\nj_out=np.floor(act[sel]/5).astype(int); j_true=np.floor(a[sel]/5).astype(int)\nprint('same frame',np.mean(j_out==j_true),'different',np.sum(j_out!=j_true),'max frame delta',np.max(np.abs(j_out-j_true)))\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test3/vm.igb'); a=np.loadtxt('heart-test3/init_acts_vm_act-thresh.dat')\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*5/(v[j+1]-v[j])\nsel=np.isfinite(act)&(a>=0)\nd=a[sel]-act[sel]\nprint('d percentiles',np.percentile(d,[0,1,10,25,50,75,90,99,100]))\n# find relationship with preceding/following frame Vm values\nfor i in np.flatnonzero(sel)[:20]:\n j=np.where((D[i,:-1]<=0)&(D[i,1:]>0))[0][0]\n print(i,'j',j,'v',D[i,j],D[i,j+1],'act',act[i],'file',a[i],'d',a[i]-act[i])\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test3/vm.igb'); a=np.loadtxt('heart-test3/init_acts_vm_act-thresh.dat')\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*5/(v[j+1]-v[j])\nsel=np.isfinite(act)&(a>=0)\nd=a[sel]-act[sel]\n# how many exact same to 1e-3 if using formula with tm based on activation frame from file rather than output secant\nbest=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]\n  # unknown fine prev/current, but activation file gives exact crossing; check whether file falls in expected 5ms interval\n  pass\nprint('file within crossing output bracket',np.mean((a[sel]>=np.floor(act[sel]/5)*5)&(a[sel]<=np.floor(act[sel]/5)*5+5)))\nprint('file within bracket using ceil',np.mean((a[sel]>=np.floor(act[sel]/5)*5-5)&(a[sel]<=np.floor(act[sel]/5)*5+5)))\nprint('bad rows')\nfor i in np.flatnonzero(sel)[np.abs(d)>5][:20]:\n j=np.where((D[i,:-1]<=0)&(D[i,1:]>0))[0][0]\n print(i,j,D[i,j],D[i,j+1],act[i],a[i],a[i]-act[i])\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test3/vm.igb'); a=np.loadtxt('heart-test3/init_acts_vm_act-thresh.dat')\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*5/(v[j+1]-v[j])\nsel=np.isfinite(act)&(a>=0)\n# check first activation file against output at t=0..20 for node with early act\nfor i in np.flatnonzero(sel&(a<2))[:10]:\n print('node',i,'file',a[i],'ours',act[i],'V0-25',D[i,:6])\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test3/vm.igb'); a=np.loadtxt('heart-test3/init_acts_vm_act-thresh.dat')\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*5/(v[j+1]-v[j])\nsel=np.isfinite(act)&(a>=0)\nd=a[sel]-act[sel]\n# if file correct, should activation bracket using exact fine crossing: file time and output bracket relation\n# show how often file falls within [t_j, t_j+5] where j output crossing bracket\nj=np.floor(act[sel]/5)\nlo=j*5; hi=lo+5\nprint('within',np.mean((a[sel]>=lo)&(a[sel]<=hi)))\nfor sh in [-5,0,5]:\n print('shift',sh,np.mean((a[sel]>=lo+sh)&(a[sel]<=hi+sh)))\n# infer time offset distribution from d vs fraction f\nf=(act[sel]-lo)/5\nfor l,h in [(0,.2),(.2,.4),(.4,.6),(.6,.8),(.8,1.01)]:\n s=(f>=l)&(f<h); print(l,h,'n',s.sum(),'d mean',d[s].mean(),'d std',d[s].std())\nPY",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np, json\np=Path('heart-test/init_acts_vm_act-thresh.dat')\na=np.loadtxt(p)\nprint(repr(p.read_text()[:200]))\nprint('values first 20',a[:20])\nprint('dtype',a.dtype)\n# read strings fields\nlines=p.read_text().splitlines()\nprint('line count',len(lines),'first repr',repr(lines[0]),'second',repr(lines[1]))\nfor i in range(40245,40260): print(i,repr(lines[i]))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"write_ascii\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src | head -50; grep -R \"void.*write_ascii\\|write_ascii(\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/numerics /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '400,475p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem/slimfem/src/SF_abstract_vector.h; grep -n \"PETSC_TO_CANONICAL\\|CANONICAL_TO_PETSC\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem/slimfem/src/SF_abstract_vector.h | head"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"get_permutation.*PETSC_TO_CANONICAL\\|PETSC_TO_CANONICAL\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics | head -80"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '130,205p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem/sf_interface.cc; sed -n '475,560p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem/slimfem/src/SF_abstract_vector.h; grep -n \"scattering::scattering\\|class scattering\" -R /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem/slimfem/src | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"apply_scattering\" -A40 /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem/slimfem/src/SF_vector.h /home/ldq/Work/AutoCARP/runtime/openCARP-src/fem/slimfem/src/*.h 2>/dev/null | head -120"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\n# use frame 0 and frame 1, but actual activation file time should correspond to crossing between fine states at times roughly activation time and activation time-0.1\n# Estimate exact crossing using cubic Hermite interpolation through frames where possible for nodes with smooth upstroke; then compare.\nfrom scipy.interpolate import CubicHermiteSpline, PchipInterpolator, CubicSpline, Akima1DInterpolator\nactlin=np.full(D.shape[0],np.nan); actcub=np.full(D.shape[0],np.nan)\n# only evaluate nodes activated between 10 and 190 to avoid boundaries\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; actlin[i]=t[j]-v[j]*5/(v[j+1]-v[j])\n  if 2<=j<=len(t)-4:\n   # local cubic spline, find roots around crossing\n   sl=slice(j-2,j+4)\n   try:\n    cs=CubicSpline(t[sl],v[sl])\n    roots=cs.solve(0)\n    roots=[r for r in roots if t[j]<=r<=t[j+1]]\n    if roots: actcub[i]=roots[0]\n   except Exception: pass\nsel=np.isfinite(actcub)&(a>=0)\nfor name,act in [('linear',actlin),('cubic',actcub)]:\n s=np.isfinite(act)&(a>=0); d=a[s]-act[s]\n print(name,'n',s.sum(),'maxabs',np.max(np.abs(d)),'mean',d.mean(),'std',d.std(),'pcts',np.percentile(d,[0,1,25,50,75,99,100]))\n if name=='cubic':\n  for i in np.flatnonzero(s)[:20]: print(i,act[i],a[i],a[i]-act[i])\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\n# Verify activation file exactly via AP shape approximate: for each node file time should lie between last negative and first positive fine steps unknown.\n# We can assess whether activation times file align with fine time steps and whether using floor/ceil to 0.1 matches fractional interpolation from neighbor output values.\nsel=np.flatnonzero(a>=0)\n# compare activation time to a proxy exact crossing from monotonic cubic through 4 nearest points, using PCHIP\nfrom scipy.interpolate import PchipInterpolator\nact=np.full(D.shape[0],np.nan)\nfor i in sel:\n v=D[i]; idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if not idx.size: continue\n j=idx[0]\n if 1<=j<=len(t)-3:\n  sl=slice(j-1,j+3)\n  try:\n   cs=PchipInterpolator(t[sl],v[sl])\n   roots=cs.solve(0)\n   roots=[r for r in roots if t[j]-1e-9<=r<=t[j+1]+1e-9]\n   if roots: act[i]=roots[0]\n  except Exception: pass\ns=np.isfinite(act)\nd=a[s]-act[s]\nprint('pchip n',s.sum(),'maxabs',np.max(np.abs(d)),'mean',d.mean(),'std',d.std(),'pcts',np.percentile(d,[0,1,25,50,75,99,100]))\nfor i in np.flatnonzero(s)[:20]: print(i,act[i],a[i],a[i]-act[i])\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*5/(v[j+1]-v[j])\nsel=np.isfinite(act)&(a>=0)\nd=a[sel]-act[sel]\nprint('all d percentiles',np.percentile(d,[0,1,10,25,50,75,90,99,100]))\n# correlation with v at crossing frame, before/after, slopes, and index mod patterns\nv0=[];v1=[];jlist=[]\nfor i in np.flatnonzero(sel):\n j=np.where((D[i,:-1]<=0)&(D[i,1:]>0))[0][0]\n v0.append(D[i,j]);v1.append(D[i,j+1]);jlist.append(j)\nv0=np.array(v0);v1=np.array(v1);jlist=np.array(jlist)\nfor name,x in [('v0',v0),('v1',v1),('slope',(v1-v0)/5),('j',jlist),('act',act[sel]),('frac',(act[sel]%5)/5),('i',np.flatnonzero(sel))]:\n print(name,'corr',np.corrcoef(d,x)[0,1])\n# bin by v0\nfor l,h in [(-100,-80),(-80,-60),(-60,-40),(-40,-20),(-20,-10),(-10,-5),(-5,0)]:\n s=(v0>=l)&(v0<h)\n if s.sum(): print('v0',l,h,s.sum(),'d mean/std',d[s].mean(),d[s].std())\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\n# Compare file to exact threshold crossing approximated by step index * 0.1 from a run started same init perhaps different output? No.\n# Check if activation file is actually shifted by one frame due to a bug: fit act_file against linear interpolation using bracket t[j-1],t[j] or t[j+1],t[j+2]\nfor shift in [-2,-1,0,1]:\n act=np.full(D.shape[0],np.nan)\n for i,v in enumerate(D):\n  idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n  if idx.size:\n   j=idx[0]+shift\n   if 0<=j<len(t)-1:\n    act[i]=t[j]-v[j]*5/(v[j+1]-v[j])\n sel=np.isfinite(act)&(a>=0)\n d=a[sel]-act[sel]\n print('shift bracket',shift,'n',sel.sum(),'mae',np.mean(np.abs(d)),'max',np.max(np.abs(d)),'mean',d.mean(),'std',d.std())\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && cp heart-organ-test.par organ4-tmp.par && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\np='organ4-tmp.par';s=open(p).read().replace('simID = heart-test','simID = heart-test4').replace('tend = 200','tend = 20').replace('spacedt = 5','spacedt = 0.1').replace('timedt = 10','timedt = 10');open(p,'w').write(s)\nPY\nexport OPENCARP_PARAM_COMPARE=0; export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat; timeout 900 openCARP +F organ4-tmp.par > heart-test4.stdout 2> heart-test4.stderr; echo EXIT:$?; tail -10 heart-test4.stderr; grep -iE 'error|warning' heart-test4.stdout | tail -20; ls -lh heart-test4/vm.igb heart-test4/init_acts_vm_act-thresh.dat",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test4/vm.igb'); a=np.loadtxt('heart-test4/init_acts_vm_act-thresh.dat')\nprint(h,t.shape,t[:5],t[-3:],D.shape)\nfor mode in ['left_closed','right_closed']:\n act=np.full(D.shape[0],np.nan)\n for i,v in enumerate(D):\n  idx=np.where(((v[:-1]<=0)&(v[1:]>0)) if mode=='left_closed' else ((v[:-1]<0)&(v[1:]>=0)))[0]\n  if idx.size:\n   j=idx[0]; act[i]=t[j]-v[j]*(t[j+1]-t[j])/(v[j+1]-v[j])\n sel=np.isfinite(act)&(a>=0)\n d=a[sel]-act[sel]\n print(mode,'n',sel.sum(),'mask',np.array_equal(np.isfinite(act),a>=0),'maxabs',np.max(np.abs(d)),'mean',d.mean(),'std',d.std(),'pcts',np.percentile(d,[0,1,25,50,75,99,100]))\n print('first last',np.nanmin(act),np.nanmax(act))\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test4/vm.igb'); a=np.loadtxt('heart-test4/init_acts_vm_act-thresh.dat')\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*(t[j+1]-t[j])/(v[j+1]-v[j])\nsel=np.isfinite(act)&(a>=0); d=a[sel]-act[sel]\nfor i in np.flatnonzero(sel)[:20]: print(i,act[i],a[i],a[i]-act[i])\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb'); a=np.loadtxt('heart-test/init_acts_vm_act-thresh.dat')\n# verify file times against frame bracket and against fine-run (same first 20 ms) exact act for nodes activated <20\nD4,h,t4=igb.read('heart-test4/vm.igb'); a4=np.loadtxt('heart-test4/init_acts_vm_act-thresh.dat')\nsel=np.isfinite(a)&(a>=0)&(a<20)\nprint('n first20',sel.sum(),'max abs file diff fine-run',np.max(np.abs(a[sel]-a4[sel])))\n# reconstruct from 5ms using linear interpolation, compare to exact fine activation file\nact=np.full(D.shape[0],np.nan)\nfor i,v in enumerate(D):\n idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n if idx.size:\n  j=idx[0]; act[i]=t[j]-v[j]*5/(v[j+1]-v[j])\nsel2=np.isfinite(act)&(a4>=0)&(a4<20)\nd=a4[sel2]-act[sel2]\nprint('5ms linear vs fine exact: n',sel2.sum(),'maxabs',np.max(np.abs(d)),'mean',d.mean(),'std',d.std(),'percentiles',np.percentile(d,[0,1,25,50,75,99,100]))\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\n# Compare 5ms linear to exact via interpolation of FINE data decimated to 5ms but only first 20ms\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test4/vm.igb'); a=np.loadtxt('heart-test4/init_acts_vm_act-thresh.dat')\nsel=np.where(np.arange(len(t))%50==0)[0]\nprint('decimated idx',sel,t[sel])\n# activation from fine vs 5 ms samples\nDf=D[:,sel]; tf=t[sel]\nfor label,A,tt in [('fine',D,t),('5ms',Df,tf)]:\n act=np.full(A.shape[0],np.nan)\n for i,v in enumerate(A):\n  idx=np.where((v[:-1]<=0)&(v[1:]>0))[0]\n  if idx.size:\n   j=idx[0]; act[i]=tt[j]-v[j]*(tt[j+1]-tt[j])/(v[j+1]-v[j])\n if label=='fine': af=act\n else:\n  s=np.isfinite(act)&np.isfinite(af)&(a>=0)\n  d=af[s]-act[s]\n  print('5ms vs fine act: n',s.sum(),'maxabs',np.max(np.abs(d)),'mean',d.mean(),'std',d.std(),'pcts',np.percentile(d,[0,1,25,50,75,99,100]))\nPY",
+      "timeout": 300
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"get.*state\\|state.*load\\|load\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/ionics.cc | head -60; grep -R \"State vector initialization\\|Initialization using file\\|read_sv()\" -n /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics /home/ldq/Work/AutoCARP/runtime/openCARP-src/simulator | head -30"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/heart-cell && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfor f in ['DrouhardRoberge.Vm.bin','DrouhardRoberge.t.bin','DrouhardRoberge_DrouhardRoberge.Cai.bin','DrouhardRoberge_DrouhardRoberge.X.bin','DrouhardRoberge_DrouhardRoberge.d.bin','DrouhardRoberge_DrouhardRoberge.f.bin','DrouhardRoberge_DrouhardRoberge.h.bin','DrouhardRoberge_DrouhardRoberge.m.bin']:\n a=np.fromfile('heart/'+f,dtype='<f8'); print(f,len(a),a[-1])\nPY\nprintf '\\nstate exact decimals\\n'; cat heart/*.sv"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom carputils.carpio import igb\nD,h,t=igb.read('heart-test/vm.igb')\nnp.set_printoptions(precision=10)\nfor i in [0,40250,40251,40253,40256,5214,10000,100000,200000,478819]:\n print(i,repr(D[i,0]),D[i,0].dtype)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"initialize_eq_timer\\|lat.check_acts\\|output_step\\|tm.trigger\" /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc | head -80; sed -n '330,380p' /home/ldq/Work/AutoCARP/runtime/openCARP-src/physics/electrics.cc"
+    }
+  }
+]

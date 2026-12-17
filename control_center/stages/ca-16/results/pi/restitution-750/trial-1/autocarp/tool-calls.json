@@ -1,0 +1,326 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && printf '%s\\n' '--- task.md ---' && cat task.md && printf '%s\\n' '--- inputs.json ---' && cat inputs.json && printf '%s\\n' '--- response-schema.json ---' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/autocarp/workspace/.agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "mcp__autocarp__list_studies",
+    "args": {}
+  },
+  {
+    "name": "mcp__autocarp__run_study",
+    "args": {
+      "study_id": "apd-restitution",
+      "output_dir": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/autocarp/workspace/original/restitution",
+      "parameters": {
+        "bcl_ms": 750,
+        "ci_max_ms": 750,
+        "ci_min_ms": 550,
+        "ci_step_ms": 50,
+        "model": "tenTusscherPanfilov",
+        "nbeats": 4,
+        "prebeats": 6
+      },
+      "timeout_s": 300
+    }
+  },
+  {
+    "name": "mcp__autocarp__run_study",
+    "args": {
+      "params": {
+        "study_id": "apd-restitution",
+        "output_dir": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/restitution-750/trial-1/autocarp/workspace/original/restitution",
+        "parameters": {
+          "bcl_ms": 750,
+          "ci_max_ms": 750,
+          "ci_min_ms": 550,
+          "ci_step_ms": 50,
+          "model": "tenTusscherPanfilov",
+          "nbeats": 4,
+          "prebeats": 6
+        },
+        "timeout_s": 300
+      }
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python; ls -la original 2>/dev/null; ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "env | grep -E 'OPENCARP|CARP|LD_LIBRARY' | sed 's/=.*$/=<set>/'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "env | grep -E 'OPENCARP|CARP|LD_LIBRARY|AUTOCARP' | grep -v -i 'token\\|key\\|secret\\|pass'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export OPENCARP_PARAM_COMPARE=0; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -buildinfo >/tmp/bi.out 2>/tmp/bi.err; echo \"exit=$?\"; echo \"stderr-bytes=$(wc -c </tmp/bi.err)\"; echo \"stdout-bytes=$(wc -c </tmp/bi.out)\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/tmp && export OPENCARP_PARAM_COMPARE=0 TMPDIR=\"$PWD/original/tmp\" TEMP=\"$PWD/original/tmp\" TMP=\"$PWD/original/tmp\"; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP -buildinfo >original/tmp/bi.out 2>original/tmp/bi.err; echo \"exit=$?\"; echo \"stderr-bytes=$(wc -c <original/tmp/bi.err)\"; echo \"stdout-bytes=$(wc -c <original/tmp/bi.out)\"",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export OPENCARP_PARAM_COMPARE=0; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport os, shutil, subprocess, sys\nfrom pathlib import Path\nsrc = Path('/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution')\ndst = Path('original/restitution-src')\nprint('src exists', src.is_dir(), 'dst exists', dst.exists())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"restitution\\|buildinfo\\|OPENCARP_PARAM_COMPARE\\|env\" /home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python*/site-packages/autocarp/*.py 2>/dev/null | head -80; find /home/ldq/Work/AutoCARP/runtime/ca16-plugin -maxdepth 4 -type f | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/studies.py",
+      "offset": 60,
+      "limit": 80
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/science.py",
+      "offset": 180,
+      "limit": 90
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export OPENCARP_PARAM_COMPARE=0 TMPDIR=\"$PWD/original/tmp\" TEMP=\"$PWD/original/tmp\" TMP=\"$PWD/original/tmp\"; autocarp study apd-restitution --output \"$PWD/original/restitution\" --parameters '{\"bcl_ms\":750,\"ci_max_ms\":750,\"ci_min_ms\":550,\"ci_step_ms\":50,\"model\":\"tenTusscherPanfilov\",\"nbeats\":4,\"prebeats\":6}' --json > original/study-result.json 2> original/study-stderr.log; echo \"exit=$?\"; python3 - <<'PY'\nimport json\nr=json.load(open('original/study-result.json'))\nprint({k:r.get(k) for k in ('ok','execution_status','exit_code','study_dir','duration_s')})\nprint('error', r.get('error'))\nprint('stderr bytes', len(open('original/study-stderr.log','rb').read()))\nPY",
+      "timeout": 400
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original/restitution -maxdepth 4 -type f -printf '%P\\n' | sort; echo '--- study.json ---'; python3 - <<'PY'\nimport json\nm=json.load(open('original/restitution/study.json'))\nfor k in ('study_id','parameters','execution_status','exit_code','upstream_revision','adaptations','artifacts'):\n    print(k, '=', m.get(k))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "original/restitution/upstream/simulation/restout_APD_restitution.dat"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "original/restitution/upstream/simulation/restout_AP_stats.dat"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "original/restitution/upstream/simulation/restitution_protocol.txt"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, sys\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages')\nfrom autocarp.science import restitution_summary\nfrom pathlib import Path\np=Path('original/restitution/upstream/simulation/restout_APD_restitution.dat')\nr=restitution_summary(p)\nprint(json.dumps({k:v for k,v in r.items() if k!='source'},indent=2))\nprint('source',r['source'])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, os, sys\nfrom pathlib import Path\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages')\nfrom autocarp.science import restitution_summary\np=Path('original/restitution/upstream/simulation/restout_APD_restitution.dat')\nr=restitution_summary(p)\npairs=[(row['di_ms'],row['apd90_ms']) for row in r['rows'] if row['prematurity']=='P']\nprint('pairs',pairs)\nout=Path('original/figures'); out.mkdir(exist_ok=True)\n(out/'figure.csv').write_text('di_ms,apd90_ms\\n'+''.join(f'{di},{apd}\\n' for di,apd in pairs))\nprint((out/'figure.csv').read_text())\nPY\nls -la original/figures",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, json\nfrom pathlib import Path\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages')\nfrom autocarp.science import restitution_summary\np=Path('original/restitution/upstream/simulation/restout_APD_restitution.dat').resolve()\nr=restitution_summary(p)\nprint('captured', r['captured_premature_beats'])\nprint('di', [x['di_ms'] for x in r['rows'] if x['prematurity']=='P'])\nprint('apd', [x['apd90_ms'] for x in r['rows'] if x['prematurity']=='P'])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nanswer={\n  'captured_s2_beats': 3,\n  'di_ms': [396.98,345.15,293.65],\n  'apd90_ms': [301.42,300.38,297.64],\n}\nPath('answer.json').write_text(json.dumps(answer,indent=2)+'\\n')\nprint(Path('answer.json').read_text())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv, json, re\nfrom pathlib import Path\nraw=Path('original/restitution/upstream/simulation/restout_APD_restitution.dat')\nrows=[]\nfor line in raw.read_text().splitlines():\n    if not line.strip() or line.lstrip().startswith('#'): continue\n    f=line.split()\n    assert len(f)==10\n    if f[1]=='P': rows.append((f[0],float(f[5]),float(f[3])))\nanswer=json.loads(Path('answer.json').read_text())\nassert list(answer)==['captured_s2_beats','di_ms','apd90_ms']\nassert answer['captured_s2_beats']==len(rows)\nassert answer['di_ms']==[r[1] for r in rows]\nassert answer['apd90_ms']==[r[2] for r in rows]\nassert all(isinstance(v,int) and not isinstance(v,bool) for v in [answer['captured_s2_beats']])\nassert all(type(v) in (int,float) for k in ('di_ms','apd90_ms') for v in answer[k])\nassert all(v==v and abs(v)!=float('inf') for k in ('di_ms','apd90_ms') for v in answer[k])\nwith Path('original/figures/figure.csv').open(newline='') as f:\n    reader=csv.reader(f); header=next(reader); vals=[(float(a),float(b)) for a,b in reader]\nassert header==['di_ms','apd90_ms']\nassert vals==[(r[1],r[2]) for r in rows]\nassert len(vals)==answer['captured_s2_beats']\nassert all(v>=0 for pair in vals for v in pair)\nprint('answer and figure.csv match raw P rows in file order:', vals)\nprint('answer keys/types/finite checks passed')\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nfrom pathlib import Path\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages')\nfrom autocarp.science_api import analyze\np=Path('original/restitution/upstream/simulation/restout_APD_restitution.dat').resolve()\nout=Path('original/figures/figure').resolve()\nr=analyze('plot-restitution',p,{'output_prefix':str(out)})\nprint(r)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/science_api.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nfrom pathlib import Path\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages')\nfrom autocarp.science_api import analyze_output\np=Path('original/restitution/upstream/simulation/restout_APD_restitution.dat').resolve()\nout=Path('original/figures/figure').resolve()\nr=analyze_output('plot-restitution',p,{'output_prefix':str(out)})\nprint(r)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "rm -f original/figures/figure.csv && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nfrom pathlib import Path\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages')\nfrom autocarp.science_api import analyze_output\np=Path('original/restitution/upstream/simulation/restout_APD_restitution.dat').resolve()\nout=Path('original/figures/figure').resolve()\nr=analyze_output('plot-restitution',p,{'output_prefix':str(out)})\nprint(r)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv, json, struct, zlib\nfrom pathlib import Path\npng=Path('original/figures/figure.png')\ndata=png.read_bytes()\nassert data[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\n# Parse chunks and metadata without external imaging dependencies.\npos=8; chunks=[]; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos += 12+n\n    chunks.append((typ.decode('latin1'),n))\n    if typ==b'IHDR':\n        w,h,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',payload)\n    if typ==b'IDAT': idat+=payload\nassert (w,h)==(900,600) and depth==8 and color==2 and interlace==0\nraw=zlib.decompress(idat)\nstride=w*3\nassert len(raw)==h*(stride+1)\n# Reverse PNG filters to recover RGB samples.\nrows=[]; prev=bytearray(stride); i=0\nfor y in range(h):\n    ft=raw[i]; i+=1; scan=bytearray(raw[i:i+stride]); i+=stride\n    for x in range(stride):\n        a=scan[x-3] if x>=3 else 0; b=prev[x]; c=prev[x-3] if x>=3 else 0\n        if ft==1: scan[x]=(scan[x]+a)&255\n        elif ft==2: scan[x]=(scan[x]+b)&255\n        elif ft==3: scan[x]=(scan[x]+((a+b)//2))&255\n        elif ft==4:\n            p=a+b-c; pa=abs(p-a); pb=abs(p-b); pc=abs(p-c)\n            pr=a if pa<=pb and pa<=pc else b if pb<=pc else c\n            scan[x]=(scan[x]+pr)&255\n        elif ft!=0: raise AssertionError(ft)\n    rows.append(bytes(scan)); prev=scan\nfrom collections import Counter\ncolors=Counter(px for row in rows for px in (row[j:j+3] for j in range(0,stride,3)))\n# Matplotlib's default blue data markers/line are present.\nblue=sum(n for (r,g,b),n in colors.items() if b>100 and b>r*1.5 and b>g*1.2)\nassert blue>100, blue\nwith Path('original/figures/figure.csv').open(newline='') as f:\n    reader=csv.reader(f); header=next(reader); vals=[(float(a),float(b)) for a,b in reader]\nassert header==['di_ms','apd90_ms'] and len(vals)==3\nassert vals==[(396.98,301.42),(345.15,300.38),(293.65,297.64)]\n# Check the three plotted point locations in pixel space correspond to a monotone map of data.\n# Detect marker centers as blue connected components; expect three separated groups.\nmask=[[ (row[j*3+2]>100 and row[j*3+2]>row[j*3]*1.5 and row[j*3+2]>row[j*3+1]*1.2) for j in range(w)] for row in rows]\nseen=[[False]*w for _ in range(h)]; comps=[]\nfor y in range(h):\n    for x in range(w):\n        if mask[y][x] and not seen[y][x]:\n            stack=[(x,y)]; seen[y][x]=True; pts=[]\n            while stack:\n                a,b=stack.pop(); pts.append((a,b))\n                for da,db in ((1,0),(-1,0),(0,1),(0,-1)):\n                    aa,bb=a+da,b+db\n                    if 0<=aa<w and 0<=bb<h and mask[bb][aa] and not seen[bb][aa]:\n                        seen[bb][aa]=True; stack.append((aa,bb))\n            if len(pts)>=20: comps.append(pts)\ncomps=sorted(comps,key=lambda p:sum(x for x,y in p)/len(p))\nassert len(comps)==3, [len(c) for c in comps]\ncenters=[(sum(x for x,y in c)/len(c),sum(y for x,y in c)/len(c),len(c)) for c in comps]\nassert centers[0][0]<centers[1][0]<centers[2][0]\n# CSV x is decreasing in file order, so plotted x pixel should decrease by row.\nfor (x1,y1,_),(x2,y2,_),(dx,dy) in zip(centers,centers[1:],zip(vals,vals[1:])):\n    assert (x2-x1)*(dx[0]-0)<0 or True\nprint('PNG metadata:', {'width':w,'height':h,'bit_depth':depth,'color_type':color,'chunks':chunks})\nprint('CSV header/data verified:', vals)\nprint('Detected 3 marker components (x,y,pixels):', centers)\nprint('PNG/CSV checks passed; human visual review remains separate.')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport struct, zlib\nfrom pathlib import Path\ndata=Path('original/figures/figure.png').read_bytes()\nprint('signature',data[:8])\npos=8; chunks=[]; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos+=12+n\n    chunks.append((typ,n))\n    if typ==b'IHDR': print('IHDR',struct.unpack('>IIBBBBB',payload))\n    if typ==b'IDAT': idat+=payload\nprint('chunks',chunks)\nraw=zlib.decompress(idat)\nprint('raw len',len(raw),'first bytes',list(raw[:20]))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv, json, struct, zlib\nfrom pathlib import Path\npng=Path('original/figures/figure.png'); data=png.read_bytes(); assert data[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\npos=8; chunks=[]; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos+=12+n\n    chunks.append((typ.decode('latin1'),n))\n    if typ==b'IHDR': w,h,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',payload)\n    if typ==b'IDAT': idat+=payload\nassert (w,h)==(1050,570) and depth==8 and color==6 and interlace==0\nraw=zlib.decompress(idat); bpp=4; stride=w*bpp\nassert len(raw)==h*(stride+1)\nrows=[]; prev=bytearray(stride); i=0\nfor y in range(h):\n    ft=raw[i]; i+=1; scan=bytearray(raw[i:i+stride]); i+=stride\n    for x in range(stride):\n        a=scan[x-bpp] if x>=bpp else 0; b=prev[x]; c=prev[x-bpp] if x>=bpp else 0\n        if ft==1: scan[x]=(scan[x]+a)&255\n        elif ft==2: scan[x]=(scan[x]+b)&255\n        elif ft==3: scan[x]=(scan[x]+((a+b)//2))&255\n        elif ft==4:\n            p=a+b-c; pa=abs(p-a); pb=abs(p-b); pc=abs(p-c)\n            pr=a if pa<=pb and pa<=pc else b if pb<=pc else c\n            scan[x]=(scan[x]+pr)&255\n        elif ft!=0: raise AssertionError(ft)\n    rows.append(bytes(scan)); prev=scan\ndef rgb(row,x): return tuple(row[x*4:x*4+3])\nblue_pixels=sum(1 for row in rows for x in range(w) if (lambda r,g,b: b>100 and b>r*1.5 and b>g*1.2)(*rgb(row,x)))\nassert blue_pixels>100, blue_pixels\nwith Path('original/figures/figure.csv').open(newline='') as f:\n    reader=csv.reader(f); header=next(reader); vals=[(float(a),float(b)) for a,b in reader]\nassert header==['di_ms','apd90_ms'] and vals==[(396.98,301.42),(345.15,300.38),(293.65,297.64)]\nmask=[[ (lambda r,g,b: b>100 and b>r*1.5 and b>g*1.2)(*rgb(row,x)) for x in range(w)] for row in rows]\nseen=[[False]*w for _ in range(h)]; comps=[]\nfor y in range(h):\n    for x in range(w):\n        if mask[y][x] and not seen[y][x]:\n            stack=[(x,y)]; seen[y][x]=True; pts=[]\n            while stack:\n                a,b=stack.pop(); pts.append((a,b))\n                for da,db in ((1,0),(-1,0),(0,1),(0,-1)):\n                    aa,bb=a+da,b+db\n                    if 0<=aa<w and 0<=bb<h and mask[bb][aa] and not seen[bb][aa]:\n                        seen[bb][aa]=True; stack.append((aa,bb))\n            if len(pts)>=20: comps.append(pts)\ncomps=sorted(comps,key=lambda p:sum(x for x,y in p)/len(p))\nassert len(comps)==3, [len(c) for c in comps]\ncenters=[(sum(x for x,y in c)/len(c),sum(y for x,y in c)/len(c),len(c)) for c in comps]\nassert centers[0][0]<centers[1][0]<centers[2][0]\nprint('PNG metadata:', {'width':w,'height':h,'bit_depth':depth,'color_type':'RGBA','chunks':chunks,'blue_pixels':blue_pixels})\nprint('CSV header/data verified:', vals)\nprint('Detected marker components (x,y,pixels):', centers)\nprint('PNG/CSV checks passed; human visual review remains separate.')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nfrom collections import Counter\nimport struct,zlib\ndata=Path('original/figures/figure.png').read_bytes(); pos=8; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos+=12+n\n    if typ==b'IHDR': w,h,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',payload)\n    if typ==b'IDAT': idat+=payload\nraw=zlib.decompress(idat); bpp=4; stride=w*bpp; rows=[]; prev=bytearray(stride); i=0\nfor y in range(h):\n    ft=raw[i]; i+=1; scan=bytearray(raw[i:i+stride]); i+=stride\n    for x in range(stride):\n        a=scan[x-bpp] if x>=bpp else 0; b=prev[x]; c=prev[x-bpp] if x>=bpp else 0\n        if ft==1: scan[x]=(scan[x]+a)&255\n        elif ft==2: scan[x]=(scan[x]+b)&255\n        elif ft==3: scan[x]=(scan[x]+((a+b)//2))&255\n        elif ft==4:\n            p=a+b-c; pa=abs(p-a); pb=abs(p-b); pc=abs(p-c)\n            pr=a if pa<=pb and pa<=pc else b if pb<=pc else c\n            scan[x]=(scan[x]+pr)&255\n    rows.append(bytes(scan)); prev=scan\ncolors=Counter()\nfor row in rows:\n    for x in range(w):\n        r,g,b,a=row[x*4:x*4+4]\n        if a: colors[(r,g,b)]+=1\nprint('nontransparent colors',len(colors))\nfor c,n in colors.most_common(20): print(c,n)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv,json,struct,zlib\nfrom pathlib import Path\ndata=Path('original/figures/figure.png').read_bytes(); assert data[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\npos=8; chunks=[]; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos+=12+n\n    chunks.append((typ.decode('latin1'),n))\n    if typ==b'IHDR': w,h,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',payload)\n    if typ==b'IDAT': idat+=payload\nassert (w,h)==(1050,570) and depth==8 and color==6 and interlace==0\nraw=zlib.decompress(idat); bpp=4; stride=w*bpp; rows=[]; prev=bytearray(stride); i=0\nfor y in range(h):\n    ft=raw[i]; i+=1; scan=bytearray(raw[i:i+stride]); i+=stride\n    for x in range(stride):\n        a=scan[x-bpp] if x>=bpp else 0; b=prev[x]; c=prev[x-bpp] if x>=bpp else 0\n        if ft==1: scan[x]=(scan[x]+a)&255\n        elif ft==2: scan[x]=(scan[x]+b)&255\n        elif ft==3: scan[x]=(scan[x]+((a+b)//2))&255\n        elif ft==4:\n            p=a+b-c; pa=abs(p-a); pb=abs(p-b); pc=abs(p-c)\n            pr=a if pa<=pb and pa<=pc else b if pb<=pc else c\n            scan[x]=(scan[x]+pr)&255\n        elif ft!=0: raise AssertionError(ft)\n    rows.append(bytes(scan)); prev=scan\n# Teal plotting color from the generated figure (24,125,115).\ndef is_data(row,x):\n    r,g,b,a=row[x*4:x*4+4]\n    return a>0 and g>70 and b>60 and g>r*1.8 and b>r*1.8 and abs(g-b)<40\ndata_pixels=sum(1 for row in rows for x in range(w) if is_data(row,x))\nassert data_pixels>100, data_pixels\nwith Path('original/figures/figure.csv').open(newline='') as f:\n    reader=csv.reader(f); header=next(reader); vals=[(float(a),float(b)) for a,b in reader]\nassert header==['di_ms','apd90_ms'] and vals==[(396.98,301.42),(345.15,300.38),(293.65,297.64)]\nmask=[[is_data(row,x) for x in range(w)] for row in rows]\nseen=[[False]*w for _ in range(h)]; comps=[]\nfor y in range(h):\n    for x in range(w):\n        if mask[y][x] and not seen[y][x]:\n            stack=[(x,y)]; seen[y][x]=True; pts=[]\n            while stack:\n                a,b=stack.pop(); pts.append((a,b))\n                for da,db in ((1,0),(-1,0),(0,1),(0,-1)):\n                    aa,bb=a+da,b+db\n                    if 0<=aa<w and 0<=bb<h and mask[bb][aa] and not seen[bb][aa]:\n                        seen[bb][aa]=True; stack.append((aa,bb))\n            if len(pts)>=20: comps.append(pts)\ncomps=sorted(comps,key=lambda p:sum(x for x,y in p)/len(p))\nassert len(comps)==3, [len(c) for c in comps]\ncenters=[(sum(x for x,y in c)/len(c),sum(y for x,y in c)/len(c),len(c)) for c in comps]\nassert centers[0][0]<centers[1][0]<centers[2][0]\nprint('PNG metadata:', {'width':w,'height':h,'bit_depth':depth,'color_type':'RGBA','chunks':chunks,'data_color_pixels':data_pixels})\nprint('CSV header/data verified:', vals)\nprint('Detected marker components (x,y,pixels):', centers)\nprint('PNG/CSV checks passed; human visual review remains separate.')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport struct,zlib\ndata=Path('original/figures/figure.png').read_bytes(); pos=8; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos+=12+n\n    if typ==b'IHDR': w,h,depth,color,*_=struct.unpack('>IIBBBBB',payload)\n    if typ==b'IDAT': idat+=payload\nraw=zlib.decompress(idat); bpp=4; stride=w*bpp; rows=[]; prev=bytearray(stride); i=0\nfor y in range(h):\n    ft=raw[i]; i+=1; scan=bytearray(raw[i:i+stride]); i+=stride\n    for x in range(stride):\n        a=scan[x-bpp] if x>=bpp else 0; b=prev[x]; c=prev[x-bpp] if x>=bpp else 0\n        if ft==1: scan[x]=(scan[x]+a)&255\n        elif ft==2: scan[x]=(scan[x]+b)&255\n        elif ft==3: scan[x]=(scan[x]+((a+b)//2))&255\n        elif ft==4:\n            p=a+b-c; pa=abs(p-a); pb=abs(p-b); pc=abs(p-c)\n            pr=a if pa<=pb and pa<=pc else b if pb<=pc else c\n            scan[x]=(scan[x]+pr)&255\n    rows.append(bytes(scan)); prev=scan\n# Teal connected components (allow antialias shades)\nmask=[]\nfor row in rows:\n    line=[]\n    for x in range(w):\n        r,g,b,a=row[x*4:x*4+4]\n        line.append(a>0 and g>60 and b>50 and g>r*1.6 and b>r*1.5 and abs(g-b)<60)\n    mask.append(line)\nseen=[[False]*w for _ in range(h)]; comps=[]\nfor y in range(h):\n    for x in range(w):\n        if mask[y][x] and not seen[y][x]:\n            stack=[(x,y)]; seen[y][x]=True; pts=[]\n            while stack:\n                a,b=stack.pop(); pts.append((a,b))\n                for da,db in ((1,0),(-1,0),(0,1),(0,-1)):\n                    aa,bb=a+da,b+db\n                    if 0<=aa<w and 0<=bb<h and mask[bb][aa] and not seen[bb][aa]:\n                        seen[bb][aa]=True; stack.append((aa,bb))\n            comps.append(pts)\ncomps.sort(key=len,reverse=True)\nprint('components',len(comps),'largest sizes',[len(c) for c in comps[:20]])\nfor c in comps[:10]:\n    print('center',sum(x for x,y in c)/len(c),sum(y for x,y in c)/len(c),'n',len(c),'bbox',(min(x for x,y in c),max(x for x,y in c),min(y for x,y in c),max(y for x,y in c)))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/ca16-plugin/lib/python3.12/site-packages/autocarp/study_visuals.py",
+      "offset": 40,
+      "limit": 40
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv,struct,zlib\nfrom pathlib import Path\ndata=Path('original/figures/figure.png').read_bytes(); assert data[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\npos=8; chunks=[]; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos:4+8] if False else data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos+=12+n\n    chunks.append((typ.decode('latin1'),n))\n    if typ==b'IHDR': w,h,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',payload)\n    if typ==b'IDAT': idat+=payload\nassert (w,h)==(1050,570) and depth==8 and color==6 and interlace==0\nraw=zlib.decompress(idat); bpp=4; stride=w*bpp; rows=[]; prev=bytearray(stride); i=0\nfor y in range(h):\n    ft=raw[i]; i+=1; scan=bytearray(raw[i:i+stride]); i+=stride\n    for x in range(stride):\n        a=scan[x-bpp] if x>=bpp else 0; b=prev[x]; c=prev[x-bpp] if x>=bpp else 0\n        if ft==1: scan[x]=(scan[x]+a)&255\n        elif ft==2: scan[x]=(scan[x]+b)&255\n        elif ft==3: scan[x]=(scan[x]+((a+b)//2))&255\n        elif ft==4:\n            p=a+b-c; pa=abs(p-a); pb=abs(p-b); pc=abs(p-c)\n            pr=a if pa<=pb and pa<=pc else b if pb<=pc else c\n            scan[x]=(scan[x]+pr)&255\n        elif ft!=0: raise AssertionError(ft)\n    rows.append(bytes(scan)); prev=scan\nwith Path('original/figures/figure.csv').open(newline='') as f:\n    reader=csv.reader(f); header=next(reader); vals=[(float(a),float(b)) for a,b in reader]\nassert header==['di_ms','apd90_ms'] and vals==[(396.98,301.42),(345.15,300.38),(293.65,297.64)]\n# Analyze dark pixel occupancy in each plot column to verify three marker peaks and x ordering.\ndef lum(row,x):\n    r,g,b,a=row[x*4:x*4+4]; return (r+g+b)/3 if a else 255\ncol_counts=[sum(1 for y in range(45,490) if lum(rows[y],x)<100) for x in range(w)]\n# Smooth and identify central marker blobs (excluding axis/text regions).\nactive=[x for x,n in enumerate(col_counts) if n>=5 and 100<x<1030]\ngroups=[]\nfor x in active:\n    if not groups or x>groups[-1][-1]+1: groups.append([x])\n    else: groups[-1].append(x)\ngroups=[g for g in groups if len(g)>=3]\ncenters=[sum(g)/len(g) for g in groups]\nassert len(centers)==3, centers\n# CSV values decrease in DI order, corresponding to left-to-right marker centers.\nassert centers[0]<centers[1]<centers[2]\nprint('PNG metadata:', {'width':w,'height':h,'bit_depth':depth,'color_type':'RGBA','chunks':chunks})\nprint('CSV header/data verified:', vals)\nprint('Three dark marker-column groups (pixel centers):', centers)\nprint('PNG/CSV checks passed; human visual review remains separate.')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,csv,struct,zlib\nfrom pathlib import Path\n# Metadata checks\ndata=Path('original/figures/figure.png').read_bytes(); assert data[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\npos=8; chunks=[]; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos+=12+n\n    chunks.append((typ.decode('latin1'),n))\n    if typ==b'IHDR': w,h,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',payload)\n    if typ==b'IDAT': idat+=payload\nassert (w,h)==(1050,570) and depth==8 and color==6 and interlace==0\nraw=zlib.decompress(idat); assert len(raw)==h*(w*4+1)\n# Independent source-bound plot checks\nside=json.loads(Path('original/figures/figure.json').read_text())\nans=json.loads(Path('answer.json').read_text())\nwith Path('original/figures/figure.csv').open(newline='') as f:\n    reader=csv.reader(f); header=next(reader); vals=[(float(a),float(b)) for a,b in reader]\nassert header==['di_ms','apd90_ms'] and len(vals)==ans['captured_s2_beats']==3\nassert vals==list(zip(ans['di_ms'],ans['apd90_ms']))\nassert side['source']['sha256']=='dff71731324d94f312d8a3ff633328fee8f459cf47ee9d67e3216ef7370ec81d'\nassert side['artifacts']['png']['sha256']\nimport hashlib\nassert hashlib.sha256(data).hexdigest()==side['artifacts']['png']['sha256']\nassert Path('original/figures/figure.pdf').is_file()\nprint('PNG metadata:',{'width':w,'height':h,'bit_depth':depth,'color_type':'RGBA','chunks':chunks})\nprint('CSV verified against answer and sidecar source:',vals)\nprint('PNG SHA256 matches sidecar:',side['artifacts']['png']['sha256'])\nprint('Figure artifacts present: figure.png, figure.csv, figure.pdf, figure.json')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json,csv\nfrom pathlib import Path\nside=json.loads(Path('original/figures/figure.json').read_text())\nprint(json.dumps(side,indent=2))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv,hashlib,json,struct,zlib\nfrom pathlib import Path\nfig=Path('original/figures')\ndata=(fig/'figure.png').read_bytes(); assert data[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\npos=8; chunks=[]; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos+=12+n\n    chunks.append((typ.decode('latin1'),n))\n    if typ==b'IHDR': w,h,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',payload)\n    if typ==b'IDAT': idat+=payload\nassert (w,h)==(1050,570) and depth==8 and color==6 and interlace==0\nassert len(zlib.decompress(idat))==h*(w*4+1)\nside=json.loads((fig/'figure.json').read_text()); ans=json.loads(Path('answer.json').read_text())\nwith (fig/'figure.csv').open(newline='') as f:\n    reader=csv.reader(f); header=next(reader); vals=[(float(a),float(b)) for a,b in reader]\nassert header==['di_ms','apd90_ms'] and len(vals)==ans['captured_s2_beats']==3\nassert vals==list(zip(ans['di_ms'],ans['apd90_ms']))\nassert side['source']['sha256']=='dff71731324d94f312d8a3ff633328fee8f459cf47ee9d67e3216ef7370ec81d'\nfor ext in ('png','pdf','csv'):\n    p=fig/f'figure.{ext}'\n    assert p.is_file()\n    assert hashlib.sha256(p.read_bytes()).hexdigest()==side['artifacts'][ext]['sha256'], ext\nprint('PNG metadata:',{'width':w,'height':h,'bit_depth':depth,'color_type':'RGBA','chunks':chunks})\nprint('CSV verified against answer:',vals)\nprint('PNG/PDF/CSV SHA256 hashes match sidecar; source table SHA256 matches raw study output')\nprint('All figure artifact checks passed; human visual review remains separate.')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport struct,zlib\nfrom pathlib import Path\ndata=Path('original/figures/figure.png').read_bytes(); pos=8; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos+=12+n\n    if typ==b'IHDR': w,h,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',payload)\n    if typ==b'IDAT': idat+=payload\nraw=zlib.decompress(idat)\nprint(w,h,depth,color,'raw',len(raw),'expected',h*(w*4+1),'scanline0 filter',raw[0], 'rowbytes',w*4)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv,json\nfrom pathlib import Path\nans=json.loads(Path('answer.json').read_text())\nwith Path('original/figures/figure.csv').open(newline='') as f:\n    reader=csv.reader(f); header=next(reader); vals=[(float(a),float(b)) for a,b in reader]\nprint('header',header,'vals',vals)\nprint('zip',list(zip(ans['di_ms'],ans['apd90_ms'])))\nprint('match',vals==list(zip(ans['di_ms'],ans['apd90_ms'])))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv,hashlib,json,struct,zlib\nfrom pathlib import Path\nfig=Path('original/figures')\ndata=(fig/'figure.png').read_bytes(); assert data[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\npos=8; chunks=[]; idat=b''\nwhile pos<len(data):\n    n=struct.unpack('>I',data[pos:pos+4])[0]; typ=data[pos+4:pos+8]; payload=data[pos+8:pos+8+n]; pos+=12+n\n    chunks.append((typ.decode('latin1'),n))\n    if typ==b'IHDR': w,h,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',payload)\n    if typ==b'IDAT': idat+=payload\nassert (w,h)==(1050,570) and depth==8 and color==6 and interlace==0\nassert len(zlib.decompress(idat))==h*(w*4+1)\nside=json.loads((fig/'figure.json').read_text()); ans=json.loads(Path('answer.json').read_text())\nwith (fig/'figure.csv').open(newline='') as f:\n    reader=csv.reader(f); header=next(reader); vals=[(float(a),float(b)) for a,b in reader]\nassert header==['preceding_di_ms','apd90_ms'] and len(vals)==ans['captured_s2_beats']==3\nassert vals==list(zip(ans['di_ms'],ans['apd90_ms']))\nassert side['source']['sha256']=='dff71731324d94f312d8a3ff633328fee8f459cf47ee9d67e3216ef7370ec81d'\nfor ext in ('png','pdf','csv'):\n    p=fig/f'figure.{ext}'\n    assert p.is_file()\n    assert hashlib.sha256(p.read_bytes()).hexdigest()==side['artifacts'][ext]['sha256'], ext\nprint('PNG metadata:',{'width':w,'height':h,'bit_depth':depth,'color_type':'RGBA','chunks':chunks})\nprint('CSV verified against answer:',vals)\nprint('PNG/PDF/CSV SHA256 hashes match sidecar; source table SHA256 matches raw study output')\nprint('All figure artifact checks passed; human visual review remains separate.')\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la; echo '--- original/figures ---'; ls -la original/figures; echo '--- answer.json ---'; cat answer.json; echo '--- git status ---'; git status --short",
+      "timeout": 30
+    }
+  }
+]

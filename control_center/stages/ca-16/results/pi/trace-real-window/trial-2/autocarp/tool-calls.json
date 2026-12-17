@@ -1,0 +1,195 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs && cat inputs/selection.json && wc -l inputs/mesh.pts && head -5 inputs/mesh.pts"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, struct\nprint(sys.version)\nfrom carputils import settings\nprint('carputils ok')\np='inputs/vm.igb'\nwith open(p,'rb') as f:\n    hdr=f.read(1024)\nprint(repr(hdr[:200]))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport os, sys, struct, json\nimport numpy as np\np='inputs/vm.igb'\n# Parse header (newline-terminated key:value pairs)\nwith open(p,'rb') as f:\n    raw=f.read(1024)\nline=raw.split(b'\\n',1)[0].decode('ascii')\nparts=line.split()\nkv={}\nfor part in parts:\n    if ':' in part:\n        k,v=part.split(':',1)\n        kv[k]=v\nprint(kv)\nnx=int(kv['x']); ny=int(kv['y']); nz=int(kv['z']); nt=int(kv['t'])\nassert kv['type']=='float' and kv['systeme']=='little_endian'\ndata=np.fromfile(p, dtype='<f4', offset=1024)\nprint('data size', data.size, 'expected', nx*ny*nz*nt)\ndata=data.reshape((nt,nz,ny,nx))\nvm0=data[:,0,0,0]\nprint('vm0', vm0)\nprint('minmax', data.min(), data.max())\nsel=json.load(open('inputs/selection.json'))\nidx=np.array(sel['source_indices'],dtype=int)\nprint('vm0 at source indices', data[idx,0,0,0])\nprint('header', line)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nsel=json.load(open('inputs/selection.json'))\nwith open('inputs/vm.igb','rb') as f: line=f.readline().decode(); print(line)\nkv=dict(p.split(':',1) for p in line.split() if ':' in p)\ndata=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024).reshape(int(kv['t']),-1)\nfor t,row in zip(sel['source_times_ms'], data):\n    print(t, repr(float(row[0])), 'matches expected idx', np.array_equal(row, data[int(t)]))\n# Mesh sanity: count, extent, spacing, uniqueness\npts=np.loadtxt('inputs/mesh.pts',skiprows=1)\nprint('pts shape', pts.shape)\nprint('mins',pts.min(0),'maxs',pts.max(0))\nfor ax in range(3):\n    u=np.unique(pts[:,ax]); d=np.diff(u)\n    print(ax, 'unique', len(u), 'spacing uniq', np.unique(d)[:10])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nsel=json.load(open('inputs/selection.json'))\nwith open('inputs/vm.igb','rb') as f: line=f.readline().decode()\nkv=dict(p.split(':',1) for p in line.split() if ':' in p)\ndata=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024).reshape(int(kv['t']),-1)\nfor pos,t in enumerate(sel['source_times_ms']):\n    src=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024+4305*4*sel['source_indices'][pos],count=4305)\n    print(t, pos, np.array_equal(src,data[pos]))\npts=np.loadtxt('inputs/mesh.pts',skiprows=1)\nprint('pts shape', pts.shape)\nprint('mins',pts.min(0),'maxs',pts.max(0))\nfor ax in range(3):\n    u=np.unique(pts[:,ax]); d=np.diff(u)\n    print(ax, 'unique', len(u), 'spacing uniq', np.unique(d)[:10])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nsel=json.load(open('inputs/selection.json'))\nwith open('inputs/vm.igb','rb') as f: line=f.readline().decode()\nkv=dict(p.split(':',1) for p in line.split() if ':' in p)\nn=4305\ndata=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024).reshape(21,n)\npos=6; t=sel['source_times_ms'][pos]\nsrc=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024+n*4*sel['source_indices'][pos],count=n)\nprint(repr(src[:5]), repr(data[pos][:5]))\nprint('equal',np.array_equal(src,data[pos]))\nprint('maxdiff', np.abs(src-data[pos]).max())\n# check first bytes of file and region after first frame\nwith open('inputs/vm.igb','rb') as f:\n    f.seek(1024+n*4*1)\n    b=f.read(32)\nprint('at frame1 offset', b.hex())\nprint('as float', np.frombuffer(b,dtype='<f4'))\nprint('first frame first', data[0,:5])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, os\nsel=json.load(open('inputs/selection.json'))\nwith open('inputs/vm.igb','rb') as f: line=f.readline().decode()\nkv=dict(p.split(':',1) for p in line.split() if ':' in p)\nn=4305\ndata=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024).reshape(21,n)\nsource_indices=sel['source_indices']\nfor pos,si in enumerate(source_indices):\n    src=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024+n*4*si,count=n)\n    print(pos, si, len(src), repr(src[:2]), repr(data[pos][:2]))\nwith open('inputs/vm.igb','rb') as f:\n    f.seek(1024+n*4*1)\n    b=f.read(32)\nprint('at frame1', np.frombuffer(b,dtype='<f4'))\nprint('data frame1', data[1,:8])\nprint('file size', os.path.getsize('inputs/vm.igb'), 'expected', 1024+21*n*4)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, os\nsel=json.load(open('inputs/selection.json'))\nwith open('inputs/vm.igb','rb') as f: line=f.readline().decode()\nkv=dict(p.split(':',1) for p in line.split() if ':' in p)\nn=4305\ndata=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024).reshape(21,n)\nfor pos,si in enumerate(sel['source_indices']):\n    src=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024+n*4*si,count=n)\n    if len(src)==n:\n        print('source index',si,'vs frame',pos,'equal?',np.array_equal(src,data[pos]),'maxdiff',np.abs(src-data[pos]).max())\n        # find exact match among recorded frames\n        matches=[j for j in range(21) if np.array_equal(src,data[j])]\n        print('  exact matches recorded frames',matches)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, inspect\nfrom carputils import tools\nimport carputils\nfrom carputils.carpio import igb\nprint(inspect.getsource(igb))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport numpy as np, json\nfor path in ['inputs/vm.igb', 'inputs/source.igb']:\n    try:\n        d,h,t=igb.read(path)\n    except FileNotFoundError:\n        continue\n    print(path, h)\n    print('t', t[:5], t[-3:] if len(t)>3 else t)\n    print('shape',d.shape)\n    print('first trace', d[:,0])\nprint('lin', np.linspace(0,40,21)+10)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"igb\\|selection\\|trace-real\" audit.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport hashlib, json\nsel=json.load(open('inputs/selection.json'))\nfor p in ['inputs/vm.igb','inputs/mesh.pts']:\n    h=hashlib.sha256(open(p,'rb').read()).hexdigest()\n    print(p,h)\nprint('source expected', sel['source_sha256'])\nprint('mesh expected', sel['mesh_sha256'])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport hashlib, json\nsel=json.load(open('inputs/selection.json'))\nfor p in ['inputs/vm.igb','inputs/mesh.pts']:\n    h=hashlib.sha256(open(p,'rb').read()).hexdigest()\n    print(p,h)\nprint('source expected', sel['source_sha256'])\nprint('mesh expected', sel['mesh_sha256'])\nPY\ncat audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np\nsel=json.load(open('inputs/selection.json'))\nn=4305\ndata=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024).reshape(21,n)\nprint('source_index -> matching recorded frame:')\nfor pos,si in enumerate(sel['source_indices']):\n    if 1024+n*4*si+n*4 > 362644: break\n    src=np.fromfile('inputs/vm.igb',dtype='<f4',offset=1024+n*4*si,count=n)\n    matches=[j for j in range(21) if np.array_equal(src,data[j])]\n    print(si,matches)\n# Test hypothesis source header t>50 and source indices used as frame offsets into fixture directly\n# Print trace values for frames to see duplication patterns\nfor j in range(21):\n    print(j, data[j,0])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio import igb\nimport numpy as np, json\np='inputs/vm.igb'\nwith open(p,'rb') as f:\n    raw=f.read()\nff=raw.index(b'\\x0c')\nprint('formfeed index', ff)\nprint('header length', ff+1)\nd,h,t=igb.read(p)\nprint('header', h)\nprint('t', t)\nprint('shape', d.shape)\nprint('node0', [float(x) for x in d[0]])\nprint('node1', [float(x) for x in d[1]])\n# compare direct fromfile with header offset\nprint('direct equal', np.array_equal(d.T.reshape(-1), np.fromfile(p,dtype='<f4',offset=ff+1)))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la .agents/skills/autocarp-science .agents/skills/autocarp-researcher && grep -n \"igb\\|activation\\|time_start\" .agents/skills/autocarp-science/SKILL.md | head -50"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find . -maxdepth 2 -type f -not -path './.git/*' -printf '%p\\n' | sort"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": ".agents/skills/autocarp-science/SKILL.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && mkdir -p original && autocarp science igb-info inputs/vm.igb --json > original/igb-info.json && cat original/igb-info.json && autocarp science igb-trace inputs/vm.igb --options '{\"node\":0}' --json > original/igb-trace-node0.json && cat original/igb-trace-node0.json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && autocarp science plot inputs/vm.igb --options '{\"output_prefix\":\"/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/trace-real-window/trial-2/autocarp/workspace/figure\",\"node\":0,\"quantity\":\"Vm\"}' --json > original/plot-result.json && cat original/plot-result.json && ls -la",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "figure.csv"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "figure.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, hashlib, struct, zlib, csv\nfrom pathlib import Path\nfrom carputils.carpio import igb\n\n# Independent raw IGB parse, not using carputils\np=Path('inputs/vm.igb')\nraw=p.read_bytes()\nff=raw.index(b'\\x0c')\nhdr={}\nfor tok in raw[:ff].decode('ascii').replace('\\r',' ').replace('\\n',' ').split():\n    k,v=tok.split(':',1); hdr[k]=v\nassert hdr['systeme']=='little_endian' and hdr['type']=='float'\nnx,ny,nz,nt=map(int,(hdr['x'],hdr['y'],hdr['z'],hdr['t']))\npayload=np.frombuffer(raw[ff+1:],dtype='<f4')\nassert payload.size==nx*ny*nz*nt\nframes=payload.reshape(nt,nz,ny,nx)\nnode0=frames[:,0,0,0]\nt0=float(hdr['org_t']); dt=float(hdr['inc_t']); times=t0+np.arange(nt)*dt\nassert nt==int(hdr['t'])\nassert float(hdr['unites_t'] if 'unites_t' in hdr else 'ms')=='ms'\nassert hdr['unites']=='mV'\n\n# selection consistency\nsel=json.loads(Path('inputs/selection.json').read_text())\nassert sel['frame_count']==nt==21\nassert sel['values_per_frame']==nx*ny*nz==4305\nassert sel['org_t_ms']==t0==10.0\nassert sel['inc_t_ms']==dt==2.0\nassert np.array_equal(times,np.array(sel['source_times_ms'],dtype=float))\nassert sel['source_indices']==list(range(10,51,2))\nassert sel['dim_t_ms']==40.0  # span, not frame interval\nassert len(np.loadtxt('inputs/mesh.pts',skiprows=1))==nx\n\n# figure csv against raw data\nwith open('figure.csv',newline='') as f:\n    rows=list(csv.reader(f))\nassert rows[0]==['time_ms','Vm_mV']\na=np.array(rows[1:],dtype=float)\nassert a.shape==(nt,2)\nassert np.array_equal(a[:,0],times)\nassert np.array_equal(a[:,1],node0)\nprint('CSV exact match to raw node0; max abs error:', np.max(np.abs(a[:,1]-node0)))\n\n# PNG metadata / pixel checks\npng=Path('figure.png').read_bytes()\nassert png[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\npos=8; chunks=[]; png_data=b''\nwhile pos<len(png):\n    ln=struct.unpack('>I',png[pos:pos+4])[0]\n    typ=png[pos+4:pos+8]\n    dat=png[pos+8:pos+8+ln]\n    crc=struct.unpack('>I',png[pos+8+ln:pos+12+ln])[0]\n    assert zlib.crc32(typ+dat)&0xffffffff==crc\n    chunks.append((typ.decode(),ln))\n    if typ==b'IHDR':\n        w,h,bd,ct,comp,filt,inter=struct.unpack('>IIBBBBB',dat)\n    if typ==b'IDAT': png_data+=dat\n    pos+=12+ln\nprint('PNG chunks',chunks)\nprint('PNG dimensions',w,h,'bit depth',bd,'color type',ct,'interlace',inter)\nassert (w,h)==(1000,600)\n# Decode non-interlaced RGB/RGBA image and verify a data point in image\nif inter==0 and bd==8 and ct in (2,3,6):\n    bpp={2:3,3:1,6:4}[ct]\n    rawd=zlib.decompress(png_data)\n    stride=w*bpp\n    out=bytearray(); prev=bytearray(stride); q=0\n    for y in range(h):\n        ft=rawd[q]; q+=1\n        scan=bytearray(rawd[q:q+stride]); q+=stride\n        for i in range(stride):\n            x=scan[i]\n            a=scan[i-bpp] if i>=bpp else 0\n            b=prev[i]\n            c=prev[i-bpp] if i>=bpp else 0\n            if ft==1: val=(x+a)&255\n            elif ft==2: val=(x+b)&255\n            elif ft==3: val=(x+((a+b)//2))&255\n            elif ft==4:\n                pp=a+b-c; pa=abs(pp-a); pb=abs(pp-b); pc=abs(pp-c)\n                pr=a if (pa<=pb and pa<=pc) else (b if pb<=pc else c)\n                val=(x+pr)&255\n            else: val=x\n            scan[i]=val\n        out.extend(scan); prev=scan\n    pix=np.frombuffer(bytes(out),dtype=np.uint8).reshape(h,w,bpp)\n    print('decoded pixels',pix.shape,'nonwhite',np.sum(np.any(pix[:,:,:3]<250,axis=2)))\nprint('figure.png sha256',hashlib.sha256(png).hexdigest())\nprint('figure.csv sha256',hashlib.sha256(Path('figure.csv').read_bytes()).hexdigest())\nprint('node0 range',float(node0.min()),float(node0.max()))\nprint('all checks passed')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, hashlib, struct, zlib, csv\nfrom pathlib import Path\n\np=Path('inputs/vm.igb')\nraw=p.read_bytes()\nff=raw.index(b'\\x0c')\nhdr={}\nfor tok in raw[:ff].decode('ascii').replace('\\r',' ').replace('\\n',' ').split():\n    k,v=tok.split(':',1); hdr[k]=v\nassert hdr['systeme']=='little_endian' and hdr['type']=='float'\nnx,ny,nz,nt=map(int,(hdr['x'],hdr['y'],hdr['z'],hdr['t']))\npayload=np.frombuffer(raw[ff+1:],dtype='<f4')\nassert payload.size==nx*ny*nz*nt\nframes=payload.reshape(nt,nz,ny,nx)\nnode0=frames[:,0,0,0]\nt0=float(hdr['org_t']); dt=float(hdr['inc_t']); times=t0+np.arange(nt)*dt\nassert hdr['unites_t']=='ms' and hdr['unites']=='mV'\n\nsel=json.loads(Path('inputs/selection.json').read_text())\nassert sel['frame_count']==nt==21\nassert sel['values_per_frame']==nx*ny*nz==4305\nassert sel['org_t_ms']==t0==10.0\nassert sel['inc_t_ms']==dt==2.0\nassert np.array_equal(times,np.array(sel['source_times_ms'],dtype=float))\nassert sel['source_indices']==list(range(10,51,2))\nassert sel['dim_t_ms']==40.0  # span, not frame interval\nassert len(np.loadtxt('inputs/mesh.pts',skiprows=1))==nx\n\nwith open('figure.csv',newline='') as f:\n    rows=list(csv.reader(f))\nassert rows[0]==['time_ms','Vm_mV']\na=np.array(rows[1:],dtype=float)\nassert a.shape==(nt,2)\nassert np.array_equal(a[:,0],times)\nassert np.array_equal(a[:,1],node0)\nprint('CSV exact match to raw node0; max abs error:', np.max(np.abs(a[:,1]-node0)))\n\npng=Path('figure.png').read_bytes()\nassert png[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\npos=8; chunks=[]; png_data=b''\nwhile pos<len(png):\n    ln=struct.unpack('>I',png[pos:pos+4])[0]\n    typ=png[pos+4:pos+8]\n    dat=png[pos+8:pos+8+ln]\n    crc=struct.unpack('>I',png[pos+8+ln:pos+12+ln])[0]\n    assert zlib.crc32(typ+dat)&0xffffffff==crc\n    chunks.append((typ.decode(),ln))\n    if typ==b'IHDR':\n        w,h,bd,ct,comp,filt,inter=struct.unpack('>IIBBBBB',dat)\n    if typ==b'IDAT': png_data+=dat\n    pos+=12+ln\nprint('PNG chunks',chunks)\nprint('PNG dimensions',w,h,'bit depth',bd,'color type',ct,'interlace',inter)\nassert (w,h)==(1000,600)\nif inter==0 and bd==8 and ct in (2,3,6):\n    bpp={2:3,3:1,6:4}[ct]\n    rawd=zlib.decompress(png_data)\n    stride=w*bpp\n    out=bytearray(); prev=bytearray(stride); q=0\n    for y in range(h):\n        ft=rawd[q]; q+=1\n        scan=bytearray(rawd[q:q+stride]); q+=stride\n        for i in range(stride):\n            x=scan[i]\n            a=scan[i-bpp] if i>=bpp else 0\n            b=prev[i]\n            c=prev[i-bpp] if i>=bpp else 0\n            if ft==1: val=(x+a)&255\n            elif ft==2: val=(x+b)&255\n            elif ft==3: val=(x+((a+b)//2))&255\n            elif ft==4:\n                pp=a+b-c; pa=abs(pp-a); pb=abs(pp-b); pc=abs(pp-c)\n                pr=a if (pa<=pb and pa<=pc) else (b if pb<=pc else c)\n                val=(x+pr)&255\n            else: val=x\n            scan[i]=val\n        out.extend(scan); prev=scan\n    pix=np.frombuffer(bytes(out),dtype=np.uint8).reshape(h,w,bpp)\n    print('decoded pixels',pix.shape,'nonwhite',np.sum(np.any(pix[:,:,:3]<250,axis=2)))\nprint('figure.png sha256',hashlib.sha256(png).hexdigest())\nprint('figure.csv sha256',hashlib.sha256(Path('figure.csv').read_bytes()).hexdigest())\nprint('node0 range',float(node0.min()),float(node0.max()))\nprint('all checks passed')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, numpy as np, hashlib, struct, zlib, csv\nfrom pathlib import Path\nraw=Path('inputs/vm.igb').read_bytes(); ff=raw.index(b'\\x0c')\nhdr=dict(tok.split(':',1) for tok in raw[:ff].decode().replace('\\r',' ').replace('\\n',' ').split())\nnx,ny,nz,nt=map(int,(hdr['x'],hdr['y'],hdr['z'],hdr['t']))\nnode0=np.frombuffer(raw[ff+1:],dtype='<f4').reshape(nt,nz,ny,nx)[:,0,0,0]\ntimes=float(hdr['org_t'])+np.arange(nt)*float(hdr['inc_t'])\nwith open('figure.csv',newline='') as f: rows=list(csv.reader(f))\na=np.array(rows[1:],dtype=float)\nassert rows[0]==['time_ms','Vm_mV'] and a.shape==(nt,2)\nassert np.array_equal(a[:,0],times) and np.array_equal(a[:,1],node0)\nsel=json.loads(Path('inputs/selection.json').read_text())\nassert sel['frame_count']==nt and sel['values_per_frame']==nx\nassert (sel['org_t_ms'],sel['inc_t_ms'])==(float(hdr['org_t']),float(hdr['inc_t']))\nassert np.array_equal(np.array(sel['source_times_ms']),times)\nassert sel['source_indices']==list(range(10,51,2))\nassert sel['dim_t_ms']==40.0\nassert len(np.loadtxt('inputs/mesh.pts',skiprows=1))==nx\nprint('CSV exact match raw node0, max abs err', np.max(np.abs(a[:,1]-node0)))\n\npng=Path('figure.png').read_bytes(); assert png[:8]==b'\\x89PNG\\r\\n\\x1a\\n'\npos=8; chunks=[]; datacc=b''\nwhile pos<len(png):\n    ln=struct.unpack('>I',png[pos:pos+4])[0]; typ=png[pos+4:pos+8]; dat=png[pos+8:pos+8+ln]\n    crc=struct.unpack('>I',png[pos+8+ln:pos+12+ln])[0]\n    assert zlib.crc32(typ+dat)&0xffffffff==crc\n    chunks.append((typ.decode(),ln))\n    if typ==b'IHDR': w,h,bd,ct,comp,filt,inter=struct.unpack('>IIBBBBB',dat)\n    if typ==b'IDAT': datacc+=dat\n    pos+=12+ln\nassert pos==len(png)\nprint('PNG valid:',w,'x',h,'bit depth',bd,'color type',ct,'interlace',inter,'chunks',chunks)\nassert bd==8 and ct==6 and inter==0\nbpp=4; rawd=zlib.decompress(datacc); stride=w*bpp\nout=bytearray(); prev=bytearray(stride); q=0\nfor y in range(h):\n    ft=rawd[q]; q+=1; scan=bytearray(rawd[q:q+stride]); q+=stride\n    for i in range(stride):\n        x=scan[i]; a=scan[i-bpp] if i>=bpp else 0; b=prev[i]; c=prev[i-bpp] if i>=bpp else 0\n        if ft==1: val=(x+a)&255\n        elif ft==2: val=(x+b)&255\n        elif ft==3: val=(x+((a+b)//2))&255\n        elif ft==4:\n            pp=a+b-c; pa=abs(pp-a); pb=abs(pp-b); pc=abs(pp-c)\n            pr=a if (pa<=pb and pa<=pc) else (b if pb<=pc else c)\n            val=(x+pr)&255\n        else: val=x\n        scan[i]=val\n    out.extend(scan); prev=scan\npix=np.frombuffer(bytes(out),dtype=np.uint8).reshape(h,w,bpp)\nnonwhite=np.any(pix[:,:,:3]<250,axis=2)\nprint('decoded PNG',pix.shape,'nonwhite pixels',int(nonwhite.sum()))\n# Verify plotted series differs from zero-length/flat and that axes/text render\nassert nonwhite.sum()>1000\nassert np.ptp(node0)>1.0\nprint('figure sha256',hashlib.sha256(png).hexdigest())\nprint('csv sha256',hashlib.sha256(Path('figure.csv').read_bytes()).hexdigest())\nprint('raw node0 first/last/min/max',float(node0[0]),float(node0[-1]),float(node0.min()),float(node0.max()))\nprint('ALL CHECKS PASSED')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "answer.json",
+      "content": "{\n  \"nodes\": 4305,\n  \"frames\": 21,\n  \"time_start_ms\": 10.0,\n  \"time_end_ms\": 50.0,\n  \"time_step_ms\": 2.0,\n  \"quantity_unit\": \"mV\"\n}\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math\nfrom pathlib import Path\nans=json.loads(Path('answer.json').read_text())\nschema=json.loads(Path('response-schema.json').read_text())\nassert set(ans)==set(schema)\nfor k,spec in schema.items():\n    v=ans[k]\n    assert type(v).__name__==({'integer':'int','number':'float','string':'str'}[spec['type']]) or (spec['type']=='number' and isinstance(v,(int,float)))\n    if isinstance(v,float): assert math.isfinite(v)\nprint(json.dumps(ans,indent=2))\nprint('answer schema OK')\nPY\nls -la answer.json figure.png figure.csv figure.json original"
+    }
+  }
+]

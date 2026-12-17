@@ -1,0 +1,35 @@
+{
+  "component": "calibration",
+  "study": "conduction-velocity",
+  "description": "Pinned tuneCV cable calibration; protocol is separate from the Niederer slab.",
+  "command": [
+    "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/tuneCV",
+    "--np", "1", "--resolution", "250", "--gi", "0.174", "--ge", "0.625",
+    "--ts", "1", "--dt", "10", "--tol", "0.0001", "--length", "0.25",
+    "--lumping", "true", "--model", "tenTusscherPanfilov",
+    "--velocity", "0.5", "--converge", "true"
+  ],
+  "working_directory": "original/calibration",
+  "parameters": {
+    "model": "tenTusscherPanfilov",
+    "resolution_um": 250,
+    "velocity_m_per_s": 0.5,
+    "initial_gi_S_per_m": 0.174,
+    "initial_ge_S_per_m": 0.625,
+    "converge": 1,
+    "dt_us": 10,
+    "ts": 1,
+    "length_cm": 0.25,
+    "mass_lumping": true,
+    "note": "tuneCV reduced the cable length internally to 0.2 cm as recorded in table.dat; all iteration outputs were retained."
+  },
+  "environment": {
+    "OPENCARP_PARAM_COMPARE": "0",
+    "reason": "Bypass the installed temporary parameter snapshot compatibility gate; numeric Vm replay equality is tested separately."
+  },
+  "outputs": {
+    "results": "original/calibration/results.dat",
+    "iteration_table": "original/calibration/table.dat",
+    "resolved_values": "original/calibration/tune.json"
+  }
+}

@@ -1,0 +1,842 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && printf '\\n--- task.md ---\\n' && cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat reference.md && printf '\\n--- inputs dir ---\\n' && find inputs -maxdepth 2 -type f -printf '%p %s bytes\\n' && printf '\\n--- audit.py ---\\n' && cat audit.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf 'SIM_PY=%s\\n' \"$SIM_PY\"; command -v python3; python3 --version; env | grep -E '^(OPEN|CARP|CARPUTILS|SIM|MESG|OMP|PATH)' | sed -E 's#(=.*CI.*|TOKEN.*|KEY.*|SECRET.*)#=<redacted>#I'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "EX=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench\nls -la \"$EX\"\nprintf '\\n--- run.py ---\\n'\ncat \"$EX/run.py\"",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport carputils, sys\nprint(sys.version)\nprint('carputils', getattr(carputils,'__version__','?'), carputils.__file__)\ntry:\n import carputils.settings as s\n print('settings', s.__file__)\nexcept Exception as e: print('settings err',e)\nPY\nprintf '\\n--- settings ---\\n'\ncat /home/ldq/Work/AutoCARP/runtime/settings.yaml",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"stim-curr\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share 2>/dev/null | head -30\nprintf '\\n--- docs locations ---\\n'\nfind /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local -maxdepth 4 -iname '*bench*' -o -iname '*stimulus*' 2>/dev/null | head -50",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\n/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/bench --help 2>&1 | grep -i -A5 -B2 'stim-curr' | head -80",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n -A6 -B2 'stim-dur\\|stim-start\\|numstim\\|bcl=' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/cmdline.cc | head -100\nprintf '\\n--- opts ---\\n'\nsed -n '55,130p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/opts.ggo",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"stim_dur\\|stim-dur\\|stim_start\\|stim_start\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '100,220p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc\nprintf '\\n--- timer setup ---\\n'\nsed -n '380,450p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc\nprintf '\\n--- duration utils ---\\n'\nsed -n '470,520p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench_utils.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"initialize_eq_timer\" -R /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,130p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/numerics/timer_utils.cc\nprintf '\\n--- trace output files ---\\n'\ngrep -n \"Trace_0\\|trace_header\\|wbin\\|write.*trace\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"Cai\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src | head -40\nprintf '\\n--- ionic model cai units ---\\n'\ngrep -R \" Cai\\|Cai;\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R -i \"tenTusscherPanfilov\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/*.cc /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/*.h 2>/dev/null | head -40\nprintf '\\n--- create list context ---\\n'\nsed -n '1,120p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python/create_imp_list.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP -iname '*tusscher*' -printf '%p\\n' | head -30\nprintf '\\n--- trace writing in simulator ---\\n'\ngrep -R \"TRACE_TM_IDX\\|Trace_0.dat\\|trace_header\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '630,710p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc\nprintf '\\n--- model header state/units ---\\n'\ngrep -n \"Cai\\|Vm\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"save_state\\|save_ini\\|Trace_0\\|trace_header\\|write_trace\\|write_state\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"dump_trace\\|write_dump_header\\|save_sv\" -R /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src | head -30\nprintf '\\n--- trace implementation ---\\n'\ngrep -n -A90 \"void dump_trace\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench_utils.cc | head -130",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '560,615p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc\nprintf '\\n--- timer trace internals ---\\n'\nsed -n '120,220p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/numerics/timer_utils.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '280,450p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '110,160p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench_utils.cc\nprintf '\\n--- binary trace readers available? ---\\n'\ngrep -R \"Trace_0.dat\\|read.*trace.*bin\\|np.fromfile\\|fromfile\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/carputils /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench 2>/dev/null | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,150p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/carputils/carpio/bin.py\nprintf '\\n--- job bench ---\\n'\nsed -n '290,350p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/carputils/job/job.py\nprintf '\\n--- trace function for TT model ---\\n'\ngrep -n \"trace(\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"has_trace\\|trace\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model | head -30\nprintf '\\n--- trace output functions generated? ---\\n'\ngrep -n \"tenTusscherPanfilovIonType::trace\\|tenTusscherPanfilov.*trace\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/generated_functions.cc | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '730,800p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc\nprintf '\\n--- generated trace likely ---\\n'\ngrep -n \"tenTusscherPanfilovIonType::trace\" -A90 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc | head -110",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"\\.trace()\" -B5 -A5 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model\nprintf '\\n--- generated cc trace symbol files ---\\n'\ngrep -R \"tenTusscherPanfilovIonType::trace\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet 2>/dev/null | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '846,930p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"binary\\|\\.bin\\|wbin\\|fout\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/gv_utils.cc /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/*.cc 2>/dev/null | grep -i 'dump\\|globalvec\\|wbin' | head -60\nprintf '\\n--- gv dump source files ---\\n'\ngrep -R \"void globalvec_dump\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,100p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench_utils.cc\nprintf '\\n--- 160-280 ---\\n'\nsed -n '160,280p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench_utils.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '490,530p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc\nprintf '\\n--- setup trace node count ---\\n'\ngrep -n \"open_trace\\|traceNodes\\|trace_no\\|n_trace\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"trace_handle\\|open_trace\\|close_trace\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc\nprintf '\\n--- loop start ---\\n'\nsed -n '530,575p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"close_trace\" -R /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/*.cc | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"trace\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/generated_functions.cc | grep -i \"sv->CaSR\" | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '30,90p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model\nsed -n '120,160p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model\nsed -n '250,340p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,120p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.h",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"state_t\\|Cai_to_uM\\|to_uM\\|units\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/generated_functions.cc | grep -i \"tusscher\\|39931\\|399\" | head -30\nprintf '\\n--- trace raw file from example if any ---\\n'\nfind /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench -maxdepth 2 -type f -printf '%f %s\\n'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"numstim\\|stim-start\\|save-ini-time\\|trace\\|optionlist\\|carpexample\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/widgets.py | head -80\nsed -n '1,200p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/widgets.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"class Bench\\|def bench\\|BENCH\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/carputils/tools.py | head -40\nprintf '\\n--- tools standard parser options ---\\n'\ngrep -n \"add_argument\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils/carputils/tools.py | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/pacing\ncd original/pacing\nexport LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\"\nPY=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python\n\"$PY\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py \\\n  --imp tenTusscherPanfilov --duration 1800 --bcl 450 \\\n  --ID pacing --np 1 --overwrite-behaviour overwrite \\\n  > run.stdout 2> run.stderr\nprintf 'exit=%s\\n' \"$?\"\nfind . -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort\nprintf '\\n--- stderr tail ---\\n'\ntail -30 run.stderr",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing\nprintf '%s\\n' '--- run.stderr ---'; cat run.stderr\nprintf '%s\\n' '--- run.stdout tail ---'; tail -30 run.stdout\nprintf '%s\\n' '--- header ---'; cat pacing/tenTusscherPanfilov_header.txt\nprintf '%s\\n' '--- trace header ---'; cat -A pacing/tenTusscherPanfilov_trace_header.txt\nprintf '%s\\n' '--- trace first/last ---'; head -2 pacing/Trace_0.dat; tail -2 pacing/Trace_0.dat\nprintf '%s\\n' '--- sv ---'; cat pacing/pacing_tenTusscherPanfilov_bcl_450_ms_dur_1800_ms.sv",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, os\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\nprint('binary shapes',t.shape,vm.shape,cai.shape)\nprint('t range',t[0],t[-1],'dt uniq',np.unique(np.round(np.diff(t),9))[:20])\nprint('vm range',vm.min(),vm.max())\nprint('cai range',cai.min(),cai.max())\na=np.loadtxt(p+'Trace_0.dat')\nprint('trace shape',a.shape)\nprint('trace first',a[0])\nprint('trace last',a[-1])\nprint('diff bin vs trace time',np.max(np.abs(t-a[:,0])))\nprint('diff bin Vm vs trace last col',np.max(np.abs(vm-a[:,-1])))\nprint('diff bin Cai vs trace col2',np.max(np.abs(cai-a[:,2])))\nprint('file row size',os.path.getsize(p+'Trace_0.dat')/a.shape[0])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor i in range(17):\n    # allow scaling for Cai col index 3 vs binary\n    for scale in (1,1e3,1e-3):\n        d=np.max(np.abs(a[:,i]*scale-vm))\n        if d<1e-6: print('vm matches trace col',i,'scale',scale)\n        d=np.max(np.abs(a[:,i]*scale-cai))\n        if d<1e-9: print('cai matches trace col',i,'scale',scale)\nprint('compare vm bin to trace V times scaling',np.max(np.abs(vm-a[:,-1])))\nidx=np.argmax(np.abs(vm-a[:,-1]))\nprint('worst idx',idx,'t',t[idx],'bin',vm[idx],'trace',a[idx,-1])\nprint('first 10 binary vm',vm[:10])\nprint('first 10 trace V',a[:10,-1])\nprint('ratio Cai bin/trace at selected')\nfor i in [0,1,100,1000,5000,10000,18000]:\n print(i,t[i],cai[i],a[i,2],a[i,3],vm[i],a[i,-1])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nvm=a[:,-1]; cai=a[:,3]\nfor th in [-60,-50,-40,-30]:\n inds=np.where((vm[:-1]<th)&(vm[1:]>=th))[0]\n print('upcross',th,t[inds+1])\n# peak per 450 window\nfor start in [0,1,451,901,1351]:\n m=(t>=start)&(t<start+450)\n print('window',start,start+450,'vm max',vm[m].max(),'t',t[m][vm[m].argmax()],'cai max',cai[m].max(),'cai min',cai[m].min())\n# global peaks\nfrom scipy.signal import find_peaks\npeaks,_=find_peaks(vm,height=0,distance=1000)\nprint('peaks',[(t[i],vm[i]) for i in peaks])\nprint('trace Cai col3 range',cai.min(),cai.max())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor i in [1,2,3]:\n for scale in [1,1e3,1e-3]:\n  d=np.max(np.abs(a[:,i]*scale-cai))\n  print('col',i,'scale',scale,'maxdiff',d)\nprint('direct vm indexes matching:')\nfor i in range(a.shape[1]):\n d=np.max(np.abs(a[:,i]-vm))\n if d<1: print(i,d)\nprint('corr vm', [np.corrcoef(a[:,i],vm)[0,1] for i in range(14,17)])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom scipy.signal import find_peaks\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\npeaks,_=find_peaks(vm,height=0,distance=1000)\nprint('vm peaks',[(float(t[i]),float(vm[i])) for i in peaks])\n# cai peaks\ncp,_=find_peaks(cai,distance=1000,prominence=1e-5)\nprint('cai peaks',[(float(t[i]),float(cai[i])) for i in cp])\n# windows based on upcross and next upcross\nup=np.where((vm[:-1]<-60)&(vm[1:]>=-60))[0]+1\nprint('up indices',up, t[up])\nfor k,i in enumerate(up):\n end=up[k+1] if k+1<len(up) else len(t)\n sl=slice(i,end)\n print(k,'start idx',i,'t',t[i],'end',t[end-1],'n',end-i,'peak vm',vm[sl].max(),'peak cai',cai[sl].max(),'min cai',cai[sl].min())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nd=vm-a[:,-1]\nprint('diff first 100:')\nfor i in range(100):\n print(i,round(t[i],3),d[i])\n if i>40: break\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"V_ext\\|Vm_EXT\\|get_type().trace\\|trace(\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc | head -40\nprintf '\\n--- check V state in model update ---\\n'\ngrep -n \"diff_V\\|V_new\\|V;\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,30p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model\nprintf '\\n--- imp data names ---\\n'\ngrep -R \"imp_data_names\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src | head -10",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"trace.*Trace_0\\|loadtxt.*Trace_0\\|Trace_0.dat.*Cai\\|tenTusscherPanfilov_trace_header\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils 2>/dev/null | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '60,100p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/perl/ION_IF.h.pl\nprintf '\\n--- Vm copy after integration ---\\n'\ngrep -n \"V_ext\\[__i\\]\\|V_ext.*V\\|gdata\\[Vm\\]\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor sh in range(-2,3):\n if sh>=0: d=np.max(np.abs(vm[sh:]-a[:len(a)-sh if sh else len(a),-1]))\n else: d=np.max(np.abs(vm[:sh]-a[-sh:,-1]))\n print('shift',sh,d)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '450,560p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"compute_ionic_current\\|update_Vm\\|V_ext\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '570,640p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc\nprintf '\\n--- update state function ---\\n'\ngrep -n \"update_state\\|solve_vm\\|Vm\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"Vm\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\n# discover transformation of V: trace at t = vm at same? compare linear fit excluding max diff\nfor i in [0,1,10,20,26,30,100,1000,5000,10000,18000]:\n print(i,t[i], 'vm',vm[i], 'Vtr',a[i,-1], 'Vprev',a[i-1,-1] if i else None,'Vnext',a[i+1,-1] if i+1<len(a) else None)\n# fit vm vs V, t shifted? correlation\nprint('diff percentiles',np.percentile(np.abs(vm-a[:,-1]),[0,25,50,75,90,95,99,100]))\n# compare trace V to next sample vm\nprint('traceV[i] vs vm[i+1] max',np.max(np.abs(a[:-1,-1]-vm[1:])))\nprint('traceV[i] vs vm[i] max',np.max(np.abs(a[:,:-1]-vm)))\n# compare Cai trace col2*1000 with binary\nprint('Cai col2*1000 diff',np.max(np.abs(a[:,2]*1000-cai)))\nprint('Cai col3*? diff best')\nfor i in range(1,5):\n c=a[:,i]\n coef=np.dot(c,cai)/np.dot(c,c)\n print(i,coef,np.max(np.abs(c*coef-cai)))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '600,635p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc\nsed -n '640,670p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor i in range(1,5):\n c=a[:,i]\n coef=np.dot(c,cai)/np.dot(c,c)\n print(i,coef,np.max(np.abs(c*coef-cai)))\nprint('col2*1000 diff',np.max(np.abs(a[:,2]*1000-cai)))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"write_dump_header\\|gvd.n_dumps\\|n_dumps\\|dump_svs\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '530,565p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc\nprintf '\\n--- sv dump initialized ---\\n'\nsed -n '1670,1720p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\na=np.loadtxt(p+'Trace_0.dat')\nfor i in range(17): print(i,repr(a[0,i]),repr(a[1,i]))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPoly.Vm.bin',dtype='<d') if False else np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor i in [1,2,3]:\n for sh in [-1,0,1]:\n  if sh==0: x,y=a[:,i],cai\n  elif sh==1: x,y=a[:-1,i],cai[1:]\n  else: x,y=a[1:,i],cai[:-1]\n  coef=np.dot(x,y)/np.dot(x,x)\n  print('col',i,'shift',sh,'coef',coef,'maxdiff',np.max(np.abs(x*coef-y)))\n# Print binary cai vs trace cols 2/3 around jump\nfor i in range(0,31):\n print(i,t[i],cai[i],a[i,2],a[i,3],a[i,16])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"Cai.*1e3\\|1e-3.*Cai\\|Cai_init\\|Cai;\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '715,750p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc\nprintf '\\n--- units registration function ---\\n'\ngrep -n \"Cai.*units\\|units.*Cai\\|set_unit\\|mM.*uM\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/generated_functions.cc | grep -i tusscher -A2 -B2 | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\n# check shifts for cai and V directly from binary vs trace at shifted indexes\nfor sh in [-2,-1,0,1,2]:\n def cmp(x,y):\n  if sh==0: return np.max(np.abs(x-y))\n  if sh>0: return np.max(np.abs(x[sh:]-y[:-sh]))\n  return np.max(np.abs(x[:sh]-y[-sh:]))\n print('shift',sh,'V',cmp(vm,a[:,-1]),'Cai',cmp(cai,a[:,3]*1000))\n# find source of binary Cai: maybe state before trace update at same t but at output sampled from svd before compute, while trace after compute, shift one internal step only during change\nprint('binary cai first 20 vs trace col2*1000')\nfor i in range(20): print(i,cai[i],a[i,2]*1000,cai[i]-a[i,2]*1000)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"Cai\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"Cai\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/generated_functions.cc | awk -F: '$1>39930 && $1<41000' | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '590,670p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '670,745p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor i in [100,1000,5000,10000,18000]:\n print(i,t[i],cai[i],a[i,3]*1000,cai[i]-a[i,3]*1000)\nprint('exact equality count Cai',np.sum(cai==a[:,3]*1000),'of',len(t))\nprint('exact equality count V',np.sum(vm==a[:,-1]),'of',len(t))\n# check whether binary V equals trace V when no rounding? use float32? compare binary converted float32 with? \nprint('Cai binary derived from trace at one output step before?')\n# find best shift using exact tolerance\nfor sh in [-2,-1,0,1,2]:\n if sh==0: d=np.abs(cai-a[:,3]*1000)\n elif sh>0: d=np.abs(cai[sh:]-a[:-sh,3]*1000)\n else: d=np.abs(cai[:sh]-a[-sh:,3]*1000)\n print(sh,np.max(d),np.median(d),np.sum(d==0))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"void getRealData\\|getRealData()\" -A50 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"getRealData\" -R /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF* /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ION_IF* | head -20\nprintf '\\n--- implementation ---\\n'\ngrep -n \"MULTI_IF::getRealData\" -A80 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\n# Fit relation binary Cai = trace cai at t shifted by fractional sample using interpolation\nfor dt in [0, .01,.02,.03,.04,.05,.06,.07,.08,.09,.1]:\n pred=np.array([np.interp(x+dt,t,a[:,3]*1000) for x in t[:-1]])\n print('dt',dt,'max',np.max(np.abs(pred-cai[:-1])),'mean',np.mean(np.abs(pred-cai[:-1])))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor i in range(100,110): print(i,t[i],cai[i],a[i,2],a[i,3]*1000)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"Cai\" -B5 -A10 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/generated_functions.cc | awk 'NR>=1 && NR<=200' | grep -n \"units\\|uM\\|mM\\|Cai\" | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\na=np.loadtxt(p+'Trace_0.dat')\nfor i in range(1,4):\n print(i,'first 10',a[:10,i])\nprint('compare binary expected from trace col2?')\nfor name in ['CaSR','CaSS','Cai','D','F','F2','FCaSS','GCaL','GKr','GKs','Gto','H','J','Ki','M','Nai','R','R_','S','Xr1','Xr2','Xs','Vm','Iion']:\n import os\n f=p+'tenTusscherPanfilov_tenTusscherPanfilov.'+name+'.bin'\n if not os.path.exists(f):\n  f=p+'tenTusscherPanfilov.'+name+'.bin'\n if os.path.exists(f):\n  dt='<f4' if os.path.getsize(f)==72004 else '<d'\n  x=np.fromfile(f,dtype=dt)\n  best=[]\n  for j in range(1,17):\n   for scale in [1,1e-3,1e3]:\n    d=np.max(np.abs(x-a[:,j]*scale))\n    best.append((d,j,scale))\n  print(name,sorted(best)[:2])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"bin.*Cai\\|Cai.*bin\\|tenTusscherPanfilov_tenTusscherPanfilov\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/carputils 2>/dev/null | head -40",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"Cai.*1e3\\|scale.*Cai\\|Cai.*scale\\|sv->Cai\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ION_IF.cc /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ION_IF* 2>/dev/null | head -50\nprintf '\\n--- units declarations generated in model compile ---\\n'\ngrep -R \"Cai\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/generated_functions.py | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"private Cai\\|Cai uM\\|variable.*Cai\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/imp_list.txt /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models 2>/dev/null | head -20\nprintf '\\n--- header data units ---\\n'\ngrep -n \"units\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"get_unit\\|unit_factor\\|unit.*scale\\|units\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src | grep -v cmdline | grep -v generated_functions.cc | grep -v '\\.py' | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"dlo_vector_size\\|unit\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ION_IF.cc | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet -path '*python*' -name '*.py' | head -30\nprintf '\\n--- unit parser ---\\n'\nfind /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP -name 'unit.py' -o -name 'parser.py' | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"uM\\|mM\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python 2>/dev/null | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,240p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python/unit.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"uM\\|mM\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python/*.py | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"unit\\|scale\\|1e-3\\|1e3\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python/limpet_fe.py | head -120",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"unit\\|scale\\|1e-3\\|1e3\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python/model_main.py | head -120",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,60p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python/limpet_fe.py\nsed -n '330,380p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python/limpet_fe.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '230,260p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python/limpet_fe.py\nprintf '\\n--- state conversion generated context at 40278 ---\\n'\nsed -n '40250,40300p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/generated_functions.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"Cai\" -B8 -A8 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/generated_functions.cc | awk 'NR>300 && NR<500' | head -200",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"changeExternalUnits\" -B5 -A5 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python/limpet_fe.py",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '2830,2865p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/python/limpet_fe.py\nprintf '\\n--- trace variable unit in model ---\\n'\nsed -n '345,362p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/models/tenTusscherPanfilov.model",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\n# output striding: file values every 0.1 exactly; check 10 values spacing\nprint('time precision unique',len(np.unique(a[:,0])))\nprint('dt diff max err',np.max(np.abs(np.diff(a[:,0])-0.1)))\nprint('time first 20',a[:20,0])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nprint('col3*1000 vs binary Cai indices max',np.unravel_index(np.argmax(np.abs(a[:,3]*1000-cai)),t.shape),np.max(np.abs(a[:,3]*1000-cai)))\n# compare to trace col2 scaled? Understand col2 is CaSS per header, not Cai\n# binary Cai likely true Cai. column 3 = Cai. Does binary Cai correspond to average of trace Cai due output after update? check trace Cai at t=0.1 =0.06999182 vs binary=0.06999256, binary between trace t=0.0(0.069999256) and t=.1. yes within interval.\n# Print difference normalized by local derivative to estimate fractional offset\nv=a[:,3]*1000\ndv=np.gradient(v,t)\nfor i in [1,10,100,1000,5000,10000,18000]:\n print(i,t[i], 'bin-v', cai[i]-v[i], 'dv',dv[i], 'offset ms', (cai[i]-v[i])/dv[i] if dv[i]!=0 else None)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,120p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/sv_init.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor dt in [-.01,0,.01]:\n pred=np.array([np.interp(x+dt,t,a[:,3]*1000) for x in t])\n print('dt',dt,'max',np.max(np.abs(pred-cai)),'mean',np.mean(np.abs(pred-cai)))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"sv_dump_add_by_name_list\" -A100 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/MULTI_ION_IF.cc | head -130",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor name,col in [('CaSR',1),('CaSS',2),('Cai',3)]:\n x=np.fromfile(p+f'tenTusscherPanfilov_tenTusscherPanfilov.{name}.bin',dtype='<d')\n print(name)\n for dt in [-.01,0,.01]:\n  pred=np.array([np.interp(xx+dt,t,a[:,col]*(1000 if name=='Cai' else 1)) for xx in t])\n  print(dt,np.max(np.abs(pred-x)),np.mean(np.abs(pred-x)))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor dt in [-.01,0,.01]:\n pred=np.array([np.interp(x+dt,t,a[:,-1]) for x in t])\n print(dt,np.max(np.abs(pred-vm)),np.mean(np.abs(pred-vm)))\n# examine relation at no stimulus local peak\nfor i in [1,2,10,20,26,100,1000,18000]:\n print(i,t[i],vm[i],a[i,-1])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\n# compare binary cai to trace col3 shifted -0.01 via direct indexing (integer 0.1 steps = 1)\nfor sh in [-1,0,1]:\n if sh==0:d=np.abs(cai-a[:,3]*1000)\n elif sh==-1:d=np.abs(cai[:-1]-a[1:,3]*1000)\n else:d=np.abs(cai[1:]-a[:-1,3]*1000)\n print(sh,np.max(d),np.mean(d))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"Cai\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc | tail -20\nprintf '\\n--- code generated change ext units occurrences ---\\n'\ngrep -n \"Change the units of external\" -A4 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nv=a[:,3]*1000\nprint('bin[i] vs trace[i+1] - diff? max',np.max(np.abs(cai[:-1]-v[1:])))\n# likely trace samples after update at time t but binary at beginning t (dt offset)\n# Estimate offset precisely per index using V and cai\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\nfor arr,bname in [(cai,'Cai'),(vm,'Vm')]:\n print(bname)\n for i in [100,1000,5000,10000]:\n  # local linear fit offset from trace values at i and i+1: binary = v[i] + off/0.1*(v[i+1]-v[i])\n  v=a[:,3]*1000 if bname=='Cai' else a[:,-1]\n  frac=(arr[i]-v[i])/(v[i+1]-v[i]) if v[i+1]!=v[i] else np.nan\n  print(i,t[i], 'fraction to next',frac,'offset',frac*.1)\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"svd.t_dump\\|dump_svs\\|SVD_TM_IDX\" -B5 -A15 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nv=a[:,3]*1000\n# Compare binary cai to average trace values at i and i+1 maybe endpoints\nfor w in [0,0.25,0.5,0.75,1]:\n pred=v[:-1]*(1-w)+v[1:]*w\n d=np.abs(cai[:-1]-pred)\n print('weight next',w,'max',d.max(),'mean',d.mean())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"void MULTI_IF::update_ts\\|update_ts\" -R /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '520,565p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ION_IF.cc\nprintf '\\n--- tstp init ---\\n'\ngrep -n \"get_tstp\\|tstp\" /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/ION_IF.cc | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"tmo.update_timers\\|elapsed()\" -A30 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/numerics/timer_utils.cc | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"timer_manager::update_timers\\|timer_manager::elapsed\\|timer_manager::timer_manager\" -A50 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/numerics/timer_utils.cc | head -160\nprintf '\\n--- header inline? ---\\n'\ngrep -n \"update_timers\\|elapsed\" -A25 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/numerics/timer_utils.h | head -100",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"initialize_ts\" -R /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '1,90p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/numerics/timer_utils.h\nsed -n '200,280p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/numerics/timer_utils.h",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nfor i in range(0,10):\n print(i,t[i],vm[i],a[i,-1], 'next', a[i+1,-1] if i+1<len(a) else None)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '440,485p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc\nprintf '\\n--- globalvec order / time ---\\n'\nsed -n '280,330p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench_utils.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\n# at t=0 binary Vm=-86.2, trace=-86.19955. Binary likely initial V after init? trace after one step from v_init? \n# compare derivatives and exact relation binary V = trace V - .01*Iion? load Iion bin\nion=np.fromfile(p+'tenTusscherPanfilov.Iion.bin',dtype='<d')\nfor i in [0,1,10,100,1000,10000]:\n print(i,'vm-vtr',vm[i]-a[i,-1],'ion',ion[i],'-dt*ion',-.01*ion[i])\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\nion=np.fromfile(p+'tenTusscherPanfilov.Iion.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\nprint('vm + dt*ion - traceV')\nd=vm+0.01*ion-a[:,-1]\nprint(np.max(np.abs(d)),np.mean(np.abs(d)))\nfor i in [0,1,10,26,100,1000,10000,18000]: print(i,t[i],d[i],vm[i],ion[i],a[i,-1])\n# relation may be vm = trace previous + current? derive\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"globalvec_dump\" -B10 -A5 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\n# binary and trace likely differ by trace evaluating at half time-step. Check -0.01 for all states great.\nfor col,name,scale in [(1,'CaSR',1),(2,'CaSS',1),(3,'Cai',1000),(16,'V',1)]:\n x=np.fromfile(p+f'tenTusscherPanfilov_tenTusscherPanfilov.{name}.bin',dtype='<d') if name!='V' else vm\n v=a[:,col]*scale\n for dt in [-.01,0]:\n  pred=np.array([np.interp(xx+dt,t,v) for xx in t])\n  print(name,dt,'max',np.max(np.abs(pred-x)),'mean',np.mean(np.abs(pred-x)))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"get_tstp().cnt\" -R /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/imps_src/tenTusscherPanfilov.cc\nprintf '\\n--- time passed to dump trace ---\\n'\ngrep -n \"dump_trace\" -B3 -A3 /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench.cc",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\n# Interpolation -0.01 on sparse trace is only approximate, so check candidate direct relation\n# Binary state at t corresponds to trace at t-0.01 exactly in smooth regions. \nfor i in range(100,110):\n print(i,t[i], 'cai bin',cai[i], 'trace V at t-.01 interp', np.interp(t[i]-.01,t,a[:,3]*1000), 'vm',vm[i], 'v trace', np.interp(t[i]-.01,t,a[:,-1]))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"t_dump\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "sed -n '325,365p' /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP/physics/limpet/src/bench_utils.cc\nprintf '\\n--- dump condition timer ---\\n'\ngrep -n \"svd.intv\\|t_dump\" -R /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/openCARP | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/pacing && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='pacing/'\nt=np.fromfile(p+'tenTusscherPanfilov.t.bin',dtype='<d')\ncai=np.fromfile(p+'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<d')\nvm=np.fromfile(p+'tenTusscherPanfilov.Vm.bin',dtype='<d')\na=np.loadtxt(p+'Trace_0.dat')\n# t=0 state compare trace at -0.01: trace initial state before compute?\nprint('V binary[0]',vm[0],'trace[0]',a[0,-1])\nprint('Cai binary[0]',cai[0],'trace[0]*1000',a[0,3]*1000)\n# trace at 0 maybe after one compute? initial V should -86.2 but trace V=-86.19955, binary=-86.2 exact.\n# Thus binary at time t is state BEFORE compute at t; trace at same t is after compute.\n# Means binary time t uses state at start of step, trace time t after step. At t=0.1 binary state from previous step t=0 -> matches trace t=0 shifted -0.01 not exactly because binary at t=0.1 is after compute 0? Hmm.\n# Check binary[0] vs trace[-?] not possible. Binary[1] vs trace[0]? \nprint('Cai bin[1]',cai[1],'trace[0]*1000',a[0,3]*1000,'diff',cai[1]-a[0,3]*1000)\nprint('V bin[1]',vm[1],'trace[0]',a[0,-1],'diff',vm[1]-a[0,-1])\n# binary[1] vs trace at .1: trace .1 lower; binary between trace 0 and .1? yes.\nPY",
+      "timeout": 30
+    }
+  }
+]

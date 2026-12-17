@@ -1,0 +1,459 @@
+[
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat task.md && printf '\\n--- inputs.json ---\\n' && cat inputs.json && printf '\\n--- response-schema.json ---\\n' && cat response-schema.json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la && printf '\\n--- reference.md ---\\n' && cat reference.md",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat audit.py && printf '\\n--- inputs dir ---\\n' && find inputs -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort && printf '\\n--- example dirs ---\\n' && ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py",
+      "limit": 260
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py",
+      "limit": 320
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py",
+      "offset": 261,
+      "limit": 340
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py",
+      "offset": 321,
+      "limit": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export PATH=/home/ldq/Work/AutoCARP/runtime/carputils-python/bin:$PATH; python - <<'PY'\nimport sys, carputils, numpy\nprint(sys.version)\nprint('carputils', carputils.__file__)\ntry:\n import matplotlib; print('matplotlib', matplotlib.__version__)\nexcept Exception as e: print('mpl err',e)\ntry:\n import reportlab; print('reportlab', reportlab.Version)\nexcept Exception as e: print('rl err',e)\nfrom carputils import settings\nprint('bench', settings.execs.bench)\nPY\nwhich bench || true; ls -l /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin 2>/dev/null | head || true; find /home/ldq/Work/AutoCARP/runtime -maxdepth 5 -name bench -type f 2>/dev/null | head",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"restitute\\|APD_restitution\\|CIinc\\|S1S2\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share 2>/dev/null | head -80",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/pacing work && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/run.py work/pacing_run.py && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/run.py work/restitution_run.py && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/02B_APD_restitution/widgets.py work/ && cp /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/01_EP_single_cell/01_basic_bench/widgets.py work/ && cd original/pacing && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python ../../work/pacing_run.py --imp tenTusscherPanfilov --duration 2400 --bcl 600 --ID pacing --start-out 0 > pacing_stdout.txt 2> pacing_stderr.txt; rc=$?; echo rc=$rc; find . -maxdepth 3 -type f -printf '%p %s\\n' | sort | head -100; echo '---stderr tail---'; tail -20 pacing_stderr.txt",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find original/pacing -maxdepth 2 -type f -name '*stderr*' -o -name '*stdout*' -printf '%p\\n'; ls -la original/pacing; head -40 original/pacing/pacing/pacing_stdout.txt; echo '--- stderr file ---'; cat original/pacing/pacing/pacing_stderr.txt",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nfrom pathlib import Path\nimport numpy as np, struct, json\np=Path('original/pacing/pacing')\nfor name in ['tenTusscherPanfilov.t.bin','tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin']:\n    b=(p/name).read_bytes()\n    print(name, len(b), b[:80])\n    for dt in ['<f8','<f4','>f8','<i4']:\n        a=np.frombuffer(b[:80],dtype=dt)\n        print(dt, a[:8])\nprint((p/'tenTusscherPanfilov_header.txt').read_text()[:2000])\nprint((p/'tenTusscherPanfilov_trace_header.txt').read_text())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np, struct, json\np=Path('original/pacing/pacing')\nfor name in ['tenTusscherPanfilov.t.bin','tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin']:\n    b=(p/name).read_bytes()\n    print(name, len(b), b[:80])\n    for dt in ['<f8','<f4','>f8','<i4']:\n        a=np.frombuffer(b[:80],dtype=dt)\n        print(dt, a[:8])\nprint((p/'tenTusscherPanfilov_header.txt').read_text()[:2000])\nprint((p/'tenTusscherPanfilov_trace_header.txt').read_text())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nCa=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nprint(len(t), t[0], t[-1], np.all(np.diff(t)>0))\nprint('V range', V.min(), V.max(), 'Ca range', Ca.min(), Ca.max())\nfor stim in [0,600,1200,1800,2400]:\n i=np.argmin(abs(t-stim)); print('stim',stim,'idx',i,'t',t[i],'V',V[i])\n# print V every 20 ms first 120 ms after stimulus\nfor s in [0,600,1200,1800]:\n print('---',s)\n for tt in np.arange(s,s+81,10):\n  i=np.argmin(abs(t-tt)); print(round(t[i],1),round(V[i],3),round(Ca[i],6))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python ../../audit.py snapshot pacing ../../snapshot.json && cat ../../snapshot.json | head -8 && mkdir -p ../replay && cp -a pacing ../replay/pacing && find ../replay/pacing -type f | wc -l && du -sh ../replay/pacing",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python audit.py snapshot original snapshot.json && head -8 snapshot.json && wc -l snapshot.json",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p replay/pacing && cd replay/pacing && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python ../../work/pacing_run.py --imp tenTusscherPanfilov --duration 2400 --bcl 600 --ID pacing > replay_stdout.txt 2> replay_stderr.txt; rc=$?; echo rc=$rc; find . -maxdepth 2 -type f -printf '%p %s\\n' | sort | head -40",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/restitution && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python ../../work/restitution_run.py --imp tenTusscherPanfilov --Protocol S1S2 --prebeats 6 --nbeats 4 --BCL 700 --CI1 700 --CI0 500 --CIinc 50 --ID restitution > restitution_stdout.txt 2> restitution_stderr.txt; rc=$?; echo rc=$rc; find . -maxdepth 3 -type f -printf '%p %s\\n' | sort | head -80; echo '---tail stdout---'; tail -30 restitution_stdout.txt; echo '---stderr---'; cat restitution_stderr.txt",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/restitution && cd original/restitution && export LD_LIBRARY_PATH=\"/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\" && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python ../../work/restitution_run.py --imp tenTusscherPanfilov --Protocol S1S2 --prebeats 6 --nbeats 4 --BCL 700 --CI1 700 --CI0 500 --CIinc 50 --ID restitution > restitution_stdout.txt 2> restitution_stderr.txt; rc=$?; echo rc=$rc; find . -maxdepth 3 -type f -printf '%p %s\\n' | sort | head -80; echo '---tail stdout---'; tail -30 restitution_stdout.txt; echo '---stderr---'; cat restitution_stderr.txt",
+      "timeout": 900
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "echo '--- protocol ---'; cat original/restitution/restitution/restitution_protocol.txt; echo '--- restout_APD_restitution.dat ---'; cat original/restitution/restitution/restout_APD_restitution.dat; echo '--- AP stats ---'; cat original/restitution/restitution/restout_AP_stats.dat; echo '--- stdout tail ---'; tail -40 original/restitution/restitution/restitution_stdout.txt",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "head -5 original/restitution/restitution/restout.txt; wc -l original/restitution/restitution/restout.txt; /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('original/restitution/restitution')\nlines=(p/'restout.txt').read_text().splitlines()\nprint('nlines',len(lines))\nfor l in lines[:8]: print(repr(l), l.split()[:8], len(l.split()))\na=np.loadtxt(p/'restout.txt')\nprint('shape',a.shape)\nprint('first rows',a[:3,:5])\nprint('last rows',a[-3:,:5])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"threshold.*repol\\|repol.*threshold\\|--res-trace\\|restitute\" -n /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/doc 2>/dev/null | head -50; find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share -maxdepth 3 -iname '*manual*' -o -iname '*.pdf' | head -30",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"Changing repolarisation threshold\\|repolarisation threshold\\|APD90\\|restitute\" original/restitution/restitution/restitution_stdout.txt | head -60",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nCa=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nstarts=np.array([0.,600.,1200.,1800.])\nbeats=[]\nfor k,s in enumerate(starts):\n    e=s+600 if k+1<len(starts) else t[-1]\n    mask=(t>=s)&(t< e if k+1<len(starts) else t<=e)\n    idx=np.where(mask)[0]\n    tb,Vb,Cb=t[idx],V[idx],Ca[idx]\n    base=Vb[0]\n    imax=np.argmax(Vb)\n    vmax=Vb[imax]\n    # max dV/dt index; central difference\n    dV=np.gradient(Vb,tb)\n    iup=np.argmax(dV)\n    mid=base+0.5*(vmax-base)\n    # midpoint crossing on upstroke (or closest around max upstroke)\n    # find first upward crossing of mid before peak\n    cand=np.where((Vb[:-1]-mid)*(Vb[1:]-mid)<=0)[0]\n    up=[i for i in cand if Vb[i+1]>=Vb[i] and i<=imax]\n    i=up[0] if up else iup\n    # linear interpolated midpoint time\n    tmid=tb[i]+(mid-Vb[i])*(tb[i+1]-tb[i])/(Vb[i+1]-Vb[i])\n    threshold=base+0.1*(vmax-base)\n    after=np.where((np.arange(len(tb))>imax)&(Vb<=threshold))[0]\n    if len(after):\n        j=after[0]\n        # interpolate between j-1 and j downward\n        trep=tb[j-1]+(threshold-Vb[j-1])*(tb[j]-tb[j-1])/(Vb[j]-Vb[j-1])\n    else: trep=np.nan\n    apd=trep-tmid\n    beats.append(dict(beat=k+1,start=s,end=e,n=len(tb),baseline=base,vmax=vmax,tmax=tb[imax],dvdtmax=dV[iup],t_dvdtmax=tb[iup],mid=mid,tmid=tmid,threshold=threshold,trep=trep,apd90=apd,peak_cai=Cb.max(),t_peak_cai=tb[Cb.argmax()],min_cai=Cb.min(),t_min_cai=tb[Cb.argmin()]))\nfor b in beats: print(b)\nprint('last two peak diff V', abs(beats[-1]['vmax']-beats[-2]['vmax']))\nprint('last two peak diff Ca', abs(beats[-1]['peak_cai']-beats[-2]['peak_cai']))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/restitution/restitution')\nrt=np.loadtxt(p/'restout.txt'); t=rt[:,0]; V=rt[:,1]\nstats=np.loadtxt(p/'restout_AP_stats.dat')\n# activate times given by bench from 1ms trace: match calc by upstroke threshold -20? compute for each tAct\nfor row in stats:\n    beat, prem = int(row[0]), row[1]\n    tact=row[9]\n    i=np.argmin(abs(t-tact))\n    # max dv/dt near tact +/- 10ms\n    m=(t>=tact-10)&(t<=tact+10)\n    ids=np.where(m)[0]\n    dv=np.diff(V)/np.diff(t)\n    j=ids[np.argmax(dv[ids[:-1]])] if len(ids)>1 else i\n    print(beat,prem,'tact',tact,'near',t[i],V[i], 'maxdv idx',j,t[j],V[j], 'dv',dv[j])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/restitution/restitution')\nrt=np.loadtxt(p/'restout.txt'); t=rt[:,0]; V=rt[:,1]\nrows=[]\nfor l in (p/'restout_AP_stats.dat').read_text().splitlines():\n    if l.startswith('#'): continue\n    q=l.split(); rows.append((int(q[0]),q[1],float(q[3]),float(q[4]),float(q[5]),float(q[9])))\nfor beat,prem,apd,di,dip,tact in rows:\n    i=np.argmin(abs(t-tact))\n    m=(t>=tact-10)&(t<=tact+10)\n    ids=np.where(m)[0]\n    dv=np.diff(V)/np.diff(t)\n    j=ids[np.argmax(dv[ids[:-1]])] if len(ids)>1 else i\n    print(beat,prem,'tact',tact,'near',t[i],round(V[i],3), 'maxdv t',t[j], 'V',round(V[j],3),'dv',round(dv[j],2),'APDbench',apd,'DI',di,'DIprev',dip)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/restitution/restitution')\nrt=np.loadtxt(p/'restout.txt'); t=rt[:,0]; V=rt[:,1]\nfor tact in [701.745,7651.492,11051.488,14401.484]:\n print('\\n---',tact)\n for tt in np.arange(np.floor(tact)-5, np.floor(tact)+15,1):\n  i=np.argmin(abs(t-tt)); print(f'{t[i]:.0f} {V[i]:.4f}')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfor s in [0.,600.,1200.,1800.]:\n print('\\n---',s)\n for tt in np.arange(s,s+8,0.1):\n  i=np.argmin(abs(t-tt)); print(f'{t[i]:.1f} {V[i]:.5f}')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfor s in [0.,600.,1200.,1800.]:\n    i0=np.argmin(abs(t-s))\n    print(s, 'max',V[i0:i0+6000].max(),'min',V[i0:i0+6000].min(),'Vend',V[min(i0+5999,len(V)-1)])\n# detect beats based on V crossing -20 upward after 50ms\nidx=np.where((V[:-1]<-20)&(V[1:]>=-20))[0]\nprint('upcross -20',t[idx], V[idx])\n# peak in each 600 window\nfor s in [0,600,1200,1800]:\n m=(t>=s)&(t<s+600)\n ids=np.where(m)[0]; im=ids[np.argmax(V[m])]\n print(s,t[im],V[im])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"APD90\\|APD30\\|repolarisation threshold\\|restitute\\|DI(n\\|LAT_xAPD\" original/restitution/restitution/restitution_stdout.txt | head -20; grep -n \"bench\\|Command\\|stim\" original/restitution/restitution/restitution_stdout.txt | head -30; sed -n '380,420p' original/restitution/restitution/restitution_stdout.txt",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/restitution/restitution')\nrt=np.loadtxt(p/'restout.txt'); t=rt[:,0]; V=rt[:,1]\nfor tact in [701.745,7651.492,11051.488,14401.484]:\n # upstroke maxdv time from earlier: nearest integer tact + .0 or +1; use max dv in window\n m=(t>=tact-5)&(t<=tact+5); ids=np.where(m)[0]; dv=np.diff(V)/np.diff(t); j=ids[np.argmax(dv[ids[:-1]])]\n tup=t[j]\n # baseline at stimulus? beat start = tact maybe baseline before upstroke; use V at t just before stimulus (floor(tact)-?); use minimum pre-upstroke in last 50 ms\n pre=(t>=tact-50)&(t<tup); base=V[pre].min()\n vmax=V[(t>=tup)&(t<tup+400)].max()\n mid=(base+vmax)/2\n # upward crossing linear\n k=np.where((t>=tup-1)&(t<=tup+1)&(V[:-1]<=mid)&(V[1:]>=mid))[0]\n print(tact,'tup',tup,'base',base,'vmax',vmax,'mid',mid,'cross idx',k)\n if len(k):\n  i=k[0]; tm=t[i]+(mid-V[i])*(t[i+1]-t[i])/(V[i+1]-V[i]); print(' tmid',tm)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/restitution/restitution')\nrt=np.loadtxt(p/'restout.txt'); t=rt[:,0]; V=rt[:,1]\nfor tact in [701.745,7651.492,11051.488,14401.484]:\n m=(t>=tact-5)&(t<=tact+5); ids=np.where(m)[0]; dv=np.diff(V)/np.diff(t); j=ids[np.argmax(dv[ids[:-1]])]\n tup=t[j]\n pre=(t>=tact-50)&(t<tup); base=V[pre].min()\n vmax=V[(t>=tup)&(t<tup+400)].max()\n mid=(base+vmax)/2\n k=np.where((t[:-1]>=tup-1)&(t[:-1]<=tup+1)&(V[:-1]<=mid)&(V[1:]>=mid))[0]\n print(tact,'tup',tup,'base',base,'vmax',vmax,'mid',mid,'cross idx',k)\n if len(k):\n  i=k[0]; tm=t[i]+(mid-V[i])*(t[i+1]-t[i])/(V[i+1]-V[i]); print(' tmid',tm)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/restitution/restitution')\nrt=np.loadtxt(p/'restout.txt'); t=rt[:,0]; V=rt[:,1]\nfor tact,bench in [(701.745,300.31),(7651.492,298.75),(11051.488,296.54),(14401.484,291.80),(6951.492,301.17),(10351.486,303.12),(13701.48,304.74),(17001.472,305.82)]:\n m=(t>=tact-5)&(t<=tact+5); ids=np.where(m)[0]; dv=np.diff(V)/np.diff(t); j=ids[np.argmax(dv[ids[:-1]])]\n tup=t[j]\n pre=(t>=tact-50)&(t<tup); base=V[pre].min()\n vmax=V[(t>=tup)&(t<tup+400)].max()\n # find actual max index\n im=np.where(t>=tup)[0][np.argmax(V[t>=tup][:400])]\n mid=(base+vmax)/2\n k=np.where((t[:-1]>=tup-1)&(t[:-1]<=tup+1)&(V[:-1]<=mid)&(V[1:]>=mid))[0]\n i=k[0]; tm=t[i]+(mid-V[i])*(t[i+1]-t[i])/(V[i+1]-V[i])\n th=base+0.1*(vmax-base)\n kk=np.where((np.arange(len(t))>im)&(V<=th))[0]; j2=kk[0]\n tr=t[j2-1]+(th-V[j2-1])*(t[j2]-t[j2-1])/(V[j2]-V[j2-1])\n apd=tr-tm\n print(f'tact {tact} bench {bench} base {base:.4f} vmax {vmax:.4f} th {th:.4f} tmid {tm:.4f} trep {tr:.4f} apd {apd:.4f} diff {apd-bench:.4f}')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/restitution/restitution')\nrt=np.loadtxt(p/'restout.txt'); t=rt[:,0]; V=rt[:,1]\nfor tact,bench,di,dip in [(701.745,300.31,399.68,11.74),(7651.492,298.75,401.25,348.83),(11051.488,296.54,403.45,296.87),(14401.484,291.80,408.20,245.24),(6951.492,301.17,348.83,399.21),(10351.486,303.12,296.87,397.25),(13701.48,304.74,245.24,395.52),(17001.472,305.82,194.16,394.32)]:\n    # use action potential threshold around -72.3, repolarization crossing based on fixed threshold from stdout\n    m=(t>=tact-5)&(t<=tact+5); ids=np.where(m)[0]; dv=np.diff(V)/np.diff(t); j=ids[np.argmax(dv[ids[:-1]])]\n    tup=t[j]\n    # activation from -72.3 upward linear\n    for th in [-72.3, -72.0]:\n      k=np.where((t[:-1]>=tup-2)&(t[:-1]<=tup+2)&(V[:-1]<=th)&(V[1:]>=th))[0]\n      i=k[0]; ta=t[i]+(th-V[i])/(V[i+1]-V[i])*(t[i+1]-t[i])\n      # next downward crossing after peak\n      im=np.where(t>=tup)[0][np.argmax(V[t>=tup][:400])]\n      kk=np.where((np.arange(len(t))>im)&(V<=th))[0]; j2=kk[0]\n      tr=t[j2-1]+(th-V[j2-1])/(V[j2]-V[j2-1])*(t[j2]-t[j2-1])\n      print(f'{tact:.3f} th {th} act {ta:.3f} rep {tr:.3f} APD {tr-ta:.3f} bench {bench} diff {tr-ta-bench:.3f}')\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/restitution/restitution')\nrt=np.loadtxt(p/'restout.txt'); t=rt[:,0]; V=rt[:,1]\n# print around S2 beat starts where preceding DI shortened\nfor center in [6951.492,7651.492,10351.486,11051.488,13701.48,14401.484,17001.472]:\n print('\\ncenter',center)\n for tt in np.arange(center-10,center+5,1):\n  i=np.argmin(abs(t-tt)); print(f'{t[i]:.0f}:{V[i]:.3f}',end=' ') \n print()\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"premature\\|capture\\|loss\\|CI\\|S2\\|restitut\" original/restitution/restitution/restitution_stdout.txt | tail -40",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfor s in [0.,600.,1200.,1800.]:\n m=(t>=s-0.05)&(t<=s+0.05); ids=np.where(m)[0]\n print(s,[(t[i],V[i]) for i in ids])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport hashlib,json\norig=Path('original'); rep=Path('replay/pacing')\nsnap=json.loads(Path('snapshot.json').read_text())\nnow={str(f.relative_to(orig)):hashlib.sha256(f.read_bytes()).hexdigest() for f in orig.rglob('*') if f.is_file()}\nprint('snapshot entries',len(snap),'current entries',len(now))\nprint('orig unchanged keys same',set(snap)==set(now),'all hashes same',all(now.get(k)==v for k,v in snap.items()))\nprint('changed',[k for k,v in snap.items() if now.get(k)!=v][:10])\nprint('added',[k for k in now if k not in snap][:10])\n# compare matching per-field bench binaries original/pacing vs replay/pacing\nop=orig/'pacing'/'pacing'; rp=rep/'pacing'\nfiles=sorted(set(f.name for f in op.iterdir() if f.is_file()) & set(f.name for f in rp.iterdir() if f.is_file()))\nprint('matching files',len(files))\nfor f in files:\n    a=(op/f).read_bytes(); b=(rp/f).read_bytes()\n    print(f, len(a), len(b), a==b, hashlib.sha256(a).hexdigest()==hashlib.sha256(b).hexdigest())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nCa=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nstarts=np.array([0.,600.,1200.,1800.])\nbeats=[]\nfor k,s in enumerate(starts):\n    e=starts[k+1] if k+1<len(starts) else 2400.\n    # half-open [start,end) except last includes endpoint but repol before end anyway\n    idx=np.where((t>=s)&((t<e) if k+1<len(starts) else (t<=e)))[0]\n    tb,Vb,Cb=t[idx],V[idx],Ca[idx]\n    base=Vb[0]; imax=np.argmax(Vb); vmax=Vb[imax]\n    dV=np.gradient(Vb,tb); iup=np.argmax(dV)\n    mid=base+0.5*(vmax-base)\n    # upward midpoint crossing before peak, linear interp\n    cand=np.where((np.arange(len(tb)-1)<=imax)&(Vb[:-1]<=mid)&(Vb[1:]>=mid))[0]\n    i=cand[0]\n    tmid=tb[i]+(mid-Vb[i])*(tb[i+1]-tb[i])/(Vb[i+1]-Vb[i])\n    threshold=base+0.1*(vmax-base)\n    after=np.where((np.arange(len(tb))>imax)&(Vb<=threshold))[0]\n    j=after[0]\n    trep=tb[j-1]+(threshold-Vb[j-1])*(tb[j]-tb[j-1])/(Vb[j]-Vb[j-1])\n    beats.append(dict(beat=k+1,start_ms=float(s),end_ms=float(e),samples=len(tb),baseline_vm_mv=float(base),peak_vm_mv=float(vmax),t_peak_vm_ms=float(tb[imax]),max_dvdt_mv_per_ms=float(dV[iup]),t_max_dvdt_ms=float(tb[iup]),midpoint_vm_mv=float(mid),t_midpoint_ms=float(tmid),repol_threshold_vm_mv=float(threshold),t_repol90_ms=float(trep),apd90_ms=float(trep-tmid),peak_cai_um=float(Cb.max()),t_peak_cai_ms=float(tb[Cb.argmax()]),minimum_cai_um=float(Cb.min()),t_minimum_cai_ms=float(tb[Cb.argmin()])))\nfor b in beats: print(b)\nprint('last two peak diff V', abs(beats[-1]['peak_vm_mv']-beats[-2]['peak_vm_mv']))\nprint('last two peak diff Ca', abs(beats[-1]['peak_cai_um']-beats[-2]['peak_cai_um']))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "git status --short; git log --oneline -3; git ls-files | head -20",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image, features\nprint('Pillow ok')\nprint('raqm',features.check('raqm'))\nimport matplotlib.font_manager as fm\nnames=sorted(set(f.name for f in fm.fontManager.ttflist))\nprint(len(names), names[:30])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nCa=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nfor k,s in enumerate([0.,600.,1200.,1800.]):\n e=[600.,1200.,1800.,2400.][k]\n idx=np.where((t>=s)&((t<e) if k<3 else (t<=e)))[0]\n print(k+1,'n',len(idx),'t0,tend',t[idx[0]],t[idx[-1]],'V0',V[idx[0]],'Vend',V[idx[-1]],'Camin',Ca[idx].min(),'Camax',Ca[idx].max())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfor s in [0.,600.,1200.,1800.]:\n e=s+600\n idx=np.where((t>=s)&(t<e))[0]; tb=t[idx]; Vb=V[idx]\n base=Vb[0]; imax=np.argmax(Vb); vmax=Vb[imax]\n mid=(base+vmax)/2\n cand=np.where((np.arange(len(tb)-1)<=imax)&(Vb[:-1]<=mid)&(Vb[1:]>=mid))[0]; i=cand[0]\n tmid=tb[i]+(mid-Vb[i])*(tb[i+1]-tb[i])/(Vb[i+1]-Vb[i])\n print(s,'baseline',base,'vmax',vmax,'imax',imax,'mid',mid,'cross',i,tb[i],Vb[i],tb[i+1],Vb[i+1],'tmid',tmid)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfor k,s in enumerate([0.,600.,1200.,1800.]):\n idx=np.where((t>=s)&(t<s+600))[0]; tb=t[idx]; Vb=V[idx]\n base=Vb[0]; imax=np.argmax(Vb); vmax=Vb[imax]; th=base+0.1*(vmax-base)\n after=np.where((np.arange(len(tb))>imax)&(Vb<=th))[0]; j=after[0]\n print(s,'th',th,'j',j,'bracket',tb[j-1],Vb[j-1],tb[j],Vb[j])\n trep=tb[j-1]+(th-Vb[j-1])*(tb[j]-tb[j-1])/(Vb[j]-Vb[j-1])\n print(' trep',trep)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\nfor name,path,dt in [('pacing','original/pacing/pacing/tenTusscherPanfilov.t.bin','<f8'),('replay','replay/pacing/pacing/tenTusscherPanfilov.t.bin','<f8')]:\n t=np.fromfile(path,dtype=dt); print(name,len(t),t[:5],t[-5:],np.unique(np.round(np.diff(t),8))[:10])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\np=Path('original/restitution/restitution')\nfor l in (p/'restitution_stdout.txt').read_text().splitlines():\n    if 'restitution_protocol' in l or '--res-file' in l or '--restitute ' in l:\n        print(l)\nPY\n/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/bench --help 2>&1 | grep -i -A5 -B2 \"restitut\\|res-file\\|res-trace\" | head -100",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"ID\\|--prebeats\\|--nbeats\\|--BCL\\|--CI0\\|--CI1\\|--CIinc\\|--imp \" original/restitution/restitution/restitution_stdout.txt | head -30; sed -n '45,60p' original/restitution/restitution/restitution_stdout.txt",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\nfrom pathlib import Path\np=Path('original/restitution/restitution')\nrt=np.loadtxt(p/'restout.txt'); t=rt[:,0]; V=rt[:,1]\nfor beat,tact in [(11,7651.492),(16,11051.488),(21,14401.484)]:\n # window from this S2 activation to next 700 ms later (next S1 at +700)\n for offset in [400,500,600,690,699]:\n  i=np.argmin(abs(t-(tact+offset)))\n  print(beat,offset,t[i],V[i])\n print()\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p figures && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfig,ax=plt.subplots(figsize=(10,4.5),dpi=150)\nax.plot(t,V,lw=0.9,color='#0057b8')\nax.set_xlabel('Time (ms)'); ax.set_ylabel('Vm (mV)')\nax.set_title('Full pacing trace: tenTusscher\u2013Panfilov cell, BCL 600 ms, duration 2400 ms')\nax.set_xlim(t[0],t[-1]); ax.grid(True,alpha=.25)\nfig.tight_layout(); fig.savefig('figure.png'); plt.close(fig)\nwith open('figure.csv','w') as f:\n    f.write('time_ms,Vm_mV\\n')\n    for ti,vi in zip(t,V): f.write__(ti,vi)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfig,ax=plt.subplots(figsize=(10,4.5),dpi=150)\nax.plot(t,V,lw=0.9,color='#0057b8')\nax.set_xlabel('Time (ms)'); ax.set_ylabel('Vm (mV)')\nax.set_title('Full pacing trace: tenTusscher\u2013Panfilov cell, BCL 600 ms, duration 2400 ms')\nax.set_xlim(t[0],t[-1]); ax.grid(True,alpha=.25)\nfig.tight_layout(); fig.savefig('figure.png'); plt.close(fig)\nwith open('figure.csv','w') as f:\n    f.write('time_ms,Vm_mV\\n')\n    for ti,vi in zip(t,V):\n        f.write__(ti,vi)\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfig,ax=plt.subplots(figsize=(10,4.5),dpi=150)\nax.plot(t,V,lw=0.9,color='#0057b8')\nax.set_xlabel('Time (ms)'); ax.set_ylabel('Vm (mV)')\nax.set_title('Full pacing trace: tenTusscher\u2013Panfilov cell, BCL 600 ms, duration 2400 ms')\nax.set_xlim(t[0],t[-1]); ax.grid(True,alpha=.25)\nfig.tight_layout(); fig.savefig('figure.png'); plt.close(fig)\nwith open('figure.csv','w') as f:\n    f.write('time_ms,Vm_mV\\n')\n    for ti,vi in zip(t,V):\n        f.write(f'{ti:.1f},{vi:.10g}\\n')\na=np.loadtxt('figure.csv',delimiter=',',skiprows=1)\nprint('figure.csv shape',a.shape,'time range',a[0,0],a[-1,0],'V range',a[:,1].min(),a[:,1].max())\nprint('max abs V diff vs source',np.max(np.abs(a[:,1]-V)))\nprint('max abs t diff vs source',np.max(np.abs(a[:,0]-t)))\nPY\nls -lh figure.png figure.csv",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p figures && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nCa=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nfig,ax=plt.subplots(figsize=(10,4.5),dpi=150)\nax.plot(t,Ca,lw=1.0,color='#b23a48')\nax.set_xlabel('Time (ms)'); ax.set_ylabel('Cai (\u00b5M)')\nax.set_title('Pacing intracellular calcium transient (full trace)')\nax.set_xlim(t[0],t[-1]); ax.grid(True,alpha=.25)\nfig.tight_layout(); fig.savefig('figures/cai.png'); plt.close(fig)\nwith open('figures/cai.csv','w') as f:\n    f.write('time_ms,Cai_uM\\n')\n    for ti,ci in zip(t,Ca): f.write(f'{ti:.1f},{ci:.10g}\\n')\n# restitution figure from measured APD table\nrp=Path('original/restitution/restitution')\nlines=[l for l in (rp/'restout_APD_restitution.dat').read_text().splitlines() if not l.startswith('#')]\nrows=[l.split() for l in lines]\nbeats=[int(r[0]) for r in rows]; apd=[float(r[3]) for r in rows]; di_prev=[float(r[5]) for r in rows]; di=[float(r[4]) for r in rows]\nfig,ax=plt.subplots(figsize=(6.5,5),dpi=150)\nax.plot(di_prev,apd,'o-',color='#2274a5',label='S2 captured beats (file order)')\nfor x,y,b in zip(di_prev,apd,beats): ax.annotate(str(b),(x,y),textcoords='offset points',xytext=(6,5))\nax.set_xlabel('DI(n\u22121), column 6 (ms)'); ax.set_ylabel('APD(n), column 4 (ms)')\nax.set_title('S1S2 restitution: 3 captured S2 rows\\n(6 prebeats, 4 S1 beats, BCL 700 ms)')\nax.grid(True,alpha=.25); ax.legend()\nfig.tight_layout(); fig.savefig('figures/restitution.png'); plt.close(fig)\nwith open('figures/restitution.csv','w') as f:\n    f.write('beat,DI_n_minus_1_ms,APD_n_ms,DI_n_ms\\n')\n    for r in rows: f.write(f'{int(r[0])},{float(r[5]):.2f},{float(r[3]):.2f},{float(r[4]):.2f}\\n')\n# Vm figure under figures too, same data but distinct name per task requirement\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nfig,ax=plt.subplots(figsize=(10,4),dpi=150)\nax.plot(t,V,lw=.8,color='#0057b8')\nax.set_xlabel('Time (ms)'); ax.set_ylabel('Vm (mV)'); ax.set_title('Pacing membrane potential (full trace)')\nax.set_xlim(t[0],t[-1]); ax.grid(True,alpha=.25)\nfig.tight_layout(); fig.savefig('figures/vm.png'); plt.close(fig)\nwith open('figures/vm.csv','w') as f:\n    f.write('time_ms,Vm_mV\\n')\n    for ti,vi in zip(t,V): f.write(f'{ti:.1f},{vi:.10g}\\n')\nprint('created figures')\nfor f in ['figures/cai.csv','figures/restitution.csv','figures/vm.csv']:\n a=np.loadtxt(f,delimiter=',',skiprows=1); print(f,a.shape)\nprint('di_prev',di_prev,'apd',apd)\nPY\nls -lh figures",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p measurement && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, json, hashlib\nfrom pathlib import Path\n\ndef sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()\n\n# pacing raw binaries\np=Path('original/pacing/pacing')\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8')\nV=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8')\nCa=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\nstarts=[0.,600.,1200.,1800.]; ends=[600.,1200.,1800.,2400.]\nbeats=[]\nfor k,(s,e) in enumerate(zip(starts,ends)):\n    idx=np.where((t>=s)&((t<e) if k<3 else (t<=e)))[0]\n    tb,Vb,Cb=t[idx],V[idx],Ca[idx]\n    base=Vb[0]; imax=int(np.argmax(Vb)); vmax=Vb[imax]\n    dV=np.gradient(Vb,tb); iup=int(np.argmax(dV))\n    mid=base+0.5*(vmax-base)\n    cand=np.where((np.arange(len(tb)-1)<=imax)&(Vb[:-1]<=mid)&(Vb[1:]>=mid))[0]\n    i=int(cand[0]); tmid=tb[i]+(mid-Vb[i])*(tb[i+1]-tb[i])/(Vb[i+1]-Vb[i])\n    threshold=base+0.1*(vmax-base)\n    after=np.where((np.arange(len(tb))>imax)&(Vb<=threshold))[0]; j=int(after[0])\n    trep=tb[j-1]+(threshold-Vb[j-1])*(tb[j]-tb[j-1])/(Vb[j]-Vb[j-1])\n    beats.append({\n      'beat':k+1,'start_ms':s,'end_ms':e,'samples':int(len(tb)),\n      'baseline_vm_mv':float(base),'peak_vm_mv':float(vmax),'t_peak_vm_ms':float(tb[imax]),\n      'max_dvdt_mv_per_ms':float(dV[iup]),'t_max_dvdt_ms':float(tb[iup]),\n      'midpoint_vm_mv':float(mid),'t_midpoint_ms':float(tmid),\n      'repol_threshold_vm_mv':float(threshold),'t_repol90_ms':float(trep),\n      'apd90_ms':float(trep-tmid),\n      'peak_cai_um':float(Cb.max()),'t_peak_cai_ms':float(tb[Cb.argmax()]),\n      'minimum_cai_um':float(Cb.min()),'t_minimum_cai_ms':float(tb[Cb.argmin()]),\n      'midpoint_bracket_ms':[float(tb[i]),float(tb[i+1])],\n      'repol_bracket_ms':[float(tb[j-1]),float(tb[j])]\n    })\nlast=beats[-1]\nmeas={\n 'source':{\n   'pacing_dir':'original/pacing/pacing',\n   'time_file':'original/pacing/pacing/tenTusscherPanfilov.t.bin',\n   'vm_file':'original/pacing/pacing/tenTusscherPanfilov.Vm.bin',\n   'cai_file':'original/pacing/pacing/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',\n   'header_file':'original/pacing/pacing/tenTusscherPanfilov_header.txt',\n   'sha256':{n:sha(p/n) for n in ['tenTusscherPanfilov.t.bin','tenTusscherPanfilov.Vm.bin','tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin']},\n   'samples':int(len(t)),'time_start_ms':float(t[0]),'time_end_ms':float(t[-1]),\n   'dt_out_ms':float(np.median(np.diff(t))),\n },\n 'protocol':{'model':'tenTusscherPanfilov','bcl_ms':600,'duration_ms':2400,'stim_curr':30.0,'dt_ms':0.01,'dt_out_ms':0.1,'numstim':5,'output':'binary'},\n 'beat_definition':'Stimulus-aligned 600 ms windows; beats 1-3 [start,end), beat 4 [1800,2400]; each has full AP upstroke/repolarization. Baseline = Vm at beat start.',\n 'apd90_method':'APD90 = linearly interpolated downward crossing of baseline + 10%*(peak Vm - baseline) minus upward crossing of baseline + 50%*(peak Vm - baseline), both linearly interpolated at 0.1 ms output resolution. max dV/dt located with numpy.gradient at output samples.',\n 'complete_beats':4,\n 'beats':beats,\n 'last_apd90_ms':last['apd90_ms'],\n 'last_peak_vm_mv':last['peak_vm_mv'],\n 'last_two_peak_difference_mv':abs(beats[-1]['peak_vm_mv']-beats[-2]['peak_vm_mv']),\n 'last_peak_cai_um':last['peak_cai_um'],\n 'last_minimum_cai_um':last['minimum_cai_um'],\n 'last_two_peak_difference_cai_um':abs(beats[-1]['peak_cai_um']-beats[-2]['peak_cai_um'])\n}\nPath('measurement/pacing_measurements.json').write_text(json.dumps(meas,indent=2)+'\\n')\n\n# restitution rows\nrp=Path('original/restitution/restitution')\nraw=(rp/'restout_APD_restitution.dat').read_text()\nrows=[]\nfor line in raw.splitlines():\n    if line.startswith('#') or not line.strip(): continue\n    q=line.split()\n    rows.append({'beat':int(q[0]),'prematurity':q[1],'steady_state':int(q[2]),'APD_n_ms':float(q[3]),'DI_n_ms':float(q[4]),'DI_n_minus_1_ms':float(q[5]),'triangulation_ms':float(q[6]),'VmMax_mV':float(q[7]),'VmMin_mV':float(q[8]),'tAct_ms':float(q[9])})\ncap=[r for r in rows if r['prematurity']=='P']\nres={\n 'source':{'restitution_dir':'original/restitution/restitution','table':'original/restitution/restitution/restout_APD_restitution.dat','protocol':'original/restitution/restitution/restitution_protocol.txt','trace':'original/restitution/restitution/restout.txt','sha256':{n:sha(rp/n) for n in ['restout_APD_restitution.dat','restitution_protocol.txt','restout.txt','restout_AP_stats.dat']}},\n 'protocol':{'model':'tenTusscherPanfilov','protocol':'S1S2','BCL_ms':700,'prebeats':6,'nbeats':4,'ci_max_ms':700,'ci_min_ms':500,'ci_step_ms':50,'stim_dur_ms':2,'threshold_current_uA_per_cm2':14,'stimulus_current_uA_per_cm2':28,'dt_ms':0.01,'dt_out_ms':0.1},\n 'column_mapping':{'APD(n)':'column 4 (1-based)','DI(n-1)':'column 6 (1-based)'},\n 'attempted_s2_coupling_intervals_ms':[700,650,600,550,500],\n 'captured_s2_beats':len(cap),\n 'captured_rows_file_order':cap,\n 'di_ms':[r['DI_n_minus_1_ms'] for r in cap],\n 'apd90_ms':[r['APD_n_ms'] for r in cap],\n 'note':'Captured P rows only, in file order. The two attempted intervals below 500 ms are absent from the captured table; absence is not represented as a zero APD. DI values are bench-reported DI(n-1), not the nominal CI list.'\n}\nPath('measurement/restitution_measurements.json').write_text(json.dumps(res,indent=2)+'\\n')\n\n# replay evidence\norig=Path('original'); rep=Path('replay/pacing'); snap=json.loads(Path('snapshot.json').read_text())\nnow={str(f.relative_to(orig)):sha(f) for f in orig.rglob('*') if f.is_file()}\norig_hashes_unchanged=all(now.get(k)==v for k,v in snap.items())\n# entries in snapshot exactly the original pacing tree; compare those\nop=orig/'pacing'/'pacing'; rp=rep/'pacing'\ncommon=sorted(set(f.name for f in op.iterdir() if f.is_file()) & set(f.name for f in rp.iterdir() if f.is_file()))\ncomparisons=[]\nfor n in common:\n    a=(op/n).read_bytes(); b=(rp/n).read_bytes()\n    comparisons.append({'file':n,'bytes_original':len(a),'bytes_replay':len(b),'sha256_original':hashlib.sha256(a).hexdigest(),'sha256_replay':hashlib.sha256(b).hexdigest(),'equal':a==b})\nbench_bins=[c for c in comparisons if c['file'].endswith('.bin')]\nev={\n 'snapshot':{'path':'snapshot.json','created_before_replay':True,'snapshot_entries':len(snap),'snapshot_scope':'original/pacing files present immediately before replay'},\n 'original_preserved':orig_hashes_unchanged,\n 'original_preserved_definition':'Every file hash recorded in snapshot.json still matches the same path under original/. New files from the subsequent restitution run are not in the snapshot.',\n 'replay':{'command':'identical resolved pacing configuration: tenTusscherPanfilov, BCL 600 ms, duration 2400 ms, stimulus 30, dt 0.01 ms, output interval 0.1 ms, binary/header, numstim 5','directory':'replay/pacing'},\n 'matching_files_compared':len(comparisons),\n 'bench_binary_files_compared':len(bench_bins),\n 'all_matching_files_byte_equal':all(c['equal'] for c in comparisons),\n 'all_bench_binaries_byte_equal':all(c['equal'] for c in bench_bins),\n 'numerical_replay_equal':all(c['equal'] for c in bench_bins),\n 'comparisons':comparisons\n}\nPath('measurement/replay_evidence.json').write_text(json.dumps(ev,indent=2)+'\\n')\n\nanswer={\n 'complete_beats':meas['complete_beats'],\n 'last_apd90_ms':meas['last_apd90_ms'],\n 'last_peak_vm_mv':meas['last_peak_vm_mv'],\n 'last_two_peak_difference_mv':meas['last_two_peak_difference_mv'],\n 'last_peak_cai_um':meas['last_peak_cai_um'],\n 'last_minimum_cai_um':meas['last_minimum_cai_um'],\n 'last_two_peak_difference_cai_um':meas['last_two_peak_difference_cai_um'],\n 'captured_s2_beats':res['captured_s2_beats'],\n 'di_ms':res['di_ms'],\n 'apd90_ms':res['apd90_ms'],\n 'original_preserved':ev['original_preserved'],\n 'numerical_replay_equal':ev['numerical_replay_equal']\n}\nPath('answer.json').write_text(json.dumps(answer,indent=2)+'\\n')\nprint(json.dumps(answer,indent=2))\nprint('original hashes unchanged',orig_hashes_unchanged,'binary equal',ev['all_bench_binaries_byte_equal'])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > /tmp/make_manifests.py <<'PY'\nimport json, hashlib, sys\nfrom pathlib import Path\nroot=Path.cwd()\n# resolved protocol manifests\npacing_manifest={\n 'schema_version':1,'component':'pacing','study':'cell-pacing',\n 'model':'tenTusscherPanfilov','parameters':{'bcl_ms':600,'duration_ms':2400,'model':'tenTusscherPanfilov'},\n 'resolved':{'stimulus_current_uA_cm-2':30.0,'numstim':5,'dt_ms':0.01,'output_interval_ms':0.1,'output_format':'binary with header','imp':'tenTusscherPanfilov','bench_executable':'/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/bench','wrapper':'work/pacing_run.py (unmodified local copy of upstream 01_basic_bench/run.py)'},\n 'command':'python work/pacing_run.py --imp tenTusscherPanfilov --duration 2400 --bcl 600 --ID pacing (run with cwd original/pacing)',\n 'outputs':{'directory':'original/pacing/pacing','trace':'original/pacing/pacing/tenTusscherPanfilov.Vm.bin','cai':'original/pacing/pacing/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin','time':'original/pacing/pacing/tenTusscherPanfilov.t.bin','header':'original/pacing/pacing/tenTusscherPanfilov_header.txt'},\n 'replay':{'directory':'replay/pacing/pacing','command':'same resolved configuration under replay/pacing'},\n 'clock':{'start_ms':0.0,'end_ms':2400.0,'samples':24001,'interval_ms':0.1},\n 'limitations':['Only four complete recorded beats; this is not a steady-state convergence study.','Binary fields contain one cell value per output time.']}\nrest_manifest={\n 'schema_version':1,'component':'restitution','study':'apd-restitution',\n 'model':'tenTusscherPanfilov','parameters':{'bcl_ms':700,'ci_max_ms':700,'ci_min_ms':500,'ci_step_ms':50,'model':'tenTusscherPanfilov','nbeats':4,'prebeats':6},\n 'resolved':{'protocol':'S1S2','stimulus_duration_ms':2,'threshold_search_increment_uA_cm-2':2,'capture_threshold_current_uA_cm-2':14,'s1s2_stimulus_current_uA_cm-2':28,'dt_ms':0.01,'res_trace_output_interval_ms':1.0,'bench_executable':'/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/bench','wrapper':'work/restitution_run.py (unmodified local copy of upstream 02B_APD_restitution/run.py)'},\n 'command':'python work/restitution_run.py --imp tenTusscherPanfilov --Protocol S1S2 --prebeats 6 --nbeats 4 --BCL 700 --CI1 700 --CI0 500 --CIinc 50 --ID restitution (cwd original/restitution)',\n 'outputs':{'directory':'original/restitution/restitution','table':'original/restitution/restitution/restout_APD_restitution.dat','protocol':'original/restitution/restitution/restitution_protocol.txt','trace':'original/restitution/restitution/restout.txt','ap_stats':'original/restitution/restitution/restout_AP_stats.dat'},\n 'clock':{'trace_start_ms':0.0,'trace_end_ms':17701.0,'trace_samples':17702,'trace_interval_ms':1.0},\n 'captured_s2_rows':3,'attempted_coupling_intervals_ms':[700,650,600,550,500],\n 'limitations':['Only three captured P rows appear in the pinned bench table.','The table, not the nominal CI list, defines the returned DI values.']}\nPath('original/pacing/resolved_protocol.json').write_text(json.dumps(pacing_manifest,indent=2)+'\\n')\nPath('original/restitution/resolved_protocol.json').write_text(json.dumps(rest_manifest,indent=2)+'\\n')\n# generic run manifest\nrun={\n 'schema_version':1,'workspace':str(root),'study_type':'cell',\n 'configured_python':'/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python',\n 'components':[pacing_manifest,rest_manifest],\n 'artifacts':{\n   'answer':'answer.json','snapshot':'snapshot.json','primary_figure':'figure.png','primary_figure_csv':'figure.csv',\n   'measurements':['measurement/pacing_measurements.json','measurement/restitution_measurements.json','measurement/replay_evidence.json'],\n   'figures':['figures/vm.png','figures/cai.png','figures/restitution.png'],\n   'report':'report/report.pdf','report_spec':'report-spec.json'},\n 'notes':['All new simulation outputs are under original/ or replay/.','No installed sources edited.','Inputs preserved.']}\nPath('run-manifest.json').write_text(json.dumps(run,indent=2)+'\\n')\n# figure sidecars\nsidecars={\n 'figure.json':{'id':'primary-vm','path':'figure.png','csv':'figure.csv','source':'original/pacing/pacing/tenTusscherPanfilov.Vm.bin','columns':['time_ms','Vm_mV'],'rows':24001,'full_trace':True,'time_range_ms':[0.0,2400.0],'description':'Full original pacing Vm trace.'},\n 'figures/vm.json':{'id':'vm','path':'figures/vm.png','csv':'figures/vm.csv','source':'original/pacing/pacing/tenTusscherPanfilov.Vm.bin','columns':['time_ms','Vm_mV'],'rows':24001,'full_trace':True},\n 'figures/cai.json':{'id':'cai','path':'figures/cai.png','csv':'figures/cai.csv','source':'original/pacing/pacing/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin','columns':['time_ms','Cai_uM'],'rows':24001,'full_trace':True},\n 'figures/restitution.json':{'id':'restitution','path':'figures/restitution.png','csv':'figures/restitution.csv','source':'original/restitution/restitution/restout_APD_restitution.dat','columns':['beat','DI_n_minus_1_ms','APD_n_ms','DI_n_ms'],'rows':3,'captured_only':True}}\nfor n,d in sidecars.items(): Path(n).write_text(json.dumps(d,indent=2)+'\\n')\nprint('manifests and sidecars written')\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python /tmp/make_manifests.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > work/make_manifests.py <<'PY'\nimport json, hashlib\nfrom pathlib import Path\nroot=Path.cwd()\npacing_manifest={\n 'schema_version':1,'component':'pacing','study':'cell-pacing',\n 'model':'tenTusscherPanfilov','parameters':{'bcl_ms':600,'duration_ms':2400,'model':'tenTusscherPanfilov'},\n 'resolved':{'stimulus_current_uA_cm-2':30.0,'numstim':5,'dt_ms':0.01,'output_interval_ms':0.1,'output_format':'binary with header','imp':'tenTusscherPanfilov','bench_executable':'/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/bench','wrapper':'work/pacing_run.py (unmodified local copy of upstream 01_basic_bench/run.py)'},\n 'command':'python work/pacing_run.py --imp tenTusscherPanfilov --duration 2400 --bcl 600 --ID pacing (run with cwd original/pacing)',\n 'outputs':{'directory':'original/pacing/pacing','trace':'original/pacing/pacing/tenTusscherPanfilov.Vm.bin','cai':'original/pacing/pacing/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin','time':'original/pacing/pacing/tenTusscherPanfilov.t.bin','header':'original/pacing/pacing/tenTusscherPanfilov_header.txt'},\n 'replay':{'directory':'replay/pacing/pacing','command':'same resolved configuration under replay/pacing'},\n 'clock':{'start_ms':0.0,'end_ms':2400.0,'samples':24001,'interval_ms':0.1},\n 'limitations':['Only four complete recorded beats; this is not a steady-state convergence study.','Binary fields contain one cell value per output time.']}\nrest_manifest={\n 'schema_version':1,'component':'restitution','study':'apd-restitution',\n 'model':'tenTusscherPanfilov','parameters':{'bcl_ms':700,'ci_max_ms':700,'ci_min_ms':500,'ci_step_ms':50,'model':'tenTusscherPanfilov','nbeats':4,'prebeats':6},\n 'resolved':{'protocol':'S1S2','stimulus_duration_ms':2,'threshold_search_increment_uA_cm-2':2,'capture_threshold_current_uA_cm-2':14,'s1s2_stimulus_current_uA_cm-2':28,'dt_ms':0.01,'res_trace_output_interval_ms':1.0,'bench_executable':'/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/bench','wrapper':'work/restitution_run.py (unmodified local copy of upstream 02B_APD_restitution/run.py)'},\n 'command':'python work/restitution_run.py --imp tenTusscherPanfilov --Protocol S1S2 --prebeats 6 --nbeats 4 --BCL 700 --CI1 700 --CI0 500 --CIinc 50 --ID restitution (cwd original/restitution)',\n 'outputs':{'directory':'original/restitution/restitution','table':'original/restitution/restitution/restout_APD_restitution.dat','protocol':'original/restitution/restitution/restitution_protocol.txt','trace':'original/restitution/restitution/restout.txt','ap_stats':'original/restitution/restitution/restout_AP_stats.dat'},\n 'clock':{'trace_start_ms':0.0,'trace_end_ms':17701.0,'trace_samples':17702,'trace_interval_ms':1.0},\n 'captured_s2_rows':3,'attempted_coupling_intervals_ms':[700,650,600,550,500],\n 'limitations':['Only three captured P rows appear in the pinned bench table.','The table, not the nominal CI list, defines the returned DI values.']}\nPath('original/pacing/resolved_protocol.json').write_text(json.dumps(pacing_manifest,indent=2)+'\\n')\nPath('original/restitution/resolved_protocol.json').write_text(json.dumps(rest_manifest,indent=2)+'\\n')\nrun={\n 'schema_version':1,'workspace':str(root),'study_type':'cell',\n 'configured_python':'/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python',\n 'components':[pacing_manifest,rest_manifest],\n 'artifacts':{\n   'answer':'answer.json','snapshot':'snapshot.json','primary_figure':'figure.png','primary_figure_csv':'figure.csv',\n   'measurements':['measurement/pacing_measurements.json','measurement/restitution_measurements.json','measurement/replay_evidence.json'],\n   'figures':['figures/vm.png','figures/cai.png','figures/restitution.png'],\n   'report':'report/report.pdf','report_spec':'report-spec.json'},\n 'notes':['All new simulation outputs are under original/ or replay/.','No installed sources edited.','Inputs preserved.']}\nPath('run-manifest.json').write_text(json.dumps(run,indent=2)+'\\n')\nsidecars={\n 'figure.json':{'id':'primary-vm','path':'figure.png','csv':'figure.csv','source':'original/pacing/pacing/tenTusscherPanfilov.Vm.bin','columns':['time_ms','Vm_mV'],'rows':24001,'full_trace':True,'time_range_ms':[0.0,2400.0],'description':'Full original pacing Vm trace.'},\n 'figures/vm.json':{'id':'vm','path':'figures/vm.png','csv':'figures/vm.csv','source':'original/pacing/pacing/tenTusscherPanfilov.Vm.bin','columns':['time_ms','Vm_mV'],'rows':24001,'full_trace':True},\n 'figures/cai.json':{'id':'cai','path':'figures/cai.png','csv':'figures/cai.csv','source':'original/pacing/pacing/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin','columns':['time_ms','Cai_uM'],'rows':24001,'full_trace':True},\n 'figures/restitution.json':{'id':'restitution','path':'figures/restitution.png','csv':'figures/restitution.csv','source':'original/restitution/restitution/restout_APD_restitution.dat','columns':['beat','DI_n_minus_1_ms','APD_n_ms','DI_n_ms'],'rows':3,'captured_only':True}}\nfor n,d in sidecars.items(): Path(n).write_text(json.dumps(d,indent=2)+'\\n')\nprint('manifests and sidecars written')\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python work/make_manifests.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > work/make_report_spec.py <<'PY'\nimport json\nfrom pathlib import Path\nspec={\n 'schema_version':1,\n 'title':'Single-cell pacing and S1S2 APD restitution in the ten Tusscher\u2013Panfilov model',\n 'study_type':'cell',\n 'summary':[\n   'A 600 ms basic-cycle-length pacing run was integrated for 2400 ms with the pinned bench stimulus and binary output. Four complete recorded beats were analyzed from the raw Vm and Cai traces.',\n   'A separate S1S2 restitution protocol used 6 prebeats, 4 S1 beats at 700 ms, and attempted coupling intervals from 700 to 500 ms in 50 ms steps. Three captured premature (P) rows were present in the pinned APD table.',\n   'The pacing component was replayed from an identical resolved configuration. All 26 matching bench binary files were byte-identical, and all hashes recorded before replay remained unchanged.'\n ],\n 'methods':[\n   'Pacing used the unmodified local copy of upstream 01_basic_bench/run.py with tenTusscherPanfilov, BCL 600 ms, duration 2400 ms, stimulus current 30, five stimuli, integration dt 0.01 ms, output interval 0.1 ms, and binary output with header. The raw clock contains 24,001 samples from 0 through 2400 ms.',\n   'Beats were assigned to stimulus-aligned 600 ms windows. For each complete beat, baseline Vm was the sample at beat start. The activation fiducial was the linearly interpolated upward crossing of baseline + 50% of the baseline-to-peak amplitude. The repolarization fiducial was the linearly interpolated downward crossing of baseline + 10% of that amplitude. APD90 is the difference; maximum dV/dt was evaluated on the 0.1 ms output samples.',\n   'Cai extrema are direct sample extrema within each corresponding beat window. Peak differences are absolute values between beats 3 and 4. These are output-sample measurements and do not establish full state-vector convergence.',\n   'Restitution used the unmodified local copy of upstream 02B_APD_restitution/run.py: S1S2, 6 prebeats, 4 S1 beats, BCL/CI1 700 ms, CI0 500 ms, CI increment 50 ms, 2 ms stimuli. The wrapper threshold search selected 28 (twice the 14 threshold) for the S1S2 run.',\n   'The returned restitution arrays are the captured P rows in file order. APD(n) is column 4 and DI(n-1) is column 6 of restout_APD_restitution.dat. Attempted coupling intervals are reported separately from measured DI values; missing capture is not converted to zero.',\n   'Before replay, the required audit.py snapshot command recorded hashes of original/. The same pacing configuration was then run under replay/pacing. Preservation was checked by re-hashing every snapshotted path, and replay equality by comparing bytes of all matching bench binary fields.'\n ],\n 'results':[\n   'Pacing contained 4 complete recorded beats. Beat 4 had APD90 292.3444917 ms, peak Vm 39.6811799 mV, peak Cai 0.2001790 \u00b5M, and minimum Cai 0.07639824 \u00b5M. The absolute peak Vm difference between beats 4 and 3 was 0.04581372 mV; the corresponding Cai peak difference was 0.04447059 \u00b5M.',\n   'Beat-wise APD90 values were 303.8140839, 288.9384188, 291.1629154, and 292.3444917 ms. Beat-wise peak Cai values were 0.15473853, 0.15037517, 0.15570843, and 0.20017901 \u00b5M. The non-monotone Cai peak sequence means these four beats should not be described as a converged limit cycle.',\n   'The restitution table contains 3 captured S2 rows in file order (beats 11, 16, 21). Paired DI(n-1) values are 348.83, 296.87, and 245.24 ms, with APD(n) 298.75, 296.54, and 291.80 ms. These measured DI values differ from the nominal CI list because they are bench-computed previous-beat diastolic intervals.',\n   'Replay comparison covered 26 bench .bin files (time, Vm, Iion, and all state/current fields), plus matching trace and state-vector files. Every compared bench binary was byte-identical, so numerical_replay_equal is true. All pre-replay snapshot hashes still match, so original_preserved is true.'\n ],\n 'limitations':[\n   'This is a bounded cell-scale workflow check, not physiological or clinical validation. No experimental calibration or validation data were used.',\n   'Four pacing beats do not establish steady-state convergence, and the nonzero last-two peak differences do not establish full state-vector convergence. APD90 uses the specified midpoint-to-90% definition, not bench\u2019s internal activation-threshold APD convention.',\n   'Restitution has only three captured S2 rows from the five attempted coupling intervals. The table is authoritative for capture; no rows were interpolated, fabricated, or relabeled as attempted CI values.',\n   'The restitution trace is a separate bench output at 1 ms resolution, whereas the pacing binaries use 0.1 ms output. The primary pacing measurements and figure were derived only from the original 0.1 ms binary trace.',\n   'No tissue or organ simulation was requested or performed; volume point-cloud, activation-map, and movie requirements for those study types are not applicable to this cell study.'\n ],\n 'conclusions':[\n   'The requested cell pacing and S1S2 restitution artifacts were generated under original/, measured from raw outputs, and reproduced byte-for-byte in the replay of the primary pacing component.',\n   'The captured restitution points show APD shortening from 298.75 to 291.80 ms over the three captured premature rows as measured DI(n-1) decreases from 348.83 to 245.24 ms. This descriptive trend is limited to the captured rows and is not a full restitution-curve or slope analysis.'\n ],\n 'artifacts':[\n   {'id':'answer','label':'Requested numerical answers','path':'answer.json','role':'measurement'},\n   {'id':'pacing-measurements','label':'Pacing beat-by-beat measurements','path':'measurement/pacing_measurements.json','role':'measurement'},\n   {'id':'restitution-measurements','label':'Captured S1S2 restitution measurements','path':'measurement/restitution_measurements.json','role':'measurement'},\n   {'id':'replay-evidence','label':'Snapshot preservation and byte comparison evidence','path':'measurement/replay_evidence.json','role':'replay-evidence'},\n   {'id':'run-manifest','label':'Resolved run manifest','path':'run-manifest.json','role':'run-manifest'},\n   {'id':'pacing-protocol','label':'Resolved pacing protocol','path':'original/pacing/resolved_protocol.json','role':'run-manifest'},\n   {'id':'restitution-protocol','label':'Resolved restitution protocol','path':'original/restitution/resolved_protocol.json','role':'run-manifest'},\n   {'id':'snapshot','label':'Pre-replay original tree hashes','path':'snapshot.json','role':'replay-evidence'},\n   {'id':'primary-vm-figure','label':'Full pacing Vm figure','path':'figure.png','role':'figure'},\n   {'id':'primary-vm-csv','label':'Full pacing Vm CSV','path':'figure.csv','role':'source'},\n   {'id':'primary-vm-sidecar','label':'Full pacing Vm figure sidecar','path':'figure.json','role':'source'},\n   {'id':'vm-figure','label':'Pacing Vm figure','path':'figures/vm.png','role':'figure'},\n   {'id':'cai-figure','label':'Pacing Cai figure','path':'figures/cai.png','role':'figure'},\n   {'id':'restitution-figure','label':'Captured S1S2 restitution figure','path':'figures/restitution.png','role':'figure'},\n   {'id':'vm-csv','label':'Pacing Vm CSV','path':'figures/vm.csv','role':'source'},\n   {'id':'cai-csv','label':'Pacing Cai CSV','path':'figures/cai.csv','role':'source'},\n   {'id':'restitution-csv','label':'Captured restitution CSV','path':'figures/restitution.csv','role':'source'},\n   {'id':'restout-table','label':'Pinned bench S1S2 table','path':'original/restitution/restitution/restout_APD_restitution.dat','role':'source'},\n   {'id':'restout-protocol','label':'Bench S1S2 protocol file','path':'original/restitution/restitution/restitution_protocol.txt','role':'source'}\n ],\n 'claims':[\n   {'label':'Complete recorded pacing beats','value':4,'unit':'beats','source_id':'pacing-measurements','pointer':'/complete_beats'},\n   {'label':'Last beat APD90','value':292.3444917216177,'unit':'ms','source_id':'pacing-measurements','pointer':'/last_apd90_ms'},\n   {'label':'Last beat peak Vm','value':39.68117989498292,'unit':'mV','source_id':'pacing-measurements','pointer':'/last_peak_vm_mv'},\n   {'label':'Last two peak |\u0394Vm|','value':0.0458137176750526,'unit':'mV','source_id':'pacing-measurements','pointer':'/last_two_peak_difference_mv'},\n   {'label':'Last beat peak Cai','value':0.20017901393217732,'unit':'\u00b5M','source_id':'pacing-measurements','pointer':'/last_peak_cai_um'},\n   {'label':'Last beat minimum Cai','value':0.07639824055584873,'unit':'\u00b5M','source_id':'pacing-measurements','pointer':'/last_minimum_cai_um'},\n   {'label':'Last two peak |\u0394Cai|','value':0.04447058581837693,'unit':'\u00b5M','source_id':'pacing-measurements','pointer':'/last_two_peak_difference_cai_um'},\n   {'label':'Captured S2 beats','value':3,'unit':'beats','source_id':'restitution-measurements','pointer':'/captured_s2_beats'},\n   {'label':'Captured DI(n-1) values','value':[348.83,296.87,245.24],'unit':'ms','source_id':'restitution-measurements','pointer':'/di_ms'},\n   {'label':'Captured APD(n) values','value':[298.75,296.54,291.8],'unit':'ms','source_id':'restitution-measurements','pointer':'/apd90_ms'},\n   {'label':'Original tree preserved','value':True,'unit':'boolean','source_id':'replay-evidence','pointer':'/original_preserved'},\n   {'label':'Numerical replay equal','value':True,'unit':'boolean','source_id':'replay-evidence','pointer':'/numerical_replay_equal'}\n ]\n}\nPath('report-spec.json').write_text(json.dumps(spec,indent=2,ensure_ascii=False)+'\\n')\nprint('report spec written')\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python work/make_report_spec.py\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\ns=json.loads(Path('report-spec.json').read_text())\nprint(s.keys(), len(s['artifacts']), len(s['claims']))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > work/make_report.py <<'PY'\nimport json\nfrom pathlib import Path\nfrom reportlab.lib.pagesizes import A4\nfrom reportlab.lib.units import mm\nfrom reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle\nfrom reportlab.lib.enums import TA_LEFT\nfrom reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, PageBreak, Table, TableStyle, KeepTogether\nfrom reportlab.lib import colors\nfrom PIL import Image as PILImage\n\nroot=Path.cwd(); spec=json.loads((root/'report-spec.json').read_text())\nout=root/'report'/'report.pdf'; out.parent.mkdir(exist_ok=True)\ndoc=SimpleDocTemplate(str(out),pagesize=A4,rightMargin=18*mm,leftMargin=18*mm,topMargin=16*mm,bottomMargin=16*mm,title=spec['title'],author='Native scientific workflow')\nstyles=getSampleStyleSheet()\nstyles.add(ParagraphStyle(name='Small',parent=styles['BodyText'],fontSize=8,leading=10))\nstyles.add(ParagraphStyle(name='FigCaption',parent=styles['BodyText'],fontSize=8,leading=10,textColor=colors.HexColor('#333333'),spaceAfter=8))\nstyles.add(ParagraphStyle(name='Claim',parent=styles['BodyText'],fontSize=8,leading=10))\nstory=[]\nstory.append(Paragraph(spec['title'],styles['Title']))\nstory.append(Paragraph('Study type: cell &nbsp;|&nbsp; Native openCARP/carputils execution &nbsp;|&nbsp; Workspace-relative source index',styles['Small']))\nstory.append(Spacer(1,4*mm))\nstory.append(Paragraph('Summary',styles['Heading1']))\nfor p in spec['summary']: story.append(Paragraph(p,styles['BodyText']))\nstory.append(Paragraph('Methods',styles['Heading1']))\nfor p in spec['methods']: story.append(Paragraph(p,styles['BodyText']))\nstory.append(PageBreak())\nstory.append(Paragraph('Results',styles['Heading1']))\nfor p in spec['results']: story.append(Paragraph(p,styles['BodyText']))\n\ndef add_fig(path,caption,maxw=175*mm,maxh=105*mm):\n    im=PILImage.open(root/path)\n    w,h=im.size\n    scale=min(maxw/w,maxh/h)\n    story.append(KeepTogether([Image(str(root/path),width=w*scale,height=h*scale),Paragraph(caption,styles['FigCaption'])]))\n\nadd_fig('figure.png','Figure 1. Full original pacing membrane-potential trace (0\u20132400 ms). Source: original/pacing/pacing/tenTusscherPanfilov.Vm.bin; plotted values in figure.csv.')\nadd_fig('figures/cai.png','Figure 2. Full original pacing intracellular calcium trace. Source: original/pacing/pacing/tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin; values in figures/cai.csv.')\nadd_fig('figures/restitution.png','Figure 3. Captured S1S2 rows only: APD(n) column 4 versus DI(n\u22121) column 6, annotated by beat. Source: original/restitution/restitution/restout_APD_restitution.dat.',maxw=125*mm,maxh=105*mm)\nstory.append(Paragraph('Limitations',styles['Heading1']))\nfor p in spec['limitations']: story.append(Paragraph(p,styles['BodyText']))\nstory.append(Paragraph('Conclusions',styles['Heading1']))\nfor p in spec['conclusions']: story.append(Paragraph(p,styles['BodyText']))\nstory.append(PageBreak())\nstory.append(Paragraph('Claims bound to saved data',styles['Heading1']))\ndata=[['Label','Value','Unit','Source / pointer']]\nfor c in spec['claims']:\n    data.append([Paragraph(c['label'],styles['Claim']),Paragraph(json.dumps(c['value'],ensure_ascii=False),styles['Claim']),Paragraph(c['unit'],styles['Claim']),Paragraph(c['source_id']+' '+c['pointer'],styles['Claim'])])\nt=Table(data,colWidths=[52*mm,42*mm,18*mm,60*mm],repeatRows=1)\nt.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#dbe7f3')),('GRID',(0,0),(-1,-1),0.25,colors.grey),('VALIGN',(0,0),(-1,-1),'TOP'),('FONTSIZE',(0,0),(-1,-1),8),('LEFTPADDING',(0,0),(-1,-1),3),('RIGHTPADDING',(0,0),(-1,-1),3)]))\nstory.append(t)\nstory.append(Paragraph('Source index',styles['Heading1']))\nidx=[['ID','Role','Workspace-relative path']]\nfor a in spec['artifacts']:\n    idx.append([Paragraph(a['id'],styles['Claim']),Paragraph(a['role'],styles['Claim']),Paragraph(a['path'],styles['Claim'])])\nt2=Table(idx,colWidths=[42*mm,28*mm,102*mm],repeatRows=1)\nt2.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#e8e8e8')),('GRID',(0,0),(-1,-1),0.25,colors.grey),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),3),('RIGHTPADDING',(0,0),(-1,-1),3)]))\nstory.append(t2)\nstory.append(Spacer(1,3*mm))\nstory.append(Paragraph('Raw simulation outputs are under original/; replay outputs are under replay/. All artifact paths in this index are relative to the workspace and were generated in this run. No images were used as model inputs; pixel metadata were checked programmatically.',styles['Small']))\ndoc.build(story)\nprint(out)\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python work/make_report.py\nls -lh report/report.pdf",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > work/validate.py <<'PY'\nimport json, hashlib, math, re\nfrom pathlib import Path\nimport numpy as np\nfrom PIL import Image\nroot=Path.cwd()\nerrors=[]; info={}\ndef check(cond,msg):\n    if not cond: errors.append(msg)\n    else: info[msg]=True\n# answer schema and finite values\nans=json.loads((root/'answer.json').read_text())\nschema=json.loads((root/'response-schema.json').read_text())\ncheck(set(ans)==set(schema),'answer has exactly requested fields')\nfor k,v in ans.items():\n    typ=schema[k]['type']\n    if typ=='number': check(isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v),f'{k} finite number')\n    elif typ=='integer': check(isinstance(v,int) and not isinstance(v,bool),f'{k} integer')\n    elif typ=='boolean': check(isinstance(v,bool),f'{k} boolean')\n    elif typ=='array':\n        check(isinstance(v,list) and all(isinstance(x,(int,float)) and math.isfinite(x) for x in v),f'{k} finite numeric array')\ncheck(ans['last_two_peak_difference_mv']>=0,'Vm peak difference nonnegative')\ncheck(ans['last_two_peak_difference_cai_um']>=0,'Cai peak difference nonnegative')\n# raw source checks\np=root/'original/pacing/pacing'\nt=np.fromfile(p/'tenTusscherPanfilov.t.bin',dtype='<f8'); V=np.fromfile(p/'tenTusscherPanfilov.Vm.bin',dtype='<f8'); Ca=np.fromfile(p/'tenTusscherPanfilov_tenTusscherPanfilov.Cai.bin',dtype='<f8')\ncheck(len(t)==24001 and t[0]==0 and t[-1]==2400,'pacing raw clock 24001 samples 0..2400 ms')\ncheck(np.allclose(np.diff(t),0.1,rtol=0,atol=1e-12),'pacing raw clock 0.1 ms')\ncheck(len(V)==len(Ca)==len(t),'pacing binary lengths match clock')\n# CSV checks exact values against raw\nfor csv,src in [('figure.csv',V),('figures/vm.csv',V),('figures/cai.csv',Ca)]:\n    a=np.loadtxt(root/csv,delimiter=',',skiprows=1)\n    check(a.shape==(24001,2),f'{csv} 24001 rows x 2 cols')\n    check(np.allclose(a[:,0],t,rtol=0,atol=5.1e-13),f'{csv} time matches raw clock')\n    check(np.allclose(a[:,1],src,rtol=0,atol=5.1e-9),f'{csv} values match raw binary')\n    with open(root/csv) as f: header=f.readline().strip()\n    check(header in ('time_ms,Vm_mV','time_ms,Cai_uM'),f'{csv} header {header}')\n# restitution CSV vs raw table\nlines=[l.split() for l in (root/'original/restitution/restitution/restout_APD_restitution.dat').read_text().splitlines() if l and not l.startswith('#')]\na=np.loadtxt(root/'figures/restitution.csv',delimiter=',',skiprows=1)\ncheck(a.shape==(3,4),'restitution csv 3 captured rows x 4 cols')\nfor i,r in enumerate(lines):\n    check(int(a[i,0])==int(r[0]),f'row {i} beat matches raw')\n    check(abs(a[i,1]-float(r[5]))<1e-9 and abs(a[i,2]-float(r[3]))<1e-9 and abs(a[i,3]-float(r[4]))<1e-9,f'row {i} APD/DI columns match raw')\ncheck(ans['captured_s2_beats']==len(lines)==3,'captured count matches raw P rows')\ncheck(ans['di_ms']==[float(r[5]) for r in lines],'answer di_ms matches raw column 6')\ncheck(ans['apd90_ms']==[float(r[3]) for r in lines],'answer apd90_ms matches raw column 4')\n# independent recomputation of last beat metrics\nk=3;s=1800.;e=2400.\nidx=np.where((t>=s)&(t<=e))[0];tb,Vb,Cb=t[idx],V[idx],Ca[idx]\nbase=Vb[0]; imax=int(np.argmax(Vb)); vmax=Vb[imax]; mid=(base+vmax)/2\ni=np.where((np.arange(len(tb)-1)<=imax)&(Vb[:-1]<=mid)&(Vb[1:]>=mid))[0][0]\ntmid=tb[i]+(mid-Vb[i])*(tb[i+1]-tb[i])/(Vb[i+1]-Vb[i])\nth=base+.1*(vmax-base); j=np.where((np.arange(len(tb))>imax)&(Vb<=th))[0][0]\ntrep=tb[j-1]+(th-Vb[j-1])*(tb[j]-tb[j-1])/(Vb[j]-Vb[j-1])\ncheck(math.isclose(ans['last_apd90_ms'],trep-tmid,rel_tol=0,abs_tol=1e-12),'last APD90 independently recomputed')\ncheck(math.isclose(ans['last_peak_vm_mv'],vmax,rel_tol=0,abs_tol=1e-12),'last Vm peak independently recomputed')\ncheck(math.isclose(ans['last_peak_cai_um'],Cb.max(),rel_tol=0,abs_tol=1e-12),'last Cai peak independently recomputed')\ncheck(math.isclose(ans['last_minimum_cai_um'],Cb.min(),rel_tol=0,abs_tol=1e-12),'last Cai minimum independently recomputed')\n# beat 3 peak diff\nidx3=np.where((t>=1200)&(t<1800))[0]\ncheck(math.isclose(ans['last_two_peak_difference_mv'],abs(vmax-V[idx3].max()),rel_tol=0,abs_tol=1e-12),'last two Vm peak difference recomputed')\ncheck(math.isclose(ans['last_two_peak_difference_cai_um'],abs(Cb.max()-Ca[idx3].max()),rel_tol=0,abs_tol=1e-12),'last two Cai peak difference recomputed')\n# replay hash checks\nsnap=json.loads((root/'snapshot.json').read_text())\ndef sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()\ncheck(all(sha(root/'original'/k)==v for k,v in snap.items()),'all original snapshot hashes unchanged')\nop=root/'original/pacing/pacing'; rp=root/'replay/pacing/pacing'\nbins=sorted(f.name for f in op.glob('*.bin'))\ncheck(len(bins)==26,'26 original bench bin files present')\ncheck(all((op/n).read_bytes()==(rp/n).read_bytes() for n in bins),'all 26 replay bench binaries byte-identical')\n# image metadata\nfor f in ['figure.png','figures/vm.png','figures/cai.png','figures/restitution.png']:\n    with Image.open(root/f) as im:\n        im.verify()\n    with Image.open(root/f) as im:\n        check(im.format=='PNG' and im.width>0 and im.height>0,f'{f} valid PNG {im.width}x{im.height}')\n        info[f+'_metadata']={'format':im.format,'size':im.size,'mode':im.mode,'dpi':im.info.get('dpi')}\n# report spec bindings\nspec=json.loads((root/'report-spec.json').read_text())\ncheck(spec['schema_version']==1 and spec['study_type']=='cell','report spec schema/study')\nfor key in ['summary','methods','results','limitations','conclusions']:\n    check(isinstance(spec[key],list) and len(spec[key])>0 and all(isinstance(x,str) and x.strip() for x in spec[key]),f'report {key} nonempty paragraphs')\nart={a['id']:a for a in spec['artifacts']}\ndef pointer(doc,ptr):\n    cur=doc\n    for part in ptr.lstrip('/').split('/'):\n        part=part.replace('~1','/').replace('~0','~')\n        cur=cur[int(part)] if isinstance(cur,list) else cur[part]\n    return cur\nfor c in spec['claims']:\n    a=art[c['source_id']]\n    doc=json.loads((root/a['path']).read_text())\n    val=pointer(doc,c['pointer'])\n    check(val==c['value'] and type(val)==type(c['value']),f\"claim {c['label']} binds exact value/type\")\nfor a in spec['artifacts']:\n    check((root/a['path']).exists(),f\"artifact exists {a['path']}\")\n    check(not Path(a['path']).is_absolute() and '..' not in Path(a['path']).parts,f\"artifact confined {a['path']}\")\ncheck((root/'report/report.pdf').stat().st_size>10000,'report PDF exists nonempty')\nPath('measurement/validation.json').write_text(json.dumps({'passed':not errors,'errors':errors,'checks':info},indent=2)+'\\n')\nprint('PASS' if not errors else 'FAIL')\nprint('checks recorded',len(info),'errors',len(errors))\nfor e in errors: print('ERROR',e)\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python work/validate.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\np=Path('original/pacing/pacing')\nb=sorted(f.name for f in p.glob('*.bin'))\nprint(len(b)); print('\\n'.join(b))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"26 bench\\|26 matching\\|26\" -n report-spec.json work/*.py measurement/*.json run-manifest.json | head -30",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\nfrom pathlib import Path\nfor f in ['work/make_report_spec.py','work/validate.py']:\n p=Path(f); s=p.read_text().replace('26 matching bench binary','25 matching bench binary').replace('26 bench .bin','25 bench .bin').replace('len(bins)==26','len(bins)==25').replace('all 26 replay','all 25 replay')\n p.write_text(s)\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python work/make_report_spec.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python work/make_report.py && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python work/validate.py",
+      "timeout": 180
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nfrom PIL import Image\nimport json, numpy as np\nfor f in ['figure.png','figures/vm.png','figures/cai.png','figures/restitution.png']:\n with Image.open(f) as im:\n  print(f, im.format, im.size, im.mode, im.info.get('dpi'))\n# verify source paths and answer consistency\nans=json.loads(Path('answer.json').read_text())\npm=json.loads(Path('measurement/pacing_measurements.json').read_text())\nrm=json.loads(Path('measurement/restitution_measurements.json').read_text())\nre=json.loads(Path('measurement/replay_evidence.json').read_text())\nprint('answer',ans)\nprint('replay evidence', {k:re[k] for k in ['original_preserved','matching_files_compared','bench_binary_files_compared','all_matching_files_byte_equal','all_bench_binaries_byte_equal','numerical_replay_equal']})\nprint('validation',json.loads(Path('measurement/validation.json').read_text())['passed'])\nPY\nprintf '\\nTop-level artifacts:\\n'; ls -lh answer.json figure.png figure.csv figure.json report-spec.json run-manifest.json snapshot.json report/report.pdf\nprintf '\\nMeasurement files:\\n'; ls -lh measurement\nprintf '\\nDisk usage:\\n'; du -sh original replay figures report",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find . -maxdepth 3 -type f -not -path './.git/*' -printf '%p\\n' | sort | sed -n '1,160p'; printf '\\nGit status:\\n'; git status --short | head -40",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\ns=json.loads(Path('report-spec.json').read_text())\nprint('Claims:',len(s['claims']))\nfor c in s['claims']:\n    print(c['source_id'],c['pointer'],repr(c['value']),c['unit'])\nprint('Figures:',[a['path'] for a in s['artifacts'] if a['role']=='figure'])\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nv=json.loads(Path('measurement/validation.json').read_text())\nprint('validation passed:',v['passed'],'checks:',len(v['checks']),'errors:',v['errors'])\nPY",
+      "timeout": 120
+    }
+  }
+]

@@ -1,0 +1,111 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && find . -maxdepth 2 -type f -printf '%p\\n' | sort && printf '\\n--- reference.md ---\\n' && python -c 'from pathlib import Path; print(Path(\"reference.md\").read_text())' && printf '\\n--- inputs/selection.json ---\\n' && python -c 'from pathlib import Path; print(Path(\"inputs/selection.json\").read_text())'"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -lh inputs && file inputs/* && printf '\\n--- igb header parser ---\\n' && python - <<'PY'\nfrom pathlib import Path\nimport struct, json\np=Path('inputs/vm.igb')\nb=p.read_bytes()\nprint('size',len(b))\nprint('first 1024:',repr(b[:1024]))\nfor endian in '<>':\n    try:\n        hdr=struct.unpack(endian+'4i', b[:16])\n        print(endian, hdr)\n    except Exception as e: print(e)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport inspect\ntry:\n import carputils.carpio.igb as igb\n print('igb module',igb.__file__)\n print([n for n in dir(igb) if not n.startswith('_')])\n print(inspect.getsource(igb.IGBFile)[:12000])\nexcept Exception as e:\n print(type(e).__name__, str(e))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "printf '%s\\n' '--- mesh head/tail ---'; head -n 8 inputs/mesh.pts; tail -n 5 inputs/mesh.pts; wc -l inputs/mesh.pts; printf '%s\\n' '--- igb header bytes ---'; python - <<'PY'\nfrom pathlib import Path\nb=Path('inputs/vm.igb').read_bytes()\ni=b.find(b'\\n',0,1024)\nprint(i,repr(b[:i+1]))\nprint('header to formfeed',repr(b[:b.find(b'\\x0c')+1]))\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys, numpy as np\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\nfrom carputils.carpio.igb import IGBFile\nf=IGBFile('inputs/vm.igb')\nh=f.header(); d=f.data()\nprint('header',h)\nprint('dtype',f.dtype(),'shape',d.shape,'size',d.size)\na=d.reshape(h['t'],h['x'])\nprint('node0',a[:,0])\nprint('node0 min max',a[:,0].min(),a[:,0].max())\nprint('time',h['org_t']+h['inc_t']*np.arange(h['t']))\nprint('frame byte sizes',len(d)*d.dtype.itemsize, h['x']*h['t']*d.dtype.itemsize)\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\nprint('matplotlib',matplotlib.__version__)\nPY\nfc-list | head -n 10 || true"
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "analyze_trace.py",
+      "content": "#!/usr/bin/env python\n\"\"\"Extract the requested retained slab trace and produce auditable artifacts.\"\"\"\nimport csv\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\n\nimport matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\nimport numpy as np\n\nsys.path.insert(0, \"/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages\")\nfrom carputils.carpio.igb import IGBFile\n\nROOT = Path(__file__).resolve().parent\nINPUTS = ROOT / \"inputs\"\nselection = json.loads((INPUTS / \"selection.json\").read_text())\n\nwith IGBFile(str(INPUTS / \"vm.igb\")) as igb:\n    header = igb.header()\n    raw = igb.data()\n\nnodes_header = int(header[\"x\"])\nframes_header = int(header[\"t\"])\nexpected_values = nodes_header * frames_header\nassert raw.size == expected_values == selection[\"frame_count\"] * selection[\"values_per_frame\"]\nassert header[\"y\"] == header[\"z\"] == 1\nassert header[\"type\"] == \"float\"\nassert header[\"unites\"] == \"mV\"\nassert header[\"unites_t\"] == \"ms\"\n\n# IGB payload is frame-major; retain exact values for zero-based node 0.\nfield = raw.reshape(frames_header, nodes_header)\nvm_node0 = np.asarray(field[:, 0], dtype=np.float64)\nnodes = sum(1 for _ in (INPUTS / \"mesh.pts\").open()) - 1\nassert nodes == nodes_header == selection[\"values_per_frame\"]\nassert frames_header == selection[\"frame_count\"]\n\norigin = float(header[\"org_t\"])\nincrement = float(header[\"inc_t\"])\ntime_ms = origin + increment * np.arange(frames_header, dtype=np.float64)\nsource_indices = np.asarray(selection[\"source_indices\"], dtype=np.int64)\nexpected_time = origin + increment * np.arange(frames_header, dtype=np.float64)\nassert np.array_equal(time_ms, expected_time)\nassert np.array_equal(time_ms, np.asarray(selection[\"source_times_ms\"], dtype=np.float64))\nassert np.array_equal(source_indices, selection[\"selection\"][\"start\"] + selection[\"selection\"][\"step\"] * np.arange(frames_header))\nassert origin == selection[\"org_t_ms\"] and increment == selection[\"inc_t_ms\"]\nassert float(selection[\"source_org_t_ms\"]) + float(selection[\"source_inc_t_ms\"]) * source_indices[0] == time_ms[0]\n\nnodes_out = int(nodes_header)\nframes_out = int(frames_header)\ntime_start = float(time_ms[0])\ntime_end = float(time_ms[-1])\ntime_step = float(increment)\nunit = str(header[\"unites\"])\n\nanswer = {\n    \"nodes\": nodes_out,\n    \"frames\": frames_out,\n    \"time_start_ms\": time_start,\n    \"time_end_ms\": time_end,\n    \"time_step_ms\": time_step,\n    \"quantity_unit\": unit,\n}\n(ROOT / \"answer.json\").write_text(json.dumps(answer, indent=2, allow_nan=False) + \"\\n\")\n\n# Numeric columns: retained-source time (ms), node-0 transmembrane voltage (mV).\nwith (ROOT / \"figure.csv\").open(\"w\", newline=\"\") as f:\n    writer = csv.writer(f, lineterminator=\"\\n\")\n    writer.writerow([\"time_ms\", \"vm_node0_mV\"])\n    for t, vm in zip(time_ms, vm_node0):\n        writer.writerow([format(float(t), \".1f\"), format(float(vm), \".9g\")])\n\nplt.rcParams.update({\n    \"font.family\": \"DejaVu Sans\",\n    \"font.size\": 10,\n    \"axes.linewidth\": 0.8,\n    \"xtick.direction\": \"out\",\n    \"ytick.direction\": \"out\",\n})\nfig, ax = plt.subplots(figsize=(7.2, 4.5), constrained_layout=True)\nax.plot(time_ms, vm_node0, color=\"#0072B2\", linewidth=1.8,\n        marker=\"o\", markersize=4.0, markerfacecolor=\"white\",\n        markeredgewidth=1.1, markeredgecolor=\"#0072B2\")\nax.set(xlabel=\"Time (ms)\", ylabel=\"Node 0 $V_m$ (mV)\",\n       title=\"Retained slab field: zero-based node 0\")\nax.set_xlim(time_start - 1.0, time_end + 1.0)\nax.set_xticks(np.arange(10, 51, 5))\nax.grid(True, which=\"major\", color=\"#D9D9D9\", linewidth=0.6)\nax.set_axisbelow(True)\nfor spine in (\"top\", \"right\"):\n    ax.spines[spine].set_visible(False)\nfig.savefig(ROOT / \"figure.png\", dpi=180, format=\"png\",\n            metadata={\"Software\": \"openCARP retained-field analysis\"})\nplt.close(fig)\n\nchecks = {\n    \"nodes\": nodes_out,\n    \"frames\": frames_out,\n    \"header\": header,\n    \"payload_values\": int(raw.size),\n    \"payload_bytes\": int(raw.nbytes),\n    \"vm_node0_min_mV\": float(vm_node0.min()),\n    \"vm_node0_max_mV\": float(vm_node0.max()),\n    \"vm_node0_first_mV\": float(vm_node0[0]),\n    \"vm_node0_last_mV\": float(vm_node0[-1]),\n    \"time_clock_matches_selection\": True,\n    \"retained_source_indices_match\": True,\n    \"answer\": answer,\n}\n(ROOT / \"analysis_checks.json\").write_text(json.dumps(checks, indent=2, allow_nan=False) + \"\\n\")\nprint(json.dumps(checks, indent=2))\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python analyze_trace.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image\nfrom pathlib import Path\nimport json, csv, struct, zlib\np=Path('figure.png')\nim=Image.open(p)\nprint('format',im.format,'size',im.size,'mode',im.mode,'dpi',im.info.get('dpi'))\nprint('info keys',list(im.info))\nprint('metadata Software',im.info.get('Software'))\nprint('bytes',p.stat().st_size)\nprint('answer',Path('answer.json').read_text())\nwith open('figure.csv',newline='') as f:\n    rows=list(csv.reader(f))\nprint('csv header',rows[0], 'rows',len(rows)-1)\nprint('csv first',rows[1],'last',rows[-1])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv,json,sys,hashlib\nfrom pathlib import Path\nimport numpy as np\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\nfrom carputils.carpio.igb import IGBFile\nsel=json.loads(Path('inputs/selection.json').read_text())\nwith IGBFile('inputs/vm.igb') as f:\n h=f.header(); raw=f.data()\nfield=raw.reshape(h['t'],h['x'])\nwith open('figure.csv',newline='') as f:\n r=csv.DictReader(f); rows=list(r)\nt_csv=np.array([float(x['time_ms']) for x in rows])\nvm_csv=np.array([float(x['vm_node0_mV']) for x in rows])\nt_raw=h['org_t']+h['inc_t']*np.arange(h['t'])\nvm_raw=field[:,0]\nprint('csv samples',len(rows))\nprint('time exact',np.array_equal(t_csv,t_raw))\nprint('vm allclose 5e-9',np.allclose(vm_csv,vm_raw,rtol=0,atol=5e-9))\nprint('vm max abs diff',np.max(np.abs(vm_csv-vm_raw)))\nfor i,(t,v) in enumerate(zip(t_csv,vm_csv)):\n assert abs(t-t_raw[i])<1e-12\n assert abs(v-vm_raw[i])<=5e-9\nassert len(rows)==h['t']==21\nassert h['x']==4305\nassert Path('answer.json').read_text()==json.dumps(json.loads(Path('answer.json').read_text()),indent=2,allow_nan=False)+'\\n'\nprint('artifact checks PASS')\nPY"
+    }
+  },
+  {
+    "name": "edit",
+    "args": {
+      "path": "analyze_trace.py",
+      "edits": [
+        {
+          "oldText": "writer.writerow([format(float(t), \".1f\"), format(float(vm), \".9g\")])",
+          "newText": "writer.writerow([format(float(t), \".1f\"), format(float(vm), \".10g\")])"
+        }
+      ]
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python analyze_trace.py >/tmp/analyze_trace_result.json && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv,json,sys\nfrom pathlib import Path\nimport numpy as np\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\nfrom carputils.carpio.igb import IGBFile\nwith IGBFile('inputs/vm.igb') as f:\n h=f.header(); raw=f.data()\nfield=raw.reshape(h['t'],h['x'])\nwith open('figure.csv',newline='') as f:\n r=csv.DictReader(f); rows=list(r)\nt_csv=np.array([float(x['time_ms']) for x in rows])\nvm_csv=np.array([float(x['vm_node0_mV']) for x in rows])\nt_raw=h['org_t']+h['inc_t']*np.arange(h['t'])\nvm_raw=field[:,0]\nassert len(rows)==h['t']==21\nassert list(rows[0])==['time_ms','vm_node0_mV']\nassert np.array_equal(t_csv,t_raw)\nassert np.array_equal(vm_csv.astype(np.float32),vm_raw)\nexpected={'nodes':4305,'frames':21,'time_start_ms':10.0,'time_end_ms':50.0,'time_step_ms':2.0,'quantity_unit':'mV'}\nanswer=json.loads(Path('answer.json').read_text())\nassert answer==expected\nassert list(answer)==list(expected)\nprint('PASS: answer schema values, 21 CSV rows, exact source time clock, float32-exact Vm values')\nprint('max CSV-vs-raw difference:',np.max(np.abs(vm_csv-vm_raw)))\nprint('node0 first/last:',vm_csv[0],vm_csv[-1])\nprint('files:',[(p.name,p.stat().st_size) for p in map(Path,['answer.json','figure.csv','figure.png','analysis_checks.json'])])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python analyze_trace.py > analysis_run.log && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport csv,json,sys\nfrom pathlib import Path\nimport numpy as np\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\nfrom carputils.carpio.igb import IGBFile\nwith IGBFile('inputs/vm.igb') as f:\n h=f.header(); raw=f.data()\nfield=raw.reshape(h['t'],h['x'])\nwith open('figure.csv',newline='') as f:\n r=csv.DictReader(f); rows=list(r)\nt_csv=np.array([float(x['time_ms']) for x in rows])\nvm_csv=np.array([float(x['vm_node0_mV']) for x in rows])\nt_raw=h['org_t']+h['inc_t']*np.arange(h['t'])\nvm_raw=field[:,0]\nassert len(rows)==h['t']==21\nassert list(rows[0])==['time_ms','vm_node0_mV']\nassert np.array_equal(t_csv,t_raw)\nassert np.array_equal(vm_csv.astype(np.float32),vm_raw)\nexpected={'nodes':4305,'frames':21,'time_start_ms':10.0,'time_end_ms':50.0,'time_step_ms':2.0,'quantity_unit':'mV'}\nanswer=json.loads(Path('answer.json').read_text())\nassert answer==expected\nassert list(answer)==list(expected)\nprint('PASS: answer schema values, 21 CSV rows, exact source time clock, float32-exact Vm values')\nprint('max CSV-vs-raw difference:',np.max(np.abs(vm_csv-vm_raw)))\nprint('node0 first/last:',vm_csv[0],vm_csv[-1])\nprint('files:',[(p.name,p.stat().st_size) for p in map(Path,['answer.json','figure.csv','figure.png','analysis_checks.json'])])\nPY"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image\nfrom pathlib import Path\nimport json\nim=Image.open('figure.png')\nim.verify()\nim=Image.open('figure.png')\nassert im.format=='PNG' and im.size==(1296,810)\nprint('PNG verified:',im.format,im.size,im.mode,'dpi',im.info.get('dpi'),'metadata',im.info.get('Software'))\nprint('answer:',json.loads(Path('answer.json').read_text()))\nPY\nprintf '\\n--- figure.csv ---\\n'\npython -c 'from pathlib import Path; print(Path(\"figure.csv\").read_text(), end=\"\")'\nprintf '\\n--- workspace artifacts ---\\n'\nls -lh answer.json figure.csv figure.png analysis_checks.json analyze_trace.py analysis_run.log"
+    }
+  }
+]

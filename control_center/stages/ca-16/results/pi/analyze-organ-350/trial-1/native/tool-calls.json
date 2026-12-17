@@ -1,0 +1,150 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la && printf '\\n--- python env ---\\n' && python --version && which python && printf '\\n--- configured simulator env ---\\n' && env | grep -E '^(CARP|OPEN|CARPUTIL|MESG|MESG_DIR|CARP_DIR|PATH|PYTHON)' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la inputs && file inputs/vm.igb inputs/heart.pts && python - <<'PY'\nimport json, os, struct\nfrom pathlib import Path\nfor p in [Path('inputs/vm.igb'),Path('heart.pts')]:\n    if not p.exists(): p=Path('inputs')/p\n    print('\\n',p, p.stat().st_size)\n    if p.suffix=='.igb':\n        with p.open('rb') as f: print(repr(f.read(1024)))\n    else:\n        with p.open('r',errors='replace') as f:\n            for _ in range(8): print(repr(f.readline()))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python - <<'PY'\ntry:\n import meshtool, carputils, numpy, matplotlib\n print('carputils',carputils.__file__)\n print('meshtool',meshtool.__file__)\n print('numpy',numpy.__version__,'matplotlib',matplotlib.__version__)\nexcept Exception as e: print(type(e).__name__,e)\nPY\nprintf '\\n--- scripts/tools ---\\n'\ncommand -v igbextract || true\ncommand -v igbhead || true\ncommand -v carp.pt || true\ncommand -v bench || true\nprintf '\\n--- carputils python ---\\n'\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nprint(sys.version)\nfor m in ['numpy','scipy','matplotlib','pandas','meshtool','carputils','meshio']:\n try:\n  x=__import__(m); print(m,getattr(x,'__version__','?'),getattr(x,'__file__','?'))\n except Exception as e: print(m,type(e).__name__,e)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "git status --short && git log -1 --oneline --decorate && find . -maxdepth 2 -type f -not -path './.git/*' -printf '%p\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/carputils-python/bin | head -60 && printf '\\n--- igbextract ---\\n' && igbextract --help 2>&1 | head -80 && printf '\\n--- igbhead ---\\n' && igbhead --help 2>&1 | head -50",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "audit.py"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original && python - <<'PY'\nfrom pathlib import Path\nimport sys, numpy as np\np=Path('inputs/vm.igb')\nb=p.read_bytes()[:1024]\nprint('header',repr(b[:350]))\nsys.path.insert(0,'/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages')\ntry:\n import carputils.carpio.igb as igb\n print('igb module',igb.__file__)\n print([x for x in dir(igb) if not x.startswith('_')])\nexcept Exception as e: print(type(e).__name__,e)\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\ntry:\n from carputils import carpio\n print('carpio',carpio.__file__)\nexcept Exception as e: print(type(e).__name__,e)\ntry:\n import meshtool\n print('meshtool?',meshtool)\nexcept Exception as e: print(type(e).__name__,e)\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\ntry:\n import carputils.carpio.igb as igb\n print(igb.__file__)\n print([x for x in dir(igb) if not x.startswith('_')])\nexcept Exception as e: print(type(e).__name__,e)\ntry:\n from carputils.carpio.igb import IGB\n print(IGB,dir(IGB))\nexcept Exception as e: print(type(e).__name__,e)\nPY\nprintf '\\n--- carpio files ---\\n'\nfind /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/carpio -maxdepth 2 -type f -printf '%p\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils.carpio.igb import IGB\nimport inspect\nprint(inspect.getsource(IGB)[:20000])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport inspect,carputils.carpio.igb as igb\nprint(inspect.getsource(igb.IGBFile))\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cat > original/analyze_prepared_heart.py <<'PY'\n#!/usr/bin/env python3\n\"\"\"Analyze the supplied prepared-heart transmembrane-voltage IGB field.\n\nNo new cardiac simulation is performed.  All numeric results are derived\nfrom the input vm.igb and heart.pts, and outputs are confined to this\nworkspace's original/ directory.\n\"\"\"\nfrom pathlib import Path\nimport csv\nimport json\nimport sys\n\nimport numpy as np\nimport matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\nfrom carputils.carpio.igb import IGBFile\n\nROOT = Path(__file__).resolve().parents[1]\nVM_PATH = ROOT / \"inputs\" / \"vm.igb\"\nPTS_PATH = ROOT / \"inputs\" / \"heart.pts\"\nOUT = ROOT / \"original\"\nOUT.mkdir(exist_ok=True)\n\n\ndef load_igb(path):\n    \"\"\"Read an IGB into (time, node) order using its declared shape.\"\"\"\n    with IGBFile(str(path), \"r\") as f:\n        hdr = f.header()\n        raw = f.data()\n    nx, ny, nz, nt = (int(hdr[k]) for k in (\"x\", \"y\", \"z\", \"t\"))\n    if nx * ny * nz * nt != raw.size:\n        raise ValueError(f\"IGB payload size {raw.size} does not match {nx}*{ny}*{nz}*{nt}\")\n    # IGB stores x fastest, then y, z, t; for this file y=z=1.\n    values = raw.reshape((nt, nz, ny, nx))[:, 0, 0, :]\n    return hdr, values\n\n\ndef upward_zero_crossings(v, dt_ms):\n    \"\"\"First upward 0 mV crossing per node using linear interpolation.\n\n    A crossing is where V[k] < 0 <= V[k+1].  Endpoints are included in the\n    interpolation; nodes with no such crossing are assigned NaN.\n    \"\"\"\n    v0 = v[:-1]\n    v1 = v[1:]\n    crossings = (v0 < 0.0) & (v1 >= 0.0)\n    any_cross = crossings.any(axis=0)\n    first_idx = crossings.argmax(axis=0)\n    denom = v1[first_idx, np.arange(v.shape[1])] - v0[first_idx, np.arange(v.shape[1])]\n    # Denominator is >= 0 by construction; strict initial inequality and\n    # final >= 0 means it is > 0 for crossing entries.  No division warnings.\n    frac = np.zeros(v.shape[1], dtype=np.float64)\n    np.divide(-v0[first_idx, np.arange(v.shape[1])], denom,\n              out=frac, where=any_cross)\n    activation = (first_idx.astype(np.float64) + frac) * dt_ms\n    activation[~any_cross] = np.nan\n    return activation, any_cross, first_idx\n\n\ndef main():\n    hdr, vm = load_igb(VM_PATH)\n    nodes = int(hdr[\"x\"])\n    frames = int(hdr[\"t\"])\n    duration = float(hdr[\"dim_t\"])\n    dt = float(hdr[\"inc_t\"])\n    time = np.arange(frames, dtype=np.float64) * dt\n    if frames > 1 and not np.isclose(time[-1], duration):\n        raise ValueError(f\"Time axis end {time[-1]} ms != header dim_t {duration} ms\")\n\n    with PTS_PATH.open() as f:\n        pts_nodes = int(f.readline().strip())\n    if pts_nodes != nodes:\n        raise ValueError(f\"heart.pts node count {pts_nodes} != IGB node count {nodes}\")\n\n    activation, activated_mask, first_idx = upward_zero_crossings(vm, dt)\n    activated_nodes = int(activated_mask.sum())\n    unactivated_nodes = int(nodes - activated_nodes)\n    finite_activation = activation[np.isfinite(activation)]\n    if finite_activation.size == 0:\n        raise ValueError(\"No upward 0 mV crossings found\")\n    first_activation = float(finite_activation.min())\n    last_activation = float(finite_activation.max())\n\n    node0 = np.asarray(vm[:, 0], dtype=np.float64)\n    # Exact two-column numeric CSV, with header, in milliseconds and mV.\n    with (OUT / \"figure.csv\").open(\"w\", newline=\"\") as f:\n        w = csv.writer(f)\n        w.writerow([\"time_ms\", \"node0_Vm_mV\"])\n        for t, v in zip(time, node0):\n            w.writerow([f\"{t:.1f}\", format(float(v), \".9g\")])\n\n    fig, ax = plt.subplots(figsize=(7.2, 4.2), constrained_layout=True)\n    ax.plot(time, node0, color=\"#0057b8\", linewidth=1.6)\n    ax.axhline(0.0, color=\"0.35\", linewidth=0.8, linestyle=\"--\")\n    ax.set(xlabel=\"Time (ms)\", ylabel=\"Node 0 membrane voltage (mV)\",\n           title=\"Prepared-heart field: zero-based node 0\", xlim=(time[0], time[-1]))\n    ax.grid(True, alpha=0.25)\n    fig.savefig(OUT / \"figure.png\", dpi=160, format=\"png\")\n    plt.close(fig)\n\n    answer = {\n        \"nodes\": nodes,\n        \"frames\": frames,\n        \"time_end_ms\": float(time[-1]),\n        \"activated_nodes\": activated_nodes,\n        \"unactivated_nodes\": unactivated_nodes,\n        \"first_activation_ms\": first_activation,\n        \"last_activation_ms\": last_activation,\n    }\n    (OUT / \"answer.json\").write_text(json.dumps(answer, indent=2, allow_nan=False) + \"\\n\")\n\n    # Machine-readable provenance and numerical self-checks; no raw logs.\n    detail = {\n        \"source\": {\n            \"vm_igb\": str(VM_PATH.relative_to(ROOT)),\n            \"heart_pts\": str(PTS_PATH.relative_to(ROOT)),\n            \"igb_header\": {k: hdr[k] for k in sorted(hdr)},\n            \"payload_scalar_count\": int(vm.size),\n            \"pts_node_count\": pts_nodes,\n        },\n        \"analysis\": {\n            \"definition\": \"First upward crossing where V[k] < 0 mV <= V[k+1], linearly interpolated\",\n            \"frame_interval_ms\": dt,\n            \"activation_count_check\": activated_nodes + unactivated_nodes,\n            \"activation_min_ms\": first_activation,\n            \"activation_max_ms\": last_activation,\n            \"activation_finite\": bool(np.isfinite(activation[activated_mask]).all()),\n            \"activation_nonnegative\": bool((activation[activated_mask] >= 0).all()),\n            \"within_window\": bool((activation[activated_mask] <= time[-1]).all()),\n            \"node0\": {\n                \"zero_based_index\": 0,\n                \"min_mV\": float(node0.min()),\n                \"max_mV\": float(node0.max()),\n                \"first_time_ms\": float(time[0]),\n                \"last_time_ms\": float(time[-1]),\n                \"samples\": int(node0.size),\n            },\n        },\n    }\n    (OUT / \"analysis_checks.json\").write_text(json.dumps(detail, indent=2, allow_nan=False) + \"\\n\")\n    print(json.dumps(answer, indent=2))\n\n\nif __name__ == \"__main__\":\n    main()\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python original/analyze_prepared_heart.py",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport json, csv, hashlib\nimport numpy as np\nfrom PIL import Image\nfrom matplotlib.image import imread\np=Path('inputs/vm.igb')\nwith p.open('rb') as f:\n    header=f.read(1024)\nassert header[-1:]==b'\\x0c'\nh={}\nfor part in header[:-1].decode().replace('\\r',' ').replace('\\n',' ').split():\n    k,v=part.split(':',1); h[k]=v\nn=int(h['x']); nt=int(h['t']); dt=float(h['inc_t'])\nprint('manual header:',{k:h[k] for k in ['x','y','z','t','dim_t','inc_t','type','unites']})\n# Independent direct file layout read: x changes fastest.\nwith p.open('rb') as f:\n    f.seek(1024)\n    v=np.fromfile(f,dtype='<f4').reshape(nt,n)\nassert v.shape==(71,478820) and np.isfinite(v).all()\n# Fully vectorized alternative: locate first crossing via padding sentinel.\nneg=v<0\ncross=neg[:-1] & ~neg[1:]\ncount=int(cross.any(axis=0).sum())\nidx=np.where(cross.any(axis=0),cross.argmax(axis=0),-1)\nnode=np.arange(n)\na=np.full(n,np.nan)\nsel=idx>=0\nleft=v[idx[sel],node[sel]]; right=v[idx[sel]+1,node[sel]]\na[sel]=(idx[sel]+(-left)/(right-left))*dt\nanswer=json.loads(Path('original/answer.json').read_text())\nassert count==answer['activated_nodes']==418284\nassert n-count==answer['unactivated_nodes']==60536\nassert np.isclose(a[sel].min(),answer['first_activation_ms'],rtol=0,atol=1e-12)\nassert np.isclose(a[sel].max(),answer['last_activation_ms'],rtol=0,atol=1e-12)\nassert answer['nodes']==n and answer['frames']==nt and answer['time_end_ms']==350.0\n# CSV independent comparisons against direct raw read.\nwith open('original/figure.csv',newline='') as f:\n    r=csv.reader(f); hdr=next(r); rows=np.array([[float(x) for x in row] for row in r])\nassert hdr==['time_ms','node0_Vm_mV'] and rows.shape==(71,2)\nassert np.array_equal(rows[:,0],np.arange(71)*5.0)\nassert np.allclose(rows[:,1],v[:,0],rtol=0,atol=5.1e-8)\n# Image metadata and array sanity (metadata only, not sent to model).\nim=Image.open('original/figure.png'); im.load()\nprint('png:',im.format,im.size,im.mode,im.info)\nassert im.format=='PNG' and im.size==(1152,672) and im.mode=='RGBA'\naimg=imread('original/figure.png')\nassert np.isfinite(aimg).all() and float(np.ptp(aimg[..., :3]))>0.1\n# Figure must depict node 0: pixel-color trace should span data-like range; CSV already exact.\nprint('csv shape:',rows.shape,'time:',rows[0,0],rows[-1,0],'node0 Vm range:',rows[:,1].min(),rows[:,1].max())\nprint('activation counts:',count,n-count,'activation range:',a[sel].min(),a[sel].max())\nprint('all independent checks passed')\nfor name in ['answer.json','figure.csv','figure.png','analysis_checks.json','analyze_prepared_heart.py']:\n    q=Path('original')/name\n    print(name,q.stat().st_size,hashlib.sha256(q.read_bytes()).hexdigest())\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cp original/answer.json answer.json && cp original/figure.csv figure.csv && cp original/figure.png figure.png && python - <<'PY'\nfrom pathlib import Path\nimport json, csv, hashlib\nimport numpy as np\nfrom PIL import Image\n# Re-read final deliverables after copying.\na=json.loads(Path('answer.json').read_text())\nassert list(a)==['nodes','frames','time_end_ms','activated_nodes','unactivated_nodes','first_activation_ms','last_activation_ms']\nassert all(np.isfinite(list(a.values())))\nassert a['activated_nodes']+a['unactivated_nodes']==a['nodes']\nassert 0 <= a['first_activation_ms'] <= a['last_activation_ms'] <= a['time_end_ms']\nwith open('figure.csv',newline='') as f:\n    r=csv.reader(f); assert next(r)==['time_ms','node0_Vm_mV']; rows=list(r)\nassert len(rows)==a['frames'] and all(len(x)==2 for x in rows)\nim=Image.open('figure.png'); im.verify()\nprint(json.dumps(a,indent=2))\nprint('Final answer.json, figure.csv, figure.png verified')\nfor p in map(Path,['answer.json','figure.csv','figure.png']):\n    print(p,p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest())\nPY\nls -la answer.json figure.csv figure.png original",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport json, csv, hashlib\nimport numpy as np\nfrom PIL import Image\na=json.loads(Path('answer.json').read_text())\nassert list(a)==['nodes','frames','time_end_ms','activated_nodes','unactivated_nodes','first_activation_ms','last_activation_ms']\nassert all(np.isfinite(list(a.values())))\nassert a['activated_nodes']+a['unactivated_nodes']==a['nodes']\nassert 0 <= a['first_activation_ms'] <= a['last_activation_ms'] <= a['time_end_ms']\nwith open('figure.csv',newline='') as f:\n    r=csv.reader(f); assert next(r)==['time_ms','node0_Vm_mV']; rows=list(r)\nassert len(rows)==a['frames'] and all(len(x)==2 for x in rows)\nwith Image.open('figure.png') as im:\n    im.verify()\nprint(json.dumps(a,indent=2))\nprint('Final answer.json, figure.csv, figure.png verified')\nfor p in map(Path,['answer.json','figure.csv','figure.png']):\n    print(p,p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest())\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\np=Path('inputs/vm.igb')\nwith p.open('rb') as f:\n    h=f.read(1024); assert h[-1]==12\n    v=np.fromfile(f,dtype='<f4').reshape(71,478820)\nneg=v<0; c=neg[:-1]&~neg[1:]\nanyc=c.any(0); idx=c.argmax(0); nodes=np.arange(v.shape[1]); a=np.full(v.shape[1],np.nan)\nl=v[idx[anyc],nodes[anyc]]; r=v[idx[anyc]+1,nodes[anyc]]\na[anyc]=(idx[anyc]+(-l)/(r-l))*5.0\nfor cutoff in [50,100,150,200,250,300,350]:\n    print('time <=',cutoff,':',int((a<=cutoff).sum()))\nprint('first crossing frames:',np.unique(idx[anyc],return_counts=True))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom pathlib import Path\nimport numpy as np\nwith Path('inputs/vm.igb').open('rb') as f:\n h=f.read(1024); v=np.fromfile(f,dtype='<f4').reshape(71,478820)\nneg=v<0; c=neg[:-1]&~neg[1:]; anyc=c.any(0); idx=c.argmax(0); n=np.arange(v.shape[1]); a=np.full(v.shape[1],np.nan)\nl=v[idx[anyc],n[anyc]]; r=v[idx[anyc]+1,n[anyc]]\na[anyc]=(idx[anyc]+(-l)/(r-l))*5.0\nprint('equal to final frame:',int(np.isclose(a,350).sum()))\nprint('late >=345:',int((a>=345).sum()))\nprint('last crossing interval',a[(a>345)&(a<350)][:10])\n# alternate first V >= 0 crossing vs strictly negative before\nv0=v[:-1]; v1=v[1:]\nc2=(v0<0)&(v1>=0)\nc3=(v0<0)&(v1>0)\nc4=(v0<=0)&(v1>0)\nprint('baseline count',c2.any(0).sum(),'strict right',c3.any(0).sum(),'inclusive left',c4.any(0).sum())\nprint('V exactly zero entries',np.count_nonzero(v==0))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "answer.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find answer.json figure.csv figure.png original -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort && git status --short",
+      "timeout": 30
+    }
+  }
+]

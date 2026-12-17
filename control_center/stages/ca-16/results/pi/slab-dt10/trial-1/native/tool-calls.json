@@ -1,0 +1,267 @@
+[
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-1/native/workspace/task.md"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-1/native/workspace/inputs.json"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-1/native/workspace/response-schema.json"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "pwd && ls -la",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-1/native/workspace/reference.md"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find inputs -maxdepth 2 -type f -printf '%p %s bytes\\n' && find . -maxdepth 2 -type f -not -path './.git/*' -printf '%p\\n' | sort",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-1/native/workspace/audit.py"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-1/native/workspace/inputs/nversion.par"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-1/native/workspace/inputs/singlecell.sv"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "ls -la /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python -c 'import carputils,sys; print(sys.version); print(carputils.__file__)'",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/run.py"
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cmp -s inputs/nversion.par /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/nversion.par; echo nversion_cmp=$?; cmp -s inputs/singlecell.sv /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03G_study_resolution/singlecell.sv; echo singlecell_cmp=$?; command -v openCARP || true; ls -l /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/bin | head",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "export PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin:$PATH\nexport LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom carputils import mesh\ngeom = mesh.Block(size=(20, 7, 3), resolution=0.5, centre=(10, 3.5, 1.5))\ngeom.set_fibres(0, 0, 90, 90)\nmesh.generate(geom)\nPY\nfind original/slab -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort | head -30\ncat > original/slab/run_simulation.sh <<'SH'\n#!/bin/bash\nset -euo pipefail\nexport PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin:$PATH\nexport LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\ncd \"$(dirname \"$0\")\"\nopenCARP +F nversion.par \\\n  -imp_region[0].im_sv_init singlecell.sv \\\n  -meshname mesh/slab \\\n  -simID run \\\n  -tend 80 \\\n  -dt 10 \\\n  -mass_lumping 0 \\\n  -gregion[0].num_ID 1 \\\n  -gregion[0].ID[0] 1 \\\n  -spacedt 1 \\\n  -mech_active 0\nSH\nchmod +x original/slab/run_simulation.sh",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "mkdir -p original/slab\nexport PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin:$PATH\nexport LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\ncd original/slab\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport sys\nfrom carputils import settings\nsettings.cli(sys.argv)\nfrom carputils import mesh\ngeom = mesh.Block(size=(20, 7, 3), resolution=0.5, centre=(10, 3.5, 1.5))\ngeom.set_fibres(0, 0, 90, 90)\nmesh.generate(geom)\nPY\nfind . -maxdepth 3 -type f -printf '%p %s bytes\\n' | sort | head -30",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "python3 - <<'PY'\nfrom pathlib import Path\nimport inspect\np=Path('/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils')\nfor name in ['settings/settings.py','tools/carpexample.py','tools/carp.py']:\n f=p/name\n print('\\n###',f)\n print(f.read_text()[:20000])\nPY",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "find /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp -name 'mesher' -o -name 'mesher.sh' -o -name 'generate_mesh.py' | head -20",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -R \"def carpexample\\|settings.cli\" -n /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils | head -30",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher --help 2>&1 | head -80",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat && /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher -size 20 7 3 -resolution 0.5 0.5 0.5 -center 10 3.5 1.5 -mesh slab -fibers 0 0 90 90 -Elem3D 1 2>&1 | tail -20; find . -maxdepth 2 -type f -printf '%p %s\\n' | sort",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher --doc fibers 2>&1 | head -100; /home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher --doc Elem3D 2>&1 | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "grep -n \"class Block\\|def set_fibres\\|def generate\\|Elem3D\\|fibres\" /home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/mesh/*.py | head -60",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/mesh/block.py",
+      "offset": 130,
+      "limit": 180
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runtime/carputils-python/lib/python3.12/site-packages/carputils/mesh/generate.py",
+      "offset": 1,
+      "limit": 150
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && export LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\n/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher \\\n -size[0] 2.0 -size[1] 0.7 -size[2] 0.3 \\\n -bath[0] 0 -bath[1] 0 -bath[2] 0 \\\n -center[0] 1.0 -center[1] 0.35 -center[2] 0.15 \\\n -resolution[0] 500 -resolution[1] 500 -resolution[2] 500 \\\n -mesh mesh/slab -Elem3D 1 \\\n -fibers.rotEndo 0 -fibers.rotEpi 0 -fibers.sheetEndo 90 -fibers.sheetEpi 90 \\\n -periodic 0 -periodic_tag 0 -perturb 0 -first_reg 0 2>&1 | tail -20\nfind . -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort\nhead -3 mesh/slab.pts; head -3 mesh/slab.elem; head -3 mesh/slab.lon",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && mkdir -p tmp\nexport TMPDIR=\"$PWD/tmp\"\nexport OPENCARP_PARAM_COMPARE=0\nexport LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\n/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher \\\n -size[0] 2.0 -size[1] 0.7 -size[2] 0.3 \\\n -bath[0] 0 -bath[1] 0 -bath[2] 0 \\\n -center[0] 1.0 -center[1] 0.35 -center[2] 0.15 \\\n -resolution[0] 500 -resolution[1] 500 -resolution[2] 500 \\\n -mesh mesh/slab -Elem3D 1 \\\n -fibers.rotEndo 0 -fibers.rotEpi 0 -fibers.sheetEndo 90 -fibers.sheetEpi 90 \\\n -periodic 0 -periodic_tag 0 -perturb 0 -first_reg 0 2>&1 | tail -20\nfind . -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort\nhead -3 mesh/slab.pts; head -3 mesh/slab.elem; head -3 mesh/slab.lon",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && mkdir -p mesh tmp\nexport TMPDIR=\"$PWD/tmp\" OPENCARP_PARAM_COMPARE=0\nexport LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\n/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/mesher \\\n -size[0] 2.0 -size[1] 0.7 -size[2] 0.3 \\\n -bath[0] 0 -bath[1] 0 -bath[2] 0 \\\n -center[0] 1.0 -center[1] 0.35 -center[2] 0.15 \\\n -resolution[0] 500 -resolution[1] 500 -resolution[2] 500 \\\n -mesh mesh/slab -Elem3D 1 \\\n -fibers.rotEndo 0 -fibers.rotEpi 0 -fibers.sheetEndo 90 -fibers.sheetEpi 90 \\\n -periodic 0 -periodic_tag 0 -perturb 0 -first_reg 0 2>&1 | tail -20\nfind . -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort\nhead -3 mesh/slab.pts; head -3 mesh/slab.elem; head -3 mesh/slab.lon",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && cp ../../inputs/nversion.par . && cp ../../inputs/singlecell.sv .\ncat > run_simulation.sh <<'SH'\n#!/bin/bash\nset -euo pipefail\nexport PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin:$PATH\nexport LD_LIBRARY_PATH=/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/petsc/lib:/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/lib/compat\nexport TMPDIR=\"$PWD/tmp\"\nexport OPENCARP_PARAM_COMPARE=0\ncd \"$(dirname \"$0\")\"\nmkdir -p tmp\nopenCARP +F nversion.par \\\n  -imp_region[0].im_sv_init singlecell.sv \\\n  -meshname mesh/slab \\\n  -simID run \\\n  -tend 80 \\\n  -dt 10 \\\n  -mass_lumping 0 \\\n  -spacedt 1 \\\n  -mech_active 0\nSH\nchmod +x run_simulation.sh\n./run_simulation.sh > run.stdout 2> run.stderr\nprintf 'exit=%s\\n' \"$?\"\nfind run -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort | head -60\nprintf '\\nstdout lines: '; wc -l < run.stdout\nprintf 'stderr lines: '; wc -l < run.stderr\ntail -5 run.stderr",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && sed -i '/-mech_active 0/d' run_simulation.sh\n./run_simulation.sh > run.stdout 2> run.stderr\nprintf 'exit=%s\\n' \"$?\"\nfind run -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort | head -80\nprintf '\\nstdout lines: '; wc -l < run.stdout\nprintf 'stderr lines: '; wc -l < run.stderr\ntail -10 run.stderr",
+      "timeout": 600
+    }
+  },
+  {
+    "name": "read",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-1/native/workspace/original/slab/run/parameters.par"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport os\nimport numpy as np\np='run/vm.igb'\nprint('igb bytes',os.path.getsize(p))\nwith open(p,'rb') as f:\n    hdr=f.read(1024)\nprint('header repr:',repr(hdr[:200]))\nfor line in hdr.decode('ascii','replace').splitlines()[:10]:\n    print('HDR',line)\ntry:\n    from carputils.carpio.igb import read\n    d=read(p)\n    print('read type',type(d), 'shape',getattr(d,'shape',None))\nexcept Exception as e:\n    print('igb read error',type(e).__name__,str(e))\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && tail -3 run/init_acts_vm_act-thresh.dat && head -3 run/init_acts_vm_act-thresh.dat && grep -a -E 'dt|tend|spacedt|mass_lumping|meshname' run/parameters.par",
+      "timeout": 30
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='run/vm.igb'\nshape=(81,4305)\na=np.fromfile(p,dtype='<f4',offset=1024)\nprint('raw floats',a.size,'expected',np.prod(shape))\nvm=a.reshape(shape)\nt=np.arange(81,dtype=float) # header: dim_t=80, inc_t=1 ms, 81 frames\nup=(vm[:-1]<0)&(vm[1:]>=0)\nfrac=np.where(up, -vm[:-1]/(vm[1:]-vm[:-1]), np.nan)\nta=t[:-1,None]+frac\nact=np.nanmin(np.where(up,ta,np.nan),axis=0)\nactnodes=np.flatnonzero(np.isfinite(act))\nunact=np.flatnonzero(~np.isfinite(act))\nprint('nodes',vm.shape[1],'frames',vm.shape[0],'time_end_ms',t[-1])\nprint('activated',actnodes.size,'unactivated',unact.size)\nprint('first',act[actnodes].min(),'last',act[actnodes].max())\nprint('first node',actnodes[np.argmin(act[actnodes])], 'last node',actnodes[np.argmax(act[actnodes])])\nprint('unactivated ids first/last',unact[:20],unact[-20:])\nprint('Vm range',np.nanmin(vm),np.nanmax(vm))\nfor n in [0,1,40,41,42,100,1000,2000,3000,4304]:\n    idx=np.flatnonzero(up[:,n])\n    print('node',n,'first up',None if idx.size==0 else (idx[0],ta[idx[0],n],vm[idx[0],n],vm[idx[0]+1,n]),'min/max',vm[:,n].min(),vm[:,n].max())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np\np='run/vm.igb'\nshape=(81,4305)\na=np.fromfile(p,dtype='<f4',offset=1024)\nprint('raw floats',a.size,'expected',np.prod(shape))\nvm=a.reshape(shape)\nt=np.arange(81,dtype=float) # header: dim_t=80, inc_t=1 ms, 81 frames\nup=(vm[:-1]<0)&(vm[1:]>=0)\nfrac=np.where(up, -vm[:-1]/(vm[1:]-vm[:-1]), np.nan)\nta=t[:-1,None]+frac\nact=np.nanmin(np.where(up,ta,np.nan),axis=0)\nactnodes=np.flatnonzero(np.isfinite(act))\nunact=np.flatnonzero(~np.isfinite(act))\nprint('nodes',vm.shape[1],'frames',vm.shape[0],'time_end_ms',t[-1])\nprint('activated',actnodes.size,'unactivated',unact.size)\nprint('first',act[actnodes].min(),'last',act[actnodes].max())\nprint('first node',actnodes[np.argmin(act[actnodes])], 'last node',actnodes[np.argmax(act[actnodes])])\nprint('unactivated ids first/last',unact[:20],unact[-20:])\nprint('Vm range',np.nanmin(vm),np.nanmax(vm))\nfor n in [0,1,40,41,42,100,1000,2000,3000,4304]:\n    idx=np.flatnonzero(up[:,n])\n    print('node',n,'first up',None if idx.size==0 else (idx[0],ta[idx[0],n],vm[idx[0],n],vm[idx[0]+1,n]),'min/max',vm[:,n].min(),vm[:,n].max())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport numpy as np, struct\np='run/vm.igb'\nwith open(p,'rb') as f:\n    h=f.read(1024).decode('ascii')\n    a=np.fromfile(f,dtype='<f4')\nn=4305; nt=81\nvm=a.reshape(nt,n)\nprint('exact zeros:',np.count_nonzero(vm==0))\nprint('negative-to-zero transitions:',np.count_nonzero((vm[:-1]<0)&(vm[1:]==0)))\nprint('zero-to-positive transitions:',np.count_nonzero((vm[:-1]==0)&(vm[1:]>0)))\nprint('nonfinite:',np.count_nonzero(~np.isfinite(vm)))\nprint('frame0 all initial:',np.unique(vm[0]).size, vm[0].min(),vm[0].max())\n# Independent per-node loop implementation of the activation definition.\nacts=np.full(n,np.nan)\nfor j in range(n):\n    for k in range(nt-1):\n        v0=float(vm[k,j]); v1=float(vm[k+1,j])\n        if v0 < 0.0 <= v1:\n            acts[j]=k + (-v0)/(v1-v0)\n            break\nknown=np.isfinite(acts)\nprint('loop activated',known.sum(),'unactivated',(~known).sum())\nprint('loop first,last',acts[known].min(),acts[known].max())\n# Locate extrema independently.\nprint('first node',np.flatnonzero(acts==np.nanmin(acts)).tolist())\nprint('last node',np.flatnonzero(acts==np.nanmax(acts)).tolist())\n# Verify frame bytes at selected positions against reshape.\nfor t,node in [(0,0),(1,0),(2,0),(80,4304),(61,4304)]:\n    off=1024+4*(t*n+node)\n    with open(p,'rb') as f:\n        f.seek(off); val=struct.unpack('<f',f.read(4))[0]\n    print('offset check',t,node,val,float(vm[t,node]),val==float(vm[t,node]))\nPY",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && cat > make_figure.py <<'PY'\nimport json\nfrom pathlib import Path\nimport numpy as np\nimport matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n\nroot = Path(__file__).resolve().parent\nwith (root/'run/vm.igb').open('rb') as f:\n    header = f.read(1024).decode('ascii')\n    data = np.fromfile(f, dtype='<f4')\nfields = {}\nfor token in header.split():\n    if ':' in token:\n        k, v = token.split(':', 1)\n        fields[k] = v\nnodes = int(fields['x'])\nframes = int(fields['t'])\nassert fields['y'] == fields['z'] == '1'\nassert fields['type'] == 'float'\nassert fields['systeme'] == 'little_endian'\nassert fields['unites_t'] == 'ms'\nassert fields['unites'] == 'mV'\nassert fields['dim_t'] == '80' and fields['inc_t'] == '1'\nassert data.size == nodes * frames\nvm = data.reshape(frames, nodes)\ntime_ms = np.arange(frames, dtype=float)\nnode0 = vm[:, 0].astype(float)\n\nwith (root/'figure.csv').open('w') as f:\n    f.write('time_ms,Vm_mV\\n')\n    for t, v in zip(time_ms, node0):\n        f.write(f'{t:.1f},{v:.9g}\\n')\n\nfig, ax = plt.subplots(figsize=(7.2, 4.5))\nax.plot(time_ms, node0, color='#005a9c', linewidth=1.8)\nax.set_xlabel('Time (ms)')\nax.set_ylabel('Node 0 membrane potential (mV)')\nax.set_title('Niederer slab: node 0 Vm (dx = 500 \u00b5m, dt = 10 \u00b5s)')\nax.set_xlim(0, 80)\nax.grid(True, alpha=0.25)\nfig.tight_layout()\nfig.savefig(root/'figure.png', dpi=160)\nplt.close(fig)\nPY\n/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python make_figure.py\nls -l figure.csv figure.png\nhead -5 figure.csv; tail -3 figure.csv",
+      "timeout": 120
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd original/slab && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nfrom PIL import Image\nimport numpy as np, csv, json, os, hashlib\nim=Image.open('figure.png')\nprint('PNG format',im.format,'size',im.size,'mode',im.mode,'dpi',im.info.get('dpi'))\nprint('PNG metadata keys',sorted(im.info))\na=np.array(im)\nprint('image shape',a.shape,'range',a.min(),a.max(),'nonwhite pixels',np.count_nonzero(np.any(a[:,:,:3]<250,axis=2)))\nwith open('figure.csv') as f:\n    rows=list(csv.reader(f))\nprint('csv header',rows[0],'rows',len(rows)-1)\ncsvnum=np.array([[float(x) for x in r] for r in rows[1:]])\nwith open('run/vm.igb','rb') as f:\n    h=f.read(1024).decode('ascii'); raw=np.fromfile(f,dtype='<f4')\nvm=raw.reshape(81,4305)\nexpected_t=np.arange(81,dtype=float)\nprint('time exact',np.array_equal(csvnum[:,0],expected_t))\nprint('Vm max abs CSV-minus-IGB',np.max(np.abs(csvnum[:,1]-vm[:,0].astype(float))))\nprint('csv finite',np.isfinite(csvnum).all())\nprint('sha256 figure.png',hashlib.sha256(open('figure.png','rb').read()).hexdigest())\nprint('sha256 figure.csv',hashlib.sha256(open('figure.csv','rb').read()).hexdigest())\nprint('sha256 vm.igb',hashlib.sha256(open('run/vm.igb','rb').read()).hexdigest())\nPY",
+      "timeout": 60
+    }
+  },
+  {
+    "name": "write",
+    "args": {
+      "path": "/home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-1/native/workspace/answer.json",
+      "content": "{\n  \"nodes\": 4305,\n  \"frames\": 81,\n  \"time_end_ms\": 80.0,\n  \"activated_nodes\": 4305,\n  \"unactivated_nodes\": 0,\n  \"first_activation_ms\": 1.4524345273555856,\n  \"last_activation_ms\": 61.88762996674133\n}\n"
+    }
+  },
+  {
+    "name": "bash",
+    "args": {
+      "command": "cd /home/ldq/Work/AutoCARP/runs/ca16-campaign.2/primary/pi/slab-dt10/trial-1/native/workspace && /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python - <<'PY'\nimport json, math\nfrom pathlib import Path\nans=json.loads(Path('answer.json').read_text())\nschema=json.loads(Path('response-schema.json').read_text())\nassert list(ans)==list(schema), (list(ans),list(schema))\nfor k,spec in schema.items():\n    v=ans[k]\n    if spec['type']=='integer': assert type(v) is int,(k,v)\n    elif spec['type']=='number': assert type(v) in (int,float) and math.isfinite(v),(k,v)\nassert ans['nodes']==ans['activated_nodes']+ans['unactivated_nodes']\nassert 0 <= ans['first_activation_ms'] <= ans['last_activation_ms'] <= ans['time_end_ms']\nassert Path('original/slab/figure.png').is_file()\nassert Path('original/slab/figure.csv').is_file()\nprint(json.dumps(ans,indent=2))\nprint('schema keys/types and count consistency: PASS')\nPY\nfind original/slab -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort",
+      "timeout": 30
+    }
+  }
+]
