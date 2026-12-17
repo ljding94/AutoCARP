@@ -328,7 +328,12 @@ def _context(root, data):
                     for key, unit in (('peak', 'mV'), ('apd90_ms', 'ms')):
                         if value.get('last_beat', {}).get(key) is not None:
                             claims.append({'label': item['id'] + ' last beat ' + key, 'value': value['last_beat'][key], 'unit': unit, 'source_id': aid, 'pointer': '/last_beat/' + key})
-                if suffix == '.json' and relative.endswith('/cv.json'):
+                if role == 'measurement' and relative.endswith('/activation.json'):
+                    value=json.loads((root/relative).read_text())
+                    for key,unit in (('activated_nodes','nodes'),('unactivated_nodes','nodes'),('first_activation_ms','ms'),('last_activation_ms','ms')):
+                        if key in value:
+                            claims.append({'label':item['id']+' '+key.replace('_',' '),'value':value[key],'unit':unit,'source_id':aid,'pointer':'/'+key})
+                if role == 'measurement' and relative.endswith('/cv.json'):
                     value = json.loads((root / relative).read_text())
                     claims.append({'label': item['id'] + ' measured cable CV', 'value': value['speed_m_per_s'], 'unit': 'm/s', 'source_id': aid, 'pointer': '/speed_m_per_s'})
         for replay in item['replays'][-1:]:

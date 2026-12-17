@@ -82,6 +82,19 @@ class ManagedWorkflowTests(unittest.TestCase):
         for params in ({'model':'other'},{'duration_ms':float('nan')},{'duration_ms':True}):
             with self.assertRaises(ScienceError): resolve_parameters('cell-pacing',params)
 
+    def test_report_context_distinguishes_cv_measurement_and_plot_sidecar(self):
+        self.plan['components']=[{'id':'calibration','study_id':'conduction-velocity','parameters':{'velocity_m_per_s':.52}}]
+        self.create();data=json.loads((self.root/'workflow.json').read_text())
+        measurement='analysis/calibration/v001/cv.json';sidecar='figures/calibration/v001/cv.json'
+        for relative,value in ((measurement,{'speed_m_per_s':.52}),(sidecar,{'plot':'iteration history'})):
+            p=self.root/relative;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(value))
+        item=data['components'][0];item['attempts']=[{'path':'original/calibration','status':'completed'}]
+        item['analysis']=[{'status':'completed','artifacts':[measurement,sidecar]}]
+        (self.root/'workflow.json').write_text(json.dumps(data))
+        value=manage_workflow('context',str(self.root))
+        self.assertEqual(len(value['report_template']['claims']),1)
+        self.assertEqual(value['report_template']['claims'][0]['value'],.52)
+
     def test_cv_iterations_are_explicit_not_ambiguous(self):
         for i in range(3):
             p=self.root/('iteration-'+str(i));p.mkdir(parents=True)
