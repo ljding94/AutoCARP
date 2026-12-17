@@ -67,6 +67,13 @@ def input_hashes(tasks):
     return {str(f):sha(f) for f in sorted(files)}
 
 
+def completion_prompt(command):
+    """Replace the legacy launcher's answer.json instruction for both arms."""
+    from evaluation.ca09.suite import COMMON
+    if not command or command[-1]!=COMMON:raise ValueError('Unexpected host prompt; refuse an inconsistent completion contract')
+    return [*command[:-1], 'Read task.md, reference.md, completion-contract.md, response-schema.json and required-units.json. Complete the exact request in this fresh workspace. Write completion.json with the actual measurement, raw-output, plot, snapshot and report bindings described there. Use the installed tools available to your arm. Preserve inputs and all failed attempts; do not inspect graders, hidden references or other cases. This model is text-only; inspect figures and PDF metadata using Python. Finish only after all requested work has stopped and evidence is complete. Report unsupported or incomplete work honestly. No user assistance is available.']
+
+
 def run(root,spec,tasks,availability,trials=3,pilot=False,progress=None):
     from evaluation.reliability.verify import grade
     root=Path(root).resolve();root.mkdir(parents=True,exist_ok=False)
@@ -117,6 +124,7 @@ def run(root,spec,tasks,availability,trials=3,pilot=False,progress=None):
             write(root/'active.json',{'task_id':task['id'],'trial':trial,'arm':arm,'started_unix':time.time(),'seconds':task['seconds']})
             if progress:progress('running',len(results),len(plan),task['id'],arm)
             workspace,command,env=command_for(spec,case,task,'pi',arm)
+            command=completion_prompt(command)
             from evaluation.reliability.contract import write_contract
             write_contract(workspace,task)
             with (workspace/'reference.md').open('a') as note:note.write('\nFor calibration use the pinned tutorial run.py; it explicitly passes --tol 0.0001 to tuneCV. Bare tuneCV defaults are not the requested protocol.\n')

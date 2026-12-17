@@ -98,3 +98,15 @@ class ReliabilityGraderTests(unittest.TestCase):
         self.assertEqual(len({x['family'] for x in primary}),6)
         descriptors=lambda rows:{json.dumps(x['components'],sort_keys=True) for x in rows}
         self.assertFalse(descriptors(primary)&descriptors(pilot))
+
+
+class ProspectivePromptTests(unittest.TestCase):
+    def test_common_launcher_has_no_conflicting_legacy_answer_requirement(self):
+        from evaluation.reliability.run import completion_prompt
+        from evaluation.ca09.suite import COMMON
+        for arm in ('native','autocarp'):
+            command=['sandbox','pi',arm,COMMON];value=completion_prompt(command)
+            self.assertEqual(value[:-1],command[:-1])
+            self.assertIn('completion.json',value[-1]);self.assertNotIn('answer.json',value[-1])
+            self.assertEqual(command[-1],COMMON)
+        with self.assertRaises(ValueError):completion_prompt(['unexpected'])
