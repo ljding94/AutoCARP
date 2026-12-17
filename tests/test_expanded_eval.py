@@ -101,3 +101,19 @@ class ExpandedEvaluationTests(unittest.TestCase):
         self.assertTrue(pilot_gate(root,results)['passed']);results[0]['checks']['valid_timing']=False;self.assertFalse(pilot_gate(root,results)['passed'])
 
 if __name__=='__main__':unittest.main()
+
+
+@unittest.skipUnless(np is not None,'Expanded publisher requires optional NumPy')
+class ExpandedPublicationTests(unittest.TestCase):
+    def test_bracketed_citations_copy_exactly_without_host_parsing(self):
+        from evaluation.expanded.publish import copy_safe
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);source=root/'source.json';target=root/'copy.json'
+            data=b'{"citation":"https://[git.opencarp.org]/openCARP/openCARP"}\r\n'
+            source.write_bytes(data);copy_safe(source,target);self.assertEqual(target.read_bytes(),data)
+    def test_credentials_remain_blocked_in_plain_and_encoded_urls(self):
+        from evaluation.expanded.publish import has_url_credentials
+        for text in ('https://user:example@git.example/path','https://user:example@[::1]/path','https://user%3Aexample%40host.example/path',r'{"url":"https:\/\/user:example\u0040host.example/path"}'):
+            with self.subTest(text=text):self.assertTrue(has_url_credentials(text))
+        self.assertFalse(has_url_credentials('https://[git.opencarp.org]/path'))
+        self.assertFalse(has_url_credentials('https://example.org/path/author@example.org'))

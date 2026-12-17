@@ -4,17 +4,35 @@ import hashlib
 import json
 import re
 import shutil
-from urllib.parse import urlsplit
+from urllib.parse import unquote
+from html import unescape
 from evaluation.ca09.report import build_report
 from evaluation.visuals.publish import publish as attach
 from evaluation.expanded.run import sha
+
+
+def has_url_credentials(text):
+    # Inspect authority/userinfo without parsing host literals. Markdown and
+    # model citations may contain bracketed host names that urlsplit rejects.
+    values=[text,unescape(text)]
+    try:
+        pending=[json.loads(text)]
+        while pending:
+            value=pending.pop()
+            if isinstance(value,str):values.append(value)
+            elif isinstance(value,dict):pending.extend(value.values())
+            elif isinstance(value,list):pending.extend(value)
+    except (ValueError,TypeError):pass
+    pattern=r'https?://[^/\s<>"\x27]*@'
+    return any(re.search(pattern,decoded.replace('\\/','/'),re.I) is not None
+               for value in values for decoded in (value,unquote(value)))
 
 
 def copy_safe(source,target):
     source=Path(source);target=Path(target)
     if source.suffix in ('.html','.json','.csv','.txt','.js'):
         text=source.read_text(errors='replace')
-        if any(urlsplit(u).username is not None for u in re.findall(r'https?://[^\s<>"\x27]+',text)):
+        if has_url_credentials(text):
             raise ValueError('Credential-bearing URL in proposed artifact; private source preserved, publication blocked')
     target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
 
