@@ -231,7 +231,8 @@ def restitution_summary(path):
                      'upstream_steady_state_flag':int(values[0]),'apd90_ms':values[1],
                      'di_ms':values[3],'following_di_ms':values[2],'activation_ms':values[7]})
     if not rows:raise ScienceError('No captured APD rows')
-    return {'source':fingerprint(path),'rows':rows,'captured_premature_beats':sum(r['prematurity']=='P' for r in rows),
+    captured=[r for r in rows if r['prematurity']=='P']
+    return {'source':fingerprint(path),'rows':rows,'captured_s2_beats':len(captured),'di_ms':[r['di_ms'] for r in captured],'apd90_ms':[r['apd90_ms'] for r in captured],'captured_premature_beats':sum(r['prematurity']=='P' for r in rows),
             'di_definition':'Preceding diastolic interval DI(n-1), paired with APD(n)',
             'apd90_min_ms':min(r['apd90_ms'] for r in rows),'apd90_max_ms':max(r['apd90_ms'] for r in rows),
             'limitations':'Captured beats only. Failed capture is not zero APD. This table does not independently establish steady-state convergence.'}
@@ -241,7 +242,65 @@ def cv_summary(path):
     rows=[[float(x) for x in line.split()] for line in Path(path).read_text().splitlines() if line.strip() and not line.startswith('#')]
     if not rows or any(len(r)!=4 or not all(math.isfinite(v) and v>0 for v in r) for r in rows):
         raise ScienceError('Expected CV, gi, ge, gm as four positive finite values')
-    return {'source':fingerprint(path),'speed_m_per_s':rows[-1][0],
+    result={'source':fingerprint(path),'speed_m_per_s':rows[-1][0],
             'intracellular_conductivity_S_per_m':rows[-1][1],
             'extracellular_conductivity_S_per_m':rows[-1][2],
             'monodomain_conductivity_S_per_m':rows[-1][3]}
+
+    tuning=Path(path).with_name('tune.json')
+    if tuning.is_file():
+        import json
+        try:
+            details=json.loads(tuning.read_text())['results'];speed=details['vel']
+            if isinstance(speed,bool) or not isinstance(speed,(int,float)) or not math.isfinite(speed) or speed<=0:raise ValueError('invalid velocity')
+            if abs(speed-result['speed_m_per_s'])>0.000051:raise ValueError('formatted and full-precision speeds disagree')
+            result.update(full_precision_speed_m_per_s=speed,tuning_source=fingerprint(tuning))
+        except (KeyError,TypeError,ValueError,OSError) as error:
+            raise ScienceError('Invalid or inconsistent tune.json alongside CV results') from error
+    return result
+
+
+def bench_field_fingerprints(header_path):
+    """Bind every declared bench field for exact replay, including calcium/gates."""
+    path=Path(header_path).resolve();lines=path.read_text().splitlines()
+    if not lines or lines[0].split()[0] not in ('0','1'):raise ScienceError('Invalid bench endian header')
+    fields={}
+    for line in lines[1:]:
+        tokens=line.split()
+        if len(tokens)<4:continue
+        name=tokens[0];key=name.removesuffix('.bin').split('.')[-1];source=path.parent/name
+        if Path(name).name!=name or not source.resolve().is_relative_to(path.parent):raise ScienceError('Bench field escapes header directory')
+        try:width,count=int(tokens[2]),int(tokens[3])
+        except ValueError as error:raise ScienceError('Invalid bench width/count') from error
+        if key in fields or width not in (4,8) or count<1 or not source.is_file() or source.stat().st_size!=width*count:raise ScienceError('Duplicate, missing or invalid bench field')
+        fields[key]={'width':width,'count':count,**fingerprint(source)}
+    if not {'t','Vm'}<=fields.keys():raise ScienceError('Bench header must declare time and Vm')
+    return fields
+
+
+
+def field_summary(path,threshold_mv=0.0):
+    """Return whole-volume activation and the actual clock, without nodal arrays."""
+    activation=activation_times(path,threshold_mv)
+    info=activation['source']
+    return {**{k:info[k] for k in ('nodes','frames','time_start_ms','time_end_ms','time_step_ms','quantity_unit')},
+            **{k:activation[k] for k in ('activated_nodes','unactivated_nodes','first_activation_ms','last_activation_ms','threshold_mv','definition')},
+            'source':{k:info[k] for k in ('path','sha256','bytes')},'scientific_verification':'not_performed',
+            'limitations':'First upward crossings use interpolation between actual saved frames. Unactivated nodes are not zero-time; finite-window activation is not physiological validation.'}
+
+
+def cell_summary(header_path,bcl_ms):
+    """Compact actual cell measurements, with explicit availability and units."""
+    vm=cell_metrics(header_path,bcl_ms,'Vm');fields=[line.split()[0].removesuffix('.bin').split('.')[-1] for line in Path(header_path).read_text().splitlines()[1:] if len(line.split())>=4];cai=cell_metrics(header_path,bcl_ms,'Cai') if 'Cai' in fields else None
+    sources={f['path']:f for f in vm['field_sources']+(cai['field_sources'] if cai else [])}
+    values={'complete_beats':len(vm['beats'])};units={'complete_beats':'1'};warnings=[]
+    if vm.get('last_beat'):
+        last=vm['last_beat'];values.update(last_apd90_ms=last['apd90_ms'],last_peak_vm_mv=last['peak'],last_two_peak_difference_mv=vm['last_two_peak_difference'])
+        units.update(last_apd90_ms='ms',last_peak_vm_mv='mV',last_two_peak_difference_mv='mV')
+        if last['apd90_ms'] is None:warnings.append('No qualifying complete-beat APD90; a subthreshold or incomplete response is not zero APD.')
+    else:warnings.append('No complete pacing window is recorded.')
+    if cai and cai.get('last_beat'):
+        values.update(last_peak_cai_um=cai['last_beat']['peak'],last_minimum_cai_um=cai['last_beat']['minimum'],last_two_peak_difference_cai_um=cai['last_two_peak_difference'])
+        units.update(last_peak_cai_um='uM',last_minimum_cai_um='uM',last_two_peak_difference_cai_um='uM')
+    return {**values,'units':units,'bcl_ms':bcl_ms,'source':fingerprint(header_path),'field_sources':list(sources.values()),'calcium_available':cai is not None,'warnings':warnings,
+            'apd90_definition':vm['apd90_definition'],'scientific_verification':'not_performed'}

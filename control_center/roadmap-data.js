@@ -477,6 +477,26 @@ globalThis.autocarpRoadmap = {
         "158 portable asset hashes matched; 352 relative HTML links resolved; all 18 PDFs/62 PDF pages parsed with no URL-userinfo matches. Publication/audit source module hashes match the executed code.",
         "CA-16 audit remains separate: 35 relevant records, 11 failed-state-load attribution candidates, no primary reruns or regrading. Frozen summary SHA256 53cc0947a9b135e76e43e463bf35300fe3b8d6efc3a6011fab5a3e26dc7dde56 unchanged; detailed CA-16 human review remains pending."
       ]
+    },
+    {
+      "id": "CA-18",
+      "title": "Reduce scientific workflow failure and agent overhead",
+      "status": "in_progress",
+      "area": "Failure analysis, guided orchestration, compact evidence and prospective fair evaluation",
+      "summary": "Target at least 80% success on a prospectively specified matched evaluation. Investigating all saved failure modes and improving plugin adoption, orchestration and report assembly. No achieved-rate claim; frozen CA-16/17 evidence preserved.",
+      "depends_on": [
+        "CA-17"
+      ],
+      "acceptance": [
+        "Publish trace-linked failure classifications separating scientific/execution defects, agent omissions and grading-discovery errors; do not count grading corrections as plugin gains.",
+        "Reduce agent bookkeeping with shared-core guided execution, compact source-bound scientific facts and agent-authored narrative-only report assembly; preserve scientific choices, failed attempts and raw-output integrity.",
+        "Run required regression checks and real cell/tissue/prepared-organ demonstrations with figures, movies, replay and inspectable PDFs.",
+        "Validate an explicit arm-neutral artifact contract and independent negative controls before freezing candidate, held-out task parameters, equal budgets and latest-plugin/native comparison. Report target, observed rate, per-family failures, time and tools without promising or selecting a winning result."
+      ],
+      "evidence": [
+        "Branch ca-18/reliability-target; worktree .worktrees/ca-18-reliability.",
+        "control_center/stages/ca-18/failure-inventory.json inventories all 18 recorded AutoCARP failures. Nine show no plugin adoption, four hit the tool cap; categories overlap. On a 54-attempt denominator, at least 44 complete passes are needed to exceed 80%, eight more than the frozen 36."
+      ]
     }
   ]
 };

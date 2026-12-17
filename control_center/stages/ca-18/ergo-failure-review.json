@@ -1,0 +1,44 @@
+{
+  "role": "reviewer",
+  "observations": [
+    "Frozen CA-16 baseline: 36/54 auto-passed (66.7%); reaching 44/54 (81.5%) needs 8 additional genuine passes, not 8 assumed recoverable failures. These are historical grades, not projected CA-18 success.",
+    "Observed repeated ambiguity errors: slab-dt10, workflow-organ trial-1, slab-dx400, and organ-250 trial-2 require one unambiguous Vm recording, often cascading into protocol, plot, and report failures. replay-cell-700 instead requires an unambiguous bench header; these are artifact-discovery/binding defects.",
+    "Observed calibration-065 trials 1\u20132 and workflow-tissue trials 1\u20133 fail reported_measurements; their answer_raw_differences are mostly tiny numeric rounding differences. This pattern suggests strict comparison/reporting mismatch, but the grader tolerance and intended precision must be audited before calling it a grading error.",
+    "Observed provenance/state mismatches recur: state_loaded answer=true/raw=false (organ-250, organ-350, workflow-organ), and original_preserved answer=true/raw=false (workflow cases). These may reflect unsupported claims, replayed/default state, or ambiguous bindings; CA-17 snapshots should supply ground truth but do not prove the agent\u2019s narrative claim.",
+    "Observed workflow-tissue trial-3 has speed answer 0.4999736 vs raw 0.5 and conductivity differences larger than simple formatting, while other activation values differ slightly. Treat as a potentially substantive measurement/reporting discrepancy, not merely tolerance.",
+    "Observed completion failures: replay-cell-700, workflow-organ trials 1 and 3, and organ-250 trial-1 hit tool_limit with agent_finished=false; the first lacks answer.json. Four tool-limit cases overlap other failure categories. High call counts also occur without tool-limit termination.",
+    "Observed plugin nonadoption in 9/18 failures, but adoption is not sufficient: adopted runs still fail science, provenance, plots, and completion. workflow-organ trial-3 used 121 calls despite adoption; analyze-organ-350 failed with only 15 calls, so call count alone does not explain failure.",
+    "Observed analyze-organ-350 reports first/last activation 5.0/350.0 vs raw 3.4675/349.9329: likely coarse/manual transcription or wrong source selection. A hypothesis to test is weak canonical result binding; report_evidence alone does not establish numeric correctness.",
+    "CA-17\u2019s immutable originals, snapshots, canonical paths, full staged analysis/replay, preflight, and versioning may address provenance and late-stage validation, but must not be double-counted as new fixes or assumed to fix discovery ambiguity and workflow efficiency.",
+    "The 50/63/61/72-tool old/new diagnostic and undocumented snapshot filenames/JSON pointers show efficiency regressions and false failures from discovery contracts. That diagnostic is separate from the 18 frozen CA-16 failures; no success-rate uplift can be inferred from either."
+  ],
+  "priorities": [
+    {
+      "fix": "Make artifact identity deterministic and discoverable: a versioned manifest with canonical artifact IDs, roles, paths, media types, and JSON pointers; reject duplicates loudly and resolve Vm/bench/figure artifacts through core APIs rather than filename guessing.",
+      "evidence": "Four Vm-ambiguity cases, one bench-header ambiguity, two missing figure.csv submissions, and undocumented snapshot/pointer false failures. Discovery failures cascade into several checks.",
+      "test": "Replay all affected frozen workspaces plus synthetic zero/one/multiple Vm, bench-header, and figure candidates. Assert exactly one selected artifact, stable IDs across snapshot/replay, actionable ambiguity errors, and no undocumented names or pointers."
+    },
+    {
+      "fix": "Create one canonical, typed measurement/result contract with explicit units, precision/rounding, provenance, and claim bindings; agent narrative may reference results but cannot override raw values or assert state_loaded/original_preserved without core evidence.",
+      "evidence": "Repeated rounded answer/raw diffs, workflow-tissue trial-3\u2019s substantive speed difference, analyze-organ-350\u2019s coarse activations, and recurring state/provenance contradictions.",
+      "test": "Golden tests for units, declared rounding/tolerances, source artifact/hash, simulation/replay identity, and immutable-original/state claims. Verify exact report-to-raw bindings; test rounded-valid values separately from materially wrong values and unsupported booleans."
+    },
+    {
+      "fix": "Implement the proposed asynchronous run/analyze/replay job with compact status, resumable stages, bounded polling, and an early mandatory answer/report checkpoint before budget exhaustion.",
+      "evidence": "Four failures ended at tool_limit with agent_finished=false; one has no answer.org/json, and recent workflows took 50\u201372 tools with new not consistently faster.",
+      "test": "Fault-injection runs covering long simulations, interruption, resume, and near-limit budgets. Assert one job handle, compact phase/progress/error status, no busy-wait polling, a schema-valid answer before termination, and fewer median/p95 tool calls against the old workflow at equal correctness."
+    },
+    {
+      "fix": "Strengthen skill/tool discovery with a single versioned workflow entrypoint, task-to-tool routing, worked artifact/pointer examples, and preflight diagnostics for missing or ambiguous submissions.",
+      "evidence": "Nine failures had no plugin adoption, while adopted runs also failed; this supports both discovery/onboarding and post-adoption execution problems rather than a simple adoption explanation.",
+      "test": "Cold-start and resumed-task evaluations without hidden filenames. Measure correct first-tool/skill selection, plugin adoption, artifact resolution, answer creation, report validity, tool calls, and genuine pass rate; include negative tests proving preflight cannot manufacture evidence or alter raw science."
+    }
+  ],
+  "risks": [
+    "Correcting comparison tolerance or bindings could reclassify some frozen failures, but the supplied inventory contains no corrected grades; target achievement must be demonstrated by new end-to-end runs.",
+    "Automatic repair of narrative claims risks masking wrong science. Core should reject unsupported claims and preserve raw evidence, not silently rewrite conclusions.",
+    "Asynchrony can reduce blocking but may add polling, stale-status, cancellation, and resume complexity; compact status must be measured by total calls and wall time.",
+    "A canonical manifest can become another undocumented convention unless versioned, exposed through tools, validated in preflight, and covered by old/new replay compatibility tests.",
+    "The 8-pass gap, family mix, repeated trials, and overlapping causes prevent additive attribution. Fix priority should be re-estimated from audited per-case causal evidence and fresh frozen evaluations."
+  ]
+}

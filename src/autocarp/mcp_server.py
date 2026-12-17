@@ -45,7 +45,7 @@ mcp = FastMCP(
     SERVER_NAME,
     instructions=(
         "AutoCARP provides pinned scientific studies and reusable output analysis. "
-        "Prefer manage_workflow for staged execution, analysis, immutable replay and report context. Use check_report for read-only preflight. Use list_studies for cell pacing, restitution, cable CV, 3D tissue, and bounded prepared-organ workflows. "
+        "Prefer manage_workflow create/advance/poll/brief/report for complete studies: advance is detached; report takes the agent-written narrative_path and supplies exact bindings. Use check_report for read-only preflight. Use list_studies for cell pacing, restitution, cable CV, 3D tissue, and bounded prepared-organ workflows. "
         "Use analyze_output to inspect clocks/units, measure APD/CV/activation, or create source-bound plots, maps and saved-frame animations. Use create_report to package the agent-authored interpretation with evidence-bound claims as HTML/PDF. "
         "The separately verified cell-to-tissue comparison uses list_recipes, check_environment, plan_recipe, run_recipe, get_run_status, and get_run_result. "
         "Execution and scientific reference acceptance are separate. Never substitute a model or experiment without explicit user approval."
@@ -681,7 +681,7 @@ def get_run_result(params: RunIdInput) -> dict[str, Any]:
 
 class AnalyzeOutputInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    operation: str = Field(description="igb-info, igb-trace (node), cell-metrics (bcl_ms, quantity Vm/Cai), mesh-info (coordinate_unit um/mm), speed (points_path, node_a, node_b, coordinate_unit), activation (output, threshold_mv), restitution-summary (bench AP stats table), cv-summary (tuneCV results.dat), plot (output_prefix, node, quantity), plot-restitution (output_prefix), plot-cv (output_prefix, target_m_per_s), plot-activation (output_prefix, points_path, coordinate_unit, threshold_mv), animate (output_prefix, points_path, coordinate_unit, fps, frame_stride). Options in parentheses go in options.")
+    operation: str = Field(description="Prefer field-summary (whole-volume activation + actual IGB clock, optional output JSON) or cell-summary (bcl_ms, optional output JSON) for compact source-bound measurements. Other operations: igb-info, igb-trace (node), cell-metrics (bcl_ms, quantity Vm/Cai), mesh-info (coordinate_unit um/mm), speed (points_path, node_a, node_b, coordinate_unit), activation (output, threshold_mv), restitution-summary (bench AP stats table), cv-summary (tuneCV results.dat), plot (output_prefix, node, quantity), plot-restitution (output_prefix), plot-cv (output_prefix, target_m_per_s), plot-activation (output_prefix, points_path, coordinate_unit, threshold_mv), animate (output_prefix, points_path, coordinate_unit, fps, frame_stride). Options in parentheses go in options.")
     path: str = Field(description="Absolute input artifact path. IGB, bench *_header.txt, or mesh .pts as appropriate.")
     options: dict[str, Any] = Field(default_factory=dict)
 
@@ -703,7 +703,7 @@ class ReplayStudyInput(BaseModel):
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=False))
 def list_studies() -> dict[str, Any]:
-    """List pinned upstream cell and tissue studies. Numerical acceptance is separate from execution."""
+    """List pinned studies and parameter schemas. For complete studies prefer manage_workflow(create, advance, poll, brief, report with narrative_path). Scientific acceptance is separate from execution."""
     from autocarp.studies import catalog
     return {"ok":True,"studies":catalog()}
 
@@ -775,22 +775,26 @@ def check_report(params: ReportCheckInput) -> dict[str, Any]:
 
 class WorkflowInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    action: Literal['create','run','analyze','replay','context','report','status','recover']
+    action: Literal['create','advance','poll','brief','run','analyze','replay','context','report','status','recover']
     workspace: str = Field(description="Absolute workspace. Simulation originals are sealed; analysis, figures, replay and reports use separate directories.")
     plan: dict[str, Any] | None = Field(default=None,description="Create only: schema_version=1,title,components [{id,study_id,parameters,initial_state_from?,acceptance?}]. Dependency must be an earlier same-model cell. Protocol choices belong to the agent.")
     component: str | None = None
     spec_path: str | None = Field(default=None,description="Report only: agent-authored JSON directly in workspace; context returns the artifact registry and blank narrative template.")
-    timeout_s: float = Field(default=300,gt=0,le=3600)
+    timeout_s: float = Field(default=900,gt=0,le=3600)
+    narrative_path: str | None = Field(default=None,description="Report only: agent-written JSON with exactly summary, methods, results, limitations, conclusions. Core supplies the source registry and exact bindings. Use brief for actual facts and a small template.")
+    wait_s: float = Field(default=0,ge=0,le=30,description="Poll only: wait up to 30 seconds for progress since since_revision; avoids repeated short calls.")
+    since_revision: int | None = Field(default=None,ge=0)
+    budget_s: float = Field(default=3600,ge=1,le=14400,description="advance only: workflow execution budget, excluding agent narrative writing. Individual studies also obey timeout_s.")
     retry: bool = Field(default=False,description="Explicitly retry a failed stage in a fresh directory. Never changes frozen parameters.")
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
 def manage_workflow(params: WorkflowInput) -> dict[str, Any]:
-    """Guided checkpoints: create frozen plan, run, analyze, replay, context, report. Originals are hash sealed and snapshotted before replay. Inspect status after interruption; recover never kills or reruns an existing process. No scientific interpretation is generated."""
+    """Complete workflow: create a frozen plan, advance starts detached run/analyze/replay, poll waits compactly, brief gives actual facts, report accepts agent-authored narrative_path. Legacy individual stages remain supported. Originals are hash sealed and snapshotted before replay. Inspect status after interruption; recover never kills or reruns an existing process. No scientific interpretation is generated."""
     from autocarp.workflows import manage_workflow as manage
     try:
-        result=manage(params.action,params.workspace,params.plan,params.component,params.spec_path,params.timeout_s,params.retry)
-        ok=result.get('status') not in ('failed','needs_revision') and all(c.get('status')!='failed' for c in result.get('components',[]))
+        result=manage(params.action,params.workspace,params.plan,params.component,params.spec_path,params.timeout_s,params.retry,params.narrative_path,params.wait_s,params.since_revision,params.budget_s)
+        ok=result.get('state') not in ('failed','interrupted') and result.get('status') not in ('failed','needs_revision') and all(c.get('status')!='failed' for c in result.get('components',[]))
         return {"ok":ok,**result}
     except Exception as error:
         return _error("manage_workflow",error)

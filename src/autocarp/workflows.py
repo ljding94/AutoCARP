@@ -13,8 +13,8 @@ from autocarp.science import ScienceError, fingerprint
 from autocarp.study_contract import resolve_parameters, ensure_writable
 from autocarp.workflow_storage import write_json, hashes, seal, verify_seal, locked
 
-ACTIONS = ('create', 'run', 'analyze', 'replay', 'context', 'report', 'status', 'recover')
-RESERVED = ('original', 'attempts', 'analysis', 'figures', 'replay', 'reports', 'evidence', 'snapshot.json', 'workflow.json')
+ACTIONS = ('create', 'run', 'analyze', 'replay', 'context', 'report', 'status', 'recover', 'brief', 'advance', 'poll')
+RESERVED = ('original', 'attempts', 'analysis', 'figures', 'replay', 'reports', 'evidence', 'snapshot.json', 'workflow.json', 'workflow-job.json')
 
 
 def _load(root):
@@ -88,7 +88,7 @@ def _fresh(root, group, component):
 
 
 def _create(root, plan):
-    if not isinstance(plan, dict) or set(plan) - {'schema_version', 'title', 'components'} or plan.get('schema_version') != 1:
+    if not isinstance(plan, dict) or set(plan) - {'schema_version', 'title', 'components'} or (plan.get('schema_version') != 1 or isinstance(plan.get('schema_version'),bool)):
         raise ScienceError('Workflow plan requires schema_version=1, title and components')
     if not isinstance(plan.get('title'), str) or not plan['title'].strip():
         raise ScienceError('Workflow title is required')
@@ -210,6 +210,11 @@ def _analyze(root, data, item):
             header = out['bench_header']['path']
             measure('cell-metrics', header, 'vm-metrics', {'bcl_ms': item['parameters']['bcl_ms']})
             plot('plot', header, 'vm')
+            # Calcium is measured only when actually declared by the bench header.
+            fields=[line.split()[0].removesuffix('.bin').split('.')[-1] for line in Path(header).read_text().splitlines()[1:] if len(line.split())>=4]
+            if 'Cai' in fields:
+                measure('cell-metrics',header,'cai-metrics',{'bcl_ms':item['parameters']['bcl_ms'],'quantity':'Cai'})
+                plot('plot',header,'cai',{'quantity':'Cai'})
         elif sid == 'apd-restitution':
             table = out['restitution_table']['path']
             measure('restitution-summary', table, 'restitution')
@@ -222,7 +227,7 @@ def _analyze(root, data, item):
             # Keep the requested target separate from the measured value.
             record['requested_speed_m_per_s'] = target
             record['acceptance_specification'] = item['acceptance']
-            difference=abs(value['speed_m_per_s']-target)
+            difference=abs(value.get('full_precision_speed_m_per_s',value['speed_m_per_s'])-target)
             tolerance=item['acceptance'].get('speed_abs_tolerance_m_per_s')
             record['measured_speed_m_per_s']=value['speed_m_per_s']
             record['absolute_target_difference_m_per_s']=difference
@@ -245,6 +250,10 @@ def _analyze(root, data, item):
         record['status'] = 'completed'
     except Exception as error:
         record.update(status='failed', error={'type': type(error).__name__, 'message': str(error)})
+    from autocarp.workflow_facts import analysis_summary
+    summary_path=analysis/'summary.json'
+    write_json(summary_path,analysis_summary(root,item,record,contract))
+    record['artifacts'].append(str(summary_path.relative_to(root)))
     _check(root, data); _save(root, data)
     return record
 
@@ -284,11 +293,10 @@ def _replay(root, data, item, timeout_s, retry):
         comparisons = {key: bool(right.get(key) and left[key]['sha256'] == right[key]['sha256']) for key in keys}
         # Bench header names/content can embed directories; compare actual binary fields instead.
         if item['study_id'] == 'cell-pacing':
-            from autocarp.science import bench_trace
-            for quantity in ('Vm',):
-                a = bench_trace(left['bench_header']['path'], quantity)
-                b = bench_trace(right['bench_header']['path'], quantity)
-                comparisons[quantity] = a['time_ms'] == b['time_ms'] and a['values'] == b['values']
+            from autocarp.science import bench_field_fingerprints
+            a=bench_field_fingerprints(left['bench_header']['path']);b=bench_field_fingerprints(right['bench_header']['path'])
+            comparisons['bench_fields']=set(a)==set(b) and all(a[k]['sha256']==b[k]['sha256'] and a[k]['width']==b[k]['width'] and a[k]['count']==b[k]['count'] for k in a)
+            comparisons['Vm']=bool('Vm' in b and a['Vm']['sha256']==b['Vm']['sha256'])
         record.update(status='completed' if result['execution_status'] == 'succeeded' and result['original_preserved'] and comparisons and all(comparisons.values()) else 'failed',
                       numerical_equality=comparisons, original_preserved=result['original_preserved'], scientific_verification='not_performed')
         write_json(destination / 'managed-replay.json', record)
@@ -328,6 +336,10 @@ def _context(root, data):
                     for key, unit in (('peak', 'mV'), ('apd90_ms', 'ms')):
                         if value.get('last_beat', {}).get(key) is not None:
                             claims.append({'label': item['id'] + ' last beat ' + key, 'value': value['last_beat'][key], 'unit': unit, 'source_id': aid, 'pointer': '/last_beat/' + key})
+                if role == 'measurement' and relative.endswith('/summary.json'):
+                    value=json.loads((root/relative).read_text())
+                    for key,observed in value['metrics'].items():
+                        claims.append({'label':item['id']+' '+key.replace('_',' '),'value':observed,'unit':value['units'][key],'source_id':aid,'pointer':'/metrics/'+key})
                 if role == 'measurement' and relative.endswith('/activation.json'):
                     value=json.loads((root/relative).read_text())
                     for key,unit in (('activated_nodes','nodes'),('unactivated_nodes','nodes'),('first_activation_ms','ms'),('last_activation_ms','ms')):
@@ -350,7 +362,7 @@ def _context(root, data):
             'scientific_verification': 'not_performed'}
 
 
-def manage_workflow(action, workspace, plan=None, component=None, spec_path=None, timeout_s=300, retry=False):
+def manage_workflow(action, workspace, plan=None, component=None, spec_path=None, timeout_s=900, retry=False, narrative_path=None, wait_s=0, since_revision=None, budget_s=3600):
     if not isinstance(timeout_s,(int,float)) or isinstance(timeout_s,bool) or not math.isfinite(timeout_s) or not 0 < timeout_s <= 3600:
         raise ScienceError('Timeout must be in (0,3600] seconds')
     if action not in ACTIONS:
@@ -361,12 +373,22 @@ def manage_workflow(action, workspace, plan=None, component=None, spec_path=None
     root = root.resolve()
     if action == 'status':
         return {'workspace': str(root), **_load(root)}
+    from autocarp import workflow_jobs
+    if action=='poll':return workflow_jobs.poll(root,wait_s,since_revision)
+    if action=='advance' and workflow_jobs.active(root):return workflow_jobs.poll(root)
+    if workflow_jobs.active(root) and action!='status':raise ScienceError('A background workflow job is active; use poll for compact progress')
     ensure_writable(root)
     with locked(root):
         if action == 'create':
             data = _create(root, plan)
             return {'workspace': str(root), **data}
         data = _load(root); _check(root, data)
+        if action=='advance':
+            if component is not None:raise ScienceError('advance executes the complete frozen plan; component selection is only supported by individual stages')
+            return workflow_jobs.start(root,data,timeout_s,retry,budget_s)
+        if action=='brief':
+            from autocarp.workflow_facts import brief
+            return brief(root,data)
         if action == 'context':
             return _context(root, data)
         if action == 'report':
@@ -374,6 +396,12 @@ def manage_workflow(action, workspace, plan=None, component=None, spec_path=None
             from autocarp.reporting import build_report
             if any(not c['analysis'] or c['analysis'][-1]['status'] != 'completed' or not c['replays'] or c['replays'][-1]['status'] != 'completed' for c in data['components']):
                 raise ScienceError('Complete all analyses and replays before report assembly')
+            composition=None
+            if narrative_path is not None:
+                if spec_path is not None:raise ScienceError('Supply narrative_path or spec_path, not both')
+                from autocarp.workflow_reports import compose_narrative
+                composition=compose_narrative(root,_context(root,data)['report_template'],narrative_path)
+                spec_path=composition['spec_path']
             spec = Path(spec_path).resolve() if spec_path else root / 'report-spec.json'
             if spec.parent != root:
                 raise ScienceError('Managed report spec must be directly in the workspace')
@@ -382,6 +410,11 @@ def manage_workflow(action, workspace, plan=None, component=None, spec_path=None
             if not preflight['ready']:
                 return {'status': 'needs_revision', 'preflight': preflight}
             result = build_report(spec, output)
+            if composition:
+                provenance=json.loads(Path(result['provenance']['path']).read_text())
+                copied=next(a for a in provenance['artifacts'] if a['id']=='agent-narrative-source')
+                if copied['sha256']!=composition['narrative_source']['sha256']:raise ScienceError('Narrative source changed before rendering; inspect preserved report artifacts')
+                result['agent_narrative_source']=composition['narrative_source']
             data['reports'].append(result); _check(root, data); _save(root, data)
             return result
         result = []

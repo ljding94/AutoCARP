@@ -13,6 +13,15 @@ def analyze_output(operation,path,options=None):
     from autocarp.study_contract import ensure_writable
     for key in ('output','output_prefix'):
         if key in opts:ensure_writable(opts[key])
+    if operation in ('field-summary','cell-summary'):
+        result=science.field_summary(path,float(opts.get('threshold_mv',0))) if operation=='field-summary' else science.cell_summary(path,float(opts['bcl_ms']))
+        if opts.get('output'):
+            output=Path(opts['output'])
+            if output.exists() or output.is_symlink():raise science.ScienceError('Analysis output exists; choose a fresh path')
+            output.parent.mkdir(parents=True,exist_ok=True)
+            with output.open('x') as stream:json.dump(result,stream,indent=2,allow_nan=False);stream.write('\n')
+            result['measurement_artifact']=science.fingerprint(output)
+        return result
     if operation=='igb-info':return science.igb_info(path)
     if operation=='igb-trace':return science.igb_trace(path,int(opts.get('node',0)))
     if operation=='cell-metrics':return science.cell_metrics(path,float(opts['bcl_ms']),opts.get('quantity','Vm'))
@@ -50,7 +59,7 @@ def analyze_output(operation,path,options=None):
 
 def add_parsers(commands):
     p=commands.add_parser('science',help='Inspect and measure cell, tissue, or organ outputs')
-    p.add_argument('operation',choices=['igb-info','igb-trace','cell-metrics','mesh-info','speed','activation','plot','restitution-summary','cv-summary','plot-restitution','plot-cv','plot-activation','animate'])
+    p.add_argument('operation',choices=['field-summary','cell-summary','igb-info','igb-trace','cell-metrics','mesh-info','speed','activation','plot','restitution-summary','cv-summary','plot-restitution','plot-cv','plot-activation','animate'])
     p.add_argument('path');p.add_argument('--options',default='{}',help='JSON options. Run without options to inspect errors.');p.add_argument('--json',action='store_true')
     p=commands.add_parser('study',help='Execute a pinned upstream cell or tissue study')
     p.add_argument('study_id',choices=list(CATALOG))
@@ -65,7 +74,8 @@ def add_parsers(commands):
     from autocarp.workflows import ACTIONS
     p.add_argument('action',choices=ACTIONS);p.add_argument('workspace')
     p.add_argument('--plan',help='JSON plan file, used only for create');p.add_argument('--component')
-    p.add_argument('--spec');p.add_argument('--timeout',type=float,default=300)
+    p.add_argument('--spec');p.add_argument('--narrative');p.add_argument('--timeout',type=float,default=900)
+    p.add_argument('--wait',type=float,default=0);p.add_argument('--since',type=int);p.add_argument('--budget',type=float,default=3600)
     p.add_argument('--retry',action='store_true');p.add_argument('--json',action='store_true')
     p=commands.add_parser('studies',help='List pinned upstream studies');p.add_argument('--json',action='store_true')
 
@@ -75,7 +85,7 @@ def run_command(args):
         from autocarp.workflows import manage_workflow
         result=manage_workflow(args.action,args.workspace,
             json.loads(Path(args.plan).read_text()) if args.plan else None,
-            args.component,args.spec,args.timeout,args.retry)
+            args.component,args.spec,args.timeout,args.retry,args.narrative,args.wait,args.since,args.budget)
     elif args.command=='report-check':
         from autocarp.report_preflight import check_report_spec
         result=check_report_spec(args.spec,args.output)
@@ -87,5 +97,5 @@ def run_command(args):
     elif args.command=='study-replay':result=replay_study(args.original,args.output,args.timeout)
     else:result=catalog()
     print(json.dumps(result,indent=2,allow_nan=False))
-    failed=isinstance(result,dict) and (result.get('execution_status','succeeded')!='succeeded' or result.get('status') in ('failed','needs_revision') or result.get('ready') is False or any(c.get('status')=='failed' for c in result.get('components',[])))
+    failed=isinstance(result,dict) and (result.get('execution_status','succeeded')!='succeeded' or result.get('state') in ('failed','interrupted') or result.get('status') in ('failed','needs_revision') or result.get('ready') is False or any(c.get('status')=='failed' for c in result.get('components',[])))
     return 1 if failed else 0

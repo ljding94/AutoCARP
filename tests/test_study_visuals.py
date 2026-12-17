@@ -34,6 +34,14 @@ class StudyVisualTests(unittest.TestCase):
         self.assertEqual(rows,[['preceding_di_ms','apd90_ms'],['220.0','250.0']])
         self.assertEqual(result['scientific_verification'],'not_performed')
 
+    def test_no_captured_s2_produces_an_explicit_empty_result_without_fabricating_points(self):
+        path=self.root/'restitution.dat';path.write_text('1 * 0 280 220 210 10 40 -80 100\n')
+        result,rows=self.invoke('plot-restitution',path)
+        self.assertEqual(rows,[['preceding_di_ms','apd90_ms']])
+        self.assertEqual(result['captured_s2_beats'],0)
+        self.assertEqual(result['outcome'],'no_captured_s2')
+        self.assertEqual(result['source']['sha256'],__import__('hashlib').sha256(path.read_bytes()).hexdigest())
+
     def test_activation_preserves_unactivated_nodes_and_real_clock(self):
         result,rows = self.invoke('plot-activation',self.vm,points_path=str(self.points),coordinate_unit='um')
         active = next(row for row in rows[1:] if row[0]=='0'); inactive = next(row for row in rows[1:] if row[0]=='1')

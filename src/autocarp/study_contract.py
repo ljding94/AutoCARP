@@ -48,7 +48,9 @@ def parameter_schema(study_id):
     for key,value in CATALOG[study_id]['defaults'].items():
         f={'type':'string' if isinstance(value,str) else 'integer' if key in ('prebeats','nbeats','converge') else 'number','default':value}
         if key in units:f.update(unit=units[key],exclusiveMinimum=0)
-        if key=='converge':f['enum']=[0,1]
+        if key=='converge':f.update(enum=[0,1],description='Set 1 when asked to calibrate to a target; 0 measures without conductivity tuning.')
+        if key=='velocity_m_per_s':f['description']='Desired velocity for tuning; this value alone does not enable calibration. Set converge=1 for calibration.'
+        if key in ('prebeats','nbeats'):f.update(minimum=1,maximum=10000)
         if key=='model':f['enum']=['DrouhardRoberge'] if study_id=='organ-pacing' else ['tenTusscherPanfilov','DrouhardRoberge']
         if key=='coordinate_unit':f['enum']=['um']
         if key=='mesh_prefix':f.pop('default');f['description']='Prepared CARP .pts/.elem/.lon prefix'

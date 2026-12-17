@@ -60,7 +60,8 @@ def create_visualization(operation, path, options):
             measured = restitution_summary(path)
             captured = [r for r in measured['rows'] if r['prematurity'] == 'P']
             if not captured:
-                raise ScienceError('No captured premature responses are available')
+                ax.text(.5,.5,'No captured S2 responses\nNo measured DI–APD curve available',ha='center',va='center',transform=ax.transAxes)
+                result.update(outcome='no_captured_s2',captured_s2_beats=0,warning='No curve was inferred; empty CSV contains no fabricated responses.')
             x = [r['di_ms'] for r in captured]; y = [r['apd90_ms'] for r in captured]
             labels = ['preceding_di_ms', 'apd90_ms']
             ax.set(xlabel='Preceding DI (ms)', ylabel='APD90 (ms)', title='Captured S2 restitution')

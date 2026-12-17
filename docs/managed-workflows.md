@@ -7,23 +7,47 @@ the same implementation. This adds no autonomous agent or second model.
 
 1. Ask `list_studies` for parameter schemas; choose supported models/protocols.
 2. Create an absolute workspace with `manage_workflow(action="create", plan=...)`.
-3. Run, analyze and replay, optionally selecting one component at a time.
-4. Read `context`: it contains actual artifact paths, exact claim bindings and
-   blank narrative fields. Inspect measurements and figures, then write
-   `report-spec.json` directly in the workspace.
-5. Run `report`. It returns actionable preflight issues or a new versioned
-   HTML/PDF report; existing reports are preserved.
+3. Call `advance` once. Its detached worker runs all simulations, then analyses
+   and figures, then replays. `poll` supports `since_revision` and a wait up to
+   30 seconds so the agent need not build a shell orchestration/polling loop.
+4. Read `brief`: compact measured quantities, units, real source paths, warnings,
+   resolved inputs and a five-field narrative template. Inspect the figures.
+5. Write your own summary/methods/results/limitations/conclusions JSON. `report`
+   with `narrative_path` supplies the artifact registry and exact claim bindings,
+   validates them, and creates a new HTML/PDF version. It generates no prose.
 
 ```sh
 autocarp workflow create /absolute/my-study --plan plan.json --json
-autocarp workflow run /absolute/my-study --timeout 900 --json
-autocarp workflow analyze /absolute/my-study --json
-autocarp workflow replay /absolute/my-study --timeout 900 --json
-autocarp workflow context /absolute/my-study --json
-# Agent writes the scientific narrative in /absolute/my-study/report-spec.json.
-autocarp report-check /absolute/my-study/report-spec.json --json
-autocarp workflow report /absolute/my-study --json
+autocarp workflow advance /absolute/my-study --timeout 900 --budget 3600 --json
+# Use the returned revision; repeat only while queued/running.
+autocarp workflow poll /absolute/my-study --since 0 --wait 30 --json
+autocarp workflow brief /absolute/my-study --json
+# Agent writes five narrative fields to report-narrative.json.
+autocarp workflow report /absolute/my-study --narrative /absolute/my-study/report-narrative.json --json
 ```
+
+Legacy individual `run`, `analyze`, `replay`, `context` and full `spec_path` report
+submission remain supported. Use `field-summary` for compact whole-volume
+activation plus actual IGB clocks, or `cell-summary` with BCL for Vm/Cai facts,
+when analyzing provided data without a new simulation. Both support fresh output
+JSON files for exact source binding.
+
+A background job writes status under `evidence/jobs/` and returns immediately.
+Its stdin is detached and diagnostics go to private files. Only one worker owns
+the workspace lock. Successful stages are idempotent, failures stop the pipeline,
+and no study is silently retried. Scientific code hashes and frozen input/plan
+hashes are checked at phase boundaries. The workflow budget stops new phases
+when exhausted; individual simulations and plotting subprocesses retain their
+own timeouts. An analysis phase already executing may finish after the overall
+budget boundary. `poll` reports a vanished worker as interrupted, never success.
+A worker on a laptop still needs that laptop awake; run the configured host on
+Spark for laptop-independent execution.
+
+Narrative-only submission preserves exact source bytes and uses fresh root-level
+`report-spec-NNN.json` files. The agent cannot override protocols, measurements,
+artifact paths or bindings through the five narrative fields. Its narrative is
+also copied as a source asset. Custom full specs remain available when additional
+measurements or figures are needed.
 
 `workflow.json` keeps requested and resolved inputs separate. `original/` contains
 first simulation attempts; explicit failed retries use `attempts/`. Measurements
@@ -46,7 +70,8 @@ PID requires inspection; the core never kills it or silently starts another run.
 require a new workspace. Concurrent processes cannot mutate the same workflow.
 
 CV calibration records target, achieved speed and their absolute difference.
-Only an explicitly supplied `acceptance.speed_abs_tolerance_m_per_s` creates a
+A full-precision `tune.json` velocity is checked against the formatted result and
+used for tolerance decisions when available. Only an explicitly supplied `acceptance.speed_abs_tolerance_m_per_s` creates a
 numerical target gate. A cable calibration does not alter a separate Niederer
 slab's conductivity. Spatial movies show actual saved frames and sampled volume
 points; gray activation points have not crossed the threshold. Organ studies
