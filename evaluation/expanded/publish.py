@@ -28,24 +28,32 @@ def has_url_credentials(text):
                for value in values for decoded in (value,unquote(value)))
 
 
-def copy_safe(source,target):
+def copy_safe(source,target,diagnostic=False):
     source=Path(source);target=Path(target)
     if source.suffix in ('.html','.json','.csv','.txt','.js'):
         text=source.read_text(errors='replace')
         if has_url_credentials(text):
-            raise ValueError('Credential-bearing URL in proposed artifact; private source preserved, publication blocked')
+            if not diagnostic:
+                raise ValueError('Credential-bearing URL in proposed artifact; private source preserved, publication blocked')
+            # Unbound diagnostic text may contain sensitive shell arguments.
+            # Publish an explicit stub; never alter source-bound scientific assets.
+            record={'publication_redaction':'Diagnostic omitted because URL userinfo may contain credentials. Original retained privately on Spark.','source_sha256':sha(source),'source_bytes':source.stat().st_size,'private_source':str(source)}
+            target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(record,indent=2)+'\n')
+            return record
     target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
 
 
 def publish(root,output,pilot=False):
     root=Path(root);out=Path(output);out.mkdir(parents=True,exist_ok=False)
-    s=json.loads((root/'summary.json').read_text());p=s['protocol'];cases=s['cases']
+    s=json.loads((root/'summary.json').read_text());p=s['protocol'];cases=s['cases'];redactions=[]
     if len(cases)!=p['planned_attempts']:raise ValueError('No comparative report for an incomplete cohort')
     if not json.loads((root/'input-integrity.json').read_text())['passed']:raise ValueError('Input integrity failed')
     for n in ('summary.json','protocol.json','input-integrity.json','input-fingerprints.json','run-status.json'):copy_safe(root/n,out/n)
     for c in cases:
         case=root/c['case_path'];dest=out/c['case_path'];ws=case/'workspace'
-        for n in ('verification.json','answer-and-trace.json','tool-calls.json','timing.json','isolation-probes.json'):copy_safe(case/n,dest/n)
+        for n in ('verification.json','answer-and-trace.json','tool-calls.json','timing.json','isolation-probes.json'):
+            redacted=copy_safe(case/n,dest/n,diagnostic=n in ('tool-calls.json','answer-and-trace.json'))
+            if redacted:redactions.append({'published_path':str((dest/n).relative_to(out)),**redacted})
         for n in ('answer.json','report-spec.json','snapshot.json','plan.json'):
             if (ws/n).is_file():copy_safe(ws/n,dest/'workspace'/n)
         for relative in c.get('plot_artifacts',{}).values():
@@ -61,6 +69,7 @@ def publish(root,output,pilot=False):
     if (root/'visualizations').is_dir():
         for f in (root/'visualizations').rglob('*'):
             if f.is_file():copy_safe(f,out/f.relative_to(root))
+    (out/'publication-redactions.json').write_text(json.dumps({'scope':'Unbound diagnostic text only; scientific assets and frozen grades unchanged','records':redactions},indent=2)+'\n')
     # Reuse established aggregate reports and interactive matched-pair inspector.
     build_report(out);attach(out)
     # Automated documents must identify their pending human review on the cover.

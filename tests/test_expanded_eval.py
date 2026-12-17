@@ -117,3 +117,14 @@ class ExpandedPublicationTests(unittest.TestCase):
             with self.subTest(text=text):self.assertTrue(has_url_credentials(text))
         self.assertFalse(has_url_credentials('https://[git.opencarp.org]/path'))
         self.assertFalse(has_url_credentials('https://example.org/path/author@example.org'))
+
+    def test_sensitive_diagnostic_gets_stub_but_bound_asset_is_rejected(self):
+        from evaluation.expanded.publish import copy_safe
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);source=root/'tool-calls.json';source.write_text('{"url":"https://user:example@host.invalid/path"}')
+            before=source.read_bytes()
+            with self.assertRaises(ValueError):copy_safe(source,root/'bound.json')
+            record=copy_safe(source,root/'diagnostic.json',diagnostic=True)
+            self.assertIsNotNone(record);self.assertEqual(source.read_bytes(),before)
+            self.assertNotIn('user:example',(root/'diagnostic.json').read_text())
+            self.assertIn('source_sha256',json.loads((root/'diagnostic.json').read_text()))
