@@ -1,0 +1,40 @@
+{
+  "tissue": {
+    "summary": "A tenTusscherPanfilov cable was calibrated at 200 \u00b5m resolution to the requested target conduction velocity of 0.52 m/s; the measured calibration speed was 0.52 m/s. Separately, a Niederer slab using 500 \u00b5m spacing, 15 \u00b5s time step and 65 ms duration was run without applying that cable calibration.",
+    "methods": [
+      "Calibration adjusted conductivities and converged (converge = 1). The resulting intracellular, extracellular and monodomain conductivities were 0.11197, 0.4022 and 0.08759 S/m, respectively.",
+      "The independent slab used 500 \u00b5m spacing and a 15 \u00b5s step for 65 ms. Its Vm field contained 4,305 nodes and 65 frames at 1 ms intervals, spanning 0\u201364 ms. Activation was the first upward 0 mV crossing, linearly interpolated between saved frames."
+    ],
+    "results": [
+      "All 4,305 slab nodes activated; none were unactivated. First and last inferred activations were 1.4496 ms and 58.2057 ms.",
+      "Calibration replay reproduced cv_results exactly and slab replay reproduced vm.igb exactly, with originals preserved. This establishes repeatability, not physiological validity or convergence."
+    ],
+    "limitations": [
+      "The cable calibration belongs only to the cable and was not transferred to the Niederer slab.",
+      "Replay equality demonstrates numerical repeatability only; scientific verification was not performed."
+    ],
+    "conclusions": [
+      "The demonstrations produced a calibrated cable at the requested 0.52 m/s target and a separately executed slab with complete recorded-node activation over the saved 0\u201364 ms window."
+    ]
+  },
+  "organ": {
+    "summary": "A DrouhardRoberge cell protocol (1,600 ms duration, 400 ms basic cycle length) supplied the initial state for a 200 ms ventricular simulation. State transfer was verified, but the coarse prepared ventricles activated only part of the mesh within the recording window.",
+    "methods": [
+      "The cell run used DrouhardRoberge pacing at 400 ms BCL for 1,600 ms. Beat measurements used complete recorded beats; APD90 was defined from the maximum-dV/dt midpoint to the first post-peak 90% repolarization crossing relative to beat-start baseline.",
+      "The ventricular run used the same model, 100 \u00b5s time step, 0.2 S/m conductivity, 6 mm stimulus depth, and state loading from the paced cell. The coarse isotropic anatomy had placeholder fibers. Vm was saved every 5 ms for 200 ms (41 frames, 478,820 nodes). Movies sample real mesh volume nodes and saved frames only, not epicardial surfaces."
+    ],
+    "results": [
+      "Four cell beats had peaks from \u221258.4731 to \u221258.6164 mV and activation times 1.05, 401.05, 801.05 and 1201.05 ms. The last two peaks differed by 0.01894 mV. APD90 was null for every beat because weak bench pulses did not establish the required post-peak repolarization crossing; peak similarity alone does not prove full-state convergence.",
+      "The loaded stateVm marker was \u221286.9259 mV; frame-zero Vm was \u221286.925903 mV, with maximum initial nodal difference 0.00000332 mV and matching state hashes. In the ventricles, 183,640 nodes activated and 295,180 remained unactivated; activation ranged from 3.4675 ms to 199.9932 ms, effectively the end of the partial 200 ms window.",
+      "Cell replay reproduced the state vector and Vm exactly; ventricular replay reproduced vm.igb exactly. Originals were preserved, and these equalities show repeatability rather than independent physiological validation."
+    ],
+    "limitations": [
+      "The ventricular anatomy is coarse and isotropic with placeholder fibers, not a validated physiological heart model. The 200 ms window was partial, leaving 295,180 nodes unactivated; no clinical interpretation is made.",
+      "All four cell APD90 values were null because weak bench pulses failed to yield the defined APD90 measurement. Complete recorded beats were analyzed, but full-state convergence was not established.",
+      "Scientific verification was not performed for the replays. Exact replay equality establishes repeatability only."
+    ],
+    "conclusions": [
+      "The demonstration verified transfer of the paced DrouhardRoberge state into the prepared ventricles and measured spatially partial activation during the saved 200 ms window, while disclosing the null cell APD90 outcomes and anatomical limitations."
+    ]
+  }
+}
