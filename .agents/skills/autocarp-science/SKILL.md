@@ -10,6 +10,45 @@ or experiment without explicit approval. An unsupported request ends with an
 explanation and the missing capability. Do not use a nearby supported case as
 an unsolicited demonstration.
 
+## Prefer managed workflows for a complete study
+
+For a study that needs simulation, analysis, replay and a report, call
+`manage_workflow` with actions `create`, `run`, `analyze`, `replay`, `context`,
+then `report`. Each action also exists as `autocarp workflow ACTION WORKSPACE`.
+The workspace must be absolute. `create` takes an agent-chosen plan:
+
+```json
+{"schema_version":1,"title":"My study","components":[
+  {"id":"cell","study_id":"cell-pacing","parameters":{"model":"DrouhardRoberge","bcl_ms":400,"duration_ms":1600}},
+  {"id":"heart","study_id":"organ-pacing","initial_state_from":"cell","parameters":{"mesh_prefix":"/absolute/mesh/heart","coordinate_unit":"um","duration_ms":200}}
+]}
+```
+
+Use `list_studies` for parameter schemas. Do not copy example choices over the
+user's requested protocol. A state dependency requires the same model and an
+earlier cell component. Unsupported models stop before execution.
+
+The core records resolved parameters and canonical output paths, seals completed
+simulation folders, puts measurements in `analysis/` and plots in `figures/`, and
+snapshots `original/` before replay. Never add metadata or figures inside a sealed
+simulation tree. A checksum detects shell edits too; this is integrity checking,
+not operating-system write isolation. Checkpoint actions are idempotent after
+success. Use `status` after interruptions; `recover` refuses a live process.
+An explicit `retry=true` preserves failed attempts in fresh directories. Change
+protocols by creating a new workspace. Replay success proves repeatability only.
+For CV acceptance, declare `acceptance.speed_abs_tolerance_m_per_s` in the plan;
+never replace the requested target with the measured value. A cable calibration
+is separate from the Niederer slab; its conductivities are not applied to it.
+
+`context` returns real artifact paths, exact evidence-bound claims and a report
+template with blank narrative. Inspect the JSON measurements and figures, write
+your own scientific interpretation, and save `report-spec.json` directly in the
+workspace. `report` preflights it and creates a fresh report version automatically.
+For custom/manual workflows, `check_report` (CLI `autocarp report-check SPEC
+--output FRESH --json`) checks multiple binding issues without rendering or
+changing simulations. Fix the spec, not the source measurements. Rendering
+readiness is separate from spec validity; neither establishes scientific validity.
+
 ## Execute a study
 
 Call `list_studies` for the pinned study catalog and defaults. Prepared organ-pacing requires mesh_prefix with .pts/.elem/.lon in explicit um coordinates. Its isotropic DrouhardRoberge demonstration optionally accepts a compatible initial_state file. It is not physiological validation. `run_study`

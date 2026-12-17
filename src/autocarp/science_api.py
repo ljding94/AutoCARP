@@ -10,6 +10,9 @@ from autocarp.studies import run_study,replay_study,catalog,CATALOG
 
 def analyze_output(operation,path,options=None):
     opts=options or {}
+    from autocarp.study_contract import ensure_writable
+    for key in ('output','output_prefix'):
+        if key in opts:ensure_writable(opts[key])
     if operation=='igb-info':return science.igb_info(path)
     if operation=='igb-trace':return science.igb_trace(path,int(opts.get('node',0)))
     if operation=='cell-metrics':return science.cell_metrics(path,float(opts['bcl_ms']),opts.get('quantity','Vm'))
@@ -56,11 +59,27 @@ def add_parsers(commands):
     p.add_argument('original');p.add_argument('--output',required=True);p.add_argument('--timeout',type=float,default=300);p.add_argument('--json',action='store_true')
     p=commands.add_parser('report',help='Assemble an agent-authored, evidence-bound HTML/PDF study report')
     p.add_argument('spec');p.add_argument('--output',required=True);p.add_argument('--json',action='store_true')
+    p=commands.add_parser('report-check',help='Read-only report preflight with actionable issues')
+    p.add_argument('spec');p.add_argument('--output');p.add_argument('--json',action='store_true')
+    p=commands.add_parser('workflow',help='Manage immutable simulation, analysis, replay and report stages')
+    from autocarp.workflows import ACTIONS
+    p.add_argument('action',choices=ACTIONS);p.add_argument('workspace')
+    p.add_argument('--plan',help='JSON plan file, used only for create');p.add_argument('--component')
+    p.add_argument('--spec');p.add_argument('--timeout',type=float,default=300)
+    p.add_argument('--retry',action='store_true');p.add_argument('--json',action='store_true')
     p=commands.add_parser('studies',help='List pinned upstream studies');p.add_argument('--json',action='store_true')
 
 
 def run_command(args):
-    if args.command=='science':result=analyze_output(args.operation,args.path,json.loads(args.options))
+    if args.command=='workflow':
+        from autocarp.workflows import manage_workflow
+        result=manage_workflow(args.action,args.workspace,
+            json.loads(Path(args.plan).read_text()) if args.plan else None,
+            args.component,args.spec,args.timeout,args.retry)
+    elif args.command=='report-check':
+        from autocarp.report_preflight import check_report_spec
+        result=check_report_spec(args.spec,args.output)
+    elif args.command=='science':result=analyze_output(args.operation,args.path,json.loads(args.options))
     elif args.command=='report':
         from autocarp.reporting import build_report
         result=build_report(args.spec,args.output)
@@ -68,4 +87,5 @@ def run_command(args):
     elif args.command=='study-replay':result=replay_study(args.original,args.output,args.timeout)
     else:result=catalog()
     print(json.dumps(result,indent=2,allow_nan=False))
-    return 0 if not isinstance(result,dict) or result.get('execution_status','succeeded')=='succeeded' else 1
+    failed=isinstance(result,dict) and (result.get('execution_status','succeeded')!='succeeded' or result.get('status') in ('failed','needs_revision') or result.get('ready') is False or any(c.get('status')=='failed' for c in result.get('components',[])))
+    return 1 if failed else 0

@@ -12,25 +12,21 @@ from autocarp.science import ScienceError,fingerprint,mesh_info
 
 
 def run_organ(output_dir,parameters,timeout_s):
-    defaults={'model':'DrouhardRoberge','duration_ms':30,'dt_us':100,'field_interval_ms':5,
-              'conductivity_S_per_m':0.2,'stimulus_depth_mm':6,'coordinate_unit':'um'}
-    if set(parameters)-set(defaults)-{'mesh_prefix','initial_state'}:raise ScienceError('Unknown organ parameters')
-    p={**defaults,**parameters}
-    if p['model']!='DrouhardRoberge':raise ScienceError('This bounded organ demo supports DrouhardRoberge only. No substitute was run.')
+    from autocarp.study_contract import resolve_parameters,ensure_writable
+    requested=dict(parameters)
+    parameters=resolve_parameters('organ-pacing',parameters)
+    p=parameters
     state=None
     if p.get('initial_state'):
         from autocarp.analysis import parse_state_vector
         state=Path(p['initial_state']).resolve()
         model,_=parse_state_vector(state)
         if model!=p['model']:raise ScienceError('Saved-state model differs from the requested organ model; no simulation was run')
-    if p['coordinate_unit']!='um':raise ScienceError('Prepared CARP mesh coordinates must be explicitly specified in um')
-    for k in ('duration_ms','dt_us','field_interval_ms','conductivity_S_per_m','stimulus_depth_mm'):
-        if not isinstance(p[k],(int,float)) or not math.isfinite(p[k]) or p[k]<=0:raise ScienceError(f'{k} must be positive and finite')
     if not math.isfinite(timeout_s) or not 0<timeout_s<=3600:raise ScienceError('Invalid timeout')
     mesh=Path(p.get('mesh_prefix','')).resolve()
     sources={ext:fingerprint(mesh.with_suffix('.'+ext)) for ext in ('pts','elem','lon')}
     geometry=mesh_info(mesh.with_suffix('.pts'),'um')
-    output=Path(output_dir).resolve()
+    output=ensure_writable(output_dir)
     if output.exists():raise ScienceError('Organ output must be a fresh directory')
     identity=build_plan(run_id='organ-environment')
     output.mkdir(parents=True)
@@ -52,7 +48,7 @@ def run_organ(output_dir,parameters,timeout_s):
     par=output/'organ.par';par.write_text(''.join(f'{key} = {value}\n' for key,value in entries.items()))
     command=[identity['software']['openCARP']['path'],'+F',str(par),'-meshname',str(mesh),
              '-simID',str(output/'simulation'),'-dt',str(p['dt_us']),'-tend',str(p['duration_ms'])]
-    manifest={'schema_version':1,'study_id':'organ-pacing','parameters':{**p,'mesh_prefix':str(mesh)},
+    manifest={'schema_version':1,'study_id':'organ-pacing','parameters':{**p,'mesh_prefix':str(mesh)},'requested_parameters':requested,
               'software':identity['software'],'mesh_sources':sources,'resolved_configuration':entries,
               'initial_state_source':fingerprint(state) if state is not None else None,
               'protocol_source':fingerprint(par),'geometry':geometry,'command':command,
@@ -63,6 +59,7 @@ def run_organ(output_dir,parameters,timeout_s):
     save();started=time.monotonic()
     with (output/'stdout.log').open('wb') as stdout,(output/'stderr.log').open('wb') as stderr:
         process=subprocess.Popen(command,cwd=output,env={**os.environ,**identity["environment"]},stdout=stdout,stderr=stderr,start_new_session=True)
+        manifest['execution_process']={'pid':process.pid};save()
         try:code=process.wait(timeout=timeout_s)
         except subprocess.TimeoutExpired:
             os.killpg(process.pid,signal.SIGTERM)
@@ -71,4 +68,6 @@ def run_organ(output_dir,parameters,timeout_s):
             code=124
     manifest.update(execution_status='succeeded' if code==0 else 'failed',exit_code=code,duration_s=time.monotonic()-started,
                     artifacts=[str(f.relative_to(output)) for f in sorted(output.rglob('*')) if f.is_file() and f.name!='study.json'])
-    save();return {'study_dir':str(output),'manifest':str(output/'study.json'),**manifest}
+    save()
+    from autocarp.study_evidence import attach
+    return {'study_dir':str(output),'manifest':str(output/'study.json'),**manifest,'result_contract':attach(output,manifest)}

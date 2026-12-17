@@ -35,7 +35,8 @@ CATALOG = {
 
 
 def catalog():
-    return [{ 'study_id':key, 'scale':item['scale'], 'defaults':item['defaults'],
+    from autocarp.study_contract import parameter_schema
+    return [{ 'study_id':key, 'scale':item['scale'], 'defaults':item['defaults'],'parameters_schema':parameter_schema(key),
               'upstream_revision':EXAMPLE_REVISION if item['source'] else None,
               'verification':'Execution and raw extraction. Numerical acceptance requires an independently specified reference.'}
             for key,item in CATALOG.items()]
@@ -51,26 +52,13 @@ def run_study(study_id, output_dir, parameters=None, timeout_s=300):
     if study_id=='organ-pacing':
         from autocarp.organ import run_organ
         return run_organ(output_dir,parameters or {},timeout_s)
+    from autocarp.study_contract import resolve_parameters,ensure_writable
     config = CATALOG[study_id]
-    parameters = parameters or {}
-    if set(parameters)-set(config['defaults']):
-        raise ScienceError(f'Unknown study parameters: {sorted(set(parameters)-set(config["defaults"]))}')
-    resolved = {**config['defaults'],**parameters}
-    for key,value in resolved.items():
-        if key=='model':
-            if value not in ('tenTusscherPanfilov','DrouhardRoberge'):
-                raise ScienceError('This study supports tenTusscherPanfilov and DrouhardRoberge. No substitute was run.')
-        elif isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value<0 or (value==0 and key!='converge'):
-            raise ScienceError(f'{key} must be a finite positive number')
-    if 'converge' in resolved and resolved['converge'] not in (0,1):
-        raise ScienceError('converge must be 0 or 1')
-    if any(key in resolved and (int(resolved[key])!=resolved[key] or resolved[key]>10000) for key in ('prebeats','nbeats')):
-        raise ScienceError('Beat counts must be integers no greater than 10000')
-    if 'ci_min_ms' in resolved and resolved['ci_min_ms']>resolved['ci_max_ms']:
-        raise ScienceError('Minimum coupling interval exceeds maximum')
+    requested=dict(parameters or {}) if isinstance(parameters,(dict,type(None))) else parameters
+    resolved=resolve_parameters(study_id,parameters)
     if not math.isfinite(timeout_s) or not 0<timeout_s<=3600:
         raise ScienceError('Timeout must be in (0, 3600] seconds')
-    output = Path(output_dir).resolve()
+    output = ensure_writable(output_dir)
     if output.exists():
         raise ScienceError('Study output must be a fresh directory; existing evidence is preserved')
     # Reuse pinned simulator/carputils identity checks from the existing core.
@@ -106,13 +94,14 @@ def run_study(study_id, output_dir, parameters=None, timeout_s=300):
     manifest={'schema_version':1,'study_id':study_id,'upstream_revision':EXAMPLE_REVISION,
               'source_fingerprints':files,'software':identity['software'],
               'adaptations':adaptations,'executed_run_py':fingerprint(upstream/'run.py'),
-              'parameters':resolved,'command':command,'execution_status':'running',
+              'parameters':resolved,'requested_parameters':requested,'command':command,'execution_status':'running',
               'verification_status':'unverified','started_at_unix':started}
     def save(): (output/'study.json').write_text(json.dumps(manifest,indent=2)+'\n')
     save()
     with (output/'stdout.log').open('wb') as stdout,(output/'stderr.log').open('wb') as stderr:
         try:
             process=subprocess.Popen(command,cwd=upstream,env=env,stdout=stdout,stderr=stderr,start_new_session=True)
+            manifest['execution_process']={'pid':process.pid};save()
             code=process.wait(timeout=timeout_s)
         except subprocess.TimeoutExpired:
             os.killpg(process.pid,signal.SIGTERM)
@@ -124,7 +113,8 @@ def run_study(study_id, output_dir, parameters=None, timeout_s=300):
                     duration_s=time.time()-started,
                     artifacts=[str(p.relative_to(output)) for p in sorted(output.rglob('*')) if p.is_file() and p.name!='study.json'])
     save()
-    return {'study_dir':str(output),'manifest':str(output/'study.json'),**manifest}
+    from autocarp.study_evidence import attach
+    return {'study_dir':str(output),'manifest':str(output/'study.json'),**manifest,'result_contract':attach(output,manifest)}
 
 
 def replay_study(original_dir, output_dir, timeout_s=300):

@@ -331,6 +331,8 @@ def build_report(spec_path, output_dir):
     Raises:
         ScienceError or ValueError for contract violations.
     """
+    from autocarp.study_contract import ensure_writable
+    ensure_writable(output_dir)
     spec_path, spec_dir, spec, artifacts, claims = _validate_spec(spec_path)
     destination = Path(output_dir).expanduser()
     if not destination.is_absolute():
@@ -372,8 +374,10 @@ def build_report(spec_path, output_dir):
         used_names.add(name)
         asset_paths[artifact["id"]] = f"assets/{name}"
 
+    created=False
     try:
         destination.mkdir(parents=True, exist_ok=False)
+        created=True
         assets_dir = destination / "assets"
         assets_dir.mkdir()
         provenance_artifacts = []
@@ -435,6 +439,6 @@ def build_report(spec_path, output_dir):
         }
     except Exception:
         # Never leave a partially rendered directory that looks like valid evidence.
-        if destination.exists():
+        if created and destination.exists():
             shutil.rmtree(destination, ignore_errors=True)
         raise
