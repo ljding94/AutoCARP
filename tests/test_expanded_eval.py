@@ -128,3 +128,14 @@ class ExpandedPublicationTests(unittest.TestCase):
             self.assertIsNotNone(record);self.assertEqual(source.read_bytes(),before)
             self.assertNotIn('user:example',(root/'diagnostic.json').read_text())
             self.assertIn('source_sha256',json.loads((root/'diagnostic.json').read_text()))
+
+    def test_report_local_images_copy_without_fetching_or_escaping_workspace(self):
+        from evaluation.expanded.publish import copy_report_images
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);ws=root/'ws';(ws/'report').mkdir(parents=True);(ws/'figures').mkdir()
+            (ws/'figures/trace.png').write_bytes(b'fixture-image-bytes')
+            (root/'outside.png').write_bytes(b'outside')
+            (ws/'report/report.html').write_text('<img src="../figures/trace.png"><img src="../../outside.png"><img src="https://example.invalid/image.png">')
+            records=copy_report_images(ws,root/'out')
+            self.assertEqual(len(records),1);self.assertEqual((root/'out/figures/trace.png').read_bytes(),b'fixture-image-bytes')
+            self.assertFalse((root/'out/outside.png').exists())

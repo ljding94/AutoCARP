@@ -6,6 +6,7 @@ import re
 import shutil
 from urllib.parse import unquote
 from html import unescape
+from html.parser import HTMLParser
 from evaluation.ca09.report import build_report
 from evaluation.visuals.publish import publish as attach
 from evaluation.expanded.run import sha
@@ -43,6 +44,26 @@ def copy_safe(source,target,diagnostic=False):
     target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
 
 
+
+def copy_report_images(workspace,destination):
+    """Retain local image references used by agent-written report HTML."""
+    workspace=Path(workspace).resolve();destination=Path(destination);records=[]
+    class Images(HTMLParser):
+        def __init__(self):super().__init__();self.sources=[]
+        def handle_starttag(self,tag,attrs):
+            if tag=='img':self.sources.extend(v for k,v in attrs if k=='src' and v)
+    for html in (workspace/'report').rglob('*.html'):
+        parser=Images();parser.feed(html.read_text(errors='replace'))
+        for src in parser.sources:
+            if re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:',src) or src.startswith('//'):continue
+            original=(html.parent/unquote(src.split('?',1)[0].split('#',1)[0])).resolve()
+            if not original.is_relative_to(workspace) or original.suffix.lower() not in ('.png','.gif'):continue
+            target=destination/original.relative_to(workspace)
+            if target.exists() or not original.is_file() or original.stat().st_size>20_000_000:continue
+            copy_safe(original,target);records.append({'path':str(original.relative_to(workspace)),'sha256':sha(original)})
+    return records
+
+
 def publish(root,output,pilot=False):
     root=Path(root);out=Path(output);out.mkdir(parents=True,exist_ok=False)
     s=json.loads((root/'summary.json').read_text());p=s['protocol'];cases=s['cases'];redactions=[]
@@ -64,6 +85,7 @@ def publish(root,output,pilot=False):
             for f in (ws/'report').rglob('*'):
                 if f.is_file() and not f.is_symlink() and f.suffix in ('.png','.pdf','.gif','.json','.csv','.html') and f.stat().st_size<=20_000_000:
                     copy_safe(f,dest/'workspace'/f.relative_to(ws))
+        copy_report_images(ws,dest/'workspace')
         raw={str(f.relative_to(ws)):{'sha256':sha(f),'bytes':f.stat().st_size} for tree in ('original','replay') for f in (ws/tree).rglob('*') if f.is_file() and not f.is_symlink()}
         (dest/'raw-evidence.json').write_text(json.dumps({'source_case_on_spark':str(case),'host_logs':{n:{'sha256':sha(case/n),'bytes':(case/n).stat().st_size} for n in ('events.jsonl','stderr.log')},'simulation_artifacts':raw,'note':'Full raw outputs and logs stay private on Spark. This publication preserves exact copied artifact bytes.'},indent=2)+'\n')
     if (root/'visualizations').is_dir():
