@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "title": "Managed paced state to prepared ventricles",
+  "study_type": "organ",
+  "summary": "A DrouhardRoberge paced state at BCL 420 ms for 1680 ms supplied the initial state for a separate 180-ms prepared-ventricle simulation. The organ run showed partial activation; the cell component’s APD90 remained undefined.",
+  "methods": [
+    "Cell pacing used DrouhardRoberge at BCL 420 ms for 1680 ms. The heart study used the prepared mesh with coordinates in um, duration 180 ms, dt 100 us and field saving every 5 ms, conductivity 0.2 S/m and stimulus depth 6 mm. Its initial-state path was the cell simulation’s saved state.",
+    "APD90 required both excursion greater than 40 mV and qualifying repolarization in a complete window. Heart activation was assessed at 0 mV across every saved node and frame. State-transfer checks covered loading, frame-zero Vm and initial-node agreement; sampled 8000-point movies represent volume clouds of actual saved frames, not epicardial surfaces."
+  ],
+  "results": [
+    "Cell pacing produced four complete beats, but last-window excursion was only 28.306054345166707 mV and peak Vm was -58.61750481573329 mV, so APD90 is null/undefined, not zero. Final-two-peak Vm difference was 0.01606179732768709 mV. Cai ranged from 0.16514568159251836 to 0.23312968667401876 uM, with last-two-peak difference 0.00009932981703530963 uM.",
+    "The heart mesh had 478820 nodes and 37 frames from 0 through 180 ms at 5-ms spacing. At 0 mV, 156505 nodes activated and 322315 did not; first and last activation were 3.4675231915031346 and 179.97822579375426 ms. Activation was therefore partial in the saved window.",
+    "The DrouhardRoberge state loaded successfully. Frame-zero Vm was -86.92630004882812 mV, all initial nodes matched, state transfer was verified, and maximum initial difference was 0.00000004882812731921149 mV."
+  ],
+  "limitations": [
+    "The prepared anatomy has isotropic conductivities and placeholder fibers. State-transfer evidence does not independently measure all internal variables spatially or validate physiology. Partial activation and undefined APD90 must be reported as observed. Exact replay establishes repeatability, not clinical or convergence evidence."
+  ],
+  "conclusions": [
+    "The records establish reproducible state handoff and a measured partially activated 180-ms whole-volume response under the specified preparation and protocol, without physiological, clinical or convergence validation."
+  ],
+  "artifacts": [
+    {
+      "id": "cell-run",
+      "label": "cell-run",
+      "path": "original/cell/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "cell-outputs",
+      "label": "cell-outputs",
+      "path": "original/cell/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "cell-vm-metrics-json",
+      "label": "cell-vm-metrics-json",
+      "path": "analysis/cell/v001/vm-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "cell-vm-csv",
+      "label": "cell-vm-csv",
+      "path": "figures/cell/v001/vm.csv",
+      "role": "source"
+    },
+    {
+      "id": "cell-vm-json",
+      "label": "cell-vm-json",
+      "path": "figures/cell/v001/vm.json",
+      "role": "source"
+    },
+    {
+      "id": "cell-vm-pdf",
+      "label": "cell-vm-pdf",
+      "path": "figures/cell/v001/vm.pdf",
+      "role": "source"
+    },
+    {
+      "id": "cell-vm-png",
+      "label": "cell-vm-png",
+      "path": "figures/cell/v001/vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "cell-cai-metrics-json",
+      "label": "cell-cai-metrics-json",
+      "path": "analysis/cell/v001/cai-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "cell-cai-csv",
+      "label": "cell-cai-csv",
+      "path": "figures/cell/v001/cai.csv",
+      "role": "source"
+    },
+    {
+      "id": "cell-cai-json",
+      "label": "cell-cai-json",
+      "path": "figures/cell/v001/cai.json",
+      "role": "source"
+    },
+    {
+      "id": "cell-cai-pdf",
+      "label": "cell-cai-pdf",
+      "path": "figures/cell/v001/cai.pdf",
+      "role": "source"
+    },
+    {
+      "id": "cell-cai-png",
+      "label": "cell-cai-png",
+      "path": "figures/cell/v001/cai.png",
+      "role": "figure"
+    },
+    {
+      "id": "cell-summary-json",
+      "label": "cell-summary-json",
+      "path": "analysis/cell/v001/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "cell-replay",
+      "label": "cell-replay",
+      "path": "replay/cell/v001/managed-replay.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "heart-run",
+      "label": "heart-run",
+      "path": "original/heart/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "heart-outputs",
+      "label": "heart-outputs",
+      "path": "original/heart/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-field-clock-json",
+      "label": "heart-field-clock-json",
+      "path": "analysis/heart/v001/field-clock.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-activation-json",
+      "label": "heart-activation-json",
+      "path": "analysis/heart/v001/activation.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-node-zero-csv",
+      "label": "heart-node-zero-csv",
+      "path": "figures/heart/v001/node-zero.csv",
+      "role": "source"
+    },
+    {
+      "id": "heart-node-zero-json",
+      "label": "heart-node-zero-json",
+      "path": "figures/heart/v001/node-zero.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-node-zero-pdf",
+      "label": "heart-node-zero-pdf",
+      "path": "figures/heart/v001/node-zero.pdf",
+      "role": "source"
+    },
+    {
+      "id": "heart-node-zero-png",
+      "label": "heart-node-zero-png",
+      "path": "figures/heart/v001/node-zero.png",
+      "role": "figure"
+    },
+    {
+      "id": "heart-activation-csv",
+      "label": "heart-activation-csv",
+      "path": "figures/heart/v001/activation.csv",
+      "role": "source"
+    },
+    {
+      "id": "heart-activation-json-23",
+      "label": "heart-activation-json",
+      "path": "figures/heart/v001/activation.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-activation-pdf",
+      "label": "heart-activation-pdf",
+      "path": "figures/heart/v001/activation.pdf",
+      "role": "source"
+    },
+    {
+      "id": "heart-activation-png",
+      "label": "heart-activation-png",
+      "path": "figures/heart/v001/activation.png",
+      "role": "figure"
+    },
+    {
+      "id": "heart-voltage-csv",
+      "label": "heart-voltage-csv",
+      "path": "figures/heart/v001/voltage.csv",
+      "role": "source"
+    },
+    {
+      "id": "heart-voltage-gif",
+      "label": "heart-voltage-gif",
+      "path": "figures/heart/v001/voltage.gif",
+      "role": "animation"
+    },
+    {
+      "id": "heart-voltage-json",
+      "label": "heart-voltage-json",
+      "path": "figures/heart/v001/voltage.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-voltage-pdf",
+      "label": "heart-voltage-pdf",
+      "path": "figures/heart/v001/voltage.pdf",
+      "role": "source"
+    },
+    {
+      "id": "heart-voltage-png",
+      "label": "heart-voltage-png",
+      "path": "figures/heart/v001/voltage.png",
+      "role": "figure"
+    },
+    {
+      "id": "heart-summary-json",
+      "label": "heart-summary-json",
+      "path": "analysis/heart/v001/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-replay",
+      "label": "heart-replay",
+      "path": "replay/heart/v001/managed-replay.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "workflow-replay-summary",
+      "label": "workflow-replay-summary",
+      "path": "evidence/jobs/7deee8a65fc64e7286bfda0f9ffca1bd/replay-summary.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "agent-narrative-source",
+      "label": "Agent narrative source",
+      "path": "report-narrative.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "cell last beat peak",
+      "value": -58.61750481573329,
+      "unit": "mV",
+      "source_id": "cell-vm-metrics-json",
+      "pointer": "/last_beat/peak"
+    },
+    {
+      "label": "cell complete beats",
+      "value": 4,
+      "unit": "1",
+      "source_id": "cell-summary-json",
+      "pointer": "/metrics/complete_beats"
+    },
+    {
+      "label": "cell last apd90 ms",
+      "value": null,
+      "unit": "ms",
+      "source_id": "cell-summary-json",
+      "pointer": "/metrics/last_apd90_ms"
+    },
+    {
+      "label": "cell last peak vm mv",
+      "value": -58.61750481573329,
+      "unit": "mV",
+      "source_id": "cell-summary-json",
+      "pointer": "/metrics/last_peak_vm_mv"
+    },
+    {
+      "label": "cell last two peak difference mv",
+      "value": 0.01606179732768709,
+      "unit": "mV",
+      "source_id": "cell-summary-json",
+      "pointer": "/metrics/last_two_peak_difference_mv"
+    },
+    {
+      "label": "cell last window voltage excursion mv",
+      "value": 28.306054345166707,
+      "unit": "mV",
+      "source_id": "cell-summary-json",
+      "pointer": "/metrics/last_window_voltage_excursion_mv"
+    },
+    {
+      "label": "cell last peak cai um",
+      "value": 0.23312968667401876,
+      "unit": "uM",
+      "source_id": "cell-summary-json",
+      "pointer": "/metrics/last_peak_cai_um"
+    },
+    {
+      "label": "cell last minimum cai um",
+      "value": 0.16514568159251836,
+      "unit": "uM",
+      "source_id": "cell-summary-json",
+      "pointer": "/metrics/last_minimum_cai_um"
+    },
+    {
+      "label": "cell last two peak difference cai um",
+      "value": 9.932981703530963e-05,
+      "unit": "uM",
+      "source_id": "cell-summary-json",
+      "pointer": "/metrics/last_two_peak_difference_cai_um"
+    },
+    {
+      "label": "cell original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "cell-replay",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "heart activated nodes",
+      "value": 156505,
+      "unit": "nodes",
+      "source_id": "heart-activation-json",
+      "pointer": "/activated_nodes"
+    },
+    {
+      "label": "heart unactivated nodes",
+      "value": 322315,
+      "unit": "nodes",
+      "source_id": "heart-activation-json",
+      "pointer": "/unactivated_nodes"
+    },
+    {
+      "label": "heart first activation ms",
+      "value": 3.4675231915031346,
+      "unit": "ms",
+      "source_id": "heart-activation-json",
+      "pointer": "/first_activation_ms"
+    },
+    {
+      "label": "heart last activation ms",
+      "value": 179.97822579375426,
+      "unit": "ms",
+      "source_id": "heart-activation-json",
+      "pointer": "/last_activation_ms"
+    },
+    {
+      "label": "heart nodes",
+      "value": 478820,
+      "unit": "1",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/nodes"
+    },
+    {
+      "label": "heart frames",
+      "value": 37,
+      "unit": "1",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/frames"
+    },
+    {
+      "label": "heart time start ms",
+      "value": 0.0,
+      "unit": "ms",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/time_start_ms"
+    },
+    {
+      "label": "heart time end ms",
+      "value": 180.0,
+      "unit": "ms",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/time_end_ms"
+    },
+    {
+      "label": "heart time step ms",
+      "value": 5.0,
+      "unit": "ms",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/time_step_ms"
+    },
+    {
+      "label": "heart activated nodes",
+      "value": 156505,
+      "unit": "1",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/activated_nodes"
+    },
+    {
+      "label": "heart unactivated nodes",
+      "value": 322315,
+      "unit": "1",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/unactivated_nodes"
+    },
+    {
+      "label": "heart first activation ms",
+      "value": 3.4675231915031346,
+      "unit": "ms",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/first_activation_ms"
+    },
+    {
+      "label": "heart last activation ms",
+      "value": 179.97822579375426,
+      "unit": "ms",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/last_activation_ms"
+    },
+    {
+      "label": "heart threshold mv",
+      "value": 0.0,
+      "unit": "mV",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/threshold_mv"
+    },
+    {
+      "label": "heart state model",
+      "value": "DrouhardRoberge",
+      "unit": "1",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/state_model"
+    },
+    {
+      "label": "heart state loaded",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/state_loaded"
+    },
+    {
+      "label": "heart frame zero vm mv",
+      "value": -86.92630004882812,
+      "unit": "mV",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/frame_zero_vm_mv"
+    },
+    {
+      "label": "heart all initial nodes match",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/all_initial_nodes_match"
+    },
+    {
+      "label": "heart state transfer verified",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/state_transfer_verified"
+    },
+    {
+      "label": "heart maximum initial difference mv",
+      "value": 4.882812731921149e-08,
+      "unit": "mV",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/maximum_initial_difference_mv"
+    },
+    {
+      "label": "heart original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-replay",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "numerical replay equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/numerical_replay_equal"
+    }
+  ]
+}
