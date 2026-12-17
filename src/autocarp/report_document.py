@@ -156,8 +156,17 @@ def _font_names():
 
 
 def _text(value):
-    """ASCII-only labels for predictable built-in/DejaVu PDF rendering."""
-    return html.escape(str(value).encode("ascii", "replace").decode("ascii"))
+    """Preserve scientific signs and units with predictable built-in PDF fonts.
+
+    Unknown symbols remain explicit Unicode escapes instead of silently becoming
+    question marks. HTML and the exact agent-authored JSON retain Unicode.
+    """
+    text=str(value).translate(str.maketrans({
+        "−":"-", "µ":"u", "μ":"u", "–":"-", "—":" -- ",
+        "‘":"'", "’":"'", "“":'"', "”":'"',
+        "≤":"<=", "≥":">=", "×":" x ", "°":" deg ",
+    }))
+    return html.escape(text.encode("ascii", "backslashreplace").decode("ascii"))
 
 
 def _image_flowable(path, max_width, max_height):

@@ -15,6 +15,13 @@ GIF = b"GIF89a" + b"\x00" * 32
 
 
 class ReportingTests(unittest.TestCase):
+    def test_pdf_text_preserves_negative_values_micro_units_and_unknown_symbols(self):
+        from autocarp.report_document import _text
+        self.assertEqual(_text('Vm −86.9 mV; dt 100 µs; dx 500 μm; window 0–200 ms'),
+                         'Vm -86.9 mV; dt 100 us; dx 500 um; window 0-200 ms')
+        self.assertEqual(_text('x ≤ 2 & y ≥ 1'),'x &lt;= 2 &amp; y &gt;= 1')
+        self.assertEqual(_text('λ'),r'\u03bb')
+
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
