@@ -483,7 +483,7 @@ globalThis.autocarpRoadmap = {
       "title": "Reduce scientific workflow failure and agent overhead",
       "status": "in_progress",
       "area": "Failure analysis, guided orchestration, compact evidence and prospective fair evaluation",
-      "summary": "Shared-core workflow, compact evidence and narrative reporting improvements verified with three real Spark demos and independent checks. New detached 108-attempt Pi/local Ergo campaign submitted on Spark after source/contract gates; 80% target remains unobserved. Frozen CA-16/17 scores unchanged.",
+      "summary": "Running on Spark: 52/108 primary attempts recorded in saved snapshot; native 4/26, AutoCARP 13/26. Incomplete, provisional counts; extra-metadata rejection rules need a separate contract audit. 80% unreachable under frozen checks (13 failures; max 41/54); active candidate/grader and frozen CA-16/17 scores unchanged.",
       "depends_on": [
         "CA-17"
       ],
@@ -504,7 +504,10 @@ globalThis.autocarpRoadmap = {
         "All 12 plot/movie sidecars matched actual source hashes; trace/Cai/restitution/CV CSV values, activation sample values/geometry, uniform sample IDs, saved clocks and movie frame counts checked. No independent pixelwise movie rerender; limits disclosed.",
         "Final required local suite: 264 tests, 262 passed/two Linux-only skips, 24.259 s with real simulator/MCP. Spark: 264 tests, 263 passed/one Mac-local recorded-evidence skip, 16.574 s; real Linux case-orphan cleanup leaves unrelated sibling process alive.",
         "Candidate 7575451, evaluator b8bb550. The detached Spark job runs/ca18-campaign-job.2 owns runs/ca18-campaign.2 with a 33-hour deadline, fixed six-pair pilot and 108 primary attempts; no laptop proxy, cloud fallback or automatic retries. First launch stopped before agent events to correct a conflicting legacy launch prompt, with partial evidence preserved.",
-        "All 23 main-report PDF pages rendered and reviewed. Native WebKit HTTP desktop and offline 390 px stage checks passed; cell/organ desktop and tissue mobile report checks loaded every image without page overflow. Portable hashes, local links and PDF URL-userinfo scan are recorded in review.json."
+        "All 23 main-report PDF pages rendered and reviewed. Native WebKit HTTP desktop and offline 390 px stage checks passed; cell/organ desktop and tissue mobile report checks loaded every image without page overflow. Portable hashes, local links and PDF URL-userinfo scan are recorded in review.json.",
+        "Interim status checked 2026-12-18T02:13:16.975042+00:00: Spark worker and tmux alive after laptop VPN disconnection; both reference sets complete and the fixed 12-attempt pilot instrumentation gate passed. 52/108 primary records saved: native 4/26, AutoCARP 13/26. Exact summary bytes archived outside the running campaign and bound by SHA256 in interim-results.json. Pilot excluded; no final rate or current-cohort-versus-old-cohort gain claim.",
+        "Read-only interim inspection flags extra top-level/component metadata rejections in both arms against ambiguous public contract wording. No regrading, agent reruns, candidate/tool/model changes, or interventions in the active campaign. Scientific and deliverable failures require separate attribution before final interpretation.",
+        "Frozen-score target bound: 13 AutoCARP failures already recorded, so at most 41/54 complete passes remain possible, below the required 44/54. Continue the full fixed cohort for family coverage and a separate both-arm contract audit; do not relabel grading corrections as product gains."
       ]
     }
   ]
