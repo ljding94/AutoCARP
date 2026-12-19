@@ -97,6 +97,8 @@ class CompletionTests(unittest.TestCase):
 
     def test_dedicated_recording_tool_has_no_simulation_parameters_and_reuses_the_same_core(self):
         from autocarp.mcp_server import mcp
+        tool=next(t for t in asyncio.run(mcp.list_tools()) if t.name=='analyze_recording')
+        self.assertEqual(set(tool.inputSchema['properties']),{'workspace','recording_path'})
         with patch('autocarp.completion.complete_study',return_value={'state':'completed','simulation_started':False}) as core:
             _,value=asyncio.run(mcp.call_tool('analyze_recording',{'workspace':str(self.root),'recording_path':'inputs/vm.igb'}))
         self.assertTrue(value['ok']);self.assertFalse(value['simulation_started'])

@@ -19,13 +19,16 @@ index; do not chmod, overwrite or extend it with report/provenance metadata.
 Call `analyze_recording` with flat arguments (no outer params object):
 
 ```json
-{"workspace":"/absolute/current/workspace","recording_path":"inputs/vm.igb","output":"completion.json"}
+{"workspace":"/absolute/current/workspace","recording_path":"inputs/vm.igb"}
 ```
 
-Use the actual input alias and requested index filename. `analyze_recording`
+Use the actual input alias. This simple tool always publishes the FINAL
+completion.json at the task workspace root. `analyze_recording`
 measures the existing IGB, plots node 0 and publishes a `recording` component.
 Do not simulate the original protocol just because it is described in metadata.
-Do not rename `recording` to the name of an upstream experiment. When state is
+Do not rename `recording` to the name of an upstream experiment, or wrap this
+index in a second completion file. For an explicitly requested custom filename
+use complete_study(recording_path=...,output=...) instead. When state is
 completed, return the artifact links. Keep the index unchanged. Equivalent CLI:
 
 ```sh

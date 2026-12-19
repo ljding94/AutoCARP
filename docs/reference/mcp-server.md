@@ -87,7 +87,7 @@ report a measured quantity does not request a separate PDF document.
 | Tool | Purpose | Side effects |
 | --- | --- | --- |
 | `complete_study` | Preferred single-study or supplied-recording task: explicit simulation parameters, or recording_path for analysis only. Returns measured facts, plots and an exact index; supports bounded polling and checked reuse. | Creates requested artifacts and a read-only index; supplied-data mode never simulates |
-| `analyze_recording` | Preferred supplied Vm/IGB analysis: workspace, recording_path and output. Measures the true clock/field and writes the node-0 plot/index without simulation. | Derived artifacts and read-only generated index |
+| `analyze_recording` | Preferred supplied Vm/IGB analysis: workspace and recording_path only. Publishes final completion.json. Measures the true clock/field and writes the node-0 plot/index without simulation. | Derived artifacts and read-only generated index |
 | `list_studies` | Supported protocols, models and parameter schemas. | None |
 | `manage_workflow` | Coupled plans, individual stages, detached jobs, agent-authored narrative reports and exact exports. | Versioned workflow artifacts |
 | `run_study` / `replay_study` | Lower-level simulation or replay; final index assembly is separate. | Fresh run/replay outputs |
@@ -111,7 +111,7 @@ error with `ok: false`, `error.type`, and `error.message`.
 `analyze_recording`:
 
 ```json
-{"workspace":"/absolute/study","recording_path":"inputs/vm.igb","output":"completion.json"}
+{"workspace":"/absolute/study","recording_path":"inputs/vm.igb"}
 ```
 
 For new simulations call `complete_study` with study_id and parameters. Do not

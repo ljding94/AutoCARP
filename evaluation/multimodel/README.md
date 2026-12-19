@@ -41,6 +41,29 @@ first. Whether agents follow them must be measured by this small gate.
 
 ## Later matched comparison on fixed hard tasks
 
+Before that comparison, advance through breadth **one family pair at a time**:
+restitution-575 → slab-dx450 → organ-175 → workflow-cell. Each step runs one
+unchanged task on Ergo and Gemma, revised plugin only. These are the first declared
+variants in the frozen family ordering, selected before seeing candidate outcomes.
+`evaluation.multimodel.breadth` requires the complete passing preceding gate for
+the **same candidate**, including both models, scientific checks, input integrity
+and observed plugin use. A failed step blocks expansion; a changed candidate must
+re-establish its gates. Do not pool the best attempts across different revisions.
+
+```sh
+python -m evaluation.multimodel.breadth \
+  --family restitution --root /fresh/restitution-pair \
+  --spec /private/models-and-candidate.json \
+  --source-summary /frozen/ca18-primary/summary.json \
+  --core-gate /verified/real-artifact-gate.json \
+  --predecessor /complete/four-attempt-gate
+```
+
+Per-attempt task/tool limits remain frozen. Two-model case budgets total at most
+12/20/30/40 minutes for restitution/tissue/organ/report respectively, plus setup.
+Every pair writes checks, figures, source bindings and full resource accounting.
+It never starts the next family or a mass comparison automatically.
+
 The CA-19 development experiment uses **Ergo and Gemma 4 31B**, reported
 separately. For each model, the native agent, CA-16 plugin (`ccfb4b0`) and revised
 plugin receive the same 18 CA-18 hard tasks, raw inputs, prompts, scientific
