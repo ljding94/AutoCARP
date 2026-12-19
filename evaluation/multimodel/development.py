@@ -34,6 +34,7 @@ def feature_call_observed(calls,task_id):
         if not isinstance(args,dict):continue
         params=args.get('params',args)
         if isinstance(params,dict):
+            if name.endswith('__analyze_recording') and target=='recording-bundle' and params.get('recording_path'):return True
             if name.endswith('__complete_study'):
                 if target=='export' and params.get('study_id')=='cell-pacing' and not params.get('recording_path'):return True
                 if target=='recording-bundle' and params.get('recording_path') and not params.get('study_id'):return True

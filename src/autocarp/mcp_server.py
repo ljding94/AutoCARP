@@ -46,7 +46,7 @@ mcp = FastMCP(
     instructions=(
         "AutoCARP provides pinned scientific studies and reusable output analysis. "
         "Do only the requested work. When complete_study returns state completed, finish with its artifact links, quantities and stated validation scope. Reporting a metric does not request a standalone PDF; create a report document only when explicitly requested. Supplied-data analysis must not turn into a new simulation to reproduce the source protocol. Generated indexes are read-only and must remain unchanged. "
-        "For one study use complete_study with explicit study_id and parameters: it runs, measures, plots, replays and publishes the requested artifact index. For supplied recordings use complete_study(recording_path=...) instead: it only analyzes the supplied data and never simulates. Preserve its generated index. For coupled plans or agent-authored reports use manage_workflow. Use check_report for read-only preflight. Use list_studies for the supported protocols. "
+        "For one study use complete_study with explicit study_id and parameters: it runs, measures, plots, replays and publishes the requested artifact index. For supplied Vm/IGB recordings use analyze_recording(workspace,recording_path,output): one call measures the actual clock/field, plots node0 and writes the final index without any simulation or hand-written parser. Preserve its generated index. For coupled plans or agent-authored reports use manage_workflow. Use check_report for read-only preflight. Use list_studies for the supported protocols. "
         "Use analyze_output to inspect clocks/units, measure APD/CV/activation, or create source-bound plots, maps and saved-frame animations. Use create_report to package the agent-authored interpretation with evidence-bound claims as HTML/PDF. "
         "The separately verified cell-to-tissue comparison uses list_recipes, check_environment, plan_recipe, run_recipe, get_run_status, and get_run_result. "
         "Execution and scientific reference acceptance are separate. Never substitute a model or experiment without explicit user approval."
@@ -706,7 +706,17 @@ class ReplayStudyInput(BaseModel):
 def list_studies() -> dict[str, Any]:
     """List supported protocols and parameter schemas. Prefer complete_study for one study or provided-data completion; use manage_workflow for coupled plans or explicitly requested report documents."""
     from autocarp.studies import catalog
-    return {"ok":True,"recommended_tool":"complete_study","guidance":"Supply workspace, study_id and the researcher's exact parameters; the core assembles the actual measured index and figures. For supplied data use recording_path instead and do not launch a simulation. Coupled plans/reports use manage_workflow.","studies":catalog()}
+    return {"ok":True,"recommended_tool":"complete_study","provided_data_tool":"analyze_recording","guidance":"Supply workspace, study_id and the researcher's exact parameters; the core assembles the actual measured index and figures. For supplied data call analyze_recording with workspace and recording_path; do not simulate or write an IGB parser. Coupled plans/reports use manage_workflow.","studies":catalog()}
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
+def analyze_recording(workspace: str, recording_path: str, output: str = 'completion.json') -> dict[str, Any]:
+    """Use FIRST for a supplied Vm/IGB recording. One call reads the true clock, measures the field, plots zero-based node0 and writes the requested exact artifact index (component recording). No new simulation, custom parser, plotting code, catalog call or PDF needed. Flat workspace/recording_path/output arguments. Returns completed with links and measured quantities; finish unless the user explicitly requested additional work."""
+    from autocarp.completion import complete_study as complete
+    try:
+        return {'ok':True,**complete(workspace,recording_path=recording_path,output=output)}
+    except Exception as error:
+        return _error('analyze_recording',error)
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))

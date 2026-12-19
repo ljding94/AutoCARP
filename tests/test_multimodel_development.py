@@ -18,3 +18,5 @@ class SmallDevelopmentGateTests(unittest.TestCase):
         self.assertFalse(feature_call_observed([{'name':'read','args':{'path':'recording-bundle.md'}}],'trace-real-window'))
         self.assertTrue(feature_call_observed([{'name':'mcp__autocarp__complete_study','args':{'workspace':'/study','recording_path':'inputs/vm.igb'}}],'trace-real-window'))
         self.assertFalse(feature_call_observed([{'name':'mcp__autocarp__complete_study','args':{'recording_path':'inputs/vm.igb'}}],'cell-475'))
+        self.assertTrue(feature_call_observed([{'name':'mcp__autocarp__analyze_recording','args':{'recording_path':'inputs/vm.igb'}}],'trace-real-window'))
+        self.assertFalse(feature_call_observed([{'name':'mcp__autocarp__analyze_recording','args':{'recording_path':'inputs/vm.igb'}}],'cell-475'))

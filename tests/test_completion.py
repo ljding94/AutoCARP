@@ -94,3 +94,10 @@ class CompletionTests(unittest.TestCase):
         with patch('autocarp.workflows.manage_workflow',return_value={'state':'failed'}) as workflow:
             with self.assertRaisesRegex(ScienceError,'did not complete'):complete_study(str(self.root),study_id='cell-pacing',wait_s=0)
         self.assertEqual([c.args[0] for c in workflow.call_args_list],['poll'])
+
+    def test_dedicated_recording_tool_has_no_simulation_parameters_and_reuses_the_same_core(self):
+        from autocarp.mcp_server import mcp
+        with patch('autocarp.completion.complete_study',return_value={'state':'completed','simulation_started':False}) as core:
+            _,value=asyncio.run(mcp.call_tool('analyze_recording',{'workspace':str(self.root),'recording_path':'inputs/vm.igb'}))
+        self.assertTrue(value['ok']);self.assertFalse(value['simulation_started'])
+        core.assert_called_once_with(str(self.root),recording_path='inputs/vm.igb',output='completion.json')

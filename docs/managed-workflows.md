@@ -1,6 +1,7 @@
 # Managed scientific workflows (CA-17)
 
-For one study or a supplied Vm recording, start with MCP `complete_study` or CLI
+For one study start with MCP `complete_study`; for a supplied Vm recording use
+`analyze_recording`. Both are also available through CLI
 `autocarp complete`. Scientific choices stay explicit:
 
 ```sh

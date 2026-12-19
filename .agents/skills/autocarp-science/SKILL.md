@@ -1,6 +1,6 @@
 ---
 name: autocarp-science
-description: Complete cardiac simulation tasks with complete_study (or autocarp complete). Explicit study parameters produce simulation, measured facts, plots, replay and exact artifact index. For provided recordings use recording_path and analyze only, never simulate. Coupled plans and scientific reports use manage_workflow.
+description: Complete cardiac simulation tasks with complete_study (or autocarp complete). Explicit study parameters produce simulation, measured facts, plots, replay and exact artifact index. For provided recordings use analyze_recording; analyze only, never simulate. Coupled plans and scientific reports use manage_workflow.
 ---
 
 # AutoCARP scientific workflow
@@ -16,13 +16,13 @@ index; do not chmod, overwrite or extend it with report/provenance metadata.
 
 ## Supplied recording: analyze it and finish
 
-Call the flat MCP tool (no outer params object):
+Call `analyze_recording` with flat arguments (no outer params object):
 
 ```json
 {"workspace":"/absolute/current/workspace","recording_path":"inputs/vm.igb","output":"completion.json"}
 ```
 
-Use the actual input alias and requested index filename. `complete_study`
+Use the actual input alias and requested index filename. `analyze_recording`
 measures the existing IGB, plots node 0 and publishes a `recording` component.
 Do not simulate the original protocol just because it is described in metadata.
 Do not rename `recording` to the name of an upstream experiment. When state is
