@@ -22,6 +22,9 @@ class CompletionTests(unittest.TestCase):
         with patch('autocarp.science_api.analyze_output',side_effect=self.plot),patch('autocarp.workflows.manage_workflow') as workflow:
             result=complete_study(str(self.root),recording_path='inputs/vm.igb')
             self.assertEqual(result['state'],'completed');self.assertFalse(result['simulation_started']);workflow.assert_not_called()
+            self.assertEqual((self.root/'completion.json').stat().st_mode & 0o222,0)
+            self.assertTrue(result['generated_index_read_only']);self.assertEqual(result['next_action']['action'],'finish')
+            self.assertNotIn('scientific_verification',result);self.assertIn('validation_scope',result)
             self.assertEqual(result['measurements']['time_start_ms'],7);self.assertEqual(result['measurements']['time_end_ms'],17)
             self.assertEqual(set(json.loads((self.root/'completion.json').read_text())['components']),{'recording'})
             before={str(p):p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
@@ -37,9 +40,19 @@ class CompletionTests(unittest.TestCase):
         other=self.root/'other.igb';other.write_bytes(real.read_bytes());self.source.unlink();self.source.symlink_to(other)
         with self.assertRaisesRegex(ScienceError,'changed'):complete_study(str(self.root),recording_path='inputs/vm.igb')
 
+    def test_explicit_permission_bypass_and_index_edit_are_detected_on_reuse(self):
+        with patch('autocarp.science_api.analyze_output',side_effect=self.plot):complete_study(str(self.root),recording_path='inputs/vm.igb')
+        index=self.root/'completion.json';index.chmod(0o644);d=json.loads(index.read_text());d['report']={'provenance':'unrequested'};index.write_text(json.dumps(d))
+        with self.assertRaisesRegex(ScienceError,'changed'):complete_study(str(self.root),recording_path='inputs/vm.igb')
+
+    def test_corrupt_index_structure_has_a_controlled_failure(self):
+        with patch('autocarp.science_api.analyze_output',side_effect=self.plot):complete_study(str(self.root),recording_path='inputs/vm.igb')
+        index=self.root/'completion.json';index.chmod(0o644);index.write_text('{}')
+        with self.assertRaisesRegex(ScienceError,'invalid or changed'):complete_study(str(self.root),recording_path='inputs/vm.igb')
+
     def test_ambiguous_mode_unsafe_or_existing_output_never_starts_science(self):
         with patch('autocarp.workflows.manage_workflow') as workflow,patch('autocarp.recording_bundle.recording_bundle') as bundle:
-            for opts in ({},{'study_id':'cell-pacing','recording_path':'inputs/vm.igb'},{'recording_path':'inputs/vm.igb','parameters':{'duration_ms':10}},{'recording_path':'inputs/vm.igb','output':'../escape.json'},{'study_id':'unsupported'},{'study_id':'cell-pacing','wait_s':True}):
+            for opts in ({},{'study_id':'cell-pacing','recording_path':'inputs/vm.igb'},{'recording_path':'inputs/vm.igb','parameters':{'duration_ms':10}},{'recording_path':'inputs/vm.igb','output':'../escape.json'},{'study_id':'unsupported'},{'study_id':'cell-pacing','wait_s':True},{'recording_path':'inputs/missing.igb'},{'study_id':'cell-pacing','output':'.autocarp-completion.json'},{'study_id':'cell-pacing','output':'workflow.json'}):
                 with self.subTest(opts=opts),self.assertRaises(ScienceError):complete_study(str(self.root),**opts)
             (self.root/'completion.json').write_text('preserve')
             with self.assertRaises(ScienceError):complete_study(str(self.root),study_id='cell-pacing')

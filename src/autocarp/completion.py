@@ -6,6 +6,7 @@ the existing managed core and never generates interpretation or changes inputs.
 import fcntl
 import json
 import math
+import os
 from pathlib import Path
 import time
 
@@ -18,20 +19,28 @@ COMPONENTS={'cell-pacing':'pacing','apd-restitution':'restitution','conduction-v
 
 def _artifacts(root,index):
     paths={index};data=load_json(root/index)
-    paths.update(data['plot'].values())
-    paths.update(r['path'] for r in data['measurements'].values())
-    for c in data['components'].values():
-        paths.add(c['parameters']['path']);paths.update(c['outputs'].values());paths.update(c.get('replay_outputs',{}).values())
-    paths.update(s['path'] for s in data.get('snapshots',[]))
+    try:
+        paths.update(data['plot'].values())
+        paths.update(r['path'] for r in data['measurements'].values())
+        for c in data['components'].values():
+            paths.add(c['parameters']['path']);paths.update(c['outputs'].values());paths.update(c.get('replay_outputs',{}).values())
+        paths.update(s['path'] for s in data.get('snapshots',[]))
+    except (KeyError,TypeError,AttributeError) as error:raise ScienceError('Artifact index shape is invalid or changed; cached success refused') from error
     return {relative(p):fingerprint(root/relative(p)) for p in sorted(paths)}
 
 
 def _finished(root,state,index,metrics,units):
+    generated=root/state['request']['output']
+    generated.chmod(generated.stat().st_mode & ~0o222)
     state.update(state='completed',artifacts=_artifacts(root,state['request']['output']))
+    public_index={key:index[key] for key in ('status','path','sha256','bytes')}
     result={'state':'completed','workspace':str(root),'execution_kind':state['request']['mode'],'artifact_index':index,
             'measurements':metrics,'units':units,'simulation_started':state['request']['mode']=='simulation',
-            'scientific_verification':'not_performed','next_action':{'action':'present_artifacts','index':index['path']},
-            'instructions':'The requested data assembly is complete. Present this exact index and its figures; keep interpretation in your response or a separate file. Do not reconstruct or add keys to the index. For provided data, do not launch a replacement simulation. Independent numerical/physiological validation is separate.'}
+            'checks_performed':['Source-bound measurements and plots assembled from the actual outputs','Artifact references and integrity checked']+(['Original preservation and full-output replay equality checked'] if state['request']['mode']=='simulation' else ['Provided recording source bytes preserved; no simulation launched']),
+            'validation_scope':'Actual-output measurements and artifact integrity. Independent reference acceptance and physiological validation are separate, outside this operation; they are not prerequisites for returning these requested artifacts.',
+            'generated_index_read_only':True,'next_action':{'action':'finish','index':index['path']},
+            'instructions':'This operation is complete. Finish with the index/figure links, requested quantities and limits. The generated index is read-only; do not change permissions, overwrite it or add report/provenance metadata. Extra notes belong in the response or a separate file. A request to report a metric does not request a PDF. For supplied data, do not simulate an upstream protocol to validate the recording. Create a separate report only if the user explicitly requested a report document.'}
+    result['artifact_index']=public_index
     state['result']=result;write_json(root/'.autocarp-completion.json',state)
     return result
 
@@ -45,11 +54,15 @@ def complete_study(workspace,study_id=None,parameters=None,component_id=None,rec
         if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value<0 or value>maximum or (name!='wait_s' and value==0):raise ScienceError('Invalid bounded '+name)
     if (study_id is None)==(recording_path is None):raise ScienceError('Choose one explicit study_id or provided recording_path')
     relative(output)
+    if output in {'.autocarp-completion.json','.autocarp-completion.lock','.workflow.lock','workflow.json','workflow-job.json','snapshot.json','original','attempts','analysis','figures','replay','reports','evidence'}:raise ScienceError('Output conflicts with reserved completion/workflow state')
     if recording_path is not None:
         if parameters not in (None,{}) or component_id not in (None,'recording'):raise ScienceError('Provided recordings do not take simulation parameters or simulated component IDs; their component is recording')
         if not isinstance(recording_path,str) or not recording_path:raise ScienceError('A provided recording path is required')
-        path=Path(recording_path);path=path if path.is_absolute() else root/path
-        request={'mode':'provided_recording_analysis','recording_path':str(path.absolute()),'output':output}
+        path=Path(recording_path);path=Path(os.path.abspath(path if path.is_absolute() else root/path))
+        try:relative(path.relative_to(root).as_posix())
+        except ValueError as error:raise ScienceError('Provide the recording through a workspace input alias') from error
+        if not path.is_file():raise ScienceError('Provided recording path does not exist')
+        request={'mode':'provided_recording_analysis','recording_path':str(path),'output':output}
     else:
         from autocarp.study_contract import resolve_parameters
         resolve_parameters(study_id,parameters)

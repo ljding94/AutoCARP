@@ -1,0 +1,66 @@
+{
+  "reviewer": "Local GPT-OSS120B service via Pi on the manager Mac, distinct from the Ergo/Gemma service endpoints",
+  "source": "Source/context only; no read/bash tools or grading access",
+  "duration_s": 63.55716279099579,
+  "findings": [
+    {
+      "severity": "high",
+      "location": "complete_study() \u2013 component selection",
+      "issue": "Component ID is derived from a hard\u2011coded COMPONENTS dict without validation; an unknown study_id raises a KeyError before any workspace checks.",
+      "fix": "Validate study_id against COMPONENTS keys and raise a clear ScienceError if absent; consider a configurable mapping or explicit component_id parameter.",
+      "manager_assessment": "rejected",
+      "manager_reason": "resolve_parameters rejects unknown study IDs first; negative test covers this."
+    },
+    {
+      "severity": "high",
+      "location": "complete_study() \u2013 next_action payload",
+      "issue": "When a running job times out, the returned `next_action.arguments.wait_s` is hard\u2011coded to 30\u202fs, ignoring the caller\u2011supplied `wait_s`. Subsequent calls will use a different timeout, breaking retry semantics.",
+      "fix": "Propagate the original `wait_s` (and other arguments) into `next_action.arguments` instead of overwriting it.",
+      "manager_assessment": "rejected",
+      "manager_reason": "wait_s controls bounded polling, not science/retry parameters. A30-second next poll deliberately reduces round trips."
+    },
+    {
+      "severity": "medium",
+      "location": "complete_study() \u2013 lock handling",
+      "issue": "The lock file is opened with mode `'a'` and never removed or unlocked on normal completion, leaving a stale lock that blocks future requests on the same workspace.",
+      "fix": "After successful completion or failure, close the file and delete `root/.autocarp-completion.lock` (or release it with `fcntl.flock(..., LOCK_UN)`).",
+      "manager_assessment": "rejected",
+      "manager_reason": "The with block closes the descriptor and releases flock. Repeat-call tests already verify reacquisition; deleting lock files could introduce a race."
+    },
+    {
+      "severity": "medium",
+      "location": "_finished() \u2013 public_index construction",
+      "issue": "Assumes the exported index dict contains `status`, `path`, `sha256`, `bytes`. Missing keys raise KeyError, causing the whole completion to fail even when the index is valid.",
+      "fix": "Use `public_index = {k: index.get(k) for k in ('status','path','sha256','bytes') if k in index}` and handle absent keys gracefully.",
+      "manager_assessment": "rejected",
+      "manager_reason": "The core exporter guarantees all receipt keys. Missing proof metadata should fail closed rather than silently return partial keys."
+    },
+    {
+      "severity": "medium",
+      "location": "_artifacts() \u2013 input validation",
+      "issue": "Relies on keys like `data['plot']`, `data['measurements']`, `data['components']` being present. Corrupt or partial index files raise unhelpful exceptions rather than a controlled ScienceError.",
+      "fix": "Validate presence of expected sections and raise a descriptive ScienceError if they are missing.",
+      "manager_assessment": "accepted",
+      "manager_reason": "Corrupted index shapes now raise a controlled ScienceError; added a negative test."
+    },
+    {
+      "severity": "low",
+      "location": "complete_study() \u2013 unused `relative(output)` call",
+      "issue": "The call to `relative(output)` has no effect; intended path sanitisation is lost.",
+      "fix": "Assign the sanitized path back to a variable used later, e.g., `output = relative(output)`.",
+      "manager_assessment": "rejected",
+      "manager_reason": "relative is a validation function that raises on unsafe input; no transformed value is required."
+    },
+    {
+      "severity": "low",
+      "location": "complete_study() \u2013 missing existence check for provided recording_path",
+      "issue": "The function accepts any string for `recording_path` without verifying the file exists, leading to downstream `recording_bundle` failures that are harder to debug.",
+      "fix": "Add `if not path.is_file(): raise ScienceError('Provided recording_path does not exist')` before building the request.",
+      "manager_assessment": "accepted",
+      "manager_reason": "Missing/outside provided paths now fail before completion state is created."
+    }
+  ],
+  "manager_added_check": "Reject index filenames that collide with internal completion/workflow state before executing science.",
+  "limits": "Model review is advisory. Rejected false positives are documented; actual tests/scientific artifacts remain acceptance evidence.",
+  "timing_disclosure": "This untimed source-review helper ran concurrently with the development gate on Spark. It did not run on Spark, call the timed model endpoints, inspect active case workspaces or supply assistance to an attempt. Development latency remains descriptive; no controlled efficiency or final-experiment claim is made."
+}

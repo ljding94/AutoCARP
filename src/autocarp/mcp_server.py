@@ -45,6 +45,7 @@ mcp = FastMCP(
     SERVER_NAME,
     instructions=(
         "AutoCARP provides pinned scientific studies and reusable output analysis. "
+        "Do only the requested work. When complete_study returns state completed, finish with its artifact links, quantities and stated validation scope. Reporting a metric does not request a standalone PDF; create a report document only when explicitly requested. Supplied-data analysis must not turn into a new simulation to reproduce the source protocol. Generated indexes are read-only and must remain unchanged. "
         "For one study use complete_study with explicit study_id and parameters: it runs, measures, plots, replays and publishes the requested artifact index. For supplied recordings use complete_study(recording_path=...) instead: it only analyzes the supplied data and never simulates. Preserve its generated index. For coupled plans or agent-authored reports use manage_workflow. Use check_report for read-only preflight. Use list_studies for the supported protocols. "
         "Use analyze_output to inspect clocks/units, measure APD/CV/activation, or create source-bound plots, maps and saved-frame animations. Use create_report to package the agent-authored interpretation with evidence-bound claims as HTML/PDF. "
         "The separately verified cell-to-tissue comparison uses list_recipes, check_environment, plan_recipe, run_recipe, get_run_status, and get_run_result. "
@@ -703,7 +704,7 @@ class ReplayStudyInput(BaseModel):
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=False))
 def list_studies() -> dict[str, Any]:
-    """List pinned studies and parameter schemas. For complete studies prefer manage_workflow(create, advance, poll, brief, report with narrative_path). Scientific acceptance is separate from execution."""
+    """List supported protocols and parameter schemas. Prefer complete_study for one study or provided-data completion; use manage_workflow for coupled plans or explicitly requested report documents."""
     from autocarp.studies import catalog
     return {"ok":True,"recommended_tool":"complete_study","guidance":"Supply workspace, study_id and the researcher's exact parameters; the core assembles the actual measured index and figures. For supplied data use recording_path instead and do not launch a simulation. Coupled plans/reports use manage_workflow.","studies":catalog()}
 
@@ -762,7 +763,7 @@ class ReportInput(BaseModel):
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
 def create_report(params: ReportInput) -> dict[str, Any]:
-    """Package the agent's own methods, results, limitations and conclusions with verified file/value bindings. Rendering is not independent scientific acceptance. No narrative or simulation data is invented."""
+    """Only for an explicitly requested report document. Package the agent's own methods/results/limits with verified bindings. A request to report a metric does not require this tool. Rendering is not independent scientific acceptance; no narrative/data is invented."""
     from autocarp.reporting import build_report
     try:
         return {"ok":True,**build_report(params.spec_path,params.output_dir)}
@@ -778,7 +779,7 @@ class ReportCheckInput(BaseModel):
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True,destructiveHint=False,idempotentHint=True,openWorldHint=False))
 def check_report(params: ReportCheckInput) -> dict[str, Any]:
-    """Read-only report preflight. Collect independent binding/path issues and renderer readiness; never rerun simulation."""
+    """Read-only preflight for an explicitly requested report document. Check bindings/paths and renderer readiness; never rerun simulation. Numerical study completion alone does not require a PDF report."""
     from autocarp.report_preflight import check_report_spec
     try:
         return {"ok": True, **check_report_spec(params.spec_path,params.output_dir)}

@@ -7,6 +7,12 @@ description: Complete cardiac simulation tasks with complete_study (or autocarp 
 
 Choose the path from the user's request. The agent chooses the exact model,
 protocol and interpretation; the core assembles measurements and artifacts.
+When complete_study returns completed, finish with its links and measured facts.
+Its validation_scope states which checks were done; independent reference or
+physiological validation is separate work, not an unfinished assembly step.
+"Report a metric" means return the requested quantity, not create a PDF. Create a
+report document only when explicitly requested. Preserve the read-only generated
+index; do not chmod, overwrite or extend it with report/provenance metadata.
 
 ## Supplied recording: analyze it and finish
 

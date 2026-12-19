@@ -19,6 +19,14 @@ Use the researcher's requested index filename; the default is `completion.json`.
 The tool generates no narrative or independent acceptance verdict. Coupled plans
 and requested scientific reports use the managed stages below.
 
+The completed response lists `checks_performed` and their `validation_scope`.
+Independent reference or physiological validation is separate work, rather than
+an unfinished artifact-assembly step. Return the requested quantities and links
+once complete. The generated index has read-only file permissions to discourage
+accidental extension; an owner can bypass permissions, and cached reuse still
+checks content hashes. This is an integrity convention, not an OS security boundary.
+Additional notes and optional documents belong in separate files.
+
 The agent chooses the scientific protocol and writes its interpretation. The
 shared Python core handles paths, frozen parameters, checkpoints, measurements,
 figures, original-file integrity and portable report assembly. CLI and MCP call

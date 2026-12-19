@@ -1,6 +1,7 @@
 # AutoCARP MCP server (CA-05)
 
-AutoCARP exposes the pinned cell-to-tissue workflow through a local stdio
+AutoCARP exposes the pinned cell-to-tissue recipe, supported scientific studies,
+provided-data analysis and report assembly through a local stdio
 [Model Context Protocol](https://modelcontextprotocol.io/) server. The server is
 a thin adapter: planning, execution, replay, and scientific verification all run
 through the same Python functions as the CLI.
@@ -76,8 +77,21 @@ verified, or a status/result read completed. It is false for setup, execution,
 or verification failures. Use `execution_status` for the run lifecycle and
 `verification_status` for the CA-04 result.
 
+For scientific utilities, `ok` means the operation was accepted or completed,
+not independent numerical or physiological acceptance. In particular,
+`complete_study` can return `ok: true` with `state: running`: follow its same-tool
+`next_action` until completed or failed. Completed responses list actual checks
+and their validation scope; finish with the requested artifacts. A request to
+report a measured quantity does not request a separate PDF document.
+
 | Tool | Purpose | Side effects |
 | --- | --- | --- |
+| `complete_study` | Preferred single-study or supplied-recording task: explicit simulation parameters, or recording_path for analysis only. Returns measured facts, plots and an exact index; supports bounded polling and checked reuse. | Creates requested artifacts and a read-only index; supplied-data mode never simulates |
+| `list_studies` | Supported protocols, models and parameter schemas. | None |
+| `manage_workflow` | Coupled plans, individual stages, detached jobs, agent-authored narrative reports and exact exports. | Versioned workflow artifacts |
+| `run_study` / `replay_study` | Lower-level simulation or replay; final index assembly is separate. | Fresh run/replay outputs |
+| `analyze_output` | Shared numerical parsers and source-bound plots/animations. | Requested derived artifacts |
+| `create_report` / `check_report` | Assemble or preflight an explicitly requested report document with agent-written interpretation. | Assembly writes artifacts; preflight is read-only |
 | `list_recipes` | Describe `cell-to-tissue`, its variants, defaults, and pinned reference. | None |
 | `check_environment` | Resolve simulator paths, validate pinned versions, and report actionable setup errors. | None |
 | `plan_recipe` | Resolve and validate a plan without creating a run directory. | None |
@@ -92,13 +106,21 @@ error with `ok: false`, `error.type`, and `error.message`.
 
 ### Call shape
 
-Every tool except `list_recipes` takes one top-level `params` object:
+`complete_study` uses flat arguments:
+
+```json
+{"workspace":"/absolute/study","recording_path":"inputs/vm.igb","output":"completion.json"}
+```
+
+For new simulations replace recording_path with study_id and parameters. Do not
+supply both modes. `list_recipes` and `list_studies` take `{}`. The remaining
+tools use one top-level `params` object, for example:
 
 ```json
 {"params": {"run_id": "ca-05-reviewer-stdio"}}
 ```
 
-Do not pass flat arguments. `check_environment` reports setup problems in
+Follow the advertised tool schema. `check_environment` reports setup problems in
 `errors` and, when not ready, an `error` object of type `EnvironmentNotReady`.
 
 ### Result fields
