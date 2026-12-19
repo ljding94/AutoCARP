@@ -1,0 +1,15 @@
+{
+  "disposition": "Requires changes; not integrated",
+  "source_review_complete": true,
+  "functional_tests_run": false,
+  "findings": [
+    {"issue": "fingerprint() includes an absolute path; dictionary unpacking after an explicit relative path overwrites it in receipt entries.", "fix": "Keep relative paths explicit and include only sha256/bytes from fingerprints, or nest the complete fingerprint separately.", "test": "Assert all delivered/source artifact paths in receipts remain workspace-relative and resolve to intended files."},
+    {"issue": "The default receipt is hardcoded to delivery-001.json instead of using version selection.", "fix": "Pass None to output_path when no receipt name is supplied, so a second fresh delivery selects the next version.", "test": "Two successful deliveries with distinct requested outputs and default receipts produce001 and002 while preserving both."},
+    {"issue": "The report destination-inside-source check is reversed and allows a fresh directory inside the source report bundle.", "fix": "Reject destinations equal to or nested under the source report parent before writing.", "test": "A request targeting source-report/new-folder raises and leaves the entire workspace unchanged."},
+    {"issue": "sorted(parent.rglob('*')) materializes an unbounded tree before enforcing counts; measurement JSON files are loaded before aggregate size checks.", "fix": "Traverse only whitelisted report leaves and assets, with bounded entry/file counters; register unique source size/count before each read/load.", "test": "Oversized or over-count sources reject before writes, without traversing unrelated report subtrees."},
+    {"issue": "Source hashes are captured only after writes; changed sources can bind new hashes to values loaded earlier.", "fix": "Fingerprint every source around its read and verify the full source ledger before publishing the receipt; verify copied bytes against pre-copy source digests.", "test": "A source JSON mutated during a copy must not produce a success receipt, and existing files must never be overwritten."},
+    {"issue": "measurements-only options count as a deliverable, but produce no requested answer/plot/report output. Non-string selected elements can cause TypeError before validation.", "fix": "Require an actual output option and validate selected element types before set operations.", "test": "Selector-only requests and unhashable measurement items fail with controlled ScienceError and no outputs."},
+    {"issue": "An allowed arbitrary same-parent report spec can be omitted from the copied bundle because the allowlist copies only report.json.", "fix": "Either copy the explicitly declared spec basename with the bundle or reject unsupported spec layout before writes; never claim a requested bundle complete while omitting its spec.", "test": "Directory-only delivery includes its declared spec with unchanged bytes or rejects the layout before writes."}
+  ],
+  "constraints": "Product-only, no graders/tasks/model settings/scientific calculations changed. Revised code remains a prototype until manager review, full tests and actual simulation/report checks."
+}
