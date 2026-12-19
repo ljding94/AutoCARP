@@ -50,7 +50,7 @@ def attempt(case,pricing=None):
 def group(rows):
     accepted=[r for r in rows if r['passed']];count=len(accepted);total=len(rows)
     result={'attempts':total,'passed':count,'pass_fraction':count/total if total else None,'resources':{},'successful_attempt_resources':{}}
-    getters={'duration_s':lambda r:r['duration_s'],'tool_calls':lambda r:r['tool_calls'],
+    getters={'duration_s':lambda r:r['duration_s'],'tool_calls':lambda r:r['tool_calls'],'model_messages':lambda r:r['model_calls'],
         **{'tokens_'+k:(lambda r,key=k:r['tokens'][key]) for k in TOKEN_KEYS},
         'pi_input_exposure_tokens':lambda r:r['pi_input_exposure_tokens'],'pi_total_reported_tokens':lambda r:r['pi_total_reported_tokens'],
         'reasoning_tokens':lambda r:r['reasoning_tokens'],'estimated_usd':lambda r:r['estimated_usd']}
@@ -121,6 +121,7 @@ def compare(summary,pricing=None):
         'verdict_basis':'Unchanged case.passed; no audit outcomes substituted','groups':groups,'families':families,'paired_descriptive':pairs,'attempts':records,'pricing':pricing,
         'definitions':{'input':'Pi-reported input counter; backend/adapter semantics apply.','cacheRead':'Pi-reported cache-read counter, separate from input and cache writes.','cacheWrite':'Pi-reported cache-write counter.',
             'pi_input_exposure_tokens':'Arithmetic sum of Pi input/cacheRead/cacheWrite counters across requests, not unique research text.','pi_total_reported_tokens':'Input exposure plus Pi output; reasoning may already be included in output and is never added again.',
+            'model_messages':'Pi assistant-message starts, not an independently measured HTTP request/retry count.',
             'resources_per_accepted_deliverable':'All attempt resources including failures / unchanged accepted count; undefined for zero accepted or missing resource observations.',
             'estimated_usd':'Unknown unless explicit sourced per-million prices are supplied. Local model config zero prices do not establish zero compute cost.'},
         'limitations':['Descriptive within one cohort/model; parameter variants and repeats are correlated. No independent-problem significance claim.',
