@@ -1,0 +1,133 @@
+{
+  "ok": true,
+  "run_id": "ca05-plan",
+  "recipe_id": "cell-to-tissue",
+  "recipe": {
+    "revision": "885ef12eda22afe5545d4181e3b189923b54b76f",
+    "run_py": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init/run.py",
+    "run_py_sha256": "06c342d8d370de960a55d11ec0a1d71b8032f68f000cab4e576f8c0c87623e42",
+    "tutorial": "https://opencarp.org/documentation/examples/02_ep_tissue/03b_study_prep_init",
+    "model": "DrouhardRoberge",
+    "bcl_ms": 500,
+    "npls": 10,
+    "variants": [
+      "default",
+      "sv_init"
+    ]
+  },
+  "inputs": {
+    "model": {
+      "value": "DrouhardRoberge"
+    },
+    "bcl": {
+      "value": 500,
+      "unit": "ms"
+    },
+    "npls": {
+      "value": 10,
+      "unit": "1"
+    },
+    "np": {
+      "value": 1,
+      "unit": "processes"
+    },
+    "tissue_dt": {
+      "value": 100,
+      "unit": "us"
+    },
+    "tend": {
+      "value": 50,
+      "unit": "ms"
+    },
+    "timedt": {
+      "value": 10,
+      "unit": "ms"
+    },
+    "spacedt": {
+      "value": 1,
+      "unit": "ms"
+    },
+    "fingerprints": {
+      "example_run_py": {
+        "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/share/examples/02_EP_tissue/03B_study_prep_init/run.py",
+        "sha256": "06c342d8d370de960a55d11ec0a1d71b8032f68f000cab4e576f8c0c87623e42"
+      },
+      "carputils_settings": {
+        "path": "/home/ldq/Work/AutoCARP/runtime/settings.yaml",
+        "sha256": "d8c81693d32f3837ec906d0fa13551289d60092e5229353d0c4a1163c1c70ef6"
+      }
+    }
+  },
+  "software": {
+    "openCARP": {
+      "release": "v20.0",
+      "git_hash": "ffce19513ca90235192fff261160f53167921877",
+      "path": "/home/ldq/Work/AutoCARP/runtime/opencarp-image/root/usr/local/lib/opencarp/bin/openCARP"
+    },
+    "carputils": {
+      "commit": "49bc2a4eabc5efc019aab174142ddf89fda18812",
+      "package_version": "0.0.0",
+      "python": "/home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python"
+    }
+  },
+  "variants": {
+    "default": {
+      "init_method": null,
+      "working_directory": "default",
+      "stages": [
+        {
+          "name": "mesh",
+          "cwd": "default",
+          "timeout_s": 300.0
+        },
+        {
+          "name": "tissue",
+          "cwd": "default",
+          "timeout_s": 300.0
+        }
+      ],
+      "artifacts": {
+        "parameters": "default/tissue/parameters.par",
+        "electrics_log": "default/tissue/electrics.log",
+        "stdout": "default/stdout.log",
+        "stderr": "default/stderr.log",
+        "vm": "default/tissue/vm.igb",
+        "cai": "default/tissue/Cai.igb"
+      }
+    },
+    "sv_init": {
+      "init_method": "sv_init",
+      "working_directory": "sv_init",
+      "stages": [
+        {
+          "name": "mesh",
+          "cwd": "sv_init",
+          "timeout_s": 300.0
+        },
+        {
+          "name": "cell",
+          "cwd": "sv_init",
+          "timeout_s": 300.0
+        },
+        {
+          "name": "tissue",
+          "cwd": "sv_init",
+          "timeout_s": 300.0
+        }
+      ],
+      "artifacts": {
+        "parameters": "sv_init/tissue/parameters.par",
+        "electrics_log": "sv_init/tissue/electrics.log",
+        "stdout": "sv_init/stdout.log",
+        "stderr": "sv_init/stderr.log",
+        "vm": "sv_init/tissue/vm.igb",
+        "cai": "sv_init/tissue/Cai.igb",
+        "state": "sv_init/INIT.sv",
+        "cell_trace": "sv_init/Trace_0.dat",
+        "cell_trace_header": "sv_init/DrouhardRoberge_trace_header.txt",
+        "cell_fout": "sv_init/tissue/DrouhardRoberge_bcl_500ms.txt"
+      }
+    }
+  },
+  "note": "No run directory was created. Use run_recipe with this run_id to execute."
+}
