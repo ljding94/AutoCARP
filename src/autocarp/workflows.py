@@ -11,7 +11,7 @@ import re
 
 from autocarp.science import ScienceError, fingerprint
 from autocarp.study_contract import resolve_parameters, ensure_writable
-from autocarp.workflow_storage import write_json, hashes, seal, verify_seal, locked
+from autocarp.workflow_storage import write_json, hashes, seal, verify_seal, locked, read_snapshot
 
 ACTIONS = ('create', 'run', 'analyze', 'replay', 'context', 'report', 'status', 'recover', 'brief', 'advance', 'poll', 'export')
 RESERVED = ('original', 'attempts', 'analysis', 'figures', 'replay', 'reports', 'evidence', 'snapshot.json', 'workflow.json', 'workflow-job.json')
@@ -52,8 +52,8 @@ def _check(root, data):
             if attempt.get('seal'):
                 verify_seal(_confined(root, attempt['path']), attempt['seal'])
     if (root / 'snapshot.json').exists():
-        snapshot = json.loads((root / 'snapshot.json').read_text())
-        if hashes(root / 'original') != snapshot['files']:
+        snapshot,_ = read_snapshot(root / 'snapshot.json')
+        if hashes(root / 'original') != snapshot:
             raise ScienceError('Original simulation tree differs from the pre-replay snapshot')
     for item in data['components']:
         for replay in item['replays']:
@@ -281,7 +281,7 @@ def _replay(root, data, item, timeout_s, retry):
     if any(not c['attempts'] or c['attempts'][-1]['status'] == 'running' for c in data['components']):
         raise ScienceError('Finish all component executions before freezing the original snapshot')
     if not (root / 'snapshot.json').exists():
-        write_json(root / 'snapshot.json', {'schema_version': 1, 'files': hashes(root / 'original')})
+        write_json(root / 'snapshot.json', hashes(root / 'original'))
     destination = _fresh(root, 'replay', item['id'])
     record = {'path': str(destination.relative_to(root)), 'status': 'running'}
     item['replays'].append(record); _save(root, data)

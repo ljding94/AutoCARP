@@ -72,7 +72,7 @@ class CompactLedgerTests(unittest.TestCase):
             write_json(root/'workflow-job.json',{'job_id':'a'*32})
             write_json(root/jobdir/'status.json',{'aggregate_path':jobdir+'/replay-summary.json'})
             write_json(root/jobdir/'replay-summary.json',{'original_preserved':True,'numerical_replay_equal':True})
-            write_json(root/'snapshot.json',{'files':{'pacing/study.json':'hash'}})
+            write_json(root/'snapshot.json',{'files':{'pacing/study.json':'0'*64}})
             item={'id':'pacing','study_id':'cell-pacing','requested_parameters':params,'parameters':params,
                   'attempts':[{'path':'original/pacing','status':'completed','resolved_parameters':params}],
                   'analysis':[{'path':'analysis/pacing/v001','figures':'figures/pacing/v001','status':'completed'}],

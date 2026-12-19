@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from autocarp.science import ScienceError, fingerprint
+from autocarp.workflow_storage import read_snapshot
 
 
 def _inside(root, relative):
@@ -122,7 +123,9 @@ def brief(root,data):
             if result_file.is_file():out['replay_output_paths']=_output_paths(root,replay_dir,json.loads(result_file.read_text()),{})
         components.append(out)
     ready=all(c['execution']==c['analysis']==c['replay']=='completed' for c in components)
-    if (root/'snapshot.json').is_file():snapshots.insert(0,{'root':'original','path':'snapshot.json','pointer':'/files'})
+    if (root/'snapshot.json').is_file():
+        _,snapshot_pointer=read_snapshot(root/'snapshot.json')
+        snapshots.insert(0,{'root':'original','path':'snapshot.json','pointer':snapshot_pointer})
     from autocarp.workflow_jobs import _read
     job=_read(root);aggregate=_inside(root,job['aggregate_path']) if job and job.get('aggregate_path') else None
     if aggregate and aggregate.is_file():

@@ -35,6 +35,23 @@ def hashes(root, exclude_seal=False):
     return result
 
 
+def read_snapshot(path):
+    """Read portable path/hash maps and previously saved versioned envelopes."""
+    try:
+        value=json.loads(Path(path).read_text())
+        if not isinstance(value,dict):raise ValueError('Snapshot must be an object')
+        pointer=''
+        if isinstance(value.get('files'),dict):
+            if set(value)-{'schema_version','files'} or value.get('schema_version',1)!=1:raise ValueError('Unsupported snapshot envelope')
+            value=value['files'];pointer='/files'
+        for name,digest in value.items():
+            if not isinstance(name,str) or not name or Path(name).is_absolute() or any(p in ('','.','..') for p in name.split('/')) or '\\' in name:raise ValueError('Invalid snapshot path')
+            if not isinstance(digest,str) or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):raise ValueError('Invalid snapshot digest')
+        return value,pointer
+    except (ValueError,TypeError,OSError) as error:
+        raise ScienceError('Invalid original snapshot: '+str(error)) from error
+
+
 def seal(root):
     root = Path(root)
     write_json(root / SEAL_NAME, {'schema_version': 1, 'files': hashes(root, True)})

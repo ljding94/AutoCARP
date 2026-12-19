@@ -87,7 +87,11 @@ Completed simulation trees are hash sealed. AutoCARP refuses new outputs under
 those trees and detects changed, added or missing files before later actions.
 This is accidental-mutation protection, not an operating-system sandbox against
 a malicious shell. `snapshot.json` records the full first-attempt original tree
-before the first replay. New executions and retries are then frozen. Replay
+before the first replay as a flat `{relative_path: sha256}` map, usable by
+independent file-audit tools. Previously saved `{schema_version: 1, files: ...}`
+snapshots remain readable without rewriting them. Evidence exports select the
+correct JSON pointer for either format. Every original file remains covered.
+New executions and retries are then frozen. Replay
 compares actual numerical recordings, not generated figures or report text.
 
 Successful stages are idempotent. `status` reads checkpoints even while another
