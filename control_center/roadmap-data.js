@@ -517,7 +517,7 @@ globalThis.autocarpRoadmap = {
       "title": "Improve AutoCARP on the original benchmark and retain hard-task stress results",
       "status": "in_progress",
       "area": "Shared-core evidence export, provided-recording analysis, matched model comparison and resource accounting",
-      "summary": "Delivery candidate4ab47fd passed actual original replay/report checks (11) and CLI/MCP/Python gate (15).329 local tests passed (327pass/two skips),329 Spark tests passed17.015s. Requested fixed six-family/Ergo-Gemma diagnostic now running12attempts detached on Spark;saved checkpoint:3/12 completed,Ergo2/3;remaining cohorts incomplete. No final rate/new80% claim;original54-case baseline and previous failures unchanged.",
+      "summary": "Delivery candidate 4ab47fd passed actual original replay/report checks (11) and CLI/MCP/Python gate (15). Required local suite: 329 tests, 327 passed/two skips; all 329 passed on Spark. Fixed six-family Ergo/Gemma diagnostic running detached on Spark: saved checkpoint 5/12 completed, ergo 2/5; remaining results incomplete. No final success-rate claim. Historical baseline and previous failures unchanged.",
       "depends_on": [
         "CA-17"
       ],
