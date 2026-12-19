@@ -1,6 +1,6 @@
 ---
 name: autocarp-science
-description: Use AutoCARP to plan, execute, measure, replay and report openCARP cell, restitution, tissue/CV and prepared-organ studies. Prefer managed advance/poll jobs, compact scientific brief and agent-authored narrative-only reports. Also analyze provided IGB/bench outputs without rerunning simulations.
+description: Use AutoCARP to plan, execute, measure, replay and report openCARP cell, restitution, tissue/CV and prepared-organ studies. Prefer managed advance/poll jobs, exact evidence export and agent-authored narrative-only reports. Analyze provided recordings with recording-bundle. Also analyze provided IGB/bench outputs without rerunning simulations.
 ---
 
 # AutoCARP scientific workflow
@@ -60,6 +60,23 @@ same shared core is available as `autocarp workflow ACTION WORKSPACE --json`.
    copy a large claim/artifact registry or delete an earlier report to retry.
    Fix narrative/preflight issues without rerunning successful simulations.
 
+6. **Export the artifact index** with `manage_workflow(action="export", workspace=...,
+   export_options={...})`. This writes the actual file paths, resolved parameter
+   references, measurement units/pointers, primary figure, original snapshot,
+   replay outputs and available report paths. Use this instead of hand-copying
+   a registry or retyping quantities. Options:
+
+   ```json
+   {"output":"requested-index.json","primary_component":"slab","component_aliases":{"cell":"heart-cell"},"require_replay":true,"require_report":true}
+   ```
+
+   Choose the filename, primary plot component and role aliases from the
+   researcher's deliverable request; the example is not a prescribed study.
+   Single-component studies do not need primary_component. `measurements` can
+   select an explicit list of actual unambiguous quantities from `brief`.
+   The output must be fresh. Export reports artifact completeness only;
+   independent numerical and physiological acceptance remain separate.
+
 ## Scientific rules
 
 - `conduction-velocity` measures without tuning by default. For a requested
@@ -90,7 +107,17 @@ same shared core is available as `autocarp workflow ACTION WORKSPACE --json`.
 
 ## Analyze provided data or customize a workflow
 
-Do not run a new simulation when only analysis is requested. Prefer
+Do not run a new simulation when only analysis is requested. Prefer a single
+`analyze_output(operation="recording-bundle", path=WORKSPACE_INPUT_ALIAS,
+options={"workspace":ABSOLUTE_WORKSPACE,"output":"requested-index.json"})`.
+It measures whole-volume activation and the true IGB clock, plots node0 Vm,
+and exports a canonical `recording` component with exact references and units.
+A provided-input symlink is supported; source bytes are preserved. It writes
+versioned analysis bundles and never launches a simulator. Use node only when
+a different trace node is requested. This is source-bound analysis, not a
+physiological validation claim.
+
+For measurements without a bundle, use
 `analyze_output(operation="field-summary",path=IGB,options={"output":FRESH_JSON})`
 for whole-volume activation plus the real IGB clock, or `cell-summary` with
 `bcl_ms` for complete-window Vm/Cai facts. Both produce compact source-bound

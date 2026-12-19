@@ -483,7 +483,7 @@ globalThis.autocarpRoadmap = {
       "title": "Reduce scientific workflow failure and agent overhead",
       "status": "in_progress",
       "area": "Failure analysis, guided orchestration, compact evidence and prospective fair evaluation",
-      "summary": "Running on Spark: 52/108 primary attempts recorded in saved snapshot; native 4/26, AutoCARP 13/26. Incomplete, provisional counts; extra-metadata rejection rules need a separate contract audit. 80% unreachable under frozen checks (13 failures; max 41/54); active candidate/grader and frozen CA-16/17 scores unchanged.",
+      "summary": "All 108 fixed primary attempts completed. Frozen automated outcomes: AutoCARP23/54, native8/54. Separate read-only extra-metadata audit:36/54 vs15/54; not product gains or replacement scores. Human review/publication and next product iteration remain in progress.",
       "depends_on": [
         "CA-17"
       ],
@@ -507,7 +507,31 @@ globalThis.autocarpRoadmap = {
         "All 23 main-report PDF pages rendered and reviewed. Native WebKit HTTP desktop and offline 390 px stage checks passed; cell/organ desktop and tissue mobile report checks loaded every image without page overflow. Portable hashes, local links and PDF URL-userinfo scan are recorded in review.json.",
         "Interim status checked 2026-12-18T02:13:16.975042+00:00: Spark worker and tmux alive after laptop VPN disconnection; both reference sets complete and the fixed 12-attempt pilot instrumentation gate passed. 52/108 primary records saved: native 4/26, AutoCARP 13/26. Exact summary bytes archived outside the running campaign and bound by SHA256 in interim-results.json. Pilot excluded; no final rate or current-cohort-versus-old-cohort gain claim.",
         "Read-only interim inspection flags extra top-level/component metadata rejections in both arms against ambiguous public contract wording. No regrading, agent reruns, candidate/tool/model changes, or interventions in the active campaign. Scientific and deliverable failures require separate attribution before final interpretation.",
-        "Frozen-score target bound: 13 AutoCARP failures already recorded, so at most 41/54 complete passes remain possible, below the required 44/54. Continue the full fixed cohort for family coverage and a separate both-arm contract audit; do not relabel grading corrections as product gains."
+        "Frozen-score target bound: 13 AutoCARP failures already recorded, so at most 41/54 complete passes remain possible, below the required 44/54. Continue the full fixed cohort for family coverage and a separate both-arm contract audit; do not relabel grading corrections as product gains.",
+        "Completed primary summary SHA256 6086e65b03b09c50cec1f4beb8d2c268785afc30290d77d0f7c2f48f398e2fd7. All 108 attempts preserved;23/54 AutoCARP and8/54 native under frozen checks. A separate both-arm metadata-rule audit preserves required science/execution gates and records36/54 vs15/54; primary verdicts unchanged."
+      ]
+    },
+    {
+      "id": "CA-19",
+      "title": "Improve the plugin on fixed hard tasks and compare local models",
+      "status": "in_progress",
+      "area": "Shared-core evidence export, provided-recording analysis, matched model comparison and resource accounting",
+      "summary": "Implementing exact artifact export and a provided-IGB analysis bundle. Current18 hard tasks, grader, budgets and inputs remain fixed. Development comparison uses Ergo and Gemma4 31B with native/old/revised plugin arms; final experiments will cover all eligible available local coding models. No new effectiveness claim.",
+      "depends_on": [
+        "CA-17"
+      ],
+      "acceptance": [
+        "Export exact source-bound measurement/parameter/plot/replay/report references without manual agent transcription; preserve scientific choices, original files and agent-authored interpretation.",
+        "Analyze supplied IGB recordings into compact facts, a trace and a source-bound index without launching simulations or modifying inputs.",
+        "Verify real artifact demos, negative controls and required Mac/Spark regression suites; preserve all frozen CA18 evidence and audit labels.",
+        "Run matched current-hard-task native/old/revised comparisons separately on Ergo and Gemma4 31B, with identical per-model configuration, scientific grader and limits.",
+        "Report full-cohort and success-only time/tools/input/output/cache tokens, missing usage and failure-resource cost. Monetary cost remains unknown without explicit sourced prices. No model/task selection to advertise favorable outcomes."
+      ],
+      "evidence": [
+        "Branch ca-19/multimodel-reliability; worktree .worktrees/ca-19-multimodel.",
+        "287-test full core suite passed (285 pass/two Linux-only skips) in25.636s with real simulator/MCP before later isolated audit tests. Product source still undergoing real-artifact verification.",
+        "Local fleet structured tool probes passed for Ergo, Gemma4 31B NVFP4, GPT-OSS120B and Nemotron3.5Super120B. Development testing limited to Ergo/Gemma as requested; no public/cloud fallback.",
+        "Local GPT-OSS supplied export prototype/tests; manager corrected path/JSON/pointer/version/overwrite issues before integration. Nemotron recording helper produced no final artifact within its bounded run; manager implemented the shared-core bundle. Gemma supplied metrics/protocol review."
       ]
     }
   ]

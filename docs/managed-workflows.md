@@ -81,3 +81,37 @@ Execution success, source-value binding and numerical replay equality do not
 establish physiological validity, convergence or independent reference agreement.
 Use separately pinned references and independent raw-data checks for those claims.
 The separate CA-16 evidence audit never changes its frozen grades.
+
+## Export a measured evidence index
+
+After analysis, use `workflow export` to publish a machine-readable index of the
+actual outputs. It validates existing source files, exact parameter/measurement
+JSON pointers and units, the selected primary plot, snapshots and report paths.
+It generates no scientific narrative or independent acceptance verdict.
+
+```sh
+autocarp workflow export /absolute/study --export-options \
+  '{"output":"requested-index.json","primary_component":"slab","require_replay":true,"require_report":true}' --json
+```
+
+Use the researcher's requested component labels. `component_aliases` maps existing
+workflow IDs to those labels without changing scientific parameters. `measurements`
+can select named quantities advertised in `brief`; missing or ambiguous quantities
+stop export. The output filename is optional and otherwise versioned. Explicit
+outputs never overwrite an earlier index. Multi-component studies require an
+explicit primary component; available report paths are included automatically.
+
+For a provided Vm IGB recording, `science recording-bundle` measures and plots the
+existing data and creates the same index shape in one call. It does not simulate.
+The input must be a path or input symlink inside the workspace; its source bytes
+are fingerprinted before and after analysis. This explicit input alias may point
+to an external provided file. Derived outputs stay inside the workspace and
+outside input/original trees.
+
+```sh
+autocarp science recording-bundle /absolute/study/inputs/vm.igb \
+  --options '{"workspace":"/absolute/study","output":"requested-index.json"}' --json
+```
+
+The index's `status: complete` refers to artifact assembly. Source bindings,
+independent numerical checks and physiological validity remain distinct.

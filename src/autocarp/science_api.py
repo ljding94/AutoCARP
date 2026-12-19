@@ -13,6 +13,9 @@ def analyze_output(operation,path,options=None):
     from autocarp.study_contract import ensure_writable
     for key in ('output','output_prefix'):
         if key in opts:ensure_writable(opts[key])
+    if operation=='recording-bundle':
+        from autocarp.recording_bundle import recording_bundle
+        return recording_bundle(path,opts)
     if operation in ('field-summary','cell-summary'):
         result=science.field_summary(path,float(opts.get('threshold_mv',0))) if operation=='field-summary' else science.cell_summary(path,float(opts['bcl_ms']))
         if opts.get('output'):
@@ -59,7 +62,7 @@ def analyze_output(operation,path,options=None):
 
 def add_parsers(commands):
     p=commands.add_parser('science',help='Inspect and measure cell, tissue, or organ outputs')
-    p.add_argument('operation',choices=['field-summary','cell-summary','igb-info','igb-trace','cell-metrics','mesh-info','speed','activation','plot','restitution-summary','cv-summary','plot-restitution','plot-cv','plot-activation','animate'])
+    p.add_argument('operation',choices=['recording-bundle','field-summary','cell-summary','igb-info','igb-trace','cell-metrics','mesh-info','speed','activation','plot','restitution-summary','cv-summary','plot-restitution','plot-cv','plot-activation','animate'])
     p.add_argument('path');p.add_argument('--options',default='{}',help='JSON options. Run without options to inspect errors.');p.add_argument('--json',action='store_true')
     p=commands.add_parser('study',help='Execute a pinned upstream cell or tissue study')
     p.add_argument('study_id',choices=list(CATALOG))
@@ -77,6 +80,7 @@ def add_parsers(commands):
     p.add_argument('--spec');p.add_argument('--narrative');p.add_argument('--timeout',type=float,default=900)
     p.add_argument('--wait',type=float,default=0);p.add_argument('--since',type=int);p.add_argument('--budget',type=float,default=3600)
     p.add_argument('--retry',action='store_true');p.add_argument('--json',action='store_true')
+    p.add_argument('--export-options',help='Export only: JSON output/primary_component/component_aliases/measurements/require_replay/require_report options')
     p=commands.add_parser('studies',help='List pinned upstream studies');p.add_argument('--json',action='store_true')
 
 
@@ -85,7 +89,8 @@ def run_command(args):
         from autocarp.workflows import manage_workflow
         result=manage_workflow(args.action,args.workspace,
             json.loads(Path(args.plan).read_text()) if args.plan else None,
-            args.component,args.spec,args.timeout,args.retry,args.narrative,args.wait,args.since,args.budget)
+            args.component,args.spec,args.timeout,args.retry,args.narrative,args.wait,args.since,args.budget,
+            json.loads(args.export_options) if args.export_options else None)
     elif args.command=='report-check':
         from autocarp.report_preflight import check_report_spec
         result=check_report_spec(args.spec,args.output)
