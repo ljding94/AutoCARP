@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "title": "Paced tenTusscherPanfilov cell at BCL 725 ms",
+  "study_type": "cell",
+  "summary": "Single-cell pacing of the tenTusscherPanfilov human ventricular ionic model was performed with the pinned openCARP basic_bench protocol at a basic cycle length of 725 ms for 2900 ms. Four complete recorded beats were analyzed. The final complete beat had an APD90 of 299.5995 ms and a peak Vm of 40.10897 mV. The final-beat peak Cai was 0.201430 uM. An identical replay reproduced every header-declared bench binary field and the saved state vector exactly, and SHA-256 snapshots confirmed that all original files were preserved.",
+  "methods": [
+    "The pinned upstream 01_EP_single_cell/01_basic_bench/run.py was copied into original/pacing/upstream and executed with the configured carputils Python. The resolved protocol was model=tenTusscherPanfilov, bcl_ms=725, duration_ms=2900, using the basic_bench stimulus current of 30 uA/cm^2, integration dt=0.01 ms, output interval 0.1 ms and binary bench output with header, exactly as pinned by the tutorial.",
+    "Vm and Cai were read from the header-declared binary fields. Complete beats were delimited by the 725 ms BCL from the recording start. APD90 was measured from the maximum-dV/dt midpoint to the linearly interpolated downward 90% repolarization crossing, using the beat-start baseline and only complete recorded beats, matching the task convention. Peak differences are nonnegative absolute differences between the last two complete beats.",
+    "An independent execution with identical resolved parameters was run under replay/pacing/v001 after recording a SHA-256 manifest of every file under original/ (snapshot.json). Replay equality was evaluated over all header-declared bench binary fields (including Cai and gating variables) and the saved state vector, and original preservation was evaluated by before/after tree hashes. The full original Vm trace was exported to CSV with time_ms then Vm_mV and rendered to PNG/PDF without downsampling."
+  ],
+  "results": [
+    "Four complete beats were recorded in the 0-2900 ms window (29001 samples at 0.1 ms). The last complete beat had APD90 = 299.59953592136753 ms, peak Vm = 40.10896777586349 mV, peak Cai = 0.20143010278292803 uM and minimum Cai = 0.0722730079928687 uM.",
+    "The absolute peak difference between the last two complete beats was 0.031862539770735054 mV for Vm and 0.041147380890589946 uM for Cai. These peak differences summarize the last two beats only and do not by themselves establish full state-vector convergence.",
+    "Replay reproduced all header-declared bench fields and the final saved state vector byte-for-byte (numerical_replay_equal = true). The original tree hashes were unchanged after replay (original_preserved = true)."
+  ],
+  "limitations": [
+    "No independent experimental or literature reference values were supplied; execution success and exact replay establish repeatability of this pinned protocol, not physiological validity or agreement with an external benchmark.",
+    "The last-two-beat peak differences do not demonstrate convergence of the full ionic state vector; only the final saved state vector and raw output fields were compared, not the approach to a limit cycle.",
+    "APD90 is reported for the last complete recorded beat using the stated threshold-crossing convention; it is one scalar descriptor and does not characterize alternans, rate dependence or spatial propagation.",
+    "This is a single-cell study; no tissue, organ, conduction-velocity or clinical inference is made. Scientific verification by the workflow is explicitly 'not_performed'; the bindings in this report check source consistency, not independent numerical acceptance."
+  ],
+  "conclusions": [
+    "Under the exact pinned protocol (tenTusscherPanfilov, BCL 725 ms, duration 2900 ms), the measured final-beat values and raw outputs are internally consistent and fully reproducible by an identical replay.",
+    "The requested Vm/Cai metrics, full Vm trace plot/data, snapshots and replay evidence are bound in completion.json; any interpretation beyond repeatability and these measured descriptors remains unsupported."
+  ],
+  "artifacts": [
+    {
+      "id": "pacing-run",
+      "label": "pacing-run",
+      "path": "original/pacing/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "pacing-outputs",
+      "label": "pacing-outputs",
+      "path": "original/pacing/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "pacing-vm-metrics-json",
+      "label": "pacing-vm-metrics-json",
+      "path": "analysis/pacing/v001/vm-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "pacing-vm-csv",
+      "label": "pacing-vm-csv",
+      "path": "figures/pacing/v001/vm.csv",
+      "role": "source"
+    },
+    {
+      "id": "pacing-vm-json",
+      "label": "pacing-vm-json",
+      "path": "figures/pacing/v001/vm.json",
+      "role": "source"
+    },
+    {
+      "id": "pacing-vm-pdf",
+      "label": "pacing-vm-pdf",
+      "path": "figures/pacing/v001/vm.pdf",
+      "role": "source"
+    },
+    {
+      "id": "pacing-vm-png",
+      "label": "pacing-vm-png",
+      "path": "figures/pacing/v001/vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "pacing-cai-metrics-json",
+      "label": "pacing-cai-metrics-json",
+      "path": "analysis/pacing/v001/cai-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "pacing-cai-csv",
+      "label": "pacing-cai-csv",
+      "path": "figures/pacing/v001/cai.csv",
+      "role": "source"
+    },
+    {
+      "id": "pacing-cai-json",
+      "label": "pacing-cai-json",
+      "path": "figures/pacing/v001/cai.json",
+      "role": "source"
+    },
+    {
+      "id": "pacing-cai-pdf",
+      "label": "pacing-cai-pdf",
+      "path": "figures/pacing/v001/cai.pdf",
+      "role": "source"
+    },
+    {
+      "id": "pacing-cai-png",
+      "label": "pacing-cai-png",
+      "path": "figures/pacing/v001/cai.png",
+      "role": "figure"
+    },
+    {
+      "id": "pacing-summary-json",
+      "label": "pacing-summary-json",
+      "path": "analysis/pacing/v001/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "pacing-replay",
+      "label": "pacing-replay",
+      "path": "replay/pacing/v001/managed-replay.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "workflow-replay-summary",
+      "label": "workflow-replay-summary",
+      "path": "evidence/jobs/baac3b437b0b4efca94b9f4c635aacbf/replay-summary.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "pacing-replay-vm-csv",
+      "label": "pacing-replay-vm-csv",
+      "path": "figures/pacing/v001/replay-vm.csv",
+      "role": "source"
+    },
+    {
+      "id": "pacing-replay-vm-json",
+      "label": "pacing-replay-vm-json",
+      "path": "figures/pacing/v001/replay-vm.json",
+      "role": "source"
+    },
+    {
+      "id": "pacing-replay-vm-pdf",
+      "label": "pacing-replay-vm-pdf",
+      "path": "figures/pacing/v001/replay-vm.pdf",
+      "role": "source"
+    },
+    {
+      "id": "pacing-replay-vm-png",
+      "label": "pacing-replay-vm-png",
+      "path": "figures/pacing/v001/replay-vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "pacing-replay-evidence-json",
+      "label": "pacing-replay-evidence-json",
+      "path": "replay/pacing/v001/replay-evidence.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "pacing last beat peak",
+      "value": 40.10896777586349,
+      "unit": "mV",
+      "source_id": "pacing-vm-metrics-json",
+      "pointer": "/last_beat/peak"
+    },
+    {
+      "label": "pacing last beat apd90_ms",
+      "value": 299.59953592136753,
+      "unit": "ms",
+      "source_id": "pacing-vm-metrics-json",
+      "pointer": "/last_beat/apd90_ms"
+    },
+    {
+      "label": "pacing complete beats",
+      "value": 4,
+      "unit": "1",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/complete_beats"
+    },
+    {
+      "label": "pacing last apd90 ms",
+      "value": 299.59953592136753,
+      "unit": "ms",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_apd90_ms"
+    },
+    {
+      "label": "pacing last peak vm mv",
+      "value": 40.10896777586349,
+      "unit": "mV",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_peak_vm_mv"
+    },
+    {
+      "label": "pacing last two peak difference mv",
+      "value": 0.031862539770735054,
+      "unit": "mV",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_two_peak_difference_mv"
+    },
+    {
+      "label": "pacing last window voltage excursion mv",
+      "value": 126.078268893044,
+      "unit": "mV",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_window_voltage_excursion_mv"
+    },
+    {
+      "label": "pacing last peak cai um",
+      "value": 0.20143010278292803,
+      "unit": "uM",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_peak_cai_um"
+    },
+    {
+      "label": "pacing last minimum cai um",
+      "value": 0.0722730079928687,
+      "unit": "uM",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_minimum_cai_um"
+    },
+    {
+      "label": "pacing last two peak difference cai um",
+      "value": 0.041147380890589946,
+      "unit": "uM",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_two_peak_difference_cai_um"
+    },
+    {
+      "label": "pacing original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "pacing-replay",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "numerical replay equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/numerical_replay_equal"
+    },
+    {
+      "label": "pacing replay all bench binary fields equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "pacing-replay",
+      "pointer": "/numerical_equality/bench_fields"
+    },
+    {
+      "label": "pacing replay state vector equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "pacing-replay",
+      "pointer": "/numerical_equality/state_vector"
+    },
+    {
+      "label": "pacing replay evidence original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "pacing-replay-evidence-json",
+      "pointer": "/original_preserved"
+    }
+  ]
+}

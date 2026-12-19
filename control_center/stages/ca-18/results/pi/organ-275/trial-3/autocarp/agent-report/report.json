@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "title": "Prepared biventricular heart pacing with a newly paced Drouhard-Roberge state",
+  "study_type": "organ",
+  "summary": "A DrouhardRoberge cell was paced for 2100 ms at BCL 525 ms and its saved state was transferred to a prepared biventricular CARP mesh. The organ was paced for 275 ms with 0.2 S/m isotropic conductivity and a 6 mm minimum-z stimulus slab. State loading was confirmed by the simulator marker and by all 478,820 frame-zero nodes matching the saved Vm within 0.001 mV. First upward 0 mV crossings from the saved 5 ms fields gave 297,617 activated and 181,203 unactivated nodes; this finite window does not establish full activation or physiological validity.",
+  "methods": [
+    "Cell initialization used the pinned basic_bench run.py with model DrouhardRoberge, bcl_ms=525, duration_ms=2100, bench dt=10 ms, output dt=0.1 ms, and the state saved at 2100 ms. The new state vector is the only state source for the organ.",
+    "The organ simulation used openCARP with the supplied organ.par copied into a local protocol. meshname was inputs/heart, dt=100 us, tend=275 ms, monodomain, theta=0.5, pstrat=2, parab_solve=1, cellSurfVolRatio=0.14, volFrac=1, gi/ge=0.2 S/m in all directions, field output every 5 ms, and a 6 mm minimum-z slab with strength 100 and 2 ms duration starting at 0 ms. The IMP region received im_sv_init=INIT.sv. inputs/organ.par was not modified.",
+    "Mesh coordinates were interpreted as micrometres as explicitly supplied. Spatial Vm fields were read as 56 frames from 0 to 275 ms with inc_t=5 ms. Activation was the first upward 0 mV crossing linearly interpolated between saved frames; nodes without a crossing remain unactivated. Node indexing in the primary trace is zero-based node 0.",
+    "The original organ output was replayed with the same local protocol, INIT.sv, mesh, dt and tend in a fresh directory. Full Vm IGB bytes were compared. The cell pacing was also replayed and every header-declared binary field was compared."
+  ],
+  "results": [
+    "The saved state model was DrouhardRoberge with Vm=-86.9274 mV. The simulator reported the read_sv initialization marker. Frame-zero Vm at node 0 was -86.92739868164062 mV; the maximum absolute difference across all frame-zero nodes was 0.0000013183593807752914 mV, so all_initial_nodes_match=true.",
+    "Activation was found at 297,617 of 478,820 nodes. The first activation was 3.467529869608072 ms and the last recorded crossing was 274.99679878469294 ms. 181,203 nodes had no upward 0 mV crossing in the saved 0-275 ms window and are retained as unactivated, not assigned time zero.",
+    "The primary figure shows zero-based node 0 organ Vm over all 56 saved frames (0-275 ms), with CSV columns time_ms,Vm_mV. Exact replay produced byte-identical Vm IGB (SHA-256 c0a9cc7172c97c5352b33273c55ca3017fcd6dd4500169503574fca018b5346b); cell replay matched every header-declared binary field."
+  ],
+  "limitations": [
+    "This is coarse prepared biventricular anatomy with placeholder fibers and isotropic conductivities; it is not physiological or clinical validation.",
+    "The 275 ms record is a partial activation window. A last crossing near the final frame does not prove complete activation, and unactivated nodes may activate later or not at all.",
+    "Activation times are sampled-field estimates at 5 ms spacing and depend on the 0 mV threshold. Activation-map figures are volume point-cloud projections, not anatomical surfaces.",
+    "Exact replay establishes repeatability only. No independent numerical reference or experimental validation was performed."
+  ],
+  "conclusions": [
+    "The requested new DrouhardRoberge paced state transferred successfully to the supplied organ mesh and the specified bounded pacing experiment completed with internally consistent raw outputs and exact replay. Only partial activation was measured; no claim of full-heart activation or physiological validity is made."
+  ],
+  "artifacts": [
+    {
+      "id": "node0-figure",
+      "label": "Node 0 organ Vm",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-map",
+      "label": "Activation map with unactivated nodes",
+      "path": "activation-map.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-histogram",
+      "label": "Activation time distribution",
+      "path": "activation-histogram.png",
+      "role": "figure"
+    },
+    {
+      "id": "node0-csv",
+      "label": "Node 0 Vm CSV",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "measurements",
+      "label": "Requested measurements",
+      "path": "measurements.json",
+      "role": "measurement"
+    },
+    {
+      "id": "field-summary",
+      "label": "Whole-volume activation summary",
+      "path": "heart/field-summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-result",
+      "label": "Organ state-load evidence",
+      "path": "heart/study-result.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-manifest",
+      "label": "Organ run manifest",
+      "path": "heart/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "heart-cell-manifest",
+      "label": "Heart-cell pacing manifest",
+      "path": "heart-cell/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "heart-cell-result",
+      "label": "Heart-cell result",
+      "path": "heart-cell/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Replay comparison",
+      "path": "replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "organ-replay-comparison",
+      "label": "Full organ IGB byte comparison",
+      "path": "heart-replay-comparison.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "cell-replay-comparison",
+      "label": "Cell bench field comparison",
+      "path": "heart-cell-replay-comparison.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "heart-snapshot",
+      "label": "Original organ raw-output snapshot",
+      "path": "heart-snapshot.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-cell-snapshot",
+      "label": "Original cell raw-output snapshot",
+      "path": "heart-cell-snapshot.json",
+      "role": "source"
+    },
+    {
+      "id": "activation-export",
+      "label": "Activation export definition",
+      "path": "heart/activation-export.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Activated nodes",
+      "value": 297617,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/activated_nodes"
+    },
+    {
+      "label": "Unactivated nodes",
+      "value": 181203,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/unactivated_nodes"
+    },
+    {
+      "label": "First activation",
+      "value": 3.467529869608072,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/first_activation_ms"
+    },
+    {
+      "label": "Last activation",
+      "value": 274.99679878469294,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/last_activation_ms"
+    },
+    {
+      "label": "State model",
+      "value": "DrouhardRoberge",
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/state_model"
+    },
+    {
+      "label": "State loaded",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "measurements",
+      "pointer": "/state_loaded"
+    },
+    {
+      "label": "Frame-zero node 0 Vm",
+      "value": -86.92739868164062,
+      "unit": "mV",
+      "source_id": "measurements",
+      "pointer": "/frame_zero_vm_mv"
+    },
+    {
+      "label": "Time end",
+      "value": 275.0,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/time_end_ms"
+    },
+    {
+      "label": "All initial nodes match",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "measurements",
+      "pointer": "/all_initial_nodes_match"
+    },
+    {
+      "label": "Maximum initial Vm difference",
+      "value": 1.3183593807752914e-06,
+      "unit": "mV",
+      "source_id": "heart-result",
+      "pointer": "/state_load/maximum_initial_difference_mv"
+    },
+    {
+      "label": "Exact organ replay",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/full_vm_igb_bytes_equal"
+    }
+  ]
+}

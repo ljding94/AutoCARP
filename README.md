@@ -166,11 +166,19 @@ provisional grades await the remaining evidence-discovery and human review;
 variants and repeats are correlated. This harder cohort is separate from the
 older 13-task benchmark below.
 
-[CA-18](control_center/stages/ca-18/index.html) addresses observed discovery,
-calibration, evidence and workflow failures. A fresh matched Pi/local Ergo
-comparison uses an [explicit evidence contract](evaluation/reliability/README.md)
-for both arms. **At least 80% is a target, not an achieved result.** Manager-run
-demonstrations verify the new code; agent effectiveness requires the fresh cohort.
+The completed [CA-18 hard-task comparison](control_center/stages/ca-18/results/index.html)
+recorded **23/54 AutoCARP versus 8/54 native** under its frozen checks. Inspect all
+108 attempts, saved simulations, submitted reports and [resource accounting](control_center/stages/ca-18/results/resources.json).
+A separate extra-metadata sensitivity audit gives 36/54 versus 15/54; it does not
+replace primary scores or count as a plugin gain. The two task cohorts differ.
+
+[CA-19](control_center/stages/ca-19/index.html) adds exact evidence export and
+provided-recording analysis. Matched development tests **Ergo and Gemma 4 31B**
+separately across native, earlier-plugin and revised-plugin arms on the same
+18 hard tasks, with fixed scoring and budgets. Results include tokens, cache,
+tool calls, time and failed-attempt resources. Final experiments will cover all
+eligible available local coding models. **80% remains a target.** Manager-run
+functionality demos are separate from unaided agent outcomes.
 
 For development, use the [bounded evaluation check](evaluation/ca09/README.md#default-bounded-development-check).
 The [Spark execution setup](evaluation/remote/README.md) runs Pi, AutoCARP and

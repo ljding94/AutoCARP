@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "title": "Cable calibration to 0.57 m/s at 225 um",
+  "study_type": "tissue",
+  "summary": "A single conduction-velocity calibration was performed on the pinned 03A_study_prep_tuneCV cable using the original tutorial run.py with model tenTusscherPanfilov, 225 um resolution, target velocity 0.57 m/s and converge=1. The requested conductivities were obtained by iterative tuning from the tutorial's default initial gi/ge values, not by a bare tuneCV invocation. The formatted final result reports speed 0.57 m/s with intracellular conductivity 0.13494 S/m and extracellular conductivity 0.48472 S/m; full-precision tuning evidence gives speed 0.5700012160025941 m/s. A managed replay reproduced results.dat exactly and the original tree was preserved.",
+  "methods": [
+    "The frozen workflow used component id calibration with study conduction-velocity and requested parameters {model: tenTusscherPanfilov, resolution_um: 225, velocity_m_per_s: 0.57, converge: 1}. The resolver retained the same values. Execution used the pinned upstream tutorial run.py (copied unchanged, with its --tol 0.0001 argument) from the 02_EP_tissue/03A_study_prep_tuneCV example at tutorial revision 885ef12eda22afe5545d4181e3b189923b54b76f, launched through AutoCARP with the configured carputils Python.",
+    "Convergence was explicitly enabled with --converge 1; run.py added --velocity 0.57 and --converge to tuneCV, while initial intracellular/extracellular conductivities remained the tutorial defaults gi=0.174 S/m and ge=0.625 S/m. Measured iterations are retained in original/calibration/upstream/imp_tenTusscherPanfilov_vel_0.57_dx_225.0_It_0 through It_2, and the iteration history is the CV column of table.dat.",
+    "Measurements were extracted using the shared cv-summary operation from results.dat, cross-checked against full-precision tune.json. The primary figure plots zero-based table.dat iteration index versus the CV column (0.6475, 0.5698, 0.5700 m/s), with the target 0.57 m/s indicated. Replay was executed through the managed workflow into replay/calibration/v001 after snapshotting original/ in snapshot.json; equality was evaluated on results.dat bytes and preservation on the full original tree hash set."
+  ],
+  "results": [
+    "The final formatted results.dat row is: speed 0.57 m/s, gi 0.13494 S/m, ge 0.48472 S/m (monodomain conductivity 0.10556 S/m). Full-precision tune.json reports vel 0.5700012160025941 m/s, gi 0.1349449570602552 S/m, ge 0.4847160813945949 S/m, gm 0.10555769482185168 S/m; absolute difference from the 0.57 m/s target is 1.2160025941732044e-06 m/s.",
+    "The retained table.dat iteration history has three rows with CV values 0.6475, 0.5698 and 0.5700 m/s at zero-based iterations 0, 1, 2, and three per-iteration output directories (It_0, It_1, It_2) are preserved. The plotted CSV has header calibration_iteration,speed_m_per_s and exactly those three data rows.",
+    "Replay completed with numerical equality of results.dat (cv_results true) and original preservation true. The aggregate replay-summary records numerical_replay_equal true and original_preserved true. The original snapshot was written before replay and all replay/analysis/figure outputs are outside original/."
+  ],
+  "limitations": [
+    "No expected numerical values were supplied; there is no independent reference comparison or scientific acceptance here. Execution success, exact replay, and source binding establish reproducibility and provenance, not physiological validity or general convergence.",
+    "The final results.dat values are formatted to five significant digits; the full-precision speed and conductivities come from tune.json. The original snapshot includes .autocarp-seal.json and compressed simulation outputs; the replay equality claim applies to results.dat only, not to all per-iteration files or raw simulator logs.",
+    "This is a one-dimensional cable calibration at a single spatial resolution and model. It does not validate 2D/3D propagation, anisotropy, or application of these conductivities to a separate tissue/organ preparation. figure.png was inspected programmatically (PNG structure, dimensions and full decompression); the plot was not visually reviewed by the text-only model."
+  ],
+  "conclusions": [
+    "The requested cable calibration completed under the pinned tutorial protocol and produced final calibrated conductivities gi=0.13494 S/m, ge=0.48472 S/m with formatted CV 0.57 m/s. The evidence supports repeatability of the measured result under exact replay, while independent numerical and physiological validation remain outside this workflow."
+  ],
+  "artifacts": [
+    {
+      "id": "calibration-run",
+      "label": "calibration-run",
+      "path": "original/calibration/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "calibration-outputs",
+      "label": "calibration-outputs",
+      "path": "original/calibration/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "calibration-cv-json",
+      "label": "calibration-cv-json",
+      "path": "analysis/calibration/v001/cv.json",
+      "role": "measurement"
+    },
+    {
+      "id": "calibration-cv-csv",
+      "label": "calibration-cv-csv",
+      "path": "figures/calibration/v001/cv.csv",
+      "role": "source"
+    },
+    {
+      "id": "calibration-cv-json-4",
+      "label": "calibration-cv-json",
+      "path": "figures/calibration/v001/cv.json",
+      "role": "source"
+    },
+    {
+      "id": "calibration-cv-pdf",
+      "label": "calibration-cv-pdf",
+      "path": "figures/calibration/v001/cv.pdf",
+      "role": "source"
+    },
+    {
+      "id": "calibration-cv-png",
+      "label": "calibration-cv-png",
+      "path": "figures/calibration/v001/cv.png",
+      "role": "figure"
+    },
+    {
+      "id": "calibration-summary-json",
+      "label": "calibration-summary-json",
+      "path": "analysis/calibration/v001/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "calibration-replay",
+      "label": "calibration-replay",
+      "path": "replay/calibration/v001/managed-replay.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "workflow-replay-summary",
+      "label": "workflow-replay-summary",
+      "path": "evidence/jobs/01a5fa5037234517ab02cdf186d6cf76/replay-summary.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "agent-narrative-source",
+      "label": "Agent narrative source",
+      "path": "report-narrative.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "calibration measured cable CV",
+      "value": 0.57,
+      "unit": "m/s",
+      "source_id": "calibration-cv-json",
+      "pointer": "/speed_m_per_s"
+    },
+    {
+      "label": "calibration speed m per s",
+      "value": 0.57,
+      "unit": "m/s",
+      "source_id": "calibration-summary-json",
+      "pointer": "/metrics/speed_m_per_s"
+    },
+    {
+      "label": "calibration intracellular conductivity S per m",
+      "value": 0.13494,
+      "unit": "S/m",
+      "source_id": "calibration-summary-json",
+      "pointer": "/metrics/intracellular_conductivity_S_per_m"
+    },
+    {
+      "label": "calibration extracellular conductivity S per m",
+      "value": 0.48472,
+      "unit": "S/m",
+      "source_id": "calibration-summary-json",
+      "pointer": "/metrics/extracellular_conductivity_S_per_m"
+    },
+    {
+      "label": "calibration monodomain conductivity S per m",
+      "value": 0.10556,
+      "unit": "S/m",
+      "source_id": "calibration-summary-json",
+      "pointer": "/metrics/monodomain_conductivity_S_per_m"
+    },
+    {
+      "label": "calibration full precision speed m per s",
+      "value": 0.5700012160025941,
+      "unit": "m/s",
+      "source_id": "calibration-summary-json",
+      "pointer": "/metrics/full_precision_speed_m_per_s"
+    },
+    {
+      "label": "calibration absolute target difference m per s",
+      "value": 1.2160025941732044e-06,
+      "unit": "m/s",
+      "source_id": "calibration-summary-json",
+      "pointer": "/metrics/absolute_target_difference_m_per_s"
+    },
+    {
+      "label": "calibration original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "calibration-replay",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "numerical replay equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/numerical_replay_equal"
+    }
+  ]
+}

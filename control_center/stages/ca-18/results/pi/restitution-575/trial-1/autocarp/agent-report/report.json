@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "title": "S1S2 APD restitution at BCL 575 ms",
+  "study_type": "cell",
+  "summary": "Pinned openCARP bench S1S2 restitution for the tenTusscherPanfilov model with BCL 575 ms, 6 prebeats, 4 S1 beats and coupling intervals from 575 to 375 ms in 50 ms steps. Three captured premature (P) rows were present in the pinned table; their preceding DI(n-1) and APD90 values were extracted in file order.",
+  "methods": [
+    "Executed the pinned tutorial 01_EP_single_cell/02B_APD_restitution/run.py (revision 885ef12eda22afe5545d4181e3b189923b54b76f) using the configured carputils Python with --imp tenTusscherPanfilov --BCL 575 --prebeats 6 --nbeats 4 --CI0 375 --CI1 575 --CIinc 50. The script determines threshold current internally, doubles it for stimulation, and invokes bench --restitute S1S2.",
+    "Read restout_APD_restitution.dat. Retained only rows marked P (captured premature beats), in file order. Paired APD(n) from column 4 with the preceding diastolic interval DI(n-1) from column 6. Attempted coupling intervals were not counted as captures.",
+    "Plotted the three captured DI/APD pairs with the shared AutoCARP plot-restitution operation, which wrote figure.png, figure.csv and a source-bound sidecar. Replayed the complete study into a fresh directory after hashing all original files; compared raw outputs byte for byte."
+  ],
+  "results": [
+    "Captured S2 beats: 3. Preceding DI values (ms): 232.60, 180.52, 128.66. Corresponding APD90 values (ms): 285.45, 275.78, 258.15.",
+    "The nominal S1S2 protocol attempted coupling intervals 575, 525, 475, 425 and 375 ms. Only the first three yielded captured P rows in the pinned table; 425 and 375 ms produced no captured S2 response rows.",
+    "Replay exactly reproduced restout_APD_restitution.dat (SHA-256 6fb09d1fb33398af8f371b0a3001cf732e18f6702615fe3cc8f21481520fdd54), the AP statistics table, restitution trace, threshold trace and protocol file. The threshold state vector differed only in a 4-byte embedded run timestamp at byte offset 24; all other 245 bytes matched. Original files were unchanged across replay."
+  ],
+  "limitations": [
+    "Only captured premature rows are reported; non-capture is not an APD of zero. Three captured points do not characterize the full restitution curve or its slope.",
+    "The upstream steady_state column is 0 for every captured row. These measurements do not establish steady-state convergence, independent reference agreement, or physiological validity.",
+    "The execution and replay used one pinned model and protocol. Exact repeatability of the saved outputs does not establish numerical convergence under mesh, time-step, or solver-tolerance refinement."
+  ],
+  "conclusions": [
+    "For this pinned S1S2 run, three captured S2 responses gave measurable preceding-DI/APD90 pairs: (232.60, 285.45), (180.52, 275.78), and (128.66, 258.15) ms. These values are source-bound to the preserved raw table and the replay reproduced them exactly."
+  ],
+  "artifacts": [
+    {
+      "id": "figure-png",
+      "label": "Captured DI/APD90 restitution figure",
+      "path": "report/restitution.png",
+      "role": "figure"
+    },
+    {
+      "id": "figure-csv",
+      "label": "Plotted captured DI/APD90 pairs",
+      "path": "report/figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "figure-sidecar",
+      "label": "Figure source binding",
+      "path": "report/figure-source.json",
+      "role": "source"
+    },
+    {
+      "id": "measurements",
+      "label": "Restitution measurements",
+      "path": "report/measurements.json",
+      "role": "measurement"
+    },
+    {
+      "id": "raw-table",
+      "label": "Pinned S1S2 restitution table",
+      "path": "report/restitution_table.csv",
+      "role": "source"
+    },
+    {
+      "id": "run-manifest",
+      "label": "Original study manifest",
+      "path": "report/run-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Replay byte-comparison evidence",
+      "path": "report/replay-evidence.json",
+      "role": "replay-evidence"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Captured S2 beats",
+      "value": 3,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/captured_s2_beats"
+    },
+    {
+      "label": "Preceding diastolic intervals",
+      "value": [
+        232.6,
+        180.52,
+        128.66
+      ],
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/di_ms"
+    },
+    {
+      "label": "APD90 values",
+      "value": [
+        285.45,
+        275.78,
+        258.15
+      ],
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/apd90_ms"
+    }
+  ]
+}

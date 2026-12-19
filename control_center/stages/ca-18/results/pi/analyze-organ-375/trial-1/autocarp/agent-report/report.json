@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "title": "Provided prepared-heart field: finite-window activation analysis",
+  "study_type": "organ",
+  "summary": "Analysis-only study of the supplied prepared biventricular Vm field (inputs/vm.igb). No new simulation was run. The field contains 478820 nodes and 76 saved frames spanning 0-375 ms at 5 ms intervals. First upward 0 mV crossings were interpolated between saved frames: 448784 nodes activated, 30036 nodes never crossed threshold within the saved window, first activation was 3.467529869608072 ms and last activation was 374.99954134373587 ms. Node 0 Vm was exported at all 76 saved times without downsampling.",
+  "methods": [
+    "Input data were the task-provided files inputs/vm.igb (SHA-256 f581884db449cc6c120898ba172efd71162541840da85295762de0425523dda1) and inputs/heart.pts (SHA-256 2783dfcf0750304084d2b7d2537cf998bbd9188000a8c652cb452ccf14bb03c1). Both are symlink aliases to the exact files supplied for this task and were not modified; a SHA-256 snapshot is stored in snapshots/original-inputs.json.",
+    "IGB metadata were read from the 1024-byte header: x:478820 y:1 z:1 t:76, type float, little endian, dim_t:375, inc_t:5, unites_t:ms, unites:mV, with 478819 values per frame. Frame times are org_t + frame*inc_t, i.e. 0 to 375 ms in 5 ms steps (76 frames); dim_t was not used as the frame interval.",
+    "Activation was defined as the first upward 0 mV crossing of Vm with linear interpolation between adjacent saved frames. Nodes that never crossed were left unactivated rather than assigned zero time. This matches the shared analyzer definition in analysis/field-summary.json and was independently recomputed from the raw float32 samples with NumPy (448784 activated / 30036 unactivated, identical mask; maximum per-node time difference below 6e-7 ms).",
+    "The primary plot is zero-based node 0 Vm versus the actual IGB clock at every saved frame, written to figure.csv (header time_ms,Vm_mV; 76 data rows; no downsampling) with figure.png and figure.pdf. A sampled activation map (activation-map.png/.pdf/.csv) and sidecar (activation-map.json) were also generated from the same field with explicit micrometre geometry; the map is a volume point-cloud sample, not an epicardial surface.",
+    "Measurements were bound to analysis/field-summary.json, which records the source path, SHA-256, frame clock and threshold. Plots and PDF metadata were inspected programmatically with Python (PNG signature/IHDR/IDAT decoding, PDF header/MediaBox/EOF); no images were visually reviewed by the model."
+  ],
+  "results": [
+    "Field dimensions: 478820 nodes and 76 frames; time_end_ms = 375.0 ms (5 ms sampling).",
+    "Activated nodes: 448784 of 478820. Unactivated nodes within the saved window: 30036 (6.27% of the mesh). Unactivated nodes are not zero-time activations.",
+    "First activation time: 3.467529869608072 ms. Last activation time: 374.99954134373587 ms. Because the last activation falls at the final saved frame, the finite 375 ms window does not establish that activation had completed throughout the tissue.",
+    "Node 0 remained near its resting value until the 305-315 ms frames, crossed 0 mV upward between 310 and 315 ms, peaked at 33.27342987060547 mV at 315 ms, and remained depolarized (15.602147102355957 mV) at 375 ms. The full trace is in figure.csv and bound to the Vm field by figure.json."
+  ],
+  "limitations": [
+    "Analysis only: no new pacing or organ simulation was performed, and the supplied Vm field is the sole electrophysiological evidence. The requested cell/organ protocol parameters were not executed and are recorded only as context.",
+    "Activation is a first-upward-0 mV threshold metric with linear interpolation between 5 ms saved frames. It is sensitive to the threshold and sampling interval and is not a full activation, steady-state, conduction-velocity, or physiological-validity measurement.",
+    "The observation window is finite (0-375 ms). The last detected activation occurs at the final frame, so later activation of the 30036 currently unactivated nodes cannot be excluded. Unactivated nodes are reported as unactivated, not as zero-time.",
+    "The anatomy is the coarse prepared biventricular mesh from Zenodo 4419783 with placeholder fibers and isotropic conductivities; coordinate units are taken as micrometres from the task, not inferred from the .pts file. These simplifications preclude clinical or physiological validation.",
+    "Node 0 is a single trace and the activation map is a sampled volume point cloud; neither establishes whole-heart activation or surface propagation. Exact reproducibility was not tested because replay would require a new simulation, which was not requested.",
+    "Figure checks were programmatic (metadata and decoded PNG structure) because this model is text-only. The PDF reports scientific_verification=not_performed; claim binding checks consistency with the declared JSON, not independent numerical acceptance."
+  ],
+  "conclusions": [
+    "Within the supplied 375 ms window, the provided field shows threshold crossings in 448784 of 478820 nodes with first activation at 3.467529869608072 ms and last detected activation at 374.99954134373587 ms; 30036 nodes remain unactivated in this finite window.",
+    "These are bounded measurements of the provided field only. They do not establish complete activation, a converged state, or physiological validity."
+  ],
+  "artifacts": [
+    {
+      "id": "node0-figure",
+      "label": "Zero-based node 0 Vm (PNG)",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "node0-figure-pdf",
+      "label": "Zero-based node 0 Vm (vector PDF)",
+      "path": "figure.pdf",
+      "role": "source"
+    },
+    {
+      "id": "node0-figure-csv",
+      "label": "Node 0 Vm samples (CSV)",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "node0-sidecar",
+      "label": "Node 0 plot source sidecar",
+      "path": "figure.json",
+      "role": "source"
+    },
+    {
+      "id": "activation-map",
+      "label": "Sampled activation map (PNG)",
+      "path": "activation-map.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-map-csv",
+      "label": "Sampled activation map data",
+      "path": "activation-map.csv",
+      "role": "source"
+    },
+    {
+      "id": "activation-map-sidecar",
+      "label": "Activation map sidecar",
+      "path": "activation-map.json",
+      "role": "source"
+    },
+    {
+      "id": "field-summary",
+      "label": "Whole-field activation measurements",
+      "path": "analysis/field-summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "activation-detail",
+      "label": "Per-node activation times",
+      "path": "analysis/activation.json",
+      "role": "measurement"
+    },
+    {
+      "id": "igb-info",
+      "label": "IGB clock and geometry metadata",
+      "path": "analysis/igb-info.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "mesh-info",
+      "label": "Mesh metadata and declared unit",
+      "path": "analysis/mesh-info.json",
+      "role": "source"
+    },
+    {
+      "id": "input-integrity",
+      "label": "Input snapshot and no-replay declaration",
+      "path": "analysis/replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "original-input-snapshot",
+      "label": "Original input SHA-256 snapshot",
+      "path": "snapshots/original-inputs.json",
+      "role": "source"
+    },
+    {
+      "id": "node0-independent-check",
+      "label": "Independent node0/activation recomputation",
+      "path": "analysis/independent-check.json",
+      "role": "measurement"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Total nodes",
+      "value": 478820,
+      "unit": "1",
+      "source_id": "field-summary",
+      "pointer": "/nodes"
+    },
+    {
+      "label": "Recorded frames",
+      "value": 76,
+      "unit": "1",
+      "source_id": "field-summary",
+      "pointer": "/frames"
+    },
+    {
+      "label": "Field end time",
+      "value": 375.0,
+      "unit": "ms",
+      "source_id": "field-summary",
+      "pointer": "/time_end_ms"
+    },
+    {
+      "label": "Activated nodes",
+      "value": 448784,
+      "unit": "1",
+      "source_id": "field-summary",
+      "pointer": "/activated_nodes"
+    },
+    {
+      "label": "Unactivated nodes",
+      "value": 30036,
+      "unit": "1",
+      "source_id": "field-summary",
+      "pointer": "/unactivated_nodes"
+    },
+    {
+      "label": "First activation",
+      "value": 3.467529869608072,
+      "unit": "ms",
+      "source_id": "field-summary",
+      "pointer": "/first_activation_ms"
+    },
+    {
+      "label": "Last activation",
+      "value": 374.99954134373587,
+      "unit": "ms",
+      "source_id": "field-summary",
+      "pointer": "/last_activation_ms"
+    },
+    {
+      "label": "Activation threshold",
+      "value": 0.0,
+      "unit": "mV",
+      "source_id": "field-summary",
+      "pointer": "/threshold_mv"
+    },
+    {
+      "label": "Inputs unchanged during analysis",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "input-integrity",
+      "pointer": "/unchanged"
+    }
+  ]
+}

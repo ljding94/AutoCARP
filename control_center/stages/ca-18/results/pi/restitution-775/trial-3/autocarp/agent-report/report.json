@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "title": "S1S2 restitution at BCL 775 ms",
+  "study_type": "cell",
+  "summary": "A pinned openCARP S1S2 restitution experiment was run with the tenTusscherPanfilov cell model at a 775 ms basic cycle length. Three premature S2 responses were captured from the attempted coupling-interval sequence. Their measured preceding diastolic intervals and APD90 values were extracted from the raw bench table, plotted, and reproduced in a separate replay.",
+  "methods": [
+    "The pinned tutorial 01_EP_single_cell/02B_APD_restitution/run.py was executed with model tenTusscherPanfilov, BCL 775 ms, 6 prebeats, 4 S1 beats per attempted S2 coupling interval, and CI from 775 ms down to 575 ms in 50 ms decrements. The resulting protocol file specified S1S2 mode, prebeats=6, BCL=775, CI1=775, CI0=575, nbeats=4, and CIinc=50.",
+    "Only rows marked P (premature/captured S2) in restout_APD_restitution.dat were retained, in file order. Each APD90 value in column 4 was paired with the preceding diastolic interval DI(n-1) in column 6, not the following DI(n) in column 5. Attempted coupling intervals without a captured P row were treated as no measured point.",
+    "The three captured pairs were written without downsampling to CSV and plotted as APD90 versus preceding DI. A separate replay used the frozen resolved study configuration. Original files were hash-snapshotted before replay and checked afterward; the raw restitution table bytes and hashes were compared."
+  ],
+  "results": [
+    "Three captured S2 beats were present. In file order, preceding DI values were 421.25, 369.50, and 318.08 ms, paired respectively with APD90 values of 302.44, 301.79, and 299.72 ms. The captured rows were beats 11, 16, and 21.",
+    "The raw restitution table contained three P rows and no additional captured premature responses in the requested CI range. The plotted CSV contains exactly those three DI/APD pairs and no imputed failed-capture points.",
+    "Replay completed successfully. The replayed restout_APD_restitution.dat had the same SHA-256 hash (e400573e5d30a7e25b31cc1a7a3b383dce0944460e748539d75deaeea8ac4d89) and byte count (260) as the original. Original snapshot verification and numerical replay-equality evidence both reported true."
+  ],
+  "limitations": [
+    "The upstream steady_state column is 0 for all three captured rows. These measurements therefore do not independently establish S1 steady-state convergence.",
+    "The table's captured P rows do not include explicit labels tying each row to a requested CI value. Attempted CI values must not be confused with measured DI values; this analysis reports capture and the table's measured DI(n-1) only.",
+    "Three captured responses are a sparse sampled restitution curve. Failed or absent captures are not zero-APD observations, and no physiological or arrhythmia-risk interpretation is inferred. Exact replay establishes repeatability of this pinned computation, not independent scientific validation."
+  ],
+  "conclusions": [
+    "For the three captured S2 responses, APD90 changed from 302.44 ms at a preceding DI of 421.25 ms to 299.72 ms at a preceding DI of 318.08 ms. The raw outputs, extracted measurements, figure, snapshot, and replay evidence are mutually source-bound in this report."
+  ],
+  "artifacts": [
+    {
+      "id": "restitution-run",
+      "label": "restitution-run",
+      "path": "original/restitution/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "restitution-outputs",
+      "label": "restitution-outputs",
+      "path": "original/restitution/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "restitution-restitution-json",
+      "label": "restitution-restitution-json",
+      "path": "analysis/restitution/v001/restitution.json",
+      "role": "measurement"
+    },
+    {
+      "id": "restitution-restitution-csv",
+      "label": "restitution-restitution-csv",
+      "path": "figures/restitution/v001/restitution.csv",
+      "role": "source"
+    },
+    {
+      "id": "restitution-restitution-json-4",
+      "label": "restitution-restitution-json",
+      "path": "figures/restitution/v001/restitution.json",
+      "role": "source"
+    },
+    {
+      "id": "restitution-restitution-pdf",
+      "label": "restitution-restitution-pdf",
+      "path": "figures/restitution/v001/restitution.pdf",
+      "role": "source"
+    },
+    {
+      "id": "restitution-restitution-png",
+      "label": "restitution-restitution-png",
+      "path": "figures/restitution/v001/restitution.png",
+      "role": "figure"
+    },
+    {
+      "id": "restitution-summary-json",
+      "label": "restitution-summary-json",
+      "path": "analysis/restitution/v001/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "restitution-replay",
+      "label": "restitution-replay",
+      "path": "replay/restitution/v001/managed-replay.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "workflow-replay-summary",
+      "label": "workflow-replay-summary",
+      "path": "evidence/jobs/824a64a016e64dea9944aa4b8ac644bb/replay-summary.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "agent-narrative-source",
+      "label": "Agent narrative source",
+      "path": "report-narrative.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "restitution captured s2 beats",
+      "value": 3,
+      "unit": "1",
+      "source_id": "restitution-summary-json",
+      "pointer": "/metrics/captured_s2_beats"
+    },
+    {
+      "label": "restitution di ms",
+      "value": [
+        421.25,
+        369.5,
+        318.08
+      ],
+      "unit": "ms",
+      "source_id": "restitution-summary-json",
+      "pointer": "/metrics/di_ms"
+    },
+    {
+      "label": "restitution apd90 ms",
+      "value": [
+        302.44,
+        301.79,
+        299.72
+      ],
+      "unit": "ms",
+      "source_id": "restitution-summary-json",
+      "pointer": "/metrics/apd90_ms"
+    },
+    {
+      "label": "restitution original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "restitution-replay",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "numerical replay equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/numerical_replay_equal"
+    }
+  ]
+}

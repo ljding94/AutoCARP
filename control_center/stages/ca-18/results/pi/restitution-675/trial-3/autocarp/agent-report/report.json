@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "title": "S1S2 APD restitution: tenTusscherPanfilov, BCL 675 ms",
+  "study_type": "cell",
+  "summary": "Single-cell S1S2 APD restitution was run with the pinned openCARP bench tutorial at BCL 675 ms, 6 prebeats, 4 S1 beats and coupling intervals from 675 to 475 ms in 50 ms steps. Three of five attempted S2 stimuli captured. Captured P rows only are reported, pairing APD90(n) with the preceding DI(n-1) from pinned bench column 6.",
+  "methods": [
+    "Executed the pinned 01_EP_single_cell/02B_APD_restitution tutorial run.py with model tenTusscherPanfilov, BCL 675 ms, 6 prebeats, 4 S1 beats, CI1 675 ms, CI0 475 ms and CI increment 50 ms. The tutorial first determines threshold with 2 ms stimuli and applies twice-threshold 2 ms stimuli.",
+    "Read restout_APD_restitution.dat. Retained rows marked P (captured premature S2 responses). Paired column 4 APD90(n) with column 6 DI(n-1); distinguished attempted coupling intervals from captured responses. Replayed the same resolved configuration into a fresh directory and compared original file hashes before and after.",
+    "Plotted the three captured pairs as preceding DI versus APD90. Figure CSV preserves the source values without downsampling; figure metadata was checked via Python."
+  ],
+  "results": [
+    "Three captured S2 beats were recorded (beats 11, 16 and 21). Preceding DI values in file order are 325.01, 273.03 and 221.32 ms; corresponding APD90 values are 297.00, 293.93 and 287.75 ms.",
+    "The replay completed with the same resolved parameters and an identical restitution-table SHA-256 (0b0e014e...). All 13 original files had unchanged hashes after replay.",
+    "Five coupling intervals were attempted (675, 625, 575, 525, 475 ms); only three captured P rows are measured points. Missing captures are not assigned zero APD."
+  ],
+  "limitations": [
+    "Only captured S2 responses are reported; the table does not provide measured DI/APD for uncaptured attempts. The upstream steady_state flag is 0 for all captured rows, so steady-state convergence is not established.",
+    "Execution and exact replay show repeatability of this pinned protocol, not independent numerical validation or physiological/clinical validity.",
+    "APD90 values are the bench-reported values from the pinned S1S2 table; no independent re-derivation from the full Vm trace is claimed."
+  ],
+  "conclusions": [
+    "Under the requested protocol, the measured captured-S2 restitution points show APD90 decreasing from 297.00 ms at DI 325.01 ms to 287.75 ms at DI 221.32 ms. This is a description of the captured rows only."
+  ],
+  "artifacts": [
+    {
+      "id": "restitution-figure",
+      "label": "Captured S2 restitution curve",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "restitution-figure-pdf",
+      "label": "Captured S2 restitution curve (vector)",
+      "path": "figure.pdf",
+      "role": "source"
+    },
+    {
+      "id": "restitution-figure-csv",
+      "label": "Plotted captured DI/APD pairs",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "restitution-figure-sidecar",
+      "label": "Figure source binding",
+      "path": "figure.json",
+      "role": "source"
+    },
+    {
+      "id": "restitution-measurements",
+      "label": "Captured S2 measurements",
+      "path": "analysis.json",
+      "role": "measurement"
+    },
+    {
+      "id": "restitution-table",
+      "label": "Pinned bench S1S2 table",
+      "path": "original/restitution/upstream/simulation/restout_APD_restitution.csv",
+      "role": "source"
+    },
+    {
+      "id": "run-manifest",
+      "label": "Original run manifest",
+      "path": "original/restitution/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "run-evidence",
+      "label": "Original run evidence",
+      "path": "original/restitution/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Replay preservation and identity evidence",
+      "path": "replay/restitution/replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "replay-manifest",
+      "label": "Replay run manifest",
+      "path": "replay/restitution/study.json",
+      "role": "source"
+    },
+    {
+      "id": "original-snapshot",
+      "label": "Original output snapshot",
+      "path": "snapshots/original.json",
+      "role": "source"
+    },
+    {
+      "id": "replay-snapshot",
+      "label": "Replay output snapshot",
+      "path": "snapshots/replay.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Captured S2 beats",
+      "value": 3,
+      "unit": "1",
+      "source_id": "restitution-measurements",
+      "pointer": "/captured_s2_beats"
+    },
+    {
+      "label": "Preceding DI values",
+      "value": [
+        325.01,
+        273.03,
+        221.32
+      ],
+      "unit": "ms",
+      "source_id": "restitution-measurements",
+      "pointer": "/di_ms"
+    },
+    {
+      "label": "APD90 values",
+      "value": [
+        297.0,
+        293.93,
+        287.75
+      ],
+      "unit": "ms",
+      "source_id": "restitution-measurements",
+      "pointer": "/apd90_ms"
+    }
+  ]
+}

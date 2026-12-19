@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "title": "Niederer slab activation at dx=450 um, dt=12 us, 90 ms",
+  "study_type": "tissue",
+  "summary": "A single pinned Niederer N-version slab simulation was run with the requested 450 um spatial resolution, 12 us time step and 90 ms duration. Whole-field activation was measured from the recorded Vm IGB using the first upward 0 mV crossing interpolated between saved frames. All 5040 nodes activated; the first and last activation times are reported. An exact replay reproduced the full Vm IGB byte-for-byte.",
+  "methods": [
+    "The pinned tutorial 02_EP_tissue/03G_study_resolution/run.py was copied by the AutoCARP study runner and executed with --dx 450 --dt 12 --tend 90, using the supplied unchanged nversion.par and singlecell.sv, massLumping=0, and monodomain tenTusscherPanfilov epicardial kinetics as pinned. Mesh coordinates were treated explicitly as micrometres. No conductivity tuning or model substitutions were applied.",
+    "Spatial transmembrane voltage was written with spacedt=1 ms in nversion.par. The actual IGB header was read: 5040 nodes, 91 frames, inc_t=1 ms, org_t=0, units ms and mV, so time_end_ms=90. Activation is the first upward 0 mV crossing linearly interpolated between saved Vm frames; nodes that never cross remain unactivated and are never assigned time zero.",
+    "Node zero Vm was exported without downsampling to CSV (time_ms,Vm_mV) and plotted as PNG/PDF with a source-bound JSON sidecar. An activation map and CSV were generated from the same IGB and the actual mesh points. A replay was run from the frozen original directory into a fresh directory after the original files had been snapshotted; the full Vm IGB bytes were compared by SHA-256."
+  ],
+  "results": [
+    "The IGB contains 5040 nodes and 91 frames spanning 0 to 90 ms. All 5040 nodes crossed 0 mV upward during the saved window; 0 nodes remained unactivated. First activation was 1.4501001425537916 ms and last activation was 53.64634199919353 ms.",
+    "The node-0 trace rises from a resting value near -85.23 mV and crosses 0 mV between the 1 ms and 2 ms frames. Its complete 91-sample trace is provided in figure.csv and plotted in figure.png.",
+    "Replay preserved the original files and produced a Vm IGB with identical SHA-256 (d29cbca9a590d25ce7f5594664229b12369e58699be01559c662449a84a960ef, 1835584 bytes), establishing exact repeatability of this run only."
+  ],
+  "limitations": [
+    "This is one resolution/time-step combination; it does not establish spatial or temporal convergence, and no reference activation-time values are supplied or inferred.",
+    "Activation times are sampled at 1 ms field intervals with linear interpolation, so sub-frame timing is estimated rather than directly resolved. Activation is defined only by the upward 0 mV crossing convention.",
+    "The pinned slab uses the benchmark's transversely isotropic conductivities and fibre setup; it is a bounded numerical workflow evaluation, not clinical or physiological validation. Exact replay establishes repeatability, not correctness.",
+    "No attempt was made to edit installed sources or substitute a different model, protocol, or mesh."
+  ],
+  "conclusions": [
+    "Under the requested pinned Niederer protocol, the full 20 x 7 x 3 mm slab activated within the 90 ms record, with activation spanning approximately 1.45 to 53.65 ms under the stated interpolation convention.",
+    "The raw IGB, activation measurements, node-0 figure/CSV, original snapshot, and byte-identical replay provide a complete and inspectable evidence chain for this single run."
+  ],
+  "artifacts": [
+    {
+      "id": "node0-figure",
+      "label": "Node 0 Vm trace (PNG)",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-figure",
+      "label": "Activation map (PNG)",
+      "path": "analysis/activation-map.png",
+      "role": "figure"
+    },
+    {
+      "id": "node0-csv",
+      "label": "Node 0 Vm samples",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "node0-sidecar",
+      "label": "Node 0 plot source binding",
+      "path": "analysis/node0.json",
+      "role": "source"
+    },
+    {
+      "id": "activation-sidecar",
+      "label": "Activation map source binding",
+      "path": "analysis/activation-map.json",
+      "role": "source"
+    },
+    {
+      "id": "measurements",
+      "label": "Whole-field activation measurements",
+      "path": "measurements.json",
+      "role": "measurement"
+    },
+    {
+      "id": "run-manifest",
+      "label": "Original study manifest",
+      "path": "original/slab/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "study-result",
+      "label": "Original study result contract",
+      "path": "original/slab/study-result.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Replay byte comparison",
+      "path": "replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "replay-manifest",
+      "label": "Replay study manifest",
+      "path": "replay/slab/study.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "original-snapshot",
+      "label": "Original pre-replay SHA-256 snapshot",
+      "path": "snapshots/slab-original.json",
+      "role": "replay-evidence"
+    }
+  ],
+  "claims": [
+    {
+      "label": "nodes",
+      "value": 5040,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/metrics/nodes"
+    },
+    {
+      "label": "frames",
+      "value": 91,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/metrics/frames"
+    },
+    {
+      "label": "time_end_ms",
+      "value": 90.0,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/metrics/time_end_ms"
+    },
+    {
+      "label": "activated_nodes",
+      "value": 5040,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/metrics/activated_nodes"
+    },
+    {
+      "label": "unactivated_nodes",
+      "value": 0,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/metrics/unactivated_nodes"
+    },
+    {
+      "label": "first_activation_ms",
+      "value": 1.4501001425537916,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/metrics/first_activation_ms"
+    },
+    {
+      "label": "last_activation_ms",
+      "value": 53.64634199919353,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/metrics/last_activation_ms"
+    }
+  ]
+}

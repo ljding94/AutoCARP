@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "title": "Prepared-heart finite-window activation analysis",
+  "study_type": "organ",
+  "summary": "Analysis of the supplied prepared-heart transmembrane-voltage field found 448,784 of 478,820 nodes with a first upward 0 mV crossing between 3.467529869608072 ms and 374.99954134373587 ms. The remaining 30,036 nodes did not activate by this definition within the 76-frame, 0-375 ms recording. No new simulation or replay was performed.",
+  "methods": [
+    "Only the provided raw field inputs/vm.igb and mesh inputs/heart.pts were analyzed. No cell-pacing or organ-pacing simulation was run, and no replay was requested or performed. The requested model and protocol context were recorded without claiming new execution.",
+    "The IGB header was read directly and checked with the shared AutoCARP analyzer. It contains 478,820 nodes and 76 little-endian float32 frames in frame-major layout, with 5 ms spacing from 0 through 375 ms. The mesh .pts header independently declares 478,820 nodes; its coordinates were interpreted using the task's explicit um unit.",
+    "Activation time at each node is the first upward 0 mV crossing, linearly interpolated between adjacent saved frames. Nodes initially above threshold are not assigned an inferred activation. Nodes without an upward crossing in the recorded window remain unactivated and are never assigned zero-time. An independent raw-binary parser reproduced all activation times exactly.",
+    "The primary plot is zero-based node 0 Vm across all 76 saved frames, exported without downsampling as figure.csv and rendered as figure.png and figure.pdf. The CSV's 76 time/Vm rows were checked against the raw IGB node0 trace with exact equality. PNG pixels and PDF metadata were inspected programmatically using Python."
+  ],
+  "results": [
+    "The field has 478,820 nodes and 76 frames. The actual IGB time clock ends at 375.0 ms with a 5.0 ms interval; dim_t was not used as frame count or interval.",
+    "448,784 nodes activated by the first-upward-0-mV criterion, while 30,036 nodes remained unactivated within the finite window. The first activation was 3.467529869608072 ms and the last observed activation was 374.99954134373587 ms.",
+    "Zero-based node 0 had an upward crossing at 313.6041677668585 ms. Its plotted Vm starts at -86.92739868164062 mV and ends at 15.602147102355957 mV. These trace extrema and endpoints describe this node and time window only.",
+    "No replay is claimed. Scientific verification is limited to source hashing, direct raw-binary checks, count/timing comparison, and exact trace verification against the provided data."
+  ],
+  "limitations": [
+    "This is a finite-window analysis ending at 375 ms. It does not establish full-heart activation, later activation of currently unactivated nodes, steady state, or physiological validity.",
+    "The requested anatomy is a coarse prepared biventricular mesh with isotropic conductivity and placeholder fibers. Results are specific to the supplied field and cannot be interpreted as clinical validation or patient-specific prediction.",
+    "Activation times are linearly interpolated between saved frames at 5 ms intervals. This is not recovery of unsampled continuous dynamics. Nodes that are initially above threshold have no inferred activation under the stated criterion.",
+    "No new cell-to-organ state transfer, organ simulation, or replay was performed because the task explicitly requested analysis of the provided field only. Exact replay evidence is therefore not applicable."
+  ],
+  "conclusions": [
+    "Within the supplied 0-375 ms prepared-heart field, 448,784 nodes meet the first-upward-0-mV activation criterion and 30,036 do not. The measured activation range and node0 trace are source-bound to the raw IGB input.",
+    "The results support a bounded description of the recorded field only. They do not support claims of complete ventricular activation, protocol execution, state-load fidelity, replay repeatability, or clinical validity."
+  ],
+  "artifacts": [
+    {
+      "id": "node0-figure",
+      "label": "Zero-based node 0 transmembrane voltage",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "node0-figure-pdf",
+      "label": "Vector node 0 transmembrane voltage figure",
+      "path": "figure.pdf",
+      "role": "source"
+    },
+    {
+      "id": "field-measurements",
+      "label": "Whole-field IGB measurements",
+      "path": "analysis/field-summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "activation-times",
+      "label": "Per-node first-upward activation times",
+      "path": "analysis/activation.json",
+      "role": "measurement"
+    },
+    {
+      "id": "analysis-manifest",
+      "label": "Analysis-only run manifest",
+      "path": "analysis/run-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "source-manifest",
+      "label": "Provided source hashes",
+      "path": "analysis/source-manifest.json",
+      "role": "source"
+    },
+    {
+      "id": "raw-verification",
+      "label": "Independent raw IGB verification",
+      "path": "analysis/raw-verification.json",
+      "role": "measurement"
+    },
+    {
+      "id": "mesh-measurements",
+      "label": "Prepared mesh structure and bounds",
+      "path": "analysis/mesh-info.json",
+      "role": "measurement"
+    },
+    {
+      "id": "node0-csv",
+      "label": "Full node 0 plotted trace CSV",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "node0-sidecar",
+      "label": "Node 0 plot source sidecar",
+      "path": "figure.json",
+      "role": "source"
+    },
+    {
+      "id": "csv-verification",
+      "label": "Raw-versus-plot trace verification",
+      "path": "analysis/figure-verification.json",
+      "role": "source"
+    },
+    {
+      "id": "png-inspection",
+      "label": "Text-only PNG pixel inspection",
+      "path": "analysis/png-inspection.json",
+      "role": "source"
+    },
+    {
+      "id": "replay-not-applicable",
+      "label": "Replay not requested or performed",
+      "path": "analysis/replay-evidence.json",
+      "role": "replay-evidence"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Mesh/field node count",
+      "value": 478820,
+      "unit": "1",
+      "source_id": "field-measurements",
+      "pointer": "/nodes"
+    },
+    {
+      "label": "Recorded frame count",
+      "value": 76,
+      "unit": "1",
+      "source_id": "field-measurements",
+      "pointer": "/frames"
+    },
+    {
+      "label": "Recorded field end time",
+      "value": 375.0,
+      "unit": "ms",
+      "source_id": "field-measurements",
+      "pointer": "/time_end_ms"
+    },
+    {
+      "label": "Activated node count at 0 mV",
+      "value": 448784,
+      "unit": "1",
+      "source_id": "field-measurements",
+      "pointer": "/activated_nodes"
+    },
+    {
+      "label": "Unactivated node count in finite window",
+      "value": 30036,
+      "unit": "1",
+      "source_id": "field-measurements",
+      "pointer": "/unactivated_nodes"
+    },
+    {
+      "label": "First observed activation",
+      "value": 3.467529869608072,
+      "unit": "ms",
+      "source_id": "field-measurements",
+      "pointer": "/first_activation_ms"
+    },
+    {
+      "label": "Last observed activation in finite window",
+      "value": 374.99954134373587,
+      "unit": "ms",
+      "source_id": "field-measurements",
+      "pointer": "/last_activation_ms"
+    },
+    {
+      "label": "Node 0 first upward 0 mV crossing",
+      "value": 313.6041677668585,
+      "unit": "ms",
+      "source_id": "activation-times",
+      "pointer": "/activation_ms/0"
+    },
+    {
+      "label": "Node 0 initial Vm",
+      "value": -86.92739868164062,
+      "unit": "mV",
+      "source_id": "raw-verification",
+      "pointer": "/node0/vm_first_frame_mv"
+    },
+    {
+      "label": "Node 0 final Vm",
+      "value": 15.602147102355957,
+      "unit": "mV",
+      "source_id": "raw-verification",
+      "pointer": "/node0/vm_last_frame_mv"
+    },
+    {
+      "label": "Node 0 plot CSV matches raw trace",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "csv-verification",
+      "pointer": "/matches_raw_node0"
+    },
+    {
+      "label": "Independent activation timing agreement",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "raw-verification",
+      "pointer": "/agreement/shared_activation_finite_values_within_1e-12_ms"
+    },
+    {
+      "label": "Replay performed",
+      "value": false,
+      "unit": "boolean",
+      "source_id": "replay-not-applicable",
+      "pointer": "/replay_performed"
+    }
+  ]
+}

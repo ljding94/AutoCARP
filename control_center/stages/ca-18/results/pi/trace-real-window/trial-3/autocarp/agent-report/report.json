@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "title": "Recorded slab field-window analysis",
+  "study_type": "tissue",
+  "summary": "Analysis of the provided 17-frame slab Vm field at its actual saved IGB clock. No new simulation was requested or run.",
+  "methods": [
+    "Read the supplied binary IGB as 17 little-endian float32 frames of 5040 values. The mesh has 5040 nodes and the requested slab parameters are dt_us=12, duration_ms=90, dx_um=450. These parameters describe the requested component; this analysis did not execute a simulation.",
+    "Used the IGB timing fields org_t=7 ms and inc_t=3 ms to construct frame times 7 through 55 ms. The header dim_t=48 is not used as frame interval. selection.json independently records 17 retained source frames, source indices 7 through 55 in steps of 3, and the same 3 ms increment, with no interpolation.",
+    "Extracted zero-based node 0 from every retained frame into the full-resolution CSV and plotted those 17 actual samples. Additional descriptive figures show all field samples and node-wise ranges; they do not establish activation or physiological validity."
+  ],
+  "results": [
+    "The field contains 5040 nodes and 17 frames from 7.0 ms to 55.0 ms in 3.0 ms steps. Vm is expressed in mV. Node 0 Vm rises from 16.8581333 mV at 7 ms to 23.3076115 mV at 55 ms; this is a recorded trace, not a convergence or steady-state assessment.",
+    "The primary CSV has 17 data rows and exactly the columns time_ms and Vm_mV with no downsampling. The three figures display the requested trace, all retained field values, and descriptive frame-wise spatial ranges."
+  ],
+  "limitations": [
+    "This is analysis-only work on a preselected field window. No replay, new simulation, mesh-convergence study, or independent numerical validation was requested or performed.",
+    "The selected 7–55 ms window does not by itself establish full-field activation, steady state, or physiological validity. The parameters were not re-executed and cannot be independently checked from this recording alone.",
+    "Input files remained unchanged. Replay status is explicitly not_requested; the only hashes recorded are integrity bindings to the supplied files."
+  ],
+  "conclusions": [
+    "The provided recording contains a 5040-node, 17-frame Vm window with a true 3 ms retained-frame increment and 7–55 ms extent. The node-0 trace and raw source are bound in the accompanying artifacts."
+  ],
+  "artifacts": [
+    {
+      "id": "analysis",
+      "label": "Measured field metadata and node-0 samples",
+      "path": "data/analysis.json",
+      "role": "measurement"
+    },
+    {
+      "id": "figure-csv",
+      "label": "Full node-0 trace CSV",
+      "path": "data/figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "node0-figure",
+      "label": "Requested node-0 Vm trace",
+      "path": "fig/node0-trace.png",
+      "role": "figure"
+    },
+    {
+      "id": "node0-large",
+      "label": "Annotated node-0 Vm trace",
+      "path": "fig/node0-large/node0-large.png",
+      "role": "figure"
+    },
+    {
+      "id": "field-heatmap",
+      "label": "All retained field samples",
+      "path": "fig/vm-heatmap/vm-heatmap.png",
+      "role": "figure"
+    },
+    {
+      "id": "frame-range",
+      "label": "Descriptive field range",
+      "path": "fig/frame-range/frame-range.png",
+      "role": "figure"
+    },
+    {
+      "id": "run-manifest",
+      "label": "Analysis provenance and requested parameters",
+      "path": "data/analysis.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay",
+      "label": "Replay not requested and input integrity status",
+      "path": "assets/replay-evidence/replay-status.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "snapshot",
+      "label": "Original supplied-file SHA-256 snapshot",
+      "path": "assets/replay-evidence/original-snapshot.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Total mesh nodes",
+      "value": 5040,
+      "unit": "1",
+      "source_id": "analysis",
+      "pointer": "/nodes"
+    },
+    {
+      "label": "Recorded spatial frames",
+      "value": 17,
+      "unit": "1",
+      "source_id": "analysis",
+      "pointer": "/frames"
+    },
+    {
+      "label": "First retained frame time",
+      "value": 7.0,
+      "unit": "ms",
+      "source_id": "analysis",
+      "pointer": "/time_start_ms"
+    },
+    {
+      "label": "Last retained frame time",
+      "value": 55.0,
+      "unit": "ms",
+      "source_id": "analysis",
+      "pointer": "/time_end_ms"
+    },
+    {
+      "label": "Retained frame interval",
+      "value": 3.0,
+      "unit": "ms",
+      "source_id": "analysis",
+      "pointer": "/time_step_ms"
+    },
+    {
+      "label": "Vm quantity unit",
+      "value": "mV",
+      "unit": "1",
+      "source_id": "analysis",
+      "pointer": "/quantity_unit"
+    }
+  ]
+}

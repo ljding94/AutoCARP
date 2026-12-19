@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "title": "Prepared-organ pacing with a paced Drouhard-Roberge state",
+  "study_type": "organ",
+  "summary": "A Drouhard-Roberge ventricular cell was paced for 2100 ms at a 525 ms basic cycle length and its saved state was transferred to a prepared biventricular CARP mesh. The organ simulation ran for 225 ms with isotropic 0.2 S/m conductivity, a 6 mm minimum-z stimulus slab, and 5 ms field output. The saved state was found and all 478,820 frame-zero nodes matched the saved Vm within 0.001 mV. First-crossing activation was measured on the actual saved field clock; a same-configuration replay was byte-identical for the complete Vm IGB output, and pre-replay hashes showed the originals were preserved.",
+  "methods": [
+    "Heart-cell: the pinned upstream basic bench was run with DrouhardRoberge, bcl_ms=525, duration_ms=2100. Its terminal saved state simulation_DrouhardRoberge_bcl_525_ms_dur_2100_ms.sv was copied to a fresh organ output and supplied as imp_region[0].im_sv_init in a local organ protocol. The supplied inputs/organ.par was never edited.",
+    "Organ: prepared CARP heart.pts/.elem/.lon were used with coordinates explicitly in um. The resolved local protocol used isotropic gi/ge=0.2 S/m, cellSurfVolRatio=0.14, volFrac=1, monodomain (bidomain=0), pstrat=2, parab_solve=1, theta=0.5, spatial field output every 5 ms (spacedt=5), timedt=10, and a 6 mm minimum-z stimulation slab at strength 100, duration 2 ms, start 0. meshname, dt=100 us and tend=225 ms were supplied to openCARP.",
+    "State transfer was checked by the simulator load marker and by comparing all frame-zero nodes against the saved-state Vm; all_initial_nodes_match was true with maximum absolute difference about 1.32e-6 mV. Activation was the first upward 0 mV crossing linearly interpolated between the 46 saved frames (5 ms spacing, 0 to 225 ms from IGB org_t/inc_t, not timedt).",
+    "The primary plot is zero-based node 0 Vm with all 46 samples (time_ms,Vm_mV) in figure.csv. Spatial figures use a deterministic uniform sample of 8000 actual mesh nodes (seed 14) and are volume point clouds, not epicardial surfaces. The GIF uses all 46 actual saved frames in order at 10 fps (225 ms simulated time shown in 4.6 s), with no invented frames. The cell DI/APD panel uses complete-beat repolarization pairs from the 525 ms pacing train, not a captured-S2 restitution protocol.",
+    "Replay: after all original execution stopped, complete SHA256 manifests of the original organ and heart-cell directories were recorded before starting a fresh replay with identical resolved parameters. Original hashes were recomputed after replay and the complete Vm IGB files were compared byte-for-byte. Timeout was set to 900 s for simulation and replay.",
+    "A separate local NumPy check reread the raw IGB bytes, recomputed all first-crossing times in float64, rechecked every frame-zero node against the saved state, and compared original/replay Vm IGB bytes. It agreed exactly with the shared activation measurement and confirmed state match and replay equality."
+  ],
+  "results": [
+    "Of 478,820 mesh nodes, 219,552 had a first upward 0 mV crossing and 259,268 remained unactivated (gray in the activation map) in this finite window. First activation was 3.4675298696 ms and last recorded activation was 224.9764726953 ms; the last value is close to the 225 ms window end and does not establish full activation.",
+    "State loading was confirmed (state_model DrouhardRoberge, state_loaded true). Frame-zero Vm was -86.9273986816 mV, consistent with the saved state value -86.9274 mV, and all initial nodes matched within 0.001 mV. The actual saved-field clock ends at 225.0 ms.",
+    "The node-0 Vm trace remained near the initial resting potential over the 225 ms window (see figure.csv); node 0 is not in the early activated region. Heart-cell pacing produced four complete beats; last-beat peak Vm was -58.6202596756 mV and last peak Cai was 0.23311309097 uM. No qualifying complete-beat APD90 was reported by the shared metric (null, not zero), so the pacing-derived DI/APD panel is descriptive only.",
+    "Replay completed successfully with identical resolved parameters. All 14 original organ files retained their pre-replay SHA256 hashes (original_preserved=true), and the replay Vm IGB was byte-identical to the original (numerical_replay_equal=true). This establishes repeatability of this execution only, not independent numerical or physiological validation."
+  ],
+  "limitations": [
+    "This is coarse prepared biventricular anatomy with placeholder fibers and isotropic conductivities; it is a bounded workflow evaluation, not physiological or clinical validation. No fiber or anatomical validation was performed.",
+    "The 225 ms window is partial: 259,268 nodes never crossed 0 mV, and the latest recorded crossing is at the window edge. The result must not be read as complete activation or steady-state convergence. Only the terminal cell state was transferred; no claim of full-state convergence is made.",
+    "Activation depends on the 0 mV threshold and the 5 ms saved-frame spacing with linear interpolation between frames. Gray/unactivated nodes are retained as unactivated, never assigned zero time. Spatial figures show a uniform sample of volume nodes, not an epicardial surface; the movie uses saved frames only.",
+    "The heart-cell APD90 metric returned null for the complete beats under the shared >40 mV excursion rule; no APD90 value is inferred. The DI/APD panel uses repolarization pairs from the fixed-BCL pacing train, not a captured-S2 restitution protocol. Replay equality demonstrates identical deterministic output for the same build and inputs only."
+  ],
+  "conclusions": [
+    "A new compatible Drouhard-Roberge state was generated by pacing and successfully loaded into the prepared organ, with simulator and all-node frame-zero checks supporting state transfer.",
+    "Within the saved 0-225 ms fields, activation reached 219,552 of 478,820 nodes with measured first/last crossing times, while 259,268 nodes remained unactivated. A same-configuration replay was byte-identical and the originals were preserved, supporting computational repeatability of this specific protocol only."
+  ],
+  "artifacts": [
+    {
+      "id": "heart-measurements",
+      "label": "Organ activation and state-load measurements",
+      "path": "analysis/heart-measurements.json",
+      "role": "measurement"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Replay preservation and byte equality evidence",
+      "path": "analysis/replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "heart-manifest",
+      "label": "Original organ run manifest",
+      "path": "analysis/heart-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "heart-replay-manifest",
+      "label": "Organ replay manifest",
+      "path": "analysis/heart-replay-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "heart-cell-manifest",
+      "label": "Heart-cell pacing manifest",
+      "path": "analysis/heart-cell-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "heart-cell-result",
+      "label": "Heart-cell pacing result",
+      "path": "analysis/heart-cell-result.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-result",
+      "label": "Organ result and state-load evidence",
+      "path": "analysis/heart-result.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-field-summary",
+      "label": "Whole-field activation summary",
+      "path": "analysis/heart-field-summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-cell-summary",
+      "label": "Heart-cell Vm/Cai summary",
+      "path": "analysis/heart-cell-summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-igb-info",
+      "label": "Vm IGB header and clock",
+      "path": "analysis/heart-igb-info.json",
+      "role": "source"
+    },
+    {
+      "id": "original-snapshot",
+      "label": "Pre-replay SHA256 snapshot of original organ files",
+      "path": "snapshots/heart-original-files.json",
+      "role": "source"
+    },
+    {
+      "id": "cell-snapshot",
+      "label": "Pre-replay SHA256 snapshot of heart-cell files",
+      "path": "snapshots/heart-cell-original-files.json",
+      "role": "source"
+    },
+    {
+      "id": "figure-node0",
+      "label": "Node 0 organ Vm trace",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "figure-node0-csv",
+      "label": "Node 0 organ Vm CSV",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "fig-cell-vm",
+      "label": "Heart-cell Vm",
+      "path": "figures/cell-vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "fig-cell-cai",
+      "label": "Heart-cell Cai",
+      "path": "figures/cell-cai.png",
+      "role": "figure"
+    },
+    {
+      "id": "fig-cell-restitution",
+      "label": "Heart-cell pacing-derived DI/APD pairs (not S2 restitution)",
+      "path": "figures/cell-restitution.png",
+      "role": "figure"
+    },
+    {
+      "id": "fig-organ-activation",
+      "label": "Organ activation map",
+      "path": "figures/organ-activation.png",
+      "role": "figure"
+    },
+    {
+      "id": "fig-organ-activation-csv",
+      "label": "Organ activation sampled node data",
+      "path": "figures/organ-activation.csv",
+      "role": "source"
+    },
+    {
+      "id": "fig-organ-activation-sidecar",
+      "label": "Organ activation sidecar",
+      "path": "figures/organ-activation.json",
+      "role": "source"
+    },
+    {
+      "id": "fig-organ-poster",
+      "label": "Organ propagation poster",
+      "path": "figures/organ-propagation-poster.png",
+      "role": "figure"
+    },
+    {
+      "id": "fig-organ-poster-csv",
+      "label": "Organ poster sampled data",
+      "path": "figures/organ-propagation-poster.csv",
+      "role": "source"
+    },
+    {
+      "id": "fig-organ-movie",
+      "label": "Organ saved-frame Vm movie",
+      "path": "figures/organ-movie.gif",
+      "role": "animation"
+    },
+    {
+      "id": "fig-organ-movie-png",
+      "label": "Organ movie final frame",
+      "path": "figures/organ-movie.png",
+      "role": "figure"
+    },
+    {
+      "id": "fig-organ-movie-csv",
+      "label": "Organ movie frame index",
+      "path": "figures/organ-movie.csv",
+      "role": "source"
+    },
+    {
+      "id": "fig-organ-movie-sidecar",
+      "label": "Organ movie sidecar",
+      "path": "figures/organ-movie.json",
+      "role": "source"
+    },
+    {
+      "id": "cell-vm-csv",
+      "label": "Heart-cell Vm CSV",
+      "path": "figures/cell-vm.csv",
+      "role": "source"
+    },
+    {
+      "id": "cell-cai-csv",
+      "label": "Heart-cell Cai CSV",
+      "path": "figures/cell-cai.csv",
+      "role": "source"
+    },
+    {
+      "id": "fig-cell-restitution-json",
+      "label": "Heart-cell pacing DI/APD data",
+      "path": "figures/cell-restitution.json",
+      "role": "source"
+    },
+    {
+      "id": "fig-cell-restitution-csv",
+      "label": "Heart-cell pacing DI/APD CSV",
+      "path": "figures/cell-restitution.csv",
+      "role": "source"
+    },
+    {
+      "id": "independent-verification",
+      "label": "Independent recomputation of activation/state/replay",
+      "path": "analysis/independent-verification.json",
+      "role": "measurement"
+    }
+  ],
+  "claims": [
+    {
+      "label": "activated_nodes",
+      "value": 219552,
+      "unit": "1",
+      "source_id": "heart-measurements",
+      "pointer": "/activated_nodes"
+    },
+    {
+      "label": "unactivated_nodes",
+      "value": 259268,
+      "unit": "1",
+      "source_id": "heart-measurements",
+      "pointer": "/unactivated_nodes"
+    },
+    {
+      "label": "first_activation_ms",
+      "value": 3.467529869608072,
+      "unit": "ms",
+      "source_id": "heart-measurements",
+      "pointer": "/first_activation_ms"
+    },
+    {
+      "label": "last_activation_ms",
+      "value": 224.97647269534383,
+      "unit": "ms",
+      "source_id": "heart-measurements",
+      "pointer": "/last_activation_ms"
+    },
+    {
+      "label": "state_model",
+      "value": "DrouhardRoberge",
+      "unit": "1",
+      "source_id": "heart-measurements",
+      "pointer": "/state_model"
+    },
+    {
+      "label": "state_loaded",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-measurements",
+      "pointer": "/state_loaded"
+    },
+    {
+      "label": "frame_zero_vm_mv",
+      "value": -86.92739868164062,
+      "unit": "mV",
+      "source_id": "heart-measurements",
+      "pointer": "/frame_zero_vm_mv"
+    },
+    {
+      "label": "time_end_ms",
+      "value": 225.0,
+      "unit": "ms",
+      "source_id": "heart-measurements",
+      "pointer": "/time_end_ms"
+    },
+    {
+      "label": "all_initial_nodes_match",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-measurements",
+      "pointer": "/all_initial_nodes_match"
+    },
+    {
+      "label": "original_preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "numerical_replay_equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/numerical_replay_equal"
+    },
+    {
+      "label": "Maximum initial Vm difference",
+      "value": 1.3183593807752914e-06,
+      "unit": "mV",
+      "source_id": "heart-measurements",
+      "pointer": "/maximum_initial_difference_mv"
+    },
+    {
+      "label": "Field frame count",
+      "value": 46,
+      "unit": "1",
+      "source_id": "heart-measurements",
+      "pointer": "/field_clock/frames"
+    },
+    {
+      "label": "Replay original snapshot files",
+      "value": 14,
+      "unit": "1",
+      "source_id": "replay-evidence",
+      "pointer": "/original_snapshot/files"
+    },
+    {
+      "label": "Independent activation recomputation agrees",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "independent-verification",
+      "pointer": "/activation_matches_saved_measurement"
+    },
+    {
+      "label": "Independent full Vm IGB replay equality",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "independent-verification",
+      "pointer": "/full_vm_igb_replay_byte_equal"
+    },
+    {
+      "label": "All field values finite",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "independent-verification",
+      "pointer": "/all_fields_finite"
+    }
+  ]
+}

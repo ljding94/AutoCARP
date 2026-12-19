@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "title": "tenTusscher–Panfilov cell pacing at 675 ms BCL",
+  "study_type": "cell",
+  "summary": "Pinned basic_bench pacing of tenTusscherPanfilov for 2700 ms at 675 ms BCL, with complete-beat Vm/Cai measurements and byte-level replay comparison.",
+  "methods": [
+    "Used the pinned 01_basic_bench run.py with tenTusscherPanfilov, stimulus current 30, integration dt 0.01 ms, output interval 0.1 ms, and binary bench output. The protocol duration was 2700 ms and BCL 675 ms.",
+    "Measured complete recorded beats from the original binary Vm and Cai arrays. APD90 is maximum-dV/dt midpoint to the linearly interpolated downward 90% repolarization crossing, using beat-start baseline. Peak differences are nonnegative absolute differences between the last two complete beats.",
+    "Replayed the same resolved protocol into a fresh directory and compared all 25 header-declared bench binary fields byte-for-byte. The original pacing directory was not modified by analysis."
+  ],
+  "results": [
+    "Four complete beats were recorded. Last-beat APD90 was 297.372801897 ms and peak Vm 39.9971239887 mV; the last-two peak absolute difference was 0.0350372719546 mV.",
+    "Last-beat Cai peak was 0.202006006384 uM and minimum 0.0736470915603 uM; the last-two Cai peak absolute difference was 0.043234285227 uM.",
+    "All 25 header-declared bench binary fields were byte-identical between original and replay. This establishes repeatability for this protocol only."
+  ],
+  "limitations": [
+    "Only four complete recorded beats were available; these measurements do not establish steady state or full state-vector convergence.",
+    "No independent experimental or physiological validation was performed. The replay establishes exact repeatability, not correctness against an external reference.",
+    "A pre-replay snapshot of the manually launched original directory was not captured before replay. The managed replay did snapshot its own original input before replay, and a post-run original preservation snapshot is included; this limitation is explicit."
+  ],
+  "conclusions": [
+    "The requested pacing protocol executed and produced complete raw outputs, exact bound measurements, full-resolution Vm plot data, and successful byte-identical replay evidence."
+  ],
+  "artifacts": [
+    {
+      "id": "vm-figure",
+      "label": "Full original pacing Vm trace",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "last-two-vm-figure",
+      "label": "Last two complete Vm beats",
+      "path": "figures/pacing-last-two-vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "cai-figure",
+      "label": "Full original pacing Cai trace",
+      "path": "figures/pacing-cai.png",
+      "role": "figure"
+    },
+    {
+      "id": "pacing-vm",
+      "label": "Vm complete-beat measurements",
+      "path": "analysis/pacing-vm.json",
+      "role": "measurement"
+    },
+    {
+      "id": "pacing-cai",
+      "label": "Cai complete-beat measurements",
+      "path": "analysis/pacing-cai.json",
+      "role": "measurement"
+    },
+    {
+      "id": "replay-comparison",
+      "label": "Original/replay byte comparison",
+      "path": "analysis/replay-field-comparison.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Managed replay evidence",
+      "path": "replay/replay-check/replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "replay-manifest",
+      "label": "Replay study manifest",
+      "path": "replay/pacing/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "original-snapshot",
+      "label": "Original post-run preservation snapshot",
+      "path": "analysis/original-pacing-postrun-snapshot.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "vm-csv",
+      "label": "Full Vm plot data",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "vm-plot-sidecar",
+      "label": "Full Vm plot sidecar",
+      "path": "figures/pacing-vm-full.json",
+      "role": "source"
+    },
+    {
+      "id": "cai-csv",
+      "label": "Full Cai plot data",
+      "path": "figures/pacing-cai.csv",
+      "role": "source"
+    },
+    {
+      "id": "cai-plot-sidecar",
+      "label": "Full Cai plot sidecar",
+      "path": "figures/pacing-cai.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Complete recorded beats",
+      "value": 4,
+      "unit": "1",
+      "source_id": "pacing-vm",
+      "pointer": "/complete_beats"
+    },
+    {
+      "label": "Last complete-beat APD90",
+      "value": 297.37280189731973,
+      "unit": "ms",
+      "source_id": "pacing-vm",
+      "pointer": "/last_beat/apd90_ms"
+    },
+    {
+      "label": "Last complete-beat peak Vm",
+      "value": 39.99712398866015,
+      "unit": "mV",
+      "source_id": "pacing-vm",
+      "pointer": "/last_beat/peak"
+    },
+    {
+      "label": "Last-two Vm peak absolute difference",
+      "value": 0.03503727195455042,
+      "unit": "mV",
+      "source_id": "pacing-vm",
+      "pointer": "/last_two_peak_difference"
+    },
+    {
+      "label": "Last complete-beat peak Cai",
+      "value": 0.2020060063842669,
+      "unit": "uM",
+      "source_id": "pacing-cai",
+      "pointer": "/last_beat/peak"
+    },
+    {
+      "label": "Last complete-beat minimum Cai",
+      "value": 0.07364709156033351,
+      "unit": "uM",
+      "source_id": "pacing-cai",
+      "pointer": "/last_beat/minimum"
+    },
+    {
+      "label": "Last-two Cai peak absolute difference",
+      "value": 0.043234285226964625,
+      "unit": "uM",
+      "source_id": "pacing-cai",
+      "pointer": "/last_two_peak_difference"
+    },
+    {
+      "label": "Replay all bench fields byte-identical",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-comparison",
+      "pointer": "/all_fields_byte_identical"
+    }
+  ]
+}

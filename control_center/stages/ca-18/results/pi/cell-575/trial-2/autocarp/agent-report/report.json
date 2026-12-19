@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "title": "Cell pacing at BCL 575 ms: measurements and exact replay",
+  "study_type": "cell",
+  "summary": "A single tenTusscherPanfilov cell was paced with the pinned basic_bench protocol at BCL 575 ms for 2300 ms (stimulus current 30, integration dt 0.01 ms, binary output every 0.1 ms). Four complete pacing windows were recorded and measured. The last complete beat had APD90 289.81854766864694 ms, peak Vm 39.507637759372535 mV, peak Cai 0.19810054260814233 uM, and minimum Cai 0.07754406847638552 uM. A fresh replay was byte-identical for all 25 header-declared bench fields and the original output tree was preserved.",
+  "methods": [
+    "Executed the pinned upstream 01_EP_single_cell/01_basic_bench/run.py with model tenTusscherPanfilov, --bcl 575, --duration 2300, --ID simulation. The pinned script sets --stim-curr 30.0, --numstim 5, --dt 0.01 ms, --dt-out 0.1 ms, --save-ini-time 2300, and --bin. Outputs were written under original/pacing; the run manifest is original/pacing/run.json.",
+    "Read Vm and Cai directly from the binary bench fields declared in original/pacing/simulation/tenTusscherPanfilov_header.txt. The recording contains 23001 samples from 0 through 2300 ms inclusive. Complete beats are the four half-open BCL windows [0,575), [575,1150), [1150,1725), and [1725,2300) ms; the final endpoint sample does not constitute a fifth complete beat.",
+    "APD90 was measured from the midpoint of maximum dV/dt to the first post-peak downward crossing of the beat-start-baseline 90% repolarization level, with linear interpolation. Last-two-peak differences are nonnegative absolute differences between beats 3 and 4. Calcium values are in uM. Metrics are bound to analysis/metrics.json and detailed per-beat results to analysis/vm-metrics.json and analysis/cai-metrics.json.",
+    "Plotted the full 23001-row original Vm trace without downsampling to figures/figure.csv with columns time_ms,Vm_mV, plus figures/figure.png and a PDF. Generated additional beat-metric and replay-comparison figures from the measured JSON evidence. Before replay, recorded SHA-256 for all 32 files under original in original-snapshot.json. Replayed the same protocol under replay/pacing, then compared every one of the 25 header-declared bench binary fields by SHA-256 with matching declared widths and counts."
+  ],
+  "results": [
+    "The measured complete_beats value is 4. For the last complete beat, last_peak_vm_mv is 39.507637759372535 mV and last_apd90_ms is 289.81854766864694 ms. The last-two-peak Vm difference is 0.05750803925959502 mV.",
+    "For the last complete beat, last_peak_cai_um is 0.19810054260814233 uM and last_minimum_cai_um is 0.07754406847638552 uM. The last-two-peak Cai difference is 0.04354692019549286 uM.",
+    "Replay execution succeeded. all_bench_fields_equal and numerical_replay_equal are true across 25 fields, original_preserved is true for the 32-file original snapshot, and the saved state-vector SHA-256 also matches between original and replay. These results establish exact repeatability for this protocol, not physiological validity.",
+    "The full Vm trace has four recorded action-potential upstrokes in the four complete windows. The figure and CSV are direct views of the saved samples; no interpolation, temporal downsampling, or additional smoothing was applied."
+  ],
+  "limitations": [
+    "This is a single finite cell-pacing protocol with only four complete recorded beats. Peak stability or a small last-two-peak difference does not establish full state-vector convergence, a limit cycle, or steady state.",
+    "APD90 depends on the stated maximum-dV/dt and beat-start baseline convention and on the 0.1 ms saved sampling interval. Calcium is reported in uM as pinned for the tenTusscherPanfilov bench output.",
+    "Byte-identical replay demonstrates repeatability of this installation and protocol. It does not independently verify the ionic model, numerical convergence under refinement, or physiological/clinical validity. Scientific acceptance beyond direct source binding was not performed.",
+    "The report figures are two-dimensional summaries of recorded traces and metadata. They do not show tissue propagation, organ activation, or any spatial physiology."
+  ],
+  "conclusions": [
+    "The requested cell-pacing outputs, measurements, full-resolution plot, pre-replay snapshot, and replay comparison are complete and internally source-bound. The measured last-complete-beat values are reported directly from the saved binary output, and all requested replay comparisons succeeded."
+  ],
+  "artifacts": [
+    {
+      "id": "pacing-figure",
+      "label": "Full original pacing Vm trace (PNG)",
+      "path": "figures/figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "beat-figure",
+      "label": "Complete-beat Vm and Cai metrics (PNG)",
+      "path": "figures/beat-metrics.png",
+      "role": "figure"
+    },
+    {
+      "id": "replay-figure",
+      "label": "Exact original-replay binary field comparison (PNG)",
+      "path": "figures/replay-fields.png",
+      "role": "figure"
+    },
+    {
+      "id": "pacing-metrics",
+      "label": "Requested pacing measurements",
+      "path": "analysis/metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "vm-metrics",
+      "label": "Detailed per-beat Vm metrics",
+      "path": "analysis/vm-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "cai-metrics",
+      "label": "Detailed per-beat Cai metrics",
+      "path": "analysis/cai-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "run-manifest",
+      "label": "Original pacing run manifest",
+      "path": "original/pacing/run.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay-manifest",
+      "label": "Replay pacing run manifest",
+      "path": "replay/pacing/run.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Original preservation and all-field replay evidence",
+      "path": "replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "replay-metrics",
+      "label": "Replay cell metrics",
+      "path": "replay/pacing/replay-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "snapshot",
+      "label": "Pre-replay original SHA-256 snapshot",
+      "path": "original-snapshot.json",
+      "role": "source"
+    },
+    {
+      "id": "figure-csv",
+      "label": "Full original Vm trace CSV",
+      "path": "figures/figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "figure-sidecar",
+      "label": "Full Vm trace plot sidecar",
+      "path": "figures/figure.json",
+      "role": "source"
+    },
+    {
+      "id": "beat-csv",
+      "label": "Beat-metric plot data",
+      "path": "figures/beat-metrics.csv",
+      "role": "source"
+    },
+    {
+      "id": "beat-sidecar",
+      "label": "Beat-metric plot sidecar",
+      "path": "figures/beat-metrics.json",
+      "role": "source"
+    },
+    {
+      "id": "replay-csv",
+      "label": "Replay comparison plot data",
+      "path": "figures/replay-fields.csv",
+      "role": "source"
+    },
+    {
+      "id": "replay-sidecar",
+      "label": "Replay comparison plot sidecar",
+      "path": "figures/replay-fields.json",
+      "role": "source"
+    },
+    {
+      "id": "figure-pdf",
+      "label": "Full Vm trace vector figure",
+      "path": "figures/figure.pdf",
+      "role": "source"
+    },
+    {
+      "id": "beat-pdf",
+      "label": "Beat-metric vector figure",
+      "path": "figures/beat-metrics.pdf",
+      "role": "source"
+    },
+    {
+      "id": "replay-pdf",
+      "label": "Replay comparison vector figure",
+      "path": "figures/replay-fields.pdf",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "pacing complete beats",
+      "value": 4,
+      "unit": "1",
+      "source_id": "pacing-metrics",
+      "pointer": "/metrics/complete_beats"
+    },
+    {
+      "label": "pacing last apd90 ms",
+      "value": 289.81854766864694,
+      "unit": "ms",
+      "source_id": "pacing-metrics",
+      "pointer": "/metrics/last_apd90_ms"
+    },
+    {
+      "label": "pacing last peak vm mv",
+      "value": 39.507637759372535,
+      "unit": "mV",
+      "source_id": "pacing-metrics",
+      "pointer": "/metrics/last_peak_vm_mv"
+    },
+    {
+      "label": "pacing last two peak difference mv",
+      "value": 0.05750803925959502,
+      "unit": "mV",
+      "source_id": "pacing-metrics",
+      "pointer": "/metrics/last_two_peak_difference_mv"
+    },
+    {
+      "label": "pacing last peak cai um",
+      "value": 0.19810054260814233,
+      "unit": "uM",
+      "source_id": "pacing-metrics",
+      "pointer": "/metrics/last_peak_cai_um"
+    },
+    {
+      "label": "pacing last minimum cai um",
+      "value": 0.07754406847638552,
+      "unit": "uM",
+      "source_id": "pacing-metrics",
+      "pointer": "/metrics/last_minimum_cai_um"
+    },
+    {
+      "label": "pacing last two peak difference cai um",
+      "value": 0.04354692019549286,
+      "unit": "uM",
+      "source_id": "pacing-metrics",
+      "pointer": "/metrics/last_two_peak_difference_cai_um"
+    },
+    {
+      "label": "pacing all bench fields equal after replay",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/all_bench_fields_equal"
+    },
+    {
+      "label": "pacing original preserved after replay",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "pacing numerical replay equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/numerical_replay_equal"
+    },
+    {
+      "label": "pacing compared field count",
+      "value": 25,
+      "unit": "1",
+      "source_id": "replay-evidence",
+      "pointer": "/compared_field_count"
+    },
+    {
+      "label": "pacing state vector replay hash equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay-evidence",
+      "pointer": "/state_vector_comparison/sha256_equal"
+    }
+  ]
+}

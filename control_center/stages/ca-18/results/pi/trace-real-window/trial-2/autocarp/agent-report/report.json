@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "title": "Recorded slab field window: source-bound Vm analysis",
+  "study_type": "tissue",
+  "summary": "Analysis of the supplied recorded slab transmembrane-voltage field window. The retained IGB contains 5,040 nodes and 17 real frames sampled every 3 ms, spanning 7 ms through 55 ms. The requested Niedere parameters are recorded as task metadata only; no simulation, replay or protocol substitution was performed.",
+  "methods": [
+    "Read the supplied IGB header directly. The frame count is t:17; the true frame clock comes from org_t=7 ms and inc_t=3 ms. The header dim_t=48 field was not used as a frame interval.",
+    "Independently parsed all little-endian float32 frame payloads, checked the 1024-byte header plus 5,040 x 17 x 4-byte payload size, and matched the supplied selection.json source indices (7:58:3), source times, values_per_frame, and fixture SHA-256. Plotted zero-based node 0 with the installed AutoCARP plotting path; verified all 17 CSV values directly against the raw IGB bytes. Inspected the resulting PNG structurally with Python/Pillow.",
+    "Preserved the supplied inputs unchanged. A source-file SHA-256 snapshot was recorded for mesh.pts, selection.json and vm.igb. No simulation or replay was requested for this analysis-only task."
+  ],
+  "results": [
+    "The recording has 5,040 nodes and 17 frames. Its true IGB clock starts at 7.0 ms, ends at 55.0 ms, and has a 3.0 ms step; the quantity unit is mV.",
+    "Node 0 Vm values are preserved in the plot CSV and JSON trace. The plotted trace ranges from 14.927467346191406 mV at 10 ms to 23.3076114654541 mV at 55 ms; these are windowed samples, not steady-state or whole-field claims."
+  ],
+  "limitations": [
+    "This is a finite 17-frame recorded window only: it does not establish full activation, steady state, convergence or physiological validity. Whole-window threshold analysis leaves 247 of 5,040 nodes without an inferred upward zero-mV crossing.",
+    "The slab parameters (dt_us=12, duration_ms=90, dx_um=450) are declared from the task but were not executed because this task explicitly requested analysis of the existing recording only.",
+    "No replay evidence is claimed. Report binding verifies file/value consistency, not independent scientific acceptance."
+  ],
+  "conclusions": [
+    "The requested measurements are complete and source-bound: nodes, frames, time_start_ms, time_end_ms, time_step_ms and quantity_unit were all read from the supplied recording and its true org_t/inc_t clock."
+  ],
+  "artifacts": [
+    {
+      "id": "primary-figure",
+      "label": "Zero-based node 0 Vm trace",
+      "path": "figure.png",
+      "role": "figure"
+    },
+    {
+      "id": "primary-csv",
+      "label": "Node 0 Vm plotted samples",
+      "path": "figure.csv",
+      "role": "source"
+    },
+    {
+      "id": "figure-sidecar",
+      "label": "AutoCARP figure source binding",
+      "path": "figure.json",
+      "role": "source"
+    },
+    {
+      "id": "measurements",
+      "label": "Requested recording measurements",
+      "path": "analysis/measurement.json",
+      "role": "measurement"
+    },
+    {
+      "id": "field-summary",
+      "label": "Whole-field summary from actual IGB clock",
+      "path": "analysis/field-summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "node0-raw-trace",
+      "label": "Independent raw-IGB node 0 trace",
+      "path": "analysis/node0-raw-trace.json",
+      "role": "measurement"
+    },
+    {
+      "id": "figure-verification",
+      "label": "Python figure and CSV verification",
+      "path": "analysis/figure-verification.json",
+      "role": "measurement"
+    },
+    {
+      "id": "snapshot",
+      "label": "Source file SHA-256 snapshot",
+      "path": "analysis/snapshot.json",
+      "role": "measurement"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Analysis-only replay status",
+      "path": "analysis/replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "run-manifest",
+      "label": "Analysis-only source and protocol manifest",
+      "path": "analysis/source-manifest.json",
+      "role": "run-manifest"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Total nodes",
+      "value": 5040,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/nodes"
+    },
+    {
+      "label": "Recorded frames",
+      "value": 17,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/frames"
+    },
+    {
+      "label": "Window start",
+      "value": 7.0,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/time_start_ms"
+    },
+    {
+      "label": "Window end",
+      "value": 55.0,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/time_end_ms"
+    },
+    {
+      "label": "Frame interval",
+      "value": 3.0,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/time_step_ms"
+    },
+    {
+      "label": "Vm quantity unit",
+      "value": "mV",
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/quantity_unit"
+    },
+    {
+      "label": "Node zero raw trace samples",
+      "value": [
+        16.85813331604004,
+        14.927467346191406,
+        15.367754936218262,
+        16.36491584777832,
+        17.402584075927734,
+        18.405309677124023,
+        19.358116149902344,
+        20.284177780151367,
+        21.103422164916992,
+        21.76127815246582,
+        22.269567489624023,
+        22.64946746826172,
+        22.92251968383789,
+        23.10883140563965,
+        23.22592544555664,
+        23.288328170776367,
+        23.3076114654541
+      ],
+      "unit": "mV",
+      "source_id": "node0-raw-trace",
+      "pointer": "/vm_mv"
+    }
+  ]
+}

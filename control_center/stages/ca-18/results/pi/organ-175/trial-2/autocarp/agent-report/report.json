@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "title": "Prepared biventricular organ pacing from a newly paced DrouhardRoberge state",
+  "study_type": "organ",
+  "summary": "A 175 ms monodomain organ-pacing run on the supplied coarse prepared CARP anatomy, initialized from a newly paced 525 ms BCL DrouhardRoberge single-cell state, with whole-field 0 mV activation measurement and an exact replay.",
+  "methods": [
+    "The supplied heart.pts/.elem/.lon mesh (478,820 nodes) was used with coordinates explicitly interpreted as um. The supplied organ.par protocol was copied locally without editing inputs/organ.par and supplemented only with imp_region[0].im_sv_init = INIT.sv plus meshname, dt = 100 us and tend = 175 ms on the simulator command line.",
+    "A new compatible state was produced by the pinned basic_bench tutorial with DrouhardRoberge, BCL 525 ms and duration 2100 ms, saving INIT.sv at 2100 ms. The organ run used isotropic gi/ge = 0.2 S/m, cellSurfVolRatio 0.14, volFrac 1, monodomain, pstrat 2, parab_solve 1, theta 0.5, spatial field output every 5 ms, timedt 10 ms, and a 6 mm minimum-z slab stimulus of strength 100 and duration 2 ms starting at 0 ms.",
+    "The simulator log was checked for read_sv() loading INIT.sv. All 478,820 frame-zero Vm values were compared with the saved-state Vm using a 0.001 mV tolerance. Activation times are first upward 0 mV crossings linearly interpolated between the 36 saved fields (0 to 175 ms at 5 ms); nodes without a crossing remain unactivated.",
+    "The primary plot is the zero-based node 0 Vm trace without downsampling. A replay was executed after snapshotting every original heart file and the full Vm IGB byte streams were compared."
+  ],
+  "results": [
+    "The state-load log confirmed DrouhardRoberge INIT.sv was read. All 478,820 frame-zero nodes matched the saved Vm within 0.001 mV (maximum absolute difference 1.32e-6 mV). Frame-zero Vm at node 0 was -86.92739868164062 mV.",
+    "150,037 of 478,820 nodes activated and 328,783 remained unactivated in the 175 ms window. First activation was 3.467529869608072 ms and last activation was 174.99590958570144 ms; the last crossing lies close to the final frame and does not establish full activation.",
+    "The recorded IGB clock runs from 0 to 175 ms with 36 frames at 5 ms spacing (inc_t). Node 0 remained near resting potential for the entire window (final Vm -86.92797088623047 mV).",
+    "The replay, started after a complete original snapshot, produced a byte-identical Vm IGB (SHA-256 e9b20da3661c12e475cf5c130324582f9a52cccf2343fbc7051ba2f40cd6a34a) and identical activation counts/times. Original files were unchanged."
+  ],
+  "limitations": [
+    "This is a coarse prepared biventricular anatomy with placeholder fibers and isotropic conductivities, not a physiological validation. A 175 ms partial window with 328,783 unactivated nodes is not evidence of full-heart activation or steady state.",
+    "Activation estimates depend on the 5 ms saved-field sampling and 0 mV threshold. The visualization is a uniform 8,000-node volume sample, not an epicardial surface; unactivated nodes are retained as gray.",
+    "Execution success, exact replay and source-bound claims establish repeatability and internal consistency only, not independent numerical convergence or clinical relevance."
+  ],
+  "conclusions": [
+    "A new compatible paced DrouhardRoberge state was successfully transferred to the supplied organ mesh with verified loading and all frame-zero nodes matching within tolerance. The requested bounded activation measurements and node 0 trace were obtained, and the replay was exactly repeatable."
+  ],
+  "artifacts": [
+    {
+      "id": "node0-fig",
+      "label": "Zero-based node 0 organ Vm trace",
+      "path": "derived/report/node0-vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-fig",
+      "label": "Sampled organ activation map (unactivated nodes retained)",
+      "path": "derived/report/activation-map.png",
+      "role": "figure"
+    },
+    {
+      "id": "node0-trace",
+      "label": "Node 0 Vm samples",
+      "path": "derived/report/node0-vm.csv",
+      "role": "source"
+    },
+    {
+      "id": "node0-sidecar",
+      "label": "Node 0 plot source binding",
+      "path": "derived/report/node0-vm.json",
+      "role": "source"
+    },
+    {
+      "id": "activation-data",
+      "label": "Sampled activation map data",
+      "path": "derived/report/activation-map.csv",
+      "role": "source"
+    },
+    {
+      "id": "activation-sidecar",
+      "label": "Activation map source binding",
+      "path": "derived/report/activation-map.json",
+      "role": "source"
+    },
+    {
+      "id": "measurements",
+      "label": "Measured organ activation and state-load evidence",
+      "path": "analysis/measurements.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-run",
+      "label": "Original heart run manifest",
+      "path": "original/heart/run-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay-evidence",
+      "label": "Replay comparison evidence",
+      "path": "replay/heart/replay-evidence.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "pacing-manifest",
+      "label": "Heart-cell pacing resolved configuration",
+      "path": "original/heart-cell/run-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "state-info",
+      "label": "New compatible paced saved state metadata",
+      "path": "original/heart-cell/heartcell/state-info.json",
+      "role": "source"
+    },
+    {
+      "id": "verification",
+      "label": "Independent recomputation and artifact checks",
+      "path": "derived/verification.json",
+      "role": "replay-evidence"
+    }
+  ],
+  "claims": [
+    {
+      "label": "activated_nodes",
+      "value": 150037,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/activation/activated_nodes"
+    },
+    {
+      "label": "unactivated_nodes",
+      "value": 328783,
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/activation/unactivated_nodes"
+    },
+    {
+      "label": "first_activation_ms",
+      "value": 3.467529869608072,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/activation/first_activation_ms"
+    },
+    {
+      "label": "last_activation_ms",
+      "value": 174.99590958570144,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/activation/last_activation_ms"
+    },
+    {
+      "label": "state_model",
+      "value": "DrouhardRoberge",
+      "unit": "1",
+      "source_id": "measurements",
+      "pointer": "/state/state_model"
+    },
+    {
+      "label": "state_loaded",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "measurements",
+      "pointer": "/state/state_loaded"
+    },
+    {
+      "label": "frame_zero_vm_mv",
+      "value": -86.92739868164062,
+      "unit": "mV",
+      "source_id": "measurements",
+      "pointer": "/state/frame_zero_vm_mv"
+    },
+    {
+      "label": "time_end_ms",
+      "value": 175.0,
+      "unit": "ms",
+      "source_id": "measurements",
+      "pointer": "/state/time_end_ms"
+    },
+    {
+      "label": "all_initial_nodes_match",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "measurements",
+      "pointer": "/state/all_initial_nodes_match"
+    }
+  ]
+}

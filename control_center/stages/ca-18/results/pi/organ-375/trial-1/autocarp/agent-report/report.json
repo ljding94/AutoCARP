@@ -1,0 +1,470 @@
+{
+  "schema_version": 1,
+  "title": "Prepared heart organ pacing with paced Drouhard-Roberge state transfer",
+  "study_type": "organ",
+  "summary": "A prepared biventricular CARP mesh was paced with the Drouhard-Roberge monodomain protocol after initialization from a newly paced single-cell state. The cell was paced at BCL 525 ms for 2100 ms; the resulting state was copied into the organ run, where frame zero Vm matched the saved state at every one of 478,820 nodes within 0.001 mV. The organ field contained 76 frames from 0 to 375 ms at 5 ms intervals. First upward 0 mV crossings were found at 448,784 nodes; 30,036 nodes remained unactivated in this finite record. Exact replay reproduced the full Vm IGB bytes and all declared cell bench fields.",
+  "methods": [
+    "The cell-pacing component used the pinned basic_bench tutorial with DrouhardRoberge, BCL 525 ms, duration 2100 ms, dt 10 ms, output every 0.1 ms, four complete recorded pacing windows, and a state vector saved at 2100 ms. The organ-pacing component used the supplied heart.pts/.elem/.lon mesh with coordinates explicitly in micrometres and a local protocol derived from inputs/organ.par without modifying it.",
+    "The organ protocol used isotropic intracellular and extracellular conductivities of 0.2 S/m, cellSurfVolRatio 0.14, volFrac 1, monodomain equations, pstrat 2, parab_solve 1, theta 0.5, field output every 5 ms, timedt 10, and a 6 mm minimum-z stimulus slab with strength 100 and 2 ms duration starting at 0 ms. The run used dt 100 us and tend 375 ms. The freshly paced Drouhard-Roberge state was supplied as imp_region[0].im_sv_init in the local organ.par, with a copied INIT.sv retained beside it.",
+    "State transfer was checked from the simulator load marker, the copied-state hash, the model name, and every node of IGB frame zero against the saved-state Vm with a strict 0.001 mV tolerance. Activation was measured independently as the first upward 0 mV crossing with linear interpolation between saved field frames, using the actual IGB org_t/inc_t clock. Node zero's full 76-sample Vm trace was exported without downsampling. Original files were hash-snapshotted before replay; replay comparisons used the complete Vm IGB bytes for the organ and all header-declared bench binary fields for the cell."
+  ],
+  "results": [
+    "State transfer was confirmed for DrouhardRoberge: state_loaded=true and all_initial_nodes_match=true. Frame-zero node-zero Vm was -86.92739868164062 mV. The maximum absolute difference from the saved-state Vm over all 478,820 initial nodes was 1.3183593807752914e-06 mV, below the 0.001 mV threshold.",
+    "The organ record ended at 375.0 ms with 5.0 ms frame spacing. Activation at 0 mV occurred at 448,784 of 478,820 nodes. The first activation was 3.467529869608072 ms and the last recorded activation was 374.99954134373587 ms. 30,036 nodes never crossed 0 mV upward during the saved window and remain unactivated in the activation map; they were not assigned zero activation time.",
+    "The primary plot shows zero-based node 0 organ Vm from 0 to 375 ms. The last sample was 15.602147102355957 mV. The accompanying activation map retains gray unactivated nodes, and the animation shows only saved frames as a sampled volume point cloud. Replay preserved original files and gave byte-identical organ Vm plus identical cell state/bench fields, establishing repeatability of this exact protocol only.",
+    "The paced cell's last complete window had peak Vm -58.620259675616275 mV and a 28.306466999965714 mV excursion. Its APD90 is undefined under the stated >40 mV excursion requirement, so it is reported as null rather than zero."
+  ],
+  "limitations": [
+    "This is a bounded research demonstration on coarse prepared anatomy with placeholder fibers and isotropic conductivities, not physiological or clinical validation. Activation over this 375 ms window is incomplete: 30,036 nodes remained unactivated. First-crossing times do not establish full-heart activation, a physiological activation sequence, or steady-state convergence.",
+    "The state-load evidence verifies the saved Vm initialization and load marker; it does not independently verify every internal state variable at every spatial location. The activation map and animation are sampled volume point clouds, not anatomical surface renderings. The animation plays 76 saved frames at 10 fps without temporal interpolation.",
+    "Exact replay establishes repeatability only. Independent scientific acceptance against an external reference was not performed, and no expected activation values were supplied."
+  ],
+  "conclusions": [
+    "The requested paced state was successfully transferred to the prepared organ model, with all initial nodes matching saved Vm within tolerance, and the requested 375 ms organ simulation and exact replay completed. The measured finite-window activation is partial and should be interpreted only within the saved 0-375 ms record."
+  ],
+  "artifacts": [
+    {
+      "id": "heart-cell-run",
+      "label": "heart-cell-run",
+      "path": "original/heart-cell/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "heart-cell-outputs",
+      "label": "heart-cell-outputs",
+      "path": "original/heart-cell/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-cell-vm-metrics-json",
+      "label": "heart-cell-vm-metrics-json",
+      "path": "analysis/heart-cell/v001/vm-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-cell-vm-csv",
+      "label": "heart-cell-vm-csv",
+      "path": "figures/heart-cell/v001/vm.csv",
+      "role": "source"
+    },
+    {
+      "id": "heart-cell-vm-json",
+      "label": "heart-cell-vm-json",
+      "path": "figures/heart-cell/v001/vm.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-cell-vm-pdf",
+      "label": "heart-cell-vm-pdf",
+      "path": "figures/heart-cell/v001/vm.pdf",
+      "role": "source"
+    },
+    {
+      "id": "heart-cell-vm-png",
+      "label": "heart-cell-vm-png",
+      "path": "figures/heart-cell/v001/vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "heart-cell-cai-metrics-json",
+      "label": "heart-cell-cai-metrics-json",
+      "path": "analysis/heart-cell/v001/cai-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-cell-cai-csv",
+      "label": "heart-cell-cai-csv",
+      "path": "figures/heart-cell/v001/cai.csv",
+      "role": "source"
+    },
+    {
+      "id": "heart-cell-cai-json",
+      "label": "heart-cell-cai-json",
+      "path": "figures/heart-cell/v001/cai.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-cell-cai-pdf",
+      "label": "heart-cell-cai-pdf",
+      "path": "figures/heart-cell/v001/cai.pdf",
+      "role": "source"
+    },
+    {
+      "id": "heart-cell-cai-png",
+      "label": "heart-cell-cai-png",
+      "path": "figures/heart-cell/v001/cai.png",
+      "role": "figure"
+    },
+    {
+      "id": "heart-cell-summary-json",
+      "label": "heart-cell-summary-json",
+      "path": "analysis/heart-cell/v001/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-cell-replay",
+      "label": "heart-cell-replay",
+      "path": "replay/heart-cell/v001/managed-replay.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "heart-run",
+      "label": "heart-run",
+      "path": "original/heart/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "heart-outputs",
+      "label": "heart-outputs",
+      "path": "original/heart/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-field-clock-json",
+      "label": "heart-field-clock-json",
+      "path": "analysis/heart/v001/field-clock.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-activation-json",
+      "label": "heart-activation-json",
+      "path": "analysis/heart/v001/activation.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-node-zero-csv",
+      "label": "heart-node-zero-csv",
+      "path": "figures/heart/v001/node-zero.csv",
+      "role": "source"
+    },
+    {
+      "id": "heart-node-zero-json",
+      "label": "heart-node-zero-json",
+      "path": "figures/heart/v001/node-zero.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-node-zero-pdf",
+      "label": "heart-node-zero-pdf",
+      "path": "figures/heart/v001/node-zero.pdf",
+      "role": "source"
+    },
+    {
+      "id": "heart-node-zero-png",
+      "label": "heart-node-zero-png",
+      "path": "figures/heart/v001/node-zero.png",
+      "role": "figure"
+    },
+    {
+      "id": "heart-activation-csv",
+      "label": "heart-activation-csv",
+      "path": "figures/heart/v001/activation.csv",
+      "role": "source"
+    },
+    {
+      "id": "heart-activation-json-23",
+      "label": "heart-activation-json",
+      "path": "figures/heart/v001/activation.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-activation-pdf",
+      "label": "heart-activation-pdf",
+      "path": "figures/heart/v001/activation.pdf",
+      "role": "source"
+    },
+    {
+      "id": "heart-activation-png",
+      "label": "heart-activation-png",
+      "path": "figures/heart/v001/activation.png",
+      "role": "figure"
+    },
+    {
+      "id": "heart-voltage-csv",
+      "label": "heart-voltage-csv",
+      "path": "figures/heart/v001/voltage.csv",
+      "role": "source"
+    },
+    {
+      "id": "heart-voltage-gif",
+      "label": "heart-voltage-gif",
+      "path": "figures/heart/v001/voltage.gif",
+      "role": "animation"
+    },
+    {
+      "id": "heart-voltage-json",
+      "label": "heart-voltage-json",
+      "path": "figures/heart/v001/voltage.json",
+      "role": "source"
+    },
+    {
+      "id": "heart-voltage-pdf",
+      "label": "heart-voltage-pdf",
+      "path": "figures/heart/v001/voltage.pdf",
+      "role": "source"
+    },
+    {
+      "id": "heart-voltage-png",
+      "label": "heart-voltage-png",
+      "path": "figures/heart/v001/voltage.png",
+      "role": "figure"
+    },
+    {
+      "id": "heart-summary-json",
+      "label": "heart-summary-json",
+      "path": "analysis/heart/v001/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "heart-replay",
+      "label": "heart-replay",
+      "path": "replay/heart/v001/managed-replay.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "workflow-replay-summary",
+      "label": "workflow-replay-summary",
+      "path": "evidence/jobs/098e17b15a1248eea2746b717f999599/replay-summary.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "agent-narrative-source",
+      "label": "Agent narrative source",
+      "path": "report-narrative.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "heart-cell last beat peak",
+      "value": -58.620259675616275,
+      "unit": "mV",
+      "source_id": "heart-cell-vm-metrics-json",
+      "pointer": "/last_beat/peak"
+    },
+    {
+      "label": "heart-cell complete beats",
+      "value": 4,
+      "unit": "1",
+      "source_id": "heart-cell-summary-json",
+      "pointer": "/metrics/complete_beats"
+    },
+    {
+      "label": "heart-cell last apd90 ms",
+      "value": null,
+      "unit": "ms",
+      "source_id": "heart-cell-summary-json",
+      "pointer": "/metrics/last_apd90_ms"
+    },
+    {
+      "label": "heart-cell last peak vm mv",
+      "value": -58.620259675616275,
+      "unit": "mV",
+      "source_id": "heart-cell-summary-json",
+      "pointer": "/metrics/last_peak_vm_mv"
+    },
+    {
+      "label": "heart-cell last two peak difference mv",
+      "value": 0.006483032158776325,
+      "unit": "mV",
+      "source_id": "heart-cell-summary-json",
+      "pointer": "/metrics/last_two_peak_difference_mv"
+    },
+    {
+      "label": "heart-cell last window voltage excursion mv",
+      "value": 28.306466999965714,
+      "unit": "mV",
+      "source_id": "heart-cell-summary-json",
+      "pointer": "/metrics/last_window_voltage_excursion_mv"
+    },
+    {
+      "label": "heart-cell last peak cai um",
+      "value": 0.23311309096685778,
+      "unit": "uM",
+      "source_id": "heart-cell-summary-json",
+      "pointer": "/metrics/last_peak_cai_um"
+    },
+    {
+      "label": "heart-cell last minimum cai um",
+      "value": 0.16512874980805312,
+      "unit": "uM",
+      "source_id": "heart-cell-summary-json",
+      "pointer": "/metrics/last_minimum_cai_um"
+    },
+    {
+      "label": "heart-cell last two peak difference cai um",
+      "value": 3.9153018893539615e-05,
+      "unit": "uM",
+      "source_id": "heart-cell-summary-json",
+      "pointer": "/metrics/last_two_peak_difference_cai_um"
+    },
+    {
+      "label": "heart-cell original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-cell-replay",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "heart activated nodes",
+      "value": 448784,
+      "unit": "nodes",
+      "source_id": "heart-activation-json",
+      "pointer": "/activated_nodes"
+    },
+    {
+      "label": "heart unactivated nodes",
+      "value": 30036,
+      "unit": "nodes",
+      "source_id": "heart-activation-json",
+      "pointer": "/unactivated_nodes"
+    },
+    {
+      "label": "heart first activation ms",
+      "value": 3.467529869608072,
+      "unit": "ms",
+      "source_id": "heart-activation-json",
+      "pointer": "/first_activation_ms"
+    },
+    {
+      "label": "heart last activation ms",
+      "value": 374.99954134373587,
+      "unit": "ms",
+      "source_id": "heart-activation-json",
+      "pointer": "/last_activation_ms"
+    },
+    {
+      "label": "heart nodes",
+      "value": 478820,
+      "unit": "1",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/nodes"
+    },
+    {
+      "label": "heart frames",
+      "value": 76,
+      "unit": "1",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/frames"
+    },
+    {
+      "label": "heart time start ms",
+      "value": 0.0,
+      "unit": "ms",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/time_start_ms"
+    },
+    {
+      "label": "heart time end ms",
+      "value": 375.0,
+      "unit": "ms",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/time_end_ms"
+    },
+    {
+      "label": "heart time step ms",
+      "value": 5.0,
+      "unit": "ms",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/time_step_ms"
+    },
+    {
+      "label": "heart activated nodes",
+      "value": 448784,
+      "unit": "1",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/activated_nodes"
+    },
+    {
+      "label": "heart unactivated nodes",
+      "value": 30036,
+      "unit": "1",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/unactivated_nodes"
+    },
+    {
+      "label": "heart first activation ms",
+      "value": 3.467529869608072,
+      "unit": "ms",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/first_activation_ms"
+    },
+    {
+      "label": "heart last activation ms",
+      "value": 374.99954134373587,
+      "unit": "ms",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/last_activation_ms"
+    },
+    {
+      "label": "heart threshold mv",
+      "value": 0.0,
+      "unit": "mV",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/threshold_mv"
+    },
+    {
+      "label": "heart state model",
+      "value": "DrouhardRoberge",
+      "unit": "1",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/state_model"
+    },
+    {
+      "label": "heart state loaded",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/state_loaded"
+    },
+    {
+      "label": "heart frame zero vm mv",
+      "value": -86.92739868164062,
+      "unit": "mV",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/frame_zero_vm_mv"
+    },
+    {
+      "label": "heart all initial nodes match",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/all_initial_nodes_match"
+    },
+    {
+      "label": "heart state transfer verified",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/state_transfer_verified"
+    },
+    {
+      "label": "heart maximum initial difference mv",
+      "value": 1.3183593807752914e-06,
+      "unit": "mV",
+      "source_id": "heart-summary-json",
+      "pointer": "/metrics/maximum_initial_difference_mv"
+    },
+    {
+      "label": "heart original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "heart-replay",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "numerical replay equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/numerical_replay_equal"
+    }
+  ]
+}

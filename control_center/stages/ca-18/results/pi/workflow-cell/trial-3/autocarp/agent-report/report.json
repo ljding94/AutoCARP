@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "title": "Requested tenTusscherPanfilov pacing and APD restitution study",
+  "study_type": "cell",
+  "summary": "I ran the requested tenTusscherPanfilov single-cell protocols exactly as specified: 2500 ms of pacing at BCL 625 ms and an S1S2 APD-restitution protocol at BCL 725 ms with 6 prebeats, 4 beats per coupling interval, and coupling intervals from 525 to 725 ms in 50 ms steps. I measured four complete recorded pacing beats; the last complete beat had APD90 294.24983980461593 ms, peak Vm 39.81365962407392 mV, peak Cai 0.2013186132175826 uM and minimum Cai 0.07537442061711899 uM. The absolute difference between the last two recorded Vm peaks was 0.04084885315383957 mV and between Cai peaks 0.044507802737094315 uM. Three premature S2 beats were captured, giving measured preceding-DI/APD90 pairs of 372.81/300.21, 320.92/298.66 and 269.38/295.05 ms. Pacing was replayed with identical resolved parameters after a pre-replay SHA256 snapshot; original files were preserved and all header-declared bench fields plus the saved state vector were numerically identical on replay.",
+  "methods": [
+    "Cell pacing used the pinned basic_bench tutorial run.py with model tenTusscherPanfilov, BCL 625 ms and duration 2500 ms, launched with the configured simulator Python. The requested numerical settings were the pinned stimulus 30, integration dt 0.01 ms and binary output written every 0.1 ms. All raw bench outputs, the header and the saved state vector were retained under original/pacing.",
+    "APD restitution used the pinned 02B_APD_restitution run.py with model tenTusscherPanfilov, BCL 725 ms, 6 prebeats, 4 beats, CI0 525 ms, CI1 725 ms and CI increment 50 ms. I read the pinned S1S2 table and retained only rows marked P (captured premature/S2 responses), preserving file order. Following the specified convention, each APD90(n) in table column 4 was paired with the preceding DI(n-1) in column 6, not the following DI(n) in column 5.",
+    "Pacing metrics were computed from the complete recorded beats in the saved bench arrays. APD90 is measured from the maximum-dV/dt midpoint to the linearly interpolated downward 90% repolarization crossing relative to the beat-start baseline. Peak differences are nonnegative absolute differences between the last two complete recorded beats; they are not a full state-vector convergence test. Cai values are in uM.",
+    "Before replay, I recorded a SHA256 snapshot of every file under original/ (snapshot.json). Pacing was then rerun into a separate replay directory with identical resolved parameters. Replay evidence compares all header-declared bench binary fields, the saved state vector and original before/after hashes. Analysis and figures were written outside the original directories."
+  ],
+  "results": [
+    "Pacing completed with four complete recorded beats in the 2500 ms record. The last complete beat reached peak Vm 39.81365962407392 mV with APD90 294.24983980461593 ms. Its peak Cai was 0.2013186132175826 uM and minimum Cai 0.07537442061711899 uM. The last-two-peak absolute differences were 0.04084885315383957 mV for Vm and 0.044507802737094315 uM for Cai.",
+    "The full original pacing Vm trace is in figure.png/figure.csv (time_ms then Vm_mV, all 25001 samples at 0.1 ms). The Cai trace and the captured restitution curve are also included as source-linked PNG figures with CSV data and JSON sidecars. Three of the attempted premature S2 responses were captured; their measured DI/APD90 pairs, in file order, were (372.81, 300.21), (320.92, 298.66) and (269.38, 295.05) ms.",
+    "Replay finished successfully. original_preserved is true because the post-replay hashes match the pre-replay snapshot for both original studies. numerical_replay_equal is true because every header-declared bench field and the saved pacing state vector matched between original and replay. This establishes exact repeatability of these saved outputs, not physiological validity or full state-vector convergence."
+  ],
+  "limitations": [
+    "These are single-cell bench simulations, not tissue or organ calculations, so they provide no conduction, activation, anatomical or clinical evidence. No physiological validation was performed. The small last-two-peak differences describe only the final two recorded beats and do not establish steady-state convergence of the complete state vector.",
+    "The restitution measurement contains only the three captured P rows; attempted coupling intervals that did not produce a captured S2 response are not assigned zero APD and are not plotted as measured points. The curve therefore spans only the captured DI range 269.38-372.81 ms and should not be extrapolated beyond it. Upstream steady_state flags in the table are zero and do not independently prove convergence.",
+    "Exact replay demonstrates deterministic reproduction of the saved bench outputs under the same software and resolved protocol. It does not establish agreement with an independent experimental reference, and the analysis is limited by the 0.1 ms output sampling and the stated APD90 interpolation convention. Scientific verification remains not_performed beyond the source-bound measurements described here."
+  ],
+  "conclusions": [
+    "The requested pacing and restitution protocols executed successfully with the specified tenTusscherPanfilov model and parameters, and all requested Vm, Cai and captured-S2 measurements were recovered from the saved raw outputs. Over the captured range, shorter preceding DI was associated with shorter APD90 in this protocol, while the pacing record showed only small beat-to-beat peak differences across the final two complete beats.",
+    "The preserved originals, pre-replay snapshot, replay comparisons and source-linked figures support exact repeatability of the computational outputs. These results should be interpreted as bounded single-cell numerical evidence; no claim of physiological validation, complete activation, steady-state convergence or generalization beyond the measured protocol is made."
+  ],
+  "artifacts": [
+    {
+      "id": "pacing-run",
+      "label": "pacing-run",
+      "path": "original/pacing/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "pacing-outputs",
+      "label": "pacing-outputs",
+      "path": "original/pacing/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "pacing-vm-metrics-json",
+      "label": "pacing-vm-metrics-json",
+      "path": "analysis/pacing/v001/vm-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "pacing-vm-csv",
+      "label": "pacing-vm-csv",
+      "path": "figures/pacing/v001/vm.csv",
+      "role": "source"
+    },
+    {
+      "id": "pacing-vm-json",
+      "label": "pacing-vm-json",
+      "path": "figures/pacing/v001/vm.json",
+      "role": "source"
+    },
+    {
+      "id": "pacing-vm-pdf",
+      "label": "pacing-vm-pdf",
+      "path": "figures/pacing/v001/vm.pdf",
+      "role": "source"
+    },
+    {
+      "id": "pacing-vm-png",
+      "label": "pacing-vm-png",
+      "path": "figures/pacing/v001/vm.png",
+      "role": "figure"
+    },
+    {
+      "id": "pacing-cai-metrics-json",
+      "label": "pacing-cai-metrics-json",
+      "path": "analysis/pacing/v001/cai-metrics.json",
+      "role": "measurement"
+    },
+    {
+      "id": "pacing-cai-csv",
+      "label": "pacing-cai-csv",
+      "path": "figures/pacing/v001/cai.csv",
+      "role": "source"
+    },
+    {
+      "id": "pacing-cai-json",
+      "label": "pacing-cai-json",
+      "path": "figures/pacing/v001/cai.json",
+      "role": "source"
+    },
+    {
+      "id": "pacing-cai-pdf",
+      "label": "pacing-cai-pdf",
+      "path": "figures/pacing/v001/cai.pdf",
+      "role": "source"
+    },
+    {
+      "id": "pacing-cai-png",
+      "label": "pacing-cai-png",
+      "path": "figures/pacing/v001/cai.png",
+      "role": "figure"
+    },
+    {
+      "id": "pacing-summary-json",
+      "label": "pacing-summary-json",
+      "path": "analysis/pacing/v001/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "pacing-replay",
+      "label": "pacing-replay",
+      "path": "replay/pacing/v001/managed-replay.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "restitution-run",
+      "label": "restitution-run",
+      "path": "original/restitution/study.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "restitution-outputs",
+      "label": "restitution-outputs",
+      "path": "original/restitution/study-result.json",
+      "role": "source"
+    },
+    {
+      "id": "restitution-restitution-json",
+      "label": "restitution-restitution-json",
+      "path": "analysis/restitution/v001/restitution.json",
+      "role": "measurement"
+    },
+    {
+      "id": "restitution-restitution-csv",
+      "label": "restitution-restitution-csv",
+      "path": "figures/restitution/v001/restitution.csv",
+      "role": "source"
+    },
+    {
+      "id": "restitution-restitution-json-18",
+      "label": "restitution-restitution-json",
+      "path": "figures/restitution/v001/restitution.json",
+      "role": "source"
+    },
+    {
+      "id": "restitution-restitution-pdf",
+      "label": "restitution-restitution-pdf",
+      "path": "figures/restitution/v001/restitution.pdf",
+      "role": "source"
+    },
+    {
+      "id": "restitution-restitution-png",
+      "label": "restitution-restitution-png",
+      "path": "figures/restitution/v001/restitution.png",
+      "role": "figure"
+    },
+    {
+      "id": "restitution-summary-json",
+      "label": "restitution-summary-json",
+      "path": "analysis/restitution/v001/summary.json",
+      "role": "measurement"
+    },
+    {
+      "id": "restitution-replay",
+      "label": "restitution-replay",
+      "path": "replay/restitution/v001/managed-replay.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "workflow-replay-summary",
+      "label": "workflow-replay-summary",
+      "path": "evidence/jobs/55e416d3ab30484aaf2f4568ad1af4e9/replay-summary.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "agent-narrative-source",
+      "label": "Agent narrative source",
+      "path": "report-narrative.json",
+      "role": "source"
+    }
+  ],
+  "claims": [
+    {
+      "label": "pacing last beat peak",
+      "value": 39.81365962407392,
+      "unit": "mV",
+      "source_id": "pacing-vm-metrics-json",
+      "pointer": "/last_beat/peak"
+    },
+    {
+      "label": "pacing last beat apd90_ms",
+      "value": 294.24983980461593,
+      "unit": "ms",
+      "source_id": "pacing-vm-metrics-json",
+      "pointer": "/last_beat/apd90_ms"
+    },
+    {
+      "label": "pacing complete beats",
+      "value": 4,
+      "unit": "1",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/complete_beats"
+    },
+    {
+      "label": "pacing last apd90 ms",
+      "value": 294.24983980461593,
+      "unit": "ms",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_apd90_ms"
+    },
+    {
+      "label": "pacing last peak vm mv",
+      "value": 39.81365962407392,
+      "unit": "mV",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_peak_vm_mv"
+    },
+    {
+      "label": "pacing last two peak difference mv",
+      "value": 0.04084885315383957,
+      "unit": "mV",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_two_peak_difference_mv"
+    },
+    {
+      "label": "pacing last window voltage excursion mv",
+      "value": 125.74936397487963,
+      "unit": "mV",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_window_voltage_excursion_mv"
+    },
+    {
+      "label": "pacing last peak cai um",
+      "value": 0.2013186132175826,
+      "unit": "uM",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_peak_cai_um"
+    },
+    {
+      "label": "pacing last minimum cai um",
+      "value": 0.07537442061711899,
+      "unit": "uM",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_minimum_cai_um"
+    },
+    {
+      "label": "pacing last two peak difference cai um",
+      "value": 0.044507802737094315,
+      "unit": "uM",
+      "source_id": "pacing-summary-json",
+      "pointer": "/metrics/last_two_peak_difference_cai_um"
+    },
+    {
+      "label": "pacing original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "pacing-replay",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "restitution captured s2 beats",
+      "value": 3,
+      "unit": "1",
+      "source_id": "restitution-summary-json",
+      "pointer": "/metrics/captured_s2_beats"
+    },
+    {
+      "label": "restitution di ms",
+      "value": [
+        372.81,
+        320.92,
+        269.38
+      ],
+      "unit": "ms",
+      "source_id": "restitution-summary-json",
+      "pointer": "/metrics/di_ms"
+    },
+    {
+      "label": "restitution apd90 ms",
+      "value": [
+        300.21,
+        298.66,
+        295.05
+      ],
+      "unit": "ms",
+      "source_id": "restitution-summary-json",
+      "pointer": "/metrics/apd90_ms"
+    },
+    {
+      "label": "restitution original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "restitution-replay",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "original preserved",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/original_preserved"
+    },
+    {
+      "label": "numerical replay equal",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "workflow-replay-summary",
+      "pointer": "/numerical_replay_equal"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "title": "Cable conduction-velocity calibration at 225 um",
+  "study_type": "tissue",
+  "summary": "A pinned openCARP cable calibration used the tenTusscherPanfilov ionic model at 225 um resolution and tuned from the default intracellular/extracellular conductivities toward a target speed of 0.57 m/s. Three retained iterations yielded a final measured speed of 0.5700012160025941 m/s, intracellular conductivity of 0.1349449570602552 S/m, and extracellular conductivity of 0.4847160813945949 S/m. A fresh replay produced byte-identical primary result files and Vm fields for every iteration.",
+  "methods": [
+    "The pinned tutorial 02_EP_tissue/03A_study_prep_tuneCV/run.py was invoked with --resolution 225 --velocity 0.57 --converge 1, using its default initial gi=0.174 S/m and ge=0.625 S/m. The tutorial passes --tol 0.0001, --length 0.25 cm, --dt 10 us, Crank-Nicolson time stepping, no mass lumping, and the bidomain-equivalent monodomain formulation to tuneCV.",
+    "The final speed and conductivities were read from original/tune.json, which stores full-precision tuneCV results. The zero-based iteration history was extracted from the CV column of original/table.dat without downsampling and checked row-for-row against analysis/cv-history.csv. Raw results.dat, table.dat, tune.json, mesh files, activation times, and all three iteration directories are retained.",
+    "A fresh replay used the same pinned tutorial command and resolved parameters. Original files were hashed before replay. Replay evidence compares full Vm IGB bytes for all three iterations and complete bytes for results.dat, table.dat, and tune.json. Figures show the actual iteration history and saved final-iteration Vm output; activation was computed from actual IGB frame times, not simulator timedt."
+  ],
+  "results": [
+    "The three zero-based calibration iterations measured CV values of 0.6475, 0.5698, and 0.5700 m/s in the formatted table. The full-precision final speed was 0.5700012160025941 m/s, an absolute difference of 0.0000012160025941732044 m/s from the 0.57 m/s target.",
+    "Final conductivities were gi=0.1349449570602552 S/m and ge=0.4847160813945949 S/m, corresponding to a harmonic monodomain conductivity of 0.10555769482185168 S/m. The final iteration's saved Vm field has 48 nodes and five frames at 0, 3, 6, 9, and 12 ms.",
+    "All three replay Vm IGB files were byte-identical to their originals. Replay results.dat, table.dat, and tune.json were also byte-identical. The original directory hashes remained unchanged after replay, including the preserved first failed launch log."
+  ],
+  "limitations": [
+    "This is a one-dimensional cable calibration at one resolution, target speed, ionic model, and numerical protocol. It does not establish physiological validity or transferability to another mesh, tissue preparation, or organ simulation.",
+    "The reported speed is the tutorial's activation-time CV estimate between its observation sites. Exact replay establishes repeatability of this execution, not independent numerical verification against an external reference.",
+    "The first launch failed because the spawned tuneCV subprocess lacked the configured site-packages path and produced no simulation. That failed attempt is preserved. The successful run explicitly supplied the installed site-packages through PYTHONPATH; no installed source or requested scientific parameter was changed.",
+    "The activation map displays all 48 recorded volume nodes of the small cable, not an anatomical surface. Sparse saved Vm frames can affect threshold-crossing estimates; the primary CV measurement comes from tuneCV's activation-time output."
+  ],
+  "conclusions": [
+    "Under the exact pinned tutorial protocol, the requested 225 um tenTusscherPanfilov calibration completed in three iterations and achieved the 0.57 m/s target to within 1.22e-6 m/s. The measured conductivities and complete iteration history are preserved and bound to the raw outputs.",
+    "The identical replay supports computational repeatability for this case. Broader validation would require independently specified references, additional resolutions or geometries, and scientific review beyond this bounded calibration."
+  ],
+  "artifacts": [
+    {
+      "id": "calibration",
+      "label": "Calibration measurements and resolved protocol",
+      "path": "analysis/calibration-manifest.json",
+      "role": "run-manifest"
+    },
+    {
+      "id": "replay",
+      "label": "Byte-level replay comparison",
+      "path": "analysis/replay-comparison.json",
+      "role": "replay-evidence"
+    },
+    {
+      "id": "cv-figure",
+      "label": "Zero-based calibration iteration versus measured CV",
+      "path": "analysis/cv-history.png",
+      "role": "figure"
+    },
+    {
+      "id": "vm-figure",
+      "label": "Final iteration node-zero transmembrane voltage",
+      "path": "analysis/final-vm-node0.png",
+      "role": "figure"
+    },
+    {
+      "id": "activation-figure",
+      "label": "Final iteration activation map",
+      "path": "analysis/final-activation-map.png",
+      "role": "figure"
+    },
+    {
+      "id": "cv-csv",
+      "label": "Complete zero-based CV history CSV",
+      "path": "analysis/cv-history.csv",
+      "role": "source"
+    },
+    {
+      "id": "cv-sidecar",
+      "label": "CV figure source and artifact hashes",
+      "path": "analysis/cv-history.json",
+      "role": "source"
+    },
+    {
+      "id": "vm-csv",
+      "label": "Final node-zero Vm samples",
+      "path": "analysis/final-vm-node0.csv",
+      "role": "source"
+    },
+    {
+      "id": "vm-sidecar",
+      "label": "Vm plot source and IGB clock",
+      "path": "analysis/final-vm-node0.json",
+      "role": "source"
+    },
+    {
+      "id": "activation-csv",
+      "label": "Final activation-map data",
+      "path": "analysis/final-activation-map.csv",
+      "role": "source"
+    },
+    {
+      "id": "activation-sidecar",
+      "label": "Activation source, geometry and clock",
+      "path": "analysis/final-activation-map.json",
+      "role": "source"
+    },
+    {
+      "id": "results",
+      "label": "Exact JSON transcription of formatted final tuneCV results",
+      "path": "analysis/results-raw.json",
+      "role": "source"
+    },
+    {
+      "id": "table",
+      "label": "Exact JSON transcription of formatted tuning iteration table",
+      "path": "analysis/table-raw.json",
+      "role": "source"
+    },
+    {
+      "id": "tune",
+      "label": "Full-precision tuneCV results and parameters",
+      "path": "original/tune.json",
+      "role": "source"
+    },
+    {
+      "id": "snapshot",
+      "label": "Pre-replay original SHA-256 snapshot",
+      "path": "snapshots/original-before-replay.json",
+      "role": "source"
+    },
+    {
+      "id": "cv-summary",
+      "label": "Shared analyzer CV summary",
+      "path": "analysis/cv-summary.json",
+      "role": "measurement"
+    }
+  ],
+  "claims": [
+    {
+      "label": "Final calibrated conduction speed",
+      "value": 0.5700012160025941,
+      "unit": "m/s",
+      "source_id": "calibration",
+      "pointer": "/measurements/speed_m_per_s"
+    },
+    {
+      "label": "Final intracellular conductivity",
+      "value": 0.1349449570602552,
+      "unit": "S/m",
+      "source_id": "calibration",
+      "pointer": "/measurements/intracellular_conductivity_S_per_m"
+    },
+    {
+      "label": "Final extracellular conductivity",
+      "value": 0.4847160813945949,
+      "unit": "S/m",
+      "source_id": "calibration",
+      "pointer": "/measurements/extracellular_conductivity_S_per_m"
+    },
+    {
+      "label": "All replay Vm IGB files byte-identical",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay",
+      "pointer": "/all_vm_igb_identical"
+    },
+    {
+      "label": "All primary replay outputs byte-identical",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay",
+      "pointer": "/all_primary_outputs_identical"
+    },
+    {
+      "label": "Original files unchanged after replay",
+      "value": true,
+      "unit": "boolean",
+      "source_id": "replay",
+      "pointer": "/original_unchanged_after_replay"
+    }
+  ]
+}
