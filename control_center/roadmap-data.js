@@ -517,7 +517,7 @@ globalThis.autocarpRoadmap = {
       "title": "Improve AutoCARP on the original benchmark and retain hard-task stress results",
       "status": "in_progress",
       "area": "Shared-core evidence export, provided-recording analysis, matched model comparison and resource accounting",
-      "summary": "Original CA-16 development pair prepared:replay-cell-700 and workflow-cell on Ergo/Gemma,four attempts,current product unchanged for first measurement. Exact baseline summary,grader,public preparation,prompts,inputs and300s/900s budgets verified; original36/54 vs17/54 untouched.315 local regressions passed (313pass/two skips). Preparing detached Spark run; no mass launch.",
+      "summary": "Original CA-16 development now running detached on Spark:replay-cell-700 and workflow-cell on Ergo/Gemma,four attempts,current candidate6fcd03d.315 Spark regressions passed16.721s before agents. Exact original dataset,grader,prompts,inputs and300s/900s budgets preserved; historical36/54 vs17/54 unchanged. No automatic expansion or new effectiveness claim.",
       "depends_on": [
         "CA-17"
       ],
@@ -525,7 +525,7 @@ globalThis.autocarpRoadmap = {
         "Export exact source-bound measurement/parameter/plot/replay/report references without manual agent transcription; preserve scientific choices, original files and agent-authored interpretation.",
         "Analyze supplied IGB recordings into compact facts, a trace and a source-bound index without launching simulations or modifying inputs.",
         "Verify real artifact demos, negative controls and required Mac/Spark regression suites; preserve all frozen CA18 evidence and audit labels.",
-        "Run matched current-hard-task native/old/revised comparisons separately on Ergo and Gemma4 31B, with identical per-model configuration, scientific grader and limits.",
+        "Run prospective original-CA-16-task native/earlier/revised comparisons separately on Ergo and Gemma4 31B with identical per-model settings, scientific grader and budgets; preserve historical36/54 vs17/54 and harder-task stress results separately.",
         "Report full-cohort and success-only time/tools/input/output/cache tokens, missing usage and failure-resource cost. Monetary cost remains unknown without explicit sourced prices. No model/task selection to advertise favorable outcomes."
       ],
       "evidence": [
@@ -562,7 +562,8 @@ globalThis.autocarpRoadmap = {
         "Iteration05 at6fcd03d complete2/4 with all source inputs unchanged and process cleanup passed. Ergo:cell180.06s/120tools failed agent_finished,recording37.64s/29tools passed. Gemma:cell346.00s/18tools passed,recording187.62s/21tools failed source/plot recording binding after index rewrite. All31 exact source assets, per-attempt tokens/cache/coverage and four success/failure figures at stages/ca-19/iterations/05/. Breadth remained blocked; no broad run launched.",
         "Local GPT-OSS120B closed-trace review completed65.67s/zero tools, strictly after fifth-gate cleanup. Manager rejected the proposal: output-name change already tried/available, nonexistent target file and malformed patch, incorrect permission-vs-role diagnosis, no validated agent fix. Raw response hash and disposition at reviews/handoff-review-assessment.json. No automatic edits or scoring changes.",
         "User requested returning development to the original CA-16 dataset. Original108-case summary SHA25653cc0947a9b135e76e43e463bf35300fe3b8d6efc3a6011fab5a3e26dc7dde56; original grader/catalog/design/agent launcher remain byte-identical to recorded evaluator6cee0601. Historical36/54 versus17/54 unchanged. Start with fixed original replay-cell-700 and workflow-cell on Ergo/Gemma,one attempt each; no automatic full campaign.",
-        "Original-contract runner now explicitly selects CA-16 vs CA-18 preparation/grading. Negative checks reject altered baseline/grading files and prevent injection of the newer completion contract into original tasks. Local315 tests passed (313pass/two Linux-only skips),24.775s with real simulator/MCP. New original development page:stages/ca-19/original/index.html. Current candidate remains6fcd03d; no product changes yet."
+        "Original-contract runner now explicitly selects CA-16 vs CA-18 preparation/grading. Negative checks reject altered baseline/grading files and prevent injection of the newer completion contract into original tasks. Local315 tests passed (313pass/two Linux-only skips),24.775s with real simulator/MCP. New original development page:stages/ca-19/original/index.html. Current candidate remains6fcd03d; no product changes yet.",
+        "Detached original run launched at evaluator2c7d925 with unchanged product candidate6fcd03d and its verified installed wheel/core gate. Original13 scientific/public-preparation files byte-identical to6cee0601; exact source-summary SHA53cc0947 verified. Spark315 tests passed16.721s before first Ergo replay attempt.55-minute outer deadline,four attempts,both models,no automatic broad launch. Worker PID birth and tmux ownership verified; laptop-independent. Source plan/status:stages/ca-19/original/."
       ]
     }
   ]
