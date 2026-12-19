@@ -8,6 +8,10 @@ description: Complete cardiac simulation tasks with complete_study (or autocarp 
 Choose the path from the user's request. The agent chooses the exact model,
 protocol and interpretation; the core assembles measurements and artifacts.
 When complete_study returns completed, finish with its links and measured facts.
+Finish means send a normal assistant text reply to the user, with no tool call.
+Do not use bash, echo or printf to announce "done", prepare a final response or
+repeat successful checks. A shell announcement is another tool call, not the
+reply. Once the requested artifacts and checks are complete, send the reply.
 Its validation_scope states which checks were done; independent reference or
 physiological validation is separate work, not an unfinished assembly step.
 "Report a metric" means return the requested quantity, not create a PDF. Create a
