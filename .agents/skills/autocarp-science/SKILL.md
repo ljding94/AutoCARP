@@ -7,7 +7,9 @@ description: Complete cardiac simulation tasks with complete_study (or autocarp 
 
 Choose the path from the user's request. The agent chooses the exact model,
 protocol and interpretation; the core assembles measurements and artifacts.
-When complete_study returns completed, finish with its links and measured facts.
+When complete_study returns completed, the science/index step is done. If the
+user requested named answer/plot/report files, use deliver_workflow to publish
+those exact paths before replying. Otherwise finish with its links and facts.
 Finish means send a normal assistant text reply to the user, with no tool call.
 Do not use bash, echo or printf to announce "done", prepare a final response or
 repeat successful checks. A shell announcement is another tool call, not the
@@ -69,17 +71,53 @@ execute simulations only, so prefer complete_study for an end-to-end task.
 
 ## Coupled plans and requested scientific reports
 
-For multiple linked components use `manage_workflow`: create an explicit plan,
-advance once, poll using since_revision/wait_s, then brief. A state handoff uses
-initial_state_from naming an earlier same-model cell. Prepared organ studies
-require the actual CARP mesh prefix, explicit um units and DrouhardRoberge.
+For an explicitly requested report or multiple linked components, use the managed
+path. First write plan.json with schema_version=1, title and components; each
+component has id, study_id and the exact user-requested parameters. A state
+handoff uses initial_state_from naming an earlier same-model cell. Do not run
+another copy of a component or copy raw files into original/.
 
-Create a report only when requested. Write your own JSON with exactly summary,
-methods, results, limitations and conclusions using actual brief facts. Call
-manage_workflow(report,narrative_path=...) and then export to the requested fresh
-index filename. The core supplies exact paths, units and JSON pointers, never
-scientific prose. See [the managed workflow guide](../../../docs/managed-workflows.md)
-and [scientific reference](references/science-reference.md) for complete schemas.
+```sh
+autocarp workflow create "$PWD" --plan plan.json --json
+autocarp workflow advance "$PWD" --json
+autocarp workflow poll "$PWD" --wait 30 --json
+```
+
+Continue bounded polls if running. A completed JOB means simulation, analysis
+and replay finished; it does not mean a requested report has been written.
+Then call deliver_workflow with the user's requested output names. For example,
+when the user asks for flat answers, a trace and report at these paths:
+
+```json
+{"workspace":"/absolute/current/workspace","options":{"answers":"answer.json","plot_png":"figure.png","plot_csv":"figure.csv","report_directory":"report","report_spec":"report-spec.json","primary_component":"pacing"}}
+```
+
+Select the actual primary component and requested measured names; omit report
+paths when no report document was requested. Equivalent CLI is
+`autocarp workflow deliver "$PWD" --delivery-options 'JSON_OPTIONS' --json`.
+This reads exact measured values and copies existing plots/report bytes; never
+recalculate APD, hand-copy rounded quantities, rebuild indexes or relocate raw
+outputs to satisfy filenames.
+
+If state is awaiting_narrative, inspect the returned measured facts, write your
+own JSON with exactly summary, methods, results, limitations and conclusions,
+and run the returned report action (CLI below). Then repeat delivery with the
+same options. Stop only when delivery returns completed and requested files
+exist. Repeated identical completed calls check hashes and reuse the files.
+
+```sh
+autocarp workflow report "$PWD" --narrative agent-narrative.json --json
+```
+
+For prepared organ execution without a supplied compatible paced state, create
+a managed plan with an earlier same-model cell and an organ component using
+initial_state_from. Keep both requested component names and exact parameters;
+a single uninitialized organ run does not perform the state-preparation task.
+
+The core supplies source registries, units and exact claim bindings. You supply
+the scientific interpretation. Prepared organ studies require the actual CARP
+mesh prefix, explicit um units and DrouhardRoberge. See the managed workflow guide
+and scientific reference for parameter/plan schemas.
 
 ## Scientific rules
 

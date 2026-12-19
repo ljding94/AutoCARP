@@ -40,6 +40,17 @@ class CompletionTests(unittest.TestCase):
         other=self.root/'other.igb';other.write_bytes(real.read_bytes());self.source.unlink();self.source.symlink_to(other)
         with self.assertRaisesRegex(ScienceError,'changed'):complete_study(str(self.root),recording_path='inputs/vm.igb')
 
+    def test_named_recording_delivery_preserves_data_without_simulation(self):
+        from autocarp.workflows import manage_workflow
+        with patch('autocarp.science_api.analyze_output',side_effect=self.plot),patch('autocarp.workflows._run') as simulate:
+            complete_study(str(self.root),recording_path='inputs/vm.igb')
+            options={'answers':'answer.json','plot_png':'figure.png','plot_csv':'figure.csv'}
+            result=manage_workflow('deliver',str(self.root),delivery_options=options)
+            self.assertEqual(result['state'],'completed');simulate.assert_not_called()
+            self.assertEqual(json.loads((self.root/'answer.json').read_text())['time_start_ms'],7)
+            self.assertEqual(manage_workflow('deliver',str(self.root),delivery_options=options),result)
+            self.assertFalse((self.root/'original').exists())
+
     def test_explicit_permission_bypass_and_index_edit_are_detected_on_reuse(self):
         with patch('autocarp.science_api.analyze_output',side_effect=self.plot):complete_study(str(self.root),recording_path='inputs/vm.igb')
         index=self.root/'completion.json';index.chmod(0o644);d=json.loads(index.read_text());d['report']={'provenance':'unrequested'};index.write_text(json.dumps(d))

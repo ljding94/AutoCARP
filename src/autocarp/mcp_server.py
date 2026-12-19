@@ -47,6 +47,7 @@ mcp = FastMCP(
         "AutoCARP provides pinned scientific studies and reusable output analysis. "
         "Do only the requested work. When complete_study returns state completed, finish with its artifact links, quantities and stated validation scope. Reporting a metric does not request a standalone PDF; create a report document only when explicitly requested. Supplied-data analysis must not turn into a new simulation to reproduce the source protocol. Generated indexes are read-only and must remain unchanged. "
         "For one study use complete_study with explicit study_id and parameters: it runs, measures, plots, replays and publishes the requested artifact index. For supplied Vm/IGB recordings use analyze_recording(workspace,recording_path): one call measures the actual clock/field, plots node0 and writes the final completion.json without any simulation or hand-written parser. Preserve this final index; do not wrap it in another index or rename its recording component. For coupled plans or agent-authored reports use manage_workflow. Use check_report for read-only preflight. Use list_studies for the supported protocols. "
+        "After managed science use deliver_workflow for requested answer/plot/report filenames. A completed execution job is not a completed report. Follow awaiting_narrative: write the five fields using returned measured facts,run report,then repeat delivery. Never copy raw trees or recompute metrics for delivery. "
         "Use analyze_output to inspect clocks/units, measure APD/CV/activation, or create source-bound plots, maps and saved-frame animations. Use create_report to package the agent-authored interpretation with evidence-bound claims as HTML/PDF. "
         "The separately verified cell-to-tissue comparison uses list_recipes, check_environment, plan_recipe, run_recipe, get_run_status, and get_run_result. "
         "Execution and scientific reference acceptance are separate. Never substitute a model or experiment without explicit user approval."
@@ -800,7 +801,7 @@ def check_report(params: ReportCheckInput) -> dict[str, Any]:
 
 class WorkflowInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    action: Literal['create','advance','poll','brief','run','analyze','replay','context','report','status','recover','export']
+    action: Literal['create','advance','poll','brief','run','analyze','replay','context','report','status','recover','export','deliver']
     workspace: str = Field(description="Absolute workspace. Simulation originals are sealed; analysis, figures, replay and reports use separate directories.")
     plan: dict[str, Any] | None = Field(default=None,description="Create only: schema_version=1,title,components [{id,study_id,parameters,initial_state_from?,acceptance?}]. Dependency must be an earlier same-model cell. Protocol choices belong to the agent.")
     component: str | None = None
@@ -812,6 +813,7 @@ class WorkflowInput(BaseModel):
     budget_s: float = Field(default=3600,ge=1,le=14400,description="advance only: workflow execution budget, excluding agent narrative writing. Individual studies also obey timeout_s.")
     retry: bool = Field(default=False,description="Explicitly retry a failed stage in a fresh directory. Never changes frozen parameters.")
     export_options: dict[str, Any] | None = Field(default=None,description="Export only: output (fresh relative index filename), primary_component, component_aliases, measurements (actual quantity names), require_replay, require_report. Writes exact existing source bindings without manual JSON transcription.")
+    delivery_options: dict[str, Any] | None = Field(default=None,description="Deliver only: requested answers,plot_png,plot_csv,report_directory,report_spec paths; optional measurements,primary_component,receipt. Returns awaiting_narrative if a requested report is missing. Never copy files into originals.")
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
@@ -819,11 +821,19 @@ def manage_workflow(params: WorkflowInput) -> dict[str, Any]:
     """Complete workflow: create a frozen plan, advance starts detached run/analyze/replay, poll waits compactly, brief gives actual facts, report accepts agent-authored narrative_path; export writes a machine-readable artifact index with exact paths/units/pointers. Legacy individual stages remain supported. Originals are hash sealed and snapshotted before replay. Inspect status after interruption; recover never kills or reruns an existing process. No scientific interpretation is generated."""
     from autocarp.workflows import manage_workflow as manage
     try:
-        result=manage(params.action,params.workspace,params.plan,params.component,params.spec_path,params.timeout_s,params.retry,params.narrative_path,params.wait_s,params.since_revision,params.budget_s,params.export_options)
+        result=manage(params.action,params.workspace,params.plan,params.component,params.spec_path,params.timeout_s,params.retry,params.narrative_path,params.wait_s,params.since_revision,params.budget_s,params.export_options,params.delivery_options)
         ok=result.get('state') not in ('failed','interrupted') and result.get('status') not in ('failed','needs_revision') and all(c.get('status')!='failed' for c in result.get('components',[]))
         return {"ok":ok,**result}
     except Exception as error:
         return _error("manage_workflow",error)
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=False))
+def deliver_workflow(workspace: str, options: dict[str, Any]) -> dict[str, Any]:
+    """Finish requested file delivery after managed science. options: answers,plot_png,plot_csv,report_directory,report_spec (fresh relative user-requested paths),measurements (actual keys),primary_component. Copies exact measured facts and existing plot/report bytes; no manual JSON transcription,raw copying or metric recalculation. A requested missing report returns awaiting_narrative with facts/template/next report action. Write your own narrative,run that action,then repeat this call. Completed means requested files exist; finish with their links. Repeated identical completed calls verify and reuse outputs."""
+    from autocarp.workflows import manage_workflow as manage
+    try:return {'ok':True,**manage('deliver',workspace,delivery_options=options)}
+    except Exception as error:return _error('deliver_workflow',error)
 
 
 def main() -> None:

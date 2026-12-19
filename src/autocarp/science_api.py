@@ -84,6 +84,7 @@ def add_parsers(commands):
     p.add_argument('--wait',type=float,default=0);p.add_argument('--since',type=int);p.add_argument('--budget',type=float,default=3600)
     p.add_argument('--retry',action='store_true');p.add_argument('--json',action='store_true')
     p.add_argument('--export-options',help='Export only: JSON output/primary_component/component_aliases/measurements/require_replay/require_report options')
+    p.add_argument('--delivery-options',help='Deliver only: JSON requested answers/plot_png/plot_csv/report_directory/report_spec/measurements/primary_component paths; no scientific calculations or prose generation')
     p=commands.add_parser('studies',help='List pinned upstream studies');p.add_argument('--json',action='store_true')
 
 
@@ -96,7 +97,8 @@ def run_command(args):
         result=manage_workflow(args.action,args.workspace,
             json.loads(Path(args.plan).read_text()) if args.plan else None,
             args.component,args.spec,args.timeout,args.retry,args.narrative,args.wait,args.since,args.budget,
-            json.loads(args.export_options) if args.export_options else None)
+            json.loads(args.export_options) if args.export_options else None,
+            json.loads(args.delivery_options) if args.delivery_options else None)
     elif args.command=='report-check':
         from autocarp.report_preflight import check_report_spec
         result=check_report_spec(args.spec,args.output)

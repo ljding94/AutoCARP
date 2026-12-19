@@ -1,3 +1,21 @@
+# Requested broader original-task diagnostic
+
+The user requested a larger test set after the failed four-attempt diagnostics.
+For this revision, use `--coverage breadth --delivery-gate VERIFIED_JSON` with
+`evaluation.multimodel.original`: six predeclared first variants × Ergo/Gemma =12
+attempts. The tasks are cell-450,restitution-550,slab-dt10,organ-150,
+replay-cell-700 and workflow-cell. This is a user-requested diagnostic expansion,
+not a claim that the previous four-case agent gate passed.
+
+The new candidate must first pass the required suite and real original replay/
+report delivery checks. All original prompts, scientific graders, inputs and
+300/300/480/900/300/900-second limits remain unchanged. Every failure and resource
+counter stays in the result. Total case budgets are106minutes; run detached with
+a150-minute outer deadline. No automatic retry or subsequent mass comparison.
+The unchanged historical36/54 vs17/54 baseline and two earlier small original
+probes remain separate. A fresh native comparison and held-out evaluation remain
+future work;12known-task attempts cannot establish broad efficacy.
+
 # Original-dataset development (current direction)
 
 On user direction, development returns to the original CA-16 benchmark:36/54

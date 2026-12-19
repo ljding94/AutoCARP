@@ -234,3 +234,17 @@ cell-to-tissue recipe's 48-check verification claim.
 The [science skill](../../.agents/skills/autocarp-science/SKILL.md) lists
 operations, required options, scientific definitions, and interpretation limits.
 The [CA-09 benchmark](../../evaluation/ca09/README.md) records agent comparisons.
+
+### Checked file delivery
+
+`deliver_workflow` uses flat `workspace` and `options` fields. Options name the
+requested `answers`, `plot_png`, `plot_csv`, `report_directory`, `report_spec`,
+optional `measurements`, `primary_component` and `receipt`. It shares the CLI
+`workflow deliver --delivery-options JSON` core action.
+
+A missing requested report returns `awaiting_narrative` with actual facts, a blank
+five-field template and the report action. The agent writes the interpretation,
+runs report, then repeats delivery. `completed` means requested files exist and
+are source-bound. Existing outputs are reused only if their bytes, original
+sources and workflow/report bindings still match. Updated reports need fresh
+delivery paths. No scientific calculations or interpretation are generated here.

@@ -4,11 +4,19 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from evaluation.multimodel.original import original_tasks,frozen_grader_files
+from evaluation.multimodel.original import original_tasks,frozen_grader_files,select_original_tasks,BREADTH_TASK_IDS
 from evaluation.multimodel.run import prepare_attempt
 
 
 class OriginalBenchmarkTests(unittest.TestCase):
+    def test_broader_coverage_preserves_all_six_fixed_task_objects_and_budgets(self):
+        tasks=[{'id':name,'seconds':300+i,'prompt':'unchanged'+name} for i,name in enumerate(BREADTH_TASK_IDS)]
+        selected=select_original_tasks(tasks,'breadth')
+        self.assertEqual(len(selected),6)
+        for left,right in zip(tasks,selected):self.assertIs(left,right)
+        with self.assertRaises(ValueError):select_original_tasks(tasks[:-1],'breadth')
+        with self.assertRaises(ValueError):select_original_tasks(tasks,'unknown')
+
     def test_modified_baseline_is_rejected_before_task_preparation(self):
         for raw in (b'{}',b'{"protocol":{"tasks":[]},"cases":[]}'):
             with self.assertRaisesRegex(ValueError,'immutable CA-16'):original_tasks(raw)

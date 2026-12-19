@@ -13,7 +13,7 @@ from autocarp.science import ScienceError, fingerprint
 from autocarp.study_contract import resolve_parameters, ensure_writable
 from autocarp.workflow_storage import write_json, hashes, seal, verify_seal, locked, read_snapshot
 
-ACTIONS = ('create', 'run', 'analyze', 'replay', 'context', 'report', 'status', 'recover', 'brief', 'advance', 'poll', 'export')
+ACTIONS = ('create', 'run', 'analyze', 'replay', 'context', 'report', 'status', 'recover', 'brief', 'advance', 'poll', 'export', 'deliver')
 RESERVED = ('original', 'attempts', 'analysis', 'figures', 'replay', 'reports', 'evidence', 'snapshot.json', 'workflow.json', 'workflow-job.json')
 
 
@@ -370,7 +370,7 @@ def _context(root, data):
             'scientific_verification': 'not_performed'}
 
 
-def manage_workflow(action, workspace, plan=None, component=None, spec_path=None, timeout_s=900, retry=False, narrative_path=None, wait_s=0, since_revision=None, budget_s=3600, export_options=None):
+def manage_workflow(action, workspace, plan=None, component=None, spec_path=None, timeout_s=900, retry=False, narrative_path=None, wait_s=0, since_revision=None, budget_s=3600, export_options=None, delivery_options=None):
     if not isinstance(timeout_s,(int,float)) or isinstance(timeout_s,bool) or not math.isfinite(timeout_s) or not 0 < timeout_s <= 3600:
         raise ScienceError('Timeout must be in (0,3600] seconds')
     if action not in ACTIONS:
@@ -390,6 +390,9 @@ def manage_workflow(action, workspace, plan=None, component=None, spec_path=None
         if action == 'create':
             data = _create(root, plan)
             return {'workspace': str(root), **data}
+        if action=='deliver' and not (root/'workflow.json').exists():
+            from autocarp.workflow_finish import finish_recording_delivery
+            return finish_recording_delivery(root,delivery_options)
         data = _load(root); _check(root, data)
         if action=='advance':
             if component is not None:raise ScienceError('advance executes the complete frozen plan; component selection is only supported by individual stages')
@@ -401,6 +404,9 @@ def manage_workflow(action, workspace, plan=None, component=None, spec_path=None
             from autocarp.workflow_facts import brief
             from autocarp.workflow_export import export_evidence
             return export_evidence(root,brief(root,data),export_options)
+        if action=='deliver':
+            from autocarp.workflow_finish import finish_delivery
+            return finish_delivery(root,data,delivery_options)
         if action == 'context':
             return _context(root, data)
         if action == 'report':

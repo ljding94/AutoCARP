@@ -147,3 +147,28 @@ autocarp science recording-bundle /absolute/study/inputs/vm.igb \
 
 The index's `status: complete` refers to artifact assembly. Source bindings,
 independent numerical checks and physiological validity remain distinct.
+
+## Deliver the requested files
+
+Execution-job completion covers run/analyze/replay. A requested scientific report
+still needs an agent-authored narrative. Use `deliver_workflow(workspace,options)`
+over MCP, or the shared CLI action below, to publish requested filenames from
+actual measured references and existing plot/report bytes.
+
+```sh
+autocarp workflow deliver "$PWD" --delivery-options '{"answers":"answer.json","plot_png":"figure.png","plot_csv":"figure.csv","report_directory":"report","report_spec":"report-spec.json","primary_component":"pacing"}' --json
+```
+
+Choose the user's paths and actual primary component; omit report paths when no
+report is requested. `measurements` optionally selects exact measured names.
+Missing reports return `awaiting_narrative` with facts and the next report action;
+the core never writes scientific prose. Write the five narrative fields, run
+`workflow report --narrative agent-narrative.json`, then repeat delivery.
+
+Completed delivery produces exact typed flat answers, byte-identical copies and
+a source-bound receipt. Identical calls reuse verified files; altered sources or
+outputs refuse cached success. Existing destinations, symlinks, protected raw
+trees and overlapping requested paths are rejected. Partial I/O failure preserves
+diagnostics and does not publish a success receipt. The bundle limit is1,000
+source entries/32MiB; raw simulations stay in their sealed original directories.
+These checks establish delivery integrity, not physiological validity.
