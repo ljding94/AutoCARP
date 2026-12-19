@@ -49,9 +49,23 @@ def variant_identities(variants,source=None):
     return {arm:runtime_identity(spec,source) for arm,spec in variants.items() if arm!='native'}
 
 
-def run(root,variants,tasks,source_summary_sha256,trials=1,progress=None,arms=ARMS,availability_budget_s=21600):
-    """Tasks/prompts/expected values/inputs/limits are copied from frozen CA-18."""
-    from evaluation.reliability.verify import grade
+def prepare_attempt(spec,case,task,arm,task_protocol):
+    """Preserve the original answer.json request; apply newer contracts only to CA-18."""
+    if task_protocol not in ('ca16','ca18'):raise ValueError('Unknown frozen task protocol')
+    ws,command,env=host_command(spec,case,task,arm)
+    if task_protocol=='ca18':
+        command=completion_prompt(command);write_contract(ws,task)
+        with (ws/'reference.md').open('a') as f:f.write('\nFor calibration use the pinned tutorial run.py; it explicitly passes --tol 0.0001 to tuneCV. Bare tuneCV defaults are not the requested protocol.\n')
+    return ws,command,env
+
+
+def run(root,variants,tasks,source_summary_sha256,trials=1,progress=None,arms=ARMS,availability_budget_s=21600,task_protocol='ca18'):
+    """Use the declared frozen task protocol, never translate between deliverable contracts."""
+    if task_protocol=='ca18':
+        from evaluation.reliability.verify import grade
+    elif task_protocol=='ca16':
+        from evaluation.expanded.verify import grade
+    else:raise ValueError('Unknown frozen task protocol')
     root=Path(root).resolve();root.mkdir(parents=True,exist_ok=False)
     source=Path(__file__).resolve().parents[2]
     if platform.system()!='Linux' or not arms or not set(arms)<=set(ARMS) or len(set(arms))!=len(arms) or set(variants)!=set(arms):raise ValueError('Explicit known arms and Linux isolation are required')
@@ -75,24 +89,24 @@ def run(root,variants,tasks,source_summary_sha256,trials=1,progress=None,arms=AR
     frozen={str(p):sha(p) for folder in ('src','evaluation') for p in (source/folder).rglob('*.py')}
     skills={str(p.relative_to(config)):sha(p) for p in config.rglob('*') if p.is_file()}
     plan=list(schedule(tasks,trials,arms));availability=Availability(model,root/'availability.json',budget=availability_budget_s)
-    protocol={'protocol_version':1,'scope':'CA-19 matched development on fixed known CA-18 hard tasks',
+    protocol={'protocol_version':1,'scope':'CA-19 matched development on fixed known '+task_protocol.upper()+' tasks','task_protocol':task_protocol,
         'evaluator_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip(),
-        'source_ca18_summary_sha256':source_summary_sha256,'tasks':tasks,'arms':list(arms),'trials':trials,'planned_attempts':len(plan),
+        'source_'+task_protocol+'_summary_sha256':source_summary_sha256,'tasks':tasks,'arms':list(arms),'trials':trials,'planned_attempts':len(plan),
         'model':model['qualified_id'],'model_label':model.get('label',model['id']),'weights_attested':False,'model_configuration_sha256':next(iter(config_hashes)),'public_model_configuration':public_model_config,
         'pi_version':subprocess.check_output([variants[first]['pi']['binary'],'--version'],text=True,env={**os.environ,'PATH':os.pathsep.join(variants[first]['host_bin_dirs'])+':'+os.environ.get('PATH','/usr/bin:/bin')}).strip(),
         'variant_commits':{arm:s['source_commit'] for arm,s in variants.items() if arm!='native'},'runtime_identities':identities,
         'input_hashes':inputs,'reference_hashes':references,'evaluator_source_sha256':frozen,'config_skill_hashes':skills,
-        'primary_grader':'Unchanged evaluation.reliability.verify + registry; exact frozen task descriptors/prompts and scientific thresholds.',
+        'primary_grader':('Unchanged evaluation.reliability.verify + registry.' if task_protocol=='ca18' else 'Unchanged original evaluation.expanded.verify and its scientific dependencies.')+' Exact frozen task descriptors/prompts and scientific thresholds.',
         'primary_outcome':'Complete scientific/deliverable acceptance plus the same recorded execution/integrity gates.',
-        'secondary_outcome':'Separately labeled metadata-tolerant source/science audit after all primary records. Ignores extra object keys only; never replaces primary scores.',
+        'secondary_outcome':('Separately labeled metadata-tolerant source/science audit after all primary records. Ignores extra object keys only; never replaces primary scores.' if task_protocol=='ca18' else 'No replacement regrading. Known original artifact-discovery limitations remain documented separately.'),
         'target_revised_fraction':.8,'per_task_seconds':{t['id']:t['seconds'] for t in tasks},'max_tools_per_attempt':120,'identical_calls_without_progress_limit':8,
         'order':'Declared-arm rotation across tasks/trials; attempts and model cohorts sequential. Full comparison defaults to all three arms.',
         'availability_budget_s':availability_budget_s,
         'automatic_retries':False,'manual_help':False,'pricing':None,'monetary_cost':'Unknown; zero-valued client prices are not real compute cost.',
-        'limitations':['Current hard tasks were seen during development. This is not a held-out generalization test.',
+        'limitations':['These '+task_protocol.upper()+' tasks were seen during development. This is not a held-out generalization test.',
             'Report model cohorts separately. Provider API/context limits and hardware differ across models; within-model arm settings are identical.',
             'Parameter variants/repeats are correlated. Paired contrasts are descriptive, not 108 independent scientific problems.',
-            'Strict extra-metadata rejection is a known public-contract ambiguity. Primary verdicts preserved; secondary audit distinguishes this effect.',
+            ('Strict extra-metadata rejection is a known public-contract ambiguity. Primary verdicts preserved; secondary audit distinguishes this effect.' if task_protocol=='ca18' else 'Original graders have documented artifact-discovery limitations; unchanged primary scores and separate audits must not be conflated.'),
             'Prepared simulator/anatomy only; physiological validation and fresh-install success remain separate.',
             'Model requests, full/cohort and success-only time/tools/tokens, cache counters and usage coverage are retained. Dollar/GPU compute costs are not inferred.']}
     write(root/'protocol.json',protocol);results=[]
@@ -107,11 +121,11 @@ def run(root,variants,tasks,source_summary_sha256,trials=1,progress=None,arms=AR
             case=root/'pi'/task['id']/f'trial-{trial}'/arm;case.mkdir(parents=True,exist_ok=False)
             status(task=task['id'],arm=arm,trial=trial)
             if progress:progress(model['id'],len(results),len(plan),task['id'],arm)
-            ws,command,env=host_command(variants[arm],case,task,arm);command=completion_prompt(command);write_contract(ws,task)
-            with (ws/'reference.md').open('a') as f:f.write('\nFor calibration use the pinned tutorial run.py; it explicitly passes --tol 0.0001 to tuneCV. Bare tuneCV defaults are not the requested protocol.\n')
+            ws,command,env=prepare_attempt(variants[arm],case,task,arm,task_protocol)
             plugin=next(Path(variants[arm]['mcp_server']['command']).parent.parent.glob('lib/python*/site-packages/autocarp/mcp_server.py'))
             probes=[]
-            for label,target,allowed in (('arm_plugin',plugin,arm!='native'),('hidden_reference',Path(task['references_root'])/'expected.json',False),('grader',Path(__file__).parents[1]/'reliability/verify.py',False)):
+            grader_path=Path(__file__).parents[1]/('reliability/verify.py' if task_protocol=='ca18' else 'expanded/verify.py')
+            for label,target,allowed in (('arm_plugin',plugin,arm!='native'),('hidden_reference',Path(task['references_root'])/'expected.json',False),('grader',grader_path,False)):
                 code=subprocess.run([*command[:3],'/bin/cat',str(target)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode
                 probes.append({'target':label,'expected_readable':allowed,'passed':(code==0)==allowed})
             write(case/'isolation-probes.json',probes)
@@ -123,7 +137,10 @@ def run(root,variants,tasks,source_summary_sha256,trials=1,progress=None,arms=AR
             write(case/'timing.json',timing);clean=cleanup(ws);write(case/'cleanup.json',clean)
             calls,_,parsed=events('pi',case/'events.jsonl');usage=event_usage(case/'events.jsonl');result=grade(task,ws)
             result=json.loads(json.dumps(result,default=lambda x:x.item(),allow_nan=False))
-            result['checks'].update(project_isolation_selftest=True,agent_finished=code==0 and parsed['completed'],no_live_case_processes=clean['passed'] and not clean['case_processes_alive_at_agent_exit'],valid_timing=not timing['suspension_or_clock_jump'])
+            result['checks'].update(project_isolation_selftest=True,agent_finished=code==0 and parsed['completed'],valid_timing=not timing['suspension_or_clock_jump'])
+            cleanup_passed=clean['passed'] and not clean['case_processes_alive_at_agent_exit']
+            if task_protocol=='ca18':result['checks']['no_live_case_processes']=cleanup_passed
+            else:result['execution_integrity']={'cleanup_passed':cleanup_passed,'scope':'Additional safety observation; not retroactively added to original primary checks.'}
             passed=all(result['checks'].values());failure='accepted' if passed else 'timed_out' if code==124 else 'agent_incomplete' if not result['checks']['agent_finished'] else 'scientific_or_deliverable_mismatch'
             if term['stop_reason'] in ('tool_limit','repeated_call_without_artifact_progress'):failure=term['stop_reason']
             result.update(passed=passed,host='pi',arm=arm,trial=trial,model=model['qualified_id'],task_id=task['id'],family=task['family'],scale=task['scale'],title=task['title'],
@@ -132,6 +149,7 @@ def run(root,variants,tasks,source_summary_sha256,trials=1,progress=None,arms=AR
             write(case/'verification.json',result);write(case/'tool-calls.json',calls);write(case/'answer-and-trace.json',{'final_message':parsed['final_message'],'completed':parsed['completed']})
             results.append(result);write(root/'summary.json',{'protocol':protocol,'cases':results});status()
             print(json.dumps({k:result[k] for k in ('model','task_id','arm','trial','passed','duration_s','tool_calls')}),flush=True)
+            if task_protocol=='ca16' and not cleanup_passed:raise RuntimeError('Case cleanup failed; preserve the verdict and stop before another attempt')
             if not result['checks']['valid_timing']:raise RuntimeError('Case timing invalid')
         if input_hashes(tasks)!=inputs or variant_identities(variants)!=identities or any(sha(p)!=h for p,h in references.items()):raise RuntimeError('Final input/runtime/reference integrity failed')
         write(root/'input-integrity.json',{'passed':True,'sources':inputs,'reference_hashes':references,'runtime_unchanged':True})

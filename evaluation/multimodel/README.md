@@ -1,6 +1,42 @@
-# Small development gates before broad comparisons
+# Original-dataset development (current direction)
 
-The default loop is **two fixed tasks × two models × revised plugin only = four
+On user direction, development returns to the original CA-16 benchmark:36/54
+AutoCARP versus17/54 native Pi, both using Ergo. Preserve that exact108-case
+archive and its original grading contract; do not pool it with CA-18 or call a
+dataset change a plugin improvement.
+
+The first fixed pair is replay-cell-700 and workflow-cell on Ergo and Gemma4 31B,
+one fresh attempt per task/model, revised plugin only:four attempts. It checks
+replay preservation and scientific-report orchestration before expanding. This
+is a known-task development probe, not a new native comparison or multiscale
+efficacy estimate. The current product candidate is measured unchanged first.
+
+```sh
+python -m evaluation.multimodel.original \
+  --root /fresh/original-development --spec /private/models-and-candidate.json \
+  --source-summary /frozen/ca16-primary/summary.json \
+  --core-gate /verified/real-artifact-gate.json
+```
+
+The runner verifies exact original primary-summary bytes and original scientific
+grader/public-preparation dependencies against recorded evaluator6cee0601. The
+original answer.json request, prompts, schemas, inputs and300s/900s budgets stay
+unchanged; no newer completion contract is injected.120tools and the original
+repeated-call limit remain. Four case budgets total40minutes; use a55-minute
+detached Spark deadline, including setup and required regressions. No retries,
+manual case help or automatic expansion.
+
+Cleanup is recorded separately for safety and blocks further execution if it
+fails; it is not retroactively added to the original scientific grading rule.
+Retain all failures, token/cache coverage, tools, time and actual figures/reports.
+Historical Ergo controls cannot establish a Gemma gain. Before claiming a new
+effect, freeze the plugin and run matched native/earlier/revised arms on the same
+original tasks and model settings. Current APIs/hosting versions and known
+original discovery limitations remain documented.
+
+# Archived harder-task development gates
+
+The previous harder-task loop is **two fixed tasks × two models × revised plugin only = four
 attempts**. Use `cell-475` (a fresh cell simulation and exact evidence export) and
 `trace-real-window` (analysis of supplied data with its actual clock). These expose
 the current adoption/index-assembly failures without repeating an entire cohort.
