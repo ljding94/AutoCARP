@@ -34,10 +34,14 @@ def feature_call_observed(calls,task_id):
         if not isinstance(args,dict):continue
         params=args.get('params',args)
         if isinstance(params,dict):
+            if name.endswith('__complete_study'):
+                if target=='export' and params.get('study_id')=='cell-pacing' and not params.get('recording_path'):return True
+                if target=='recording-bundle' and params.get('recording_path') and not params.get('study_id'):return True
             if target=='export' and 'manage_workflow' in name and params.get('action')=='export':return True
             if target=='recording-bundle' and 'analyze_output' in name and params.get('operation')==target:return True
         command=args.get('command','')
         if name=='bash' and isinstance(command,str):
+            if re.search(r'\bautocarp\s+complete\b',command):return True
             if re.search(r'\bworkflow\s+export\b' if target=='export' else r'\brecording-bundle\b',command):return True
     return False
 

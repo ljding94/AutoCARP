@@ -1,5 +1,24 @@
 # Managed scientific workflows (CA-17)
 
+For one study or a supplied Vm recording, start with MCP `complete_study` or CLI
+`autocarp complete`. Scientific choices stay explicit:
+
+```sh
+autocarp complete "$PWD" --study-id cell-pacing --component-id pacing \
+  --parameters '{"model":"tenTusscherPanfilov","bcl_ms":500,"duration_ms":2000}' \
+  --output completion.json --json
+autocarp complete "$PWD" --recording inputs/vm.igb --output completion.json --json
+```
+
+Choose one mode. Supplied recordings never launch a simulation. A new study runs,
+analyzes, plots and checks replay before exporting its exact index. Longer work
+returns same-tool `next_action` arguments for polling. Repeating an unchanged
+request checks cached artifacts without restarting science. Changed requests,
+modified artifacts and failed requests require inspection and a fresh workspace.
+Use the researcher's requested index filename; the default is `completion.json`.
+The tool generates no narrative or independent acceptance verdict. Coupled plans
+and requested scientific reports use the managed stages below.
+
 The agent chooses the scientific protocol and writes its interpretation. The
 shared Python core handles paths, frozen parameters, checkpoints, measurements,
 figures, original-file integrity and portable report assembly. CLI and MCP call

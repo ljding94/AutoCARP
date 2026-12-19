@@ -1,116 +1,72 @@
 ---
 name: autocarp-science
-description: Run openCARP studies with autocarp workflow create/advance/poll/brief/export or matching MCP actions. Analyze existing IGB with recording-bundle. Export the requested evidence index with the core; do not hand-write it. Covers cell, restitution, tissue/CV and prepared-organ workflows.
+description: Complete cardiac simulation tasks with complete_study (or autocarp complete). Explicit study parameters produce simulation, measured facts, plots, replay and exact artifact index. For provided recordings use recording_path and analyze only, never simulate. Coupled plans and scientific reports use manage_workflow.
 ---
 
 # AutoCARP scientific workflow
 
-Respect the researcher's model, protocol, scale and scientific question. Never
-substitute a model or experiment without approval. Call `list_studies` for the
-pinned catalog, parameter schemas and supported models. Unsupported work stops
-with a concrete explanation; a nearby supported example is not a substitute.
+Choose the path from the user's request. The agent chooses the exact model,
+protocol and interpretation; the core assembles measurements and artifacts.
 
-## Complete a study with managed execution
+## Supplied recording: analyze it and finish
 
-Choose the execution path **before creating simulation output**. For supported
-new studies, including a single cell component, use the managed workflow rather
-than assembling separate simulator/analysis/index scripts. CLI and MCP use the
-same Python core. If using shell tools, start with this sequence:
+Call the flat MCP tool (no outer params object):
 
-```sh
-autocarp studies --json
-# Write plan.json with the requested component IDs, model and parameters.
-autocarp workflow create "$PWD" --plan plan.json --json
-autocarp workflow advance "$PWD" --json
-# Poll the returned job until it finishes; read status and next_action.
-autocarp workflow poll "$PWD" --wait 30 --json
-autocarp workflow brief "$PWD" --json
-# Set output to the researcher's requested index filename; do not write it yourself.
-autocarp workflow export "$PWD" --export-options '{"output":"requested-index.json"}' --json
+```json
+{"workspace":"/absolute/current/workspace","recording_path":"inputs/vm.igb","output":"completion.json"}
 ```
 
-Use the researcher's workspace root when original/ paths are specified there;
-reserved workflow output paths must still be fresh. Read the brief, verify
-requested quantities/units, and export the index as the final artifact step.
-Keep any additional explanations in a separate file; preserve the exported index
-as written instead of adding hand-built metadata. Request a report only when
-the researcher asks for one, and create it before export as described below.
-
-For **provided-recording analysis**, skip simulation and workflow creation:
+Use the actual input alias and requested index filename. `complete_study`
+measures the existing IGB, plots node 0 and publishes a `recording` component.
+Do not simulate the original protocol just because it is described in metadata.
+Do not rename `recording` to the name of an upstream experiment. When state is
+completed, return the artifact links. Keep the index unchanged. Equivalent CLI:
 
 ```sh
-autocarp science recording-bundle "$PWD/inputs/vm.igb" \
-  --options '{"workspace":"/absolute/current/workspace","output":"requested-index.json"}' --json
+autocarp complete "$PWD" --recording inputs/vm.igb --output completion.json --json
 ```
 
-Use the actual supplied input alias, actual absolute workspace, and requested
-index filename. The helper produces exact measurements, node-0 trace and index;
-do not manually reconstruct them. Add custom analysis separately when requested.
+## New single study: request the whole deliverable
 
-The equivalent MCP path uses `manage_workflow` for create/advance/poll/brief and
-export, or `analyze_output(operation="recording-bundle",...)` for provided data:
+Prefer `complete_study`, including for a single cell. Supply the study ID and
+scientific parameters from the request; use `list_studies` if you need its schema.
+For example (replace scientific values and paths with the user's request):
 
-1. **Create** an absolute workspace with a frozen plan. Choose parameters from
-   the user's request and catalog, not from this example:
+```json
+{"workspace":"/absolute/current/workspace","study_id":"cell-pacing","parameters":{"model":"tenTusscherPanfilov","bcl_ms":500,"duration_ms":2000},"component_id":"pacing","output":"completion.json"}
+```
 
-   ```json
-   {"action":"create","workspace":"/absolute/study","plan":{"schema_version":1,"title":"Requested cell study","components":[{"id":"pacing","study_id":"cell-pacing","parameters":{"model":"tenTusscherPanfilov","bcl_ms":500,"duration_ms":2000}}]}}
-   ```
+The core runs the pinned simulation, analyzes and plots actual output, checks
+replay preservation/equality and exports the index. If state is running, call
+`complete_study` again with the returned next_action arguments. This resumes the
+same frozen request; it does not create another simulation. If completed, inspect
+the measured facts/figures and present the returned links. Do not hand-write the
+index, recreate parsers or add unrelated report/replay metadata to it. Equivalent:
 
-   A component has `id`, `study_id`, `parameters`, optional `initial_state_from`
-   and optional `acceptance`. Prepared organ-pacing requires an absolute CARP
-   mesh prefix (.pts/.elem/.lon), explicit um coordinates, and DrouhardRoberge.
-   To transfer a paced state, use `initial_state_from` naming an earlier cell
-   with the same model. Do not supply a second initial-state parameter.
+```sh
+autocarp complete "$PWD" --study-id cell-pacing --component-id pacing \
+  --parameters '{"model":"tenTusscherPanfilov","bcl_ms":500,"duration_ms":2000}' \
+  --output completion.json --json
+```
 
-2. **Advance** once with `action="advance"`, `workspace`, `timeout_s=900`,
-   `budget_s=3600`. It returns immediately after launching a detached worker
-   for all run, analysis/figures and replay stages. The worker survives the
-   calling shell or MCP request closing. Do not launch a second simulation or
-   build your own background shell/polling framework.
+Use the requested workspace root when original/ paths are specified there.
+Existing outputs and failed attempts are preserved. Unsupported requests stop;
+no nearby study/model is substituted. The low-level `study`/`run_study` tools
+execute simulations only, so prefer complete_study for an end-to-end task.
 
-3. **Poll** using the response's `next_action`: `action="poll"`, `workspace`,
-   `since_revision`, `wait_s=30`. This waits for a change instead of producing
-   many short tool calls. Repeat only while queued/running. A failed or
-   interrupted job is not success. Inspect `status`; `recover` refuses a live
-   simulation. Explicit `retry=true` preserves failed attempts in fresh paths.
-   Changing the scientific protocol requires a fresh workspace.
+## Coupled plans and requested scientific reports
 
-4. **Brief** with `action="brief"`, `workspace`. It returns compact measured
-   quantities, units, exact source paths, resolved parameters, replay evidence,
-   scientific warnings, and the small narrative template. Inspect the figures
-   and use these facts directly. Do not retype rounded values or reimplement
-   APD/activation parsing when the shared measurements are available.
+For multiple linked components use `manage_workflow`: create an explicit plan,
+advance once, poll using since_revision/wait_s, then brief. A state handoff uses
+initial_state_from naming an earlier same-model cell. Prepared organ studies
+require the actual CARP mesh prefix, explicit um units and DrouhardRoberge.
 
-5. **Write your own narrative** to the returned `narrative_path`. Its JSON has
-   exactly five fields:
-
-   ```json
-   {"summary":"Your study-specific abstract.","methods":["Your actual protocol and methods."],"results":["Your measured findings with units."],"limitations":["The actual scientific limits."],"conclusions":["Your evidence-supported interpretation."]}
-   ```
-
-   Then call `manage_workflow(action="report", workspace=..., narrative_path=...)`.
-   The core fills actual artifact paths and exact value bindings and creates a
-   fresh HTML/PDF version. It generates no scientific narrative. Do not manually
-   copy a large claim/artifact registry or delete an earlier report to retry.
-   Fix narrative/preflight issues without rerunning successful simulations.
-
-6. **Export the artifact index** with `manage_workflow(action="export", workspace=...,
-   export_options={...})`. This writes the actual file paths, resolved parameter
-   references, measurement units/pointers, primary figure, original snapshot,
-   replay outputs and available report paths. Use this instead of hand-copying
-   a registry or retyping quantities. Options:
-
-   ```json
-   {"output":"requested-index.json","primary_component":"slab","component_aliases":{"cell":"heart-cell"},"require_replay":true,"require_report":true}
-   ```
-
-   Choose the filename, primary plot component and role aliases from the
-   researcher's deliverable request; the example is not a prescribed study.
-   Single-component studies do not need primary_component. `measurements` can
-   select an explicit list of actual unambiguous quantities from `brief`.
-   The output must be fresh. Export reports artifact completeness only;
-   independent numerical and physiological acceptance remain separate.
+Create a report only when requested. Write your own JSON with exactly summary,
+methods, results, limitations and conclusions using actual brief facts. Call
+manage_workflow(report,narrative_path=...) and then export to the requested fresh
+index filename. The core supplies exact paths, units and JSON pointers, never
+scientific prose. See [the managed workflow guide](../../../docs/managed-workflows.md)
+and [scientific reference](references/science-reference.md) for complete schemas.
 
 ## Scientific rules
 

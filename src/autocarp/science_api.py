@@ -61,6 +61,9 @@ def analyze_output(operation,path,options=None):
 
 
 def add_parsers(commands):
+    p=commands.add_parser('complete',help='Complete one explicit study or provided recording, including exact analysis/plots/index')
+    p.add_argument('workspace');p.add_argument('--study-id');p.add_argument('--parameters');p.add_argument('--component-id');p.add_argument('--recording')
+    p.add_argument('--output',default='completion.json');p.add_argument('--wait',type=float,default=20);p.add_argument('--timeout',type=float,default=900);p.add_argument('--budget',type=float,default=3600);p.add_argument('--json',action='store_true')
     p=commands.add_parser('science',help='Inspect and measure cell, tissue, or organ outputs')
     p.add_argument('operation',choices=['recording-bundle','field-summary','cell-summary','igb-info','igb-trace','cell-metrics','mesh-info','speed','activation','plot','restitution-summary','cv-summary','plot-restitution','plot-cv','plot-activation','animate'])
     p.add_argument('path');p.add_argument('--options',default='{}',help='JSON options. Run without options to inspect errors.');p.add_argument('--json',action='store_true')
@@ -85,7 +88,10 @@ def add_parsers(commands):
 
 
 def run_command(args):
-    if args.command=='workflow':
+    if args.command=='complete':
+        from autocarp.completion import complete_study
+        result=complete_study(args.workspace,args.study_id,json.loads(args.parameters) if args.parameters else None,args.component_id,args.recording,args.output,args.wait,args.timeout,args.budget)
+    elif args.command=='workflow':
         from autocarp.workflows import manage_workflow
         result=manage_workflow(args.action,args.workspace,
             json.loads(Path(args.plan).read_text()) if args.plan else None,

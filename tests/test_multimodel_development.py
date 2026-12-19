@@ -16,3 +16,5 @@ class SmallDevelopmentGateTests(unittest.TestCase):
         self.assertTrue(feature_call_observed([{'name':'mcp__autocarp__manage_workflow','args':{'params':{'action':'export'}}}],'cell-475'))
         self.assertTrue(feature_call_observed([{'name':'mcp__autocarp__analyze_output','args':{'operation':'recording-bundle'}}],'trace-real-window'))
         self.assertFalse(feature_call_observed([{'name':'read','args':{'path':'recording-bundle.md'}}],'trace-real-window'))
+        self.assertTrue(feature_call_observed([{'name':'mcp__autocarp__complete_study','args':{'workspace':'/study','recording_path':'inputs/vm.igb'}}],'trace-real-window'))
+        self.assertFalse(feature_call_observed([{'name':'mcp__autocarp__complete_study','args':{'recording_path':'inputs/vm.igb'}}],'cell-475'))

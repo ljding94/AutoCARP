@@ -45,7 +45,7 @@ mcp = FastMCP(
     SERVER_NAME,
     instructions=(
         "AutoCARP provides pinned scientific studies and reusable output analysis. "
-        "Prefer manage_workflow create/advance/poll/brief/report/export for complete studies: advance is detached; report takes the agent-written narrative_path and supplies exact bindings. Use check_report for read-only preflight. Use list_studies for cell pacing, restitution, cable CV, 3D tissue, and bounded prepared-organ workflows. "
+        "For one study use complete_study with explicit study_id and parameters: it runs, measures, plots, replays and publishes the requested artifact index. For supplied recordings use complete_study(recording_path=...) instead: it only analyzes the supplied data and never simulates. Preserve its generated index. For coupled plans or agent-authored reports use manage_workflow. Use check_report for read-only preflight. Use list_studies for the supported protocols. "
         "Use analyze_output to inspect clocks/units, measure APD/CV/activation, or create source-bound plots, maps and saved-frame animations. Use create_report to package the agent-authored interpretation with evidence-bound claims as HTML/PDF. "
         "The separately verified cell-to-tissue comparison uses list_recipes, check_environment, plan_recipe, run_recipe, get_run_status, and get_run_result. "
         "Execution and scientific reference acceptance are separate. Never substitute a model or experiment without explicit user approval."
@@ -705,7 +705,20 @@ class ReplayStudyInput(BaseModel):
 def list_studies() -> dict[str, Any]:
     """List pinned studies and parameter schemas. For complete studies prefer manage_workflow(create, advance, poll, brief, report with narrative_path). Scientific acceptance is separate from execution."""
     from autocarp.studies import catalog
-    return {"ok":True,"studies":catalog()}
+    return {"ok":True,"recommended_tool":"complete_study","guidance":"Supply workspace, study_id and the researcher's exact parameters; the core assembles the actual measured index and figures. For supplied data use recording_path instead and do not launch a simulation. Coupled plans/reports use manage_workflow.","studies":catalog()}
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
+def complete_study(workspace: str, study_id: str | None = None, parameters: dict[str, Any] | None = None,
+                   component_id: str | None = None, recording_path: str | None = None,
+                   output: str = 'completion.json', wait_s: float = 20) -> dict[str, Any]:
+    """Preferred complete task tool. Explicit study_id+parameters: simulate/analyze/plot/replay/export. OR recording_path: analyze provided Vm only, no simulation, component recording. Use the requested output index filename. No manual index JSON or analysis scripts needed. Returns completed with exact artifact links, or running with the same-tool next_action. Protocol/interpretation belong to the agent. Coupled plans and narrative reports use manage_workflow."""
+    from autocarp.completion import complete_study as complete
+    try:
+        result=complete(workspace,study_id,parameters,component_id,recording_path,output,wait_s)
+        return {'ok':True,**result}
+    except Exception as error:
+        return _error('complete_study',error)
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
@@ -720,7 +733,7 @@ def analyze_output(params: AnalyzeOutputInput) -> dict[str, Any]:
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
 def run_study(params: StudyInput) -> dict[str, Any]:
-    """Run the explicitly requested pinned study, recording source/software hashes, resolved parameters, logs and outputs. Fresh directories only. Execution success is not independent numerical verification."""
+    """Low-level simulation only. Prefer complete_study for requested measurements/plots/index too. This tool records source/software hashes and outputs but does not assemble the final deliverable. Fresh directories only; no independent numerical verification."""
     from autocarp.studies import run_study as run
     try:
         result=run(params.study_id,params.output_dir,params.parameters,params.timeout_s)
