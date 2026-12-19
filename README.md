@@ -173,12 +173,14 @@ A separate extra-metadata sensitivity audit gives 36/54 versus 15/54; it does no
 replace primary scores or count as a plugin gain. The two task cohorts differ.
 
 [CA-19](control_center/stages/ca-19/index.html) adds exact evidence export and
-provided-recording analysis. Matched development tests **Ergo and Gemma 4 31B**
-separately across native, earlier-plugin and revised-plugin arms on the same
-18 hard tasks, with fixed scoring and budgets. Results include tokens, cache,
-tool calls, time and failed-attempt resources. Final experiments will cover all
-eligible available local coding models. **80% remains a target.** Manager-run
-functionality demos are separate from unaided agent outcomes.
+provided-recording analysis. Iteration now starts with a [four-attempt gate](evaluation/multimodel/README.md):
+two fixed tasks on **Ergo and Gemma 4 31B**, revised plugin only. The broader
+campaign was stopped after 19 completed records; every result is preserved.
+Only after small adoption/science and breadth checks pass will a frozen candidate
+enter the native/earlier/revised comparison. Results include tokens, cache, tool
+calls, time and failed-attempt resources. Final experiments will cover all
+available local coding models. **80% remains a target.** Manager-run functionality
+demos are separate from unaided agent outcomes.
 
 For development, use the [bounded evaluation check](evaluation/ca09/README.md#default-bounded-development-check).
 The [Spark execution setup](evaluation/remote/README.md) runs Pi, AutoCARP and

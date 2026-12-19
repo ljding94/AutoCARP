@@ -1,6 +1,6 @@
 ---
 name: autocarp-science
-description: Use AutoCARP to plan, execute, measure, replay and report openCARP cell, restitution, tissue/CV and prepared-organ studies. Prefer managed advance/poll jobs, exact evidence export and agent-authored narrative-only reports. Analyze provided recordings with recording-bundle. Also analyze provided IGB/bench outputs without rerunning simulations.
+description: Run openCARP studies with autocarp workflow create/advance/poll/brief/export or matching MCP actions. Analyze existing IGB with recording-bundle. Export the requested evidence index with the core; do not hand-write it. Covers cell, restitution, tissue/CV and prepared-organ workflows.
 ---
 
 # AutoCARP scientific workflow
@@ -12,8 +12,43 @@ with a concrete explanation; a nearby supported example is not a substitute.
 
 ## Complete a study with managed execution
 
-Use `manage_workflow` for simulation → analysis/figures → replay → report. The
-same shared core is available as `autocarp workflow ACTION WORKSPACE --json`.
+Choose the execution path **before creating simulation output**. For supported
+new studies, including a single cell component, use the managed workflow rather
+than assembling separate simulator/analysis/index scripts. CLI and MCP use the
+same Python core. If using shell tools, start with this sequence:
+
+```sh
+autocarp studies --json
+# Write plan.json with the requested component IDs, model and parameters.
+autocarp workflow create "$PWD" --plan plan.json --json
+autocarp workflow advance "$PWD" --json
+# Poll the returned job until it finishes; read status and next_action.
+autocarp workflow poll "$PWD" --wait 30 --json
+autocarp workflow brief "$PWD" --json
+# Set output to the researcher's requested index filename; do not write it yourself.
+autocarp workflow export "$PWD" --export-options '{"output":"requested-index.json"}' --json
+```
+
+Use the researcher's workspace root when original/ paths are specified there;
+reserved workflow output paths must still be fresh. Read the brief, verify
+requested quantities/units, and export the index as the final artifact step.
+Keep any additional explanations in a separate file; preserve the exported index
+as written instead of adding hand-built metadata. Request a report only when
+the researcher asks for one, and create it before export as described below.
+
+For **provided-recording analysis**, skip simulation and workflow creation:
+
+```sh
+autocarp science recording-bundle "$PWD/inputs/vm.igb" \
+  --options '{"workspace":"/absolute/current/workspace","output":"requested-index.json"}' --json
+```
+
+Use the actual supplied input alias, actual absolute workspace, and requested
+index filename. The helper produces exact measurements, node-0 trace and index;
+do not manually reconstruct them. Add custom analysis separately when requested.
+
+The equivalent MCP path uses `manage_workflow` for create/advance/poll/brief and
+export, or `analyze_output(operation="recording-bundle",...)` for provided data:
 
 1. **Create** an absolute workspace with a frozen plan. Choose parameters from
    the user's request and catalog, not from this example:

@@ -1,4 +1,45 @@
-# Matched development on fixed hard tasks
+# Small development gates before broad comparisons
+
+The default loop is **two fixed tasks × two models × revised plugin only = four
+attempts**. Use `cell-475` (a fresh cell simulation and exact evidence export) and
+`trace-real-window` (analysis of supplied data with its actual clock). These expose
+the current adoption/index-assembly failures without repeating an entire cohort.
+Ergo and Gemma 4 31B both run, even when one produces a failed attempt. A model
+outage is an infrastructure block, not a switch to a different model.
+
+```sh
+python -m evaluation.multimodel.development \
+  --root /fresh/four-attempt-gate --spec /private/models-and-candidate.json \
+  --source-summary /frozen/ca18-primary/summary.json \
+  --core-gate /verified/real-artifact-gate.json
+```
+
+The task descriptors, scientific/contract checks and original per-case budgets
+stay fixed: 360 seconds for cell and 300 for provided data, at most 120 tool calls.
+One complete gate therefore has at most 22 minutes of case budgets, plus setup
+and bounded availability checks. Run detached on Spark with a 35-minute outer
+limit. Required regressions run before agents. No automatic case retry or manual
+assistance occurs within an attempt. Each iteration uses fresh workspaces and an
+immutable candidate; retain every failed iteration.
+
+Inspect all four attempts, independent acceptance, observed export/bundle calls,
+exact figures/indexes, tokens/cache coverage, tools and time. A helper call alone
+does not establish scientific correctness. All four must pass both independent
+acceptance and the helper-adoption check before expanding to a small predeclared
+breadth check covering restitution, tissue, prepared organ and workflow reporting.
+There is **no automatic 108-attempt launch**. Native/earlier-plugin comparisons
+belong to a later frozen candidate; these small, repeatedly inspected development
+tasks cannot establish comparative efficacy or generalization.
+
+The first 108-attempt CA-19 run was stopped on user direction after 19 completed
+Ergo records and one interrupted case. Gemma had not started. Records and failures
+are preserved in the [stopped checkpoint](../../control_center/stages/ca-19/interim-results.json).
+Its first six revised-plugin attempts read the skill but bypassed the new index
+export path; all six were rejected for extra metadata before numerical acceptance.
+The skill now puts executable CLI workflow/export and recording-bundle instructions
+first. Whether agents follow them must be measured by this small gate.
+
+## Later matched comparison on fixed hard tasks
 
 The CA-19 development experiment uses **Ergo and Gemma 4 31B**, reported
 separately. For each model, the native agent, CA-16 plugin (`ccfb4b0`) and revised

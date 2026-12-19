@@ -22,10 +22,11 @@ from evaluation.remote.campaign import runtime_identity
 ARMS=('native','old_plugin','revised_plugin')
 
 
-def schedule(tasks,trials=1):
+def schedule(tasks,trials=1,arms=ARMS):
+    if not arms or len(set(arms))!=len(arms) or not set(arms)<=set(ARMS):raise ValueError('Use distinct known arms')
     for trial in range(1,trials+1):
         for i,task in enumerate(tasks):
-            order=ARMS[(i+trial-1)%3:]+ARMS[:(i+trial-1)%3]
+            offset=(i+trial-1)%len(arms);order=arms[offset:]+arms[:offset]
             for arm in order:yield task,trial,arm
 
 
@@ -48,23 +49,23 @@ def variant_identities(variants,source=None):
     return {arm:runtime_identity(spec,source) for arm,spec in variants.items() if arm!='native'}
 
 
-def run(root,variants,tasks,source_summary_sha256,trials=1,progress=None):
+def run(root,variants,tasks,source_summary_sha256,trials=1,progress=None,arms=ARMS,availability_budget_s=21600):
     """Tasks/prompts/expected values/inputs/limits are copied from frozen CA-18."""
     from evaluation.reliability.verify import grade
     root=Path(root).resolve();root.mkdir(parents=True,exist_ok=False)
     source=Path(__file__).resolve().parents[2]
-    if platform.system()!='Linux' or set(variants)!=set(ARMS):raise ValueError('Three explicit arms and Linux isolation are required')
+    if platform.system()!='Linux' or not arms or not set(arms)<=set(ARMS) or len(set(arms))!=len(arms) or set(variants)!=set(arms):raise ValueError('Explicit known arms and Linux isolation are required')
     selected={arm:selection(s) for arm,s in variants.items()}
     if len({json.dumps(v,sort_keys=True) for v in selected.values()})!=1:raise ValueError('Every arm must use the identical model selection')
-    model=selected['native'];config_hashes={sha(s['pi']['models']) for s in variants.values()}
-    model_config=json.loads(Path(variants['native']['pi']['models']).read_text());provider_config=model_config['providers'][model['provider']];model_record=next(m for m in provider_config['models'] if m['id']==model['id'])
+    first=arms[0];model=selected[first];config_hashes={sha(s['pi']['models']) for s in variants.values()}
+    model_config=json.loads(Path(variants[first]['pi']['models']).read_text());provider_config=model_config['providers'][model['provider']];model_record=next(m for m in provider_config['models'] if m['id']==model['id'])
     public_model_config={k:model_record.get(k) for k in ('id','reasoning','contextWindow','maxTokens','input')}
     public_model_config['api']=model_record.get('api',provider_config.get('api'));public_model_config['client_thinking_mode']='off'
     if len(config_hashes)!=1:raise ValueError('Every arm must use identical model configuration bytes')
     simulation_keys=('AUTOCARP_OPENCARP_ROOT','AUTOCARP_CARPUTILS_PYTHON','AUTOCARP_CARPUTILS_SETTINGS','OPENCARP_PARAM_COMPARE','OMP_NUM_THREADS','OPENBLAS_NUM_THREADS')
     if len({json.dumps({k:s['mcp_server']['env'].get(k) for k in simulation_keys},sort_keys=True) for s in variants.values()})!=1:raise ValueError('Scientific environment differs across arms')
     variants=json.loads(json.dumps(variants));config=root/'config';config.mkdir()
-    shutil.copyfile(variants['native']['pi']['models'],config/'models.json')
+    shutil.copyfile(variants[first]['pi']['models'],config/'models.json')
     for arm,s in variants.items():
         s['pi']['models']=str(config/'models.json')
         if arm!='native':
@@ -73,19 +74,20 @@ def run(root,variants,tasks,source_summary_sha256,trials=1,progress=None):
     references={str(Path(t['references_root'])/name):sha(Path(t['references_root'])/name) for t in tasks for name in ('expected.json','provenance.json')}
     frozen={str(p):sha(p) for folder in ('src','evaluation') for p in (source/folder).rglob('*.py')}
     skills={str(p.relative_to(config)):sha(p) for p in config.rglob('*') if p.is_file()}
-    plan=list(schedule(tasks,trials));availability=Availability(model,root/'availability.json')
+    plan=list(schedule(tasks,trials,arms));availability=Availability(model,root/'availability.json',budget=availability_budget_s)
     protocol={'protocol_version':1,'scope':'CA-19 matched development on fixed known CA-18 hard tasks',
         'evaluator_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip(),
-        'source_ca18_summary_sha256':source_summary_sha256,'tasks':tasks,'arms':list(ARMS),'trials':trials,'planned_attempts':len(plan),
+        'source_ca18_summary_sha256':source_summary_sha256,'tasks':tasks,'arms':list(arms),'trials':trials,'planned_attempts':len(plan),
         'model':model['qualified_id'],'model_label':model.get('label',model['id']),'weights_attested':False,'model_configuration_sha256':next(iter(config_hashes)),'public_model_configuration':public_model_config,
-        'pi_version':subprocess.check_output([variants['native']['pi']['binary'],'--version'],text=True,env={**os.environ,'PATH':os.pathsep.join(variants['native']['host_bin_dirs'])+':'+os.environ.get('PATH','/usr/bin:/bin')}).strip(),
+        'pi_version':subprocess.check_output([variants[first]['pi']['binary'],'--version'],text=True,env={**os.environ,'PATH':os.pathsep.join(variants[first]['host_bin_dirs'])+':'+os.environ.get('PATH','/usr/bin:/bin')}).strip(),
         'variant_commits':{arm:s['source_commit'] for arm,s in variants.items() if arm!='native'},'runtime_identities':identities,
         'input_hashes':inputs,'reference_hashes':references,'evaluator_source_sha256':frozen,'config_skill_hashes':skills,
         'primary_grader':'Unchanged evaluation.reliability.verify + registry; exact frozen task descriptors/prompts and scientific thresholds.',
         'primary_outcome':'Complete scientific/deliverable acceptance plus the same recorded execution/integrity gates.',
         'secondary_outcome':'Separately labeled metadata-tolerant source/science audit after all primary records. Ignores extra object keys only; never replaces primary scores.',
         'target_revised_fraction':.8,'per_task_seconds':{t['id']:t['seconds'] for t in tasks},'max_tools_per_attempt':120,'identical_calls_without_progress_limit':8,
-        'order':'Three-arm Latin rotation across tasks/trials, all attempts sequential; model cohorts also sequential.',
+        'order':'Declared-arm rotation across tasks/trials; attempts and model cohorts sequential. Full comparison defaults to all three arms.',
+        'availability_budget_s':availability_budget_s,
         'automatic_retries':False,'manual_help':False,'pricing':None,'monetary_cost':'Unknown; zero-valued client prices are not real compute cost.',
         'limitations':['Current hard tasks were seen during development. This is not a held-out generalization test.',
             'Report model cohorts separately. Provider API/context limits and hardware differ across models; within-model arm settings are identical.',
