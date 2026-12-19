@@ -517,7 +517,7 @@ globalThis.autocarpRoadmap = {
       "title": "Improve AutoCARP on the original benchmark and retain hard-task stress results",
       "status": "in_progress",
       "area": "Shared-core evidence export, provided-recording analysis, matched model comparison and resource accounting",
-      "summary": "Both original-task development runs complete:0/4 before snapshot patch,1/4 afterward (Ergo1/2,Gemma0/2). Real original-grader snapshot/replay compatibility gate passed; all15 CLI/MCP/core checks passed. Remaining failures:Ergo report/source ambiguity,Gemma replay timeout and missing report PDF/spec. Results,source-identical figures/PDFs,costs published. Manager review found delivery-prototype issues; local Ergo revision running,not integrated. No new broad run.",
+      "summary": "Both original-task development runs complete:0/4 before snapshot patch,1/4 afterward (Ergo1/2,Gemma0/2). Real original-grader snapshot/replay compatibility gate passed; all15 CLI/MCP/core checks passed. Remaining failures:Ergo report/source ambiguity,Gemma replay timeout and missing report PDF/spec. Results,source-identical figures/PDFs,costs published. Manager review found delivery-prototype issues; local Ergo revision returned,review/tests pending and not integrated. No new broad run.",
       "depends_on": [
         "CA-17"
       ],
