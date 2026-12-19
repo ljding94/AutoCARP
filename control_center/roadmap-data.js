@@ -517,7 +517,7 @@ globalThis.autocarpRoadmap = {
       "title": "Improve the plugin on fixed hard tasks and compare local models",
       "status": "in_progress",
       "area": "Shared-core evidence export, provided-recording analysis, matched model comparison and resource accounting",
-      "summary": "Broad campaign stopped after19 completed Ergo records and1 interrupted case; all preserved, scoped cleanup passed. Default iteration now uses4 attempts: cell/export and provided-recording/clock on Ergo and Gemma4 31B, revised plugin only. Skill makes CLI helpers explicit; independent acceptance and adoption must pass before a small breadth check and later full comparison.",
+      "summary": "Four-attempt development gate running on Spark for Ergo and Gemma 4 31B: fixed cell/export and supplied-recording/clock tasks, revised plugin only. Candidate8024876 uses clearer CLI skill guidance with unchanged verified core41f2002. Broad campaign stopped:19 completed records plus1 interrupted case preserved. Independent acceptance and observed helper calls must pass before breadth checks.",
       "depends_on": [
         "CA-17"
       ],
@@ -542,7 +542,8 @@ globalThis.autocarpRoadmap = {
         "Stage demos contain exact fresh-cell and provided-tissue/organ traces/CSV/indexes plus21 manager functionality checks and real CLI/MCP receipts. These are not unaided agent success outcomes. CA-18complete two-arm resource report and108-run inspector linked for review.",
         "Final local delivery suite passed:295 tests,293 passed/two Linux-only skips,24.854s with real simulator/MCP. Published858 prior assets and26 current demo assets matched source hashes;108 primary verdict files unchanged. Native WebKit desktop/offline mobile rendering checked; this is not Safari app UI testing.",
         "User-directed switch to small development gates. Stopped broad run: native2/7, earlier plugin2/6, revised0/6 provisional records; Gemma not started. All six revised cases read the skill but bypassed workflow export and failed extra-metadata validation. Source verdicts unchanged;19 records plus interrupted20th attempt preserved. See stages/ca-19/manager-stop.json and interim-results.json.",
-        "New four-attempt development runner reuses exact frozen cell-475 and trace-real-window descriptors, grader and budgets (360s/300s,120tools), with revised-plugin-only arms on both models and resource/observed-helper-call reporting. No automatic broad launch. Local299-test suite passed (297pass/two Linux-only skips),24.861s; six focused scheduling/adoption tests also passed."
+        "New four-attempt development runner reuses exact frozen cell-475 and trace-real-window descriptors, grader and budgets (360s/300s,120tools), with revised-plugin-only arms on both models and resource/observed-helper-call reporting. No automatic broad launch. Local299-test suite passed (297pass/two Linux-only skips),24.861s; six focused scheduling/adoption tests also passed.",
+        "Small gate launched detached at candidate8024876; required Spark299-test suite passed in16.984s before agent attempts. Four attempts and35-minute outer limit; no automatic mass launch. Native WebKit offline390px rendered all3 stage figures without overflow. Current saved status:stages/ca-19/campaign-status.json; fixed development plan:development-plan.json."
       ]
     }
   ]
