@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 import shlex
 import sys
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
@@ -710,7 +710,9 @@ def list_studies() -> dict[str, Any]:
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
-def analyze_recording(workspace: str, recording_path: str, output: str = 'completion.json') -> dict[str, Any]:
+def analyze_recording(workspace: Annotated[str, Field(description="Absolute root for the whole research task, normally the current working directory. Do not pass inputs/ or an individual simulation output directory.")],
+                      recording_path: Annotated[str, Field(description="Existing provided Vm IGB file or workspace input alias; no new simulation is requested.")],
+                      output: Annotated[str, Field(description="JSON artifact-index filename relative to workspace; not the figure filename.")] = 'completion.json') -> dict[str, Any]:
     """Use FIRST for a supplied Vm/IGB recording. One call reads the true clock, measures the field, plots zero-based node0 and writes the requested exact artifact index (component recording). No new simulation, custom parser, plotting code, catalog call or PDF needed. Flat workspace/recording_path/output arguments. Returns completed with links and measured quantities; finish unless the user explicitly requested additional work."""
     from autocarp.completion import complete_study as complete
     try:
@@ -720,7 +722,7 @@ def analyze_recording(workspace: str, recording_path: str, output: str = 'comple
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
-def complete_study(workspace: str, study_id: str | None = None, parameters: dict[str, Any] | None = None,
+def complete_study(workspace: Annotated[str, Field(description="Absolute root for the whole research task, normally the current working directory. Do not pass original/<component> or a run output directory; the core creates original/ and figures/ itself.")], study_id: str | None = None, parameters: dict[str, Any] | None = None,
                    component_id: str | None = None, recording_path: str | None = None,
                    output: str = 'completion.json', wait_s: float = 20) -> dict[str, Any]:
     """Preferred complete task tool. Explicit study_id+parameters: simulate/analyze/plot/replay/export. OR recording_path: analyze provided Vm only, no simulation, component recording. Use the requested output index filename. No manual index JSON or analysis scripts needed. Returns completed with exact artifact links, or running with the same-tool next_action. Protocol/interpretation belong to the agent. Coupled plans and narrative reports use manage_workflow."""

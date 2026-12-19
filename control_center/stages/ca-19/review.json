@@ -147,25 +147,39 @@
     "source_provenance": "demos/complete-entry/provenance.json and iterations/01/provenance.json"
   },
   "scope_handoff_revision": {
-    "status": "prepared_for_next_small_gate",
+    "status": "ready_for_real_artifact_gate",
     "motivation": "Both completed Ergo cases adopted the complete_study helper but continued into optional report/provenance edits or new simulation. One Gemma cell case passed; its remaining case is still running.",
     "changes": [
       "Describe actual performed checks and separate independent physiological/reference validation from artifact completion.",
       "Make terminal next_action finish and explicitly limit optional documents to user requests.",
       "Mark generated index read-only to discourage incidental metadata edits; reuse still detects content changes after owner bypass.",
       "Reject missing/outside supplied paths and output/internal-state collisions before science; corrupt cached index shapes have controlled errors.",
-      "Correct MCP reference docs:complete_study uses flat fields; legacy tools mostly use params."
+      "Correct MCP reference docs:complete_study uses flat fields; legacy tools mostly use params.",
+      "Add direct three-argument analyze_recording MCP tool and clear workspace-root field descriptions, both delegating to the existing shared coordinator."
     ],
     "local_tests": {
-      "tests": 308,
-      "passed": 306,
+      "tests": 309,
+      "passed": 307,
       "skipped": 2,
-      "seconds": 25.072,
+      "seconds": 24.572,
       "real_simulator_and_mcp": true,
-      "completion_focused_tests": 9
+      "completion_focused_tests": 10
     },
     "local_review": "reviews/scope-review.json;63.56s local GPT-OSS source review. Accepted two robustness findings; rejected false positives using code/tests; concurrent helper timing disclosure included.",
     "physics_grader_inputs_budgets_changed": false,
     "readonly_boundary": "Owner can chmod/unlink/replace files. This is accidental-edit protection and hash-based integrity checking,not an OS security boundary."
+  },
+  "second_small_gate": {
+    "complete": true,
+    "accepted": 1,
+    "planned": 4,
+    "per_model": {
+      "Ergo": "0/2",
+      "Gemma4 31B": "1/2"
+    },
+    "helper_calls_observed": 3,
+    "evidence": "iterations/02/index.html",
+    "expansion_allowed": false,
+    "primary_scores_changed": false
   }
 }
