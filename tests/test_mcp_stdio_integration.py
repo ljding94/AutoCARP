@@ -135,6 +135,7 @@ class StdioMcpTests(unittest.TestCase):
             "check_report",
             "manage_workflow",
             "complete_study",
+            "complete_workflow",
             "analyze_recording",
             "deliver_workflow",
         })

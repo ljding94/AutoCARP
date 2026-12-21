@@ -65,6 +65,11 @@ def add_parsers(commands):
     p.add_argument('workspace');p.add_argument('--study-id');p.add_argument('--parameters');p.add_argument('--component-id');p.add_argument('--recording')
     p.add_argument('--output',default='completion.json');p.add_argument('--wait',type=float,default=20);p.add_argument('--timeout',type=float,default=900);p.add_argument('--budget',type=float,default=3600);p.add_argument('--json',action='store_true')
     p.add_argument('--delivery-options',help='Optional JSON requested answer/plot/report destination paths to deliver after science completes')
+    p=commands.add_parser('complete-workflow',help='Complete one frozen explicit plan, optionally including named delivery and authored report')
+    p.add_argument('workspace');p.add_argument('--plan',required=True,help='JSON plan file')
+    p.add_argument('--delivery-options',help='Optional JSON named file destinations; omitted returns all component facts/links')
+    p.add_argument('--narrative-json',help='Optional five-field authored narrative for explicitly requested report outputs')
+    p.add_argument('--wait',type=float,default=20);p.add_argument('--timeout',type=float,default=900);p.add_argument('--budget',type=float,default=3600);p.add_argument('--json',action='store_true')
     p=commands.add_parser('science',help='Inspect and measure cell, tissue, or organ outputs')
     p.add_argument('operation',choices=['recording-bundle','field-summary','cell-summary','igb-info','igb-trace','cell-metrics','mesh-info','speed','activation','plot','restitution-summary','cv-summary','plot-restitution','plot-cv','plot-activation','animate'])
     p.add_argument('path');p.add_argument('--options',default='{}',help='JSON options. Run without options to inspect errors.');p.add_argument('--json',action='store_true')
@@ -94,6 +99,11 @@ def run_command(args):
     if args.command=='complete':
         from autocarp.completion import complete_study
         result=complete_study(args.workspace,args.study_id,json.loads(args.parameters) if args.parameters else None,args.component_id,args.recording,args.output,args.wait,args.timeout,args.budget,json.loads(args.delivery_options) if args.delivery_options else None)
+    elif args.command=='complete-workflow':
+        from autocarp.workflow_completion import complete_workflow
+        result=complete_workflow(args.workspace,json.loads(Path(args.plan).read_text()),
+            json.loads(args.delivery_options) if args.delivery_options else None,
+            json.loads(args.narrative_json) if args.narrative_json else None,args.wait,args.timeout,args.budget)
     elif args.command=='workflow':
         from autocarp.workflows import manage_workflow
         result=manage_workflow(args.action,args.workspace,

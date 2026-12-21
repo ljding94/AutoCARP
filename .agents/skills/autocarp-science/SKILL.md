@@ -12,7 +12,7 @@ executing anything. Choose one route for the whole request:
 | --- | --- |
 | Analyze a supplied Vm/IGB recording only | `analyze_recording(workspace, recording_path)`; no simulation |
 | One new cell, restitution, CV, slab or organ study | `complete_study` with explicit scientific parameters |
-| Multiple components, a paced-state handoff, or a requested report document | `manage_workflow(action="create")` with **all** components before execution |
+| Multiple components, a paced-state handoff, or a requested report document | `complete_workflow` with **all** components before execution |
 
 Use `list_studies` for supported parameter names, defaults and restrictions.
 Keep the user's exact scientific choices; unsupported requests stop without a
@@ -30,7 +30,8 @@ substitute. The separate `autocarp-researcher` skill covers only the pinned
   flat measured-answer file. Keep it outside `original/`.
 - For named answers and plots in a single study, include `delivery_options` in
   `complete_study` so it publishes those paths before returning completed. Use
-  `deliver_workflow` for managed plans or additional delivery after science completes. It writes exact measured values and copies existing plot/report
+  `complete_workflow` for whole managed plans, or `deliver_workflow` for additional
+  delivery after science completes. It writes exact measured values and copies existing plot/report
   bytes to the requested paths. Keep its `options` an ordinary key-value object.
 
 Generated indexes and originals stay unchanged. Do not relocate raw output,
@@ -62,23 +63,32 @@ additional named files were requested.
 
 ## Multiple components, state preparation or a report
 
-Create one complete plan before running any component. This MCP example shows
-the structure; replace its example choices with all requested components and
-their exact parameters. `manage_workflow` takes an outer `params` object:
+Prefer `complete_workflow` with the entire explicit plan and requested output
+paths once. This example shows structure; replace its scientific choices and
+component names with the request. It takes flat arguments:
 
 ```json
-{"params":{"action":"create","workspace":"/absolute/task","plan":{"schema_version":1,"title":"Cell and restitution study","components":[{"id":"pacing","study_id":"cell-pacing","parameters":{"model":"tenTusscherPanfilov","bcl_ms":500,"duration_ms":2000}},{"id":"restitution","study_id":"apd-restitution","parameters":{"model":"tenTusscherPanfilov","bcl_ms":500,"prebeats":5,"nbeats":3,"ci_min_ms":300,"ci_max_ms":500,"ci_step_ms":100}}]}}}
+{"workspace":"/absolute/task","plan":{"schema_version":1,"title":"Cell and restitution study","components":[{"id":"pacing","study_id":"cell-pacing","parameters":{"model":"tenTusscherPanfilov","bcl_ms":500,"duration_ms":2000}},{"id":"restitution","study_id":"apd-restitution","parameters":{"model":"tenTusscherPanfilov","bcl_ms":500,"prebeats":5,"nbeats":3,"ci_min_ms":300,"ci_max_ms":500,"ci_step_ms":100}}]},"delivery_options":{"answers":"answer.json","plot_png":"figure.png","plot_csv":"figure.csv","primary_component":"pacing"}}
 ```
 
-Then use the same workspace with `action="advance"`, followed by bounded
-`action="poll", wait_s=30` calls while running. `action="brief"` returns actual
-facts for interpretation. CLI equivalents:
+If running, use its same-tool `next_action`; the frozen plan resumes without
+starting over. For requested report documents include `report_directory` and
+`report_spec` in delivery options. `awaiting_narrative` returns actual facts and a
+separate blank template: add your own five-field `narrative` object to the
+returned arguments, then resume. Completed means requested files were delivered
+and checked. Send a normal text reply; do not rerun or rebuild completed stages.
+Omitting delivery options returns all component facts/links without a report
+document or implicit index. Analysis may still include vector plot PDFs. Multiple-component file delivery needs your explicit
+`primary_component`. Plan/output changes require a separate request; legacy tools
+remain available for additional delivery and individual stages.
 
 ```sh
-autocarp workflow create "$PWD" --plan plan.json --json
-autocarp workflow advance "$PWD" --json
-autocarp workflow poll "$PWD" --wait 30 --json
+autocarp complete-workflow "$PWD" --plan plan.json --delivery-options 'JSON_REQUESTED_PATHS' --json
 ```
+
+For custom individual-stage control, `manage_workflow` still supports
+create/advance/poll/brief/report/export/deliver. Keep every component in one plan
+before execution. Do not combine independent manual and managed copies.
 
 For prepared organ execution without a supplied compatible paced state, include
 an earlier same-model cell component and set the organ's `initial_state_from`
@@ -149,8 +159,12 @@ preserved. This is source-bound analysis, not physiological validation.
 - Cable calibration does not set conductivities in a separate Niederer slab.
 - A .pts file has no unit metadata: use the input's stated coordinate unit.
   IGB times come from org_t/inc_t, not dim_t, timedt or a requested endpoint.
-- APD90 uses complete pacing windows, maximum-dV/dt midpoint, a >40 mV Vm
-  excursion and the interpolated 90% repolarization crossing. Subthreshold or
+- APD90 uses complete pacing windows and starts at the midpoint of adjacent
+  **sample times** where ΔVm/Δt is maximal: `(t[i-1] + t[i]) / 2`. This is not
+  a 50%-voltage crossing. Prefer the core's measured APD result and complete-
+  window count. Do not discard an initial complete recorded window as
+  equilibration unless the requested protocol specifies that exclusion. It requires a
+  >40 mV Vm excursion and an interpolated 90% repolarization crossing. Subthreshold or
   incomplete responses yield null, never zero. Peak similarity does not prove
   full-state convergence. Supported bench model calcium units are uM.
 - Activation is the first interpolated upward threshold crossing over the whole

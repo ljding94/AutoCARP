@@ -72,7 +72,7 @@ def guard_managed_output(output_dir, study_id):
         relative = target.relative_to(root)
         if relative.parts[0] not in ('original','attempts','replay'):continue
         marker = root/'workflow.json'
-        context = any((root/name).exists() for name in ('.workflow.lock','workflow-job.json','.autocarp-completion.json'))
+        context = any((root/name).exists() for name in ('.workflow.lock','workflow-job.json','.autocarp-completion.json','.autocarp-workflow-completion.json'))
         if not marker.exists() and not marker.is_symlink():continue
         if marker.is_symlink():
             if context:raise ScienceError('Managed workflow state cannot be a symlink')

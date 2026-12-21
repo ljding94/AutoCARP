@@ -216,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
     add_analyze_parser(commands)
     args = parser.parse_args(argv)
 
-    if args.command in {"complete", "science", "study", "study-replay", "studies", "report", "report-check", "workflow"}:
+    if args.command in {"complete", "complete-workflow", "science", "study", "study-replay", "studies", "report", "report-check", "workflow"}:
         from autocarp.science_api import run_command
         try:
             return run_command(args)

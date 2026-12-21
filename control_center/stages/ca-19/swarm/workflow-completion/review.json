@@ -1,0 +1,104 @@
+{
+  "work_item": "CA-19",
+  "branch": "ca-19/swarm-workflow-typed",
+  "base_commit": "777b875",
+  "status": "optional_unregistered_C3_extension_prepared_for_manager_qualification",
+  "scope": "One whole explicit workflow request over existing managed create/advance/poll/brief/report/export/deliver; no second execution engine or numerical algorithm change.",
+  "public_api": {
+    "python": "complete_workflow(workspace, plan, delivery_options=None, narrative=None, wait_s=20, timeout_s=900, budget_s=3600)",
+    "cli": "autocarp complete-workflow WORKSPACE --plan PLAN_JSON_FILE [--delivery-options JSON] [--narrative-json JSON] --json",
+    "mcp": "complete_workflow: flat workspace, typed WorkflowPlan, optional typed DeliveryOptions/WorkflowNarrative and existing bounded controls",
+    "optional_delivery": "None returns all component facts/artifact links without a report document or implicit index. Existing analysis may contain vector plot PDFs. Explicit nonempty delivery_options uses existing delivery and returns its canonical source index. Multi-component file delivery requires explicit primary_component.",
+    "narrative": "Only for explicit report output paths. awaiting_narrative returns actual facts and a separate template; same-tool arguments contain no blank narrative. Agent supplies five authored fields and resumes; no scientific prose generated."
+  },
+  "request_and_cache_invariants": [
+    "Exact explicit plan, output request and normalized timeout/budget freeze in dedicated marker/lock; polling wait may vary.",
+    "Unrelated existing workflows or partial original/replay trees are not adopted. Shared private _create dry_run reuses existing validation before writes/science.",
+    "Existing detached job is advanced once then polled; changed/missing ownership, failed/interrupted jobs or report interruption do not trigger new science/report attempts.",
+    "Title/schema metadata and component plan digest remain bound to the explicit request.",
+    "Science-only source ledger freezes before first narrative handoff: original/replay seals plus analysis/plot/source bytes stay bound through report and delivery.",
+    "Completed-cache path is verification-only: stored receipt fingerprint+verify_delivery, actual fact binding, index/source/report provenance/original/copied/narrative ledger; deleted outputs are never repaired and failed cache checks do not rewrite the completion marker.",
+    "Healthy repeats create no new index, receipt, narrative/spec/report version or scientific output. Known workflow-lock handoff busy state is transient and resumes the same request.",
+    "Report retry after controlled preflight requires explicitly revised authored fields; identical rejected text is not repeatedly rendered. Existing files are never overwritten."
+  ],
+  "macro_core": {
+    "lines": 178,
+    "sha256": "428a94622e1bafef305e1ab226634fa0af94cadfe1e62a6a668e2854d805256c"
+  },
+  "review_findings_fixed": [
+    "Initial completed cache called mutating delivery before verification. Replaced by read-only receipt/source checks; deletion/no-repair regression added.",
+    "Science facts initially had no ledger before narrative handoff. Freeze/verify scientific analysis and plot sources at completion before packaging.",
+    "Existing component plan digest excludes top-level title/schema. Added explicit ownership checks and pending/cached metadata mutation negatives.",
+    "Removed nested legacy report/poll directions from public macro facts/job records so top-level same-tool/finish direction is authoritative.",
+    "Preflight uses actual exporter index destination to reject requested filename collision before new work.",
+    "Rejected failed/interrupted checkpoint resumes before accepting new narrative state.",
+    "Clarified report PDF versus vector plot PDFs; simulation definitions and plot exports unchanged."
+  ],
+  "verification": {
+    "focused": {
+      "macro_tests": 13,
+      "guard_tests": 6,
+      "passed": 19,
+      "elapsed_s": 1.199,
+      "log_sha256": "73f05debef38760a7adb20441c120508b97a03d454b76c76cfd96ccd99bbf0b4",
+      "coverage": [
+        "Real stdio running -> awaiting_narrative -> authored report/delivery -> exact cached result round trips through actual tool schema",
+        "CLI/MCP/Python share same whole-plan coordinator",
+        "Actual existing report composition, binding, export, copy and receipt code; only fixture execution and renderer are synthetic in focused tests",
+        "Malformed/unsafe/changed/adopted requests rejected before scientific execution",
+        "Deleted outputs, original narrative, copied report assets, receipt and scientific source tampering reject without repair",
+        "Failed/interrupted/missing-job/report checkpoints and transient busy handoff never restart science",
+        "Optional science-only mode preserves all component links without an implicit report or index"
+      ]
+    },
+    "required_suite": {
+      "command": "uv run --locked python -m unittest discover -s tests -v",
+      "environment": "Pinned openCARP/carputils, real renderer, AUTOCARP_INTEGRATION=1 and AUTOCARP_MCP_INTEGRATION=1",
+      "ran": 366,
+      "passed": 364,
+      "skipped": 2,
+      "elapsed_s": 27.457,
+      "skips": [
+        "Linux Landlock integration",
+        "Linux /proc scoped cleanup integration"
+      ],
+      "log_sha256": "2067616ae6039c78df9cbb15db0ab3e1ba248079e3c4f842dae0dc9bdfc145a2"
+    },
+    "retained_failed_check": {
+      "ran": 366,
+      "errors": 2,
+      "cause": "New test fixture used unresolved macOS /var path while actual managed root resolves /private/var. Fixture backend now resolves its root to match the real managed core; production numerical code unchanged.",
+      "log_sha256": "b7733da305265797690166e6d9eee014baf309a5ac40cba1b1d8c4e0eab4ec65"
+    },
+    "mcp_inventory": "17 tools; required stdio inventory updated for the new public complete_workflow tool, no scientific checks altered.",
+    "diff_check": "git diff --check passed"
+  },
+  "scientific_ast_checks": {
+    "src/autocarp/science.py:cell_metrics": true,
+    "src/autocarp/study_contract.py:resolve_parameters": true,
+    "src/autocarp/workflows.py:_run": true,
+    "src/autocarp/workflows.py:_analyze": true,
+    "src/autocarp/workflows.py:_replay": true,
+    "src/autocarp/workflows.py:_context": true,
+    "src/autocarp/workflow_reports.py:_validate_narrative": true,
+    "src/autocarp/workflow_reports.py:compose_narrative": true,
+    "create_validation_and_component_resolution_prefix": true
+  },
+  "earlier_AST_note": "The earlier workflow-typed review describes commit777b875 before this extension. _create now gains private dry_run support and computes the same digest before directory writes; its validation/resolution prefix is unchanged, but the complete _create AST is no longer identical.",
+  "APD_guidance": "Skill/reference now explicitly use the midpoint of adjacent SAMPLE TIMES at maximal \u0394Vm/\u0394t, never a50%-Vm crossing, and the core complete-window count. An initial complete recorded window is excluded only if the requested protocol says so. Numerical code/thresholds unchanged; no task IDs or expected answers added to product source.",
+  "independent_review": {
+    "agent": "scientific_diagnosis",
+    "disposition": "clear_no_blocking_issues",
+    "independent_macro_tests": 13,
+    "independent_guard_tests": 6,
+    "source_sha256": "428a94622e1bafef305e1ab226634fa0af94cadfe1e62a6a668e2854d805256c",
+    "edits_or_inference_by_reviewer": false
+  },
+  "limitations": [
+    "No C3 registration, agent outcome or efficacy claim. B/E and all historical verdicts remain unchanged.",
+    "Manager installed-wheel/Spark suite and actual multi-component report/replay gate still required before any timed C3 panel.",
+    "No model inference or push performed.",
+    "Existing individual APIs remain available for explicit extra delivery or manual inspection after an interrupted checkpoint."
+  ],
+  "tracker": "Manager controls qualification, roadmap integration and any third evaluated candidate decision."
+}

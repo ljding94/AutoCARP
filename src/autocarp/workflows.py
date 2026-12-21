@@ -87,7 +87,7 @@ def _fresh(root, group, component):
     raise ScienceError('Too many artifact versions')
 
 
-def _create(root, plan):
+def _create(root, plan, dry_run=False):
     if not isinstance(plan, dict) or set(plan) - {'schema_version', 'title', 'components'} or (plan.get('schema_version') != 1 or isinstance(plan.get('schema_version'),bool)):
         raise ScienceError('Workflow plan requires schema_version=1, title and components')
     if not isinstance(plan.get('title'), str) or not plan['title'].strip():
@@ -139,9 +139,10 @@ def _create(root, plan):
         components.append(item)
         by_id[name] = item
     data = {'schema_version': 1, 'title': plan['title'], 'components': components, 'reports': [], 'verification_status': 'unverified'}
+    data['plan_sha256'] = _plan_digest(data)
+    if dry_run:return data
     for name in RESERVED[:7]:
         (root / name).mkdir()
-    data['plan_sha256'] = _plan_digest(data)
     _save(root, data)
     return data
 

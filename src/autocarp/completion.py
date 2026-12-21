@@ -117,7 +117,7 @@ def _complete_study(workspace,study_id=None,parameters=None,component_id=None,re
             raise
 
 
-def _delivery_request(root, options, output, component, recording):
+def _delivery_request(root, options, output, component, recording, completed=None):
     """Reject invalid destinations before new science; completed deliveries verify reuse."""
     from autocarp.workflow_delivery import _ALLOWED, _OUTPUTS, _fresh
     if not isinstance(options, dict) or set(options) - (_ALLOWED | {'primary_component'}):
@@ -135,10 +135,11 @@ def _delivery_request(root, options, output, component, recording):
         raise ScienceError('Provided-recording delivery does not create narrative reports; use create_report')
     try:options = json.loads(json.dumps(options,sort_keys=True,allow_nan=False))
     except (TypeError,ValueError) as error:raise ScienceError('Completion delivery options must be finite JSON') from error
-    marker = root/'.autocarp-completion.json'
-    if marker.is_symlink():raise ScienceError('Completion state must not be a symlink')
-    saved = load_json(marker) if marker.exists() else None
-    completed = isinstance(saved,dict) and saved.get('state') == 'completed'
+    if completed is None:
+        marker = root/'.autocarp-completion.json'
+        if marker.is_symlink():raise ScienceError('Completion state must not be a symlink')
+        saved = load_json(marker) if marker.exists() else None
+        completed = isinstance(saved,dict) and saved.get('state') == 'completed'
     targets = [root/options[key] for key in names.intersection(options)]
     if not completed and 'receipt' not in options:targets.append(output_path(root,prefix='delivery'))
     index = root/relative(output)

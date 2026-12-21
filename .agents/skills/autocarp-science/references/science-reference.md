@@ -50,9 +50,14 @@ Use the configured simulator Python when additional analysis is necessary.
 - A .pts file contains no unit metadata. Take coordinate units from the
   pinned study/input manifest and state them explicitly. Never infer them
   from filename alone. Report distances in mm and velocities in m/s.
-- cell-metrics computes complete-beat APD90 from maximum dV/dt to a linearly
-  interpolated 90% repolarization crossing using the beat-start baseline.
-  State that definition. The Vm excursion must exceed 40 mV; subthreshold responses and missing repolarization yield no APD90, never zero APD.
+- cell-metrics starts APD90 at the midpoint of the two adjacent **sample
+  times** for the interval with maximal ΔVm/Δt: `(t[i-1] + t[i]) / 2`. It
+  ends at the linearly interpolated 90% repolarization crossing using the
+  beat-start baseline. The start is not a 50%-Vm level crossing. Prefer the
+  source-bound APD measurement returned by the core; do not replace it with a
+  manually chosen voltage threshold. Use the core's complete-window count; do
+  not drop an initial complete recorded window as equilibration unless the
+  requested protocol explicitly excludes it. State that definition. The Vm excursion must exceed 40 mV; subthreshold responses and missing repolarization yield no APD90, never zero APD.
 - For restitution curves, pair APD(n) with preceding DI(n-1), column 6 of
   the pinned bench table. DI(n), column 5, follows the current AP and is a
   different quantity. The parser preserves that difference.
