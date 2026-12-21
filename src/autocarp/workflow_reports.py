@@ -212,3 +212,25 @@ def compose_narrative(workspace, template, narrative_path):
         "spec_sha256": _sha256(payload),
         "narrative_source": source_info,
     }
+
+
+def validate_inline_narrative(value):
+    """Validate only agent-authored fields using the existing file-input rules."""
+    try:raw = json.dumps(value,ensure_ascii=False,allow_nan=False,indent=2).encode('utf-8')+b'\n'
+    except (TypeError,ValueError,UnicodeError) as error:raise ScienceError('narrative must be finite UTF-8 JSON') from error
+    return _validate_narrative(raw)
+
+
+def write_inline_narrative(workspace, value):
+    """Store a validated authored source under a fresh version; never overwrite."""
+    from autocarp.workflow_export import workspace_path
+    value = validate_inline_narrative(value)
+    root = workspace_path(workspace)
+    payload = json.dumps(value,ensure_ascii=False,allow_nan=False,indent=2).encode('utf-8')+b'\n'
+    _validate_narrative(payload)  # Check the exact persisted representation before writing.
+    for number in range(1,10_000):
+        path = root/f'agent-narrative-{number:03d}.json'
+        if not path.exists() and not path.is_symlink():
+            _write_exclusive(path,payload)
+            return str(path)
+    raise ScienceError('No narrative source version available')

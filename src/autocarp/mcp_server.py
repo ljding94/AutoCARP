@@ -817,15 +817,41 @@ def check_report(params: ReportCheckInput) -> dict[str, Any]:
         return _error("check_report",error)
 
 
+class WorkflowComponent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: Annotated[str, Field(strict=True, pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,47}$", description="Requested component name; determines original/<id>/.")]
+    study_id: Literal['cell-pacing','apd-restitution','conduction-velocity','niederer','organ-pacing']
+    parameters: dict[str, Any] | None = Field(default=None,description="Exact scientific parameter values from list_studies. Omitted or null uses core defaults; values are passed without conversion.")
+    initial_state_from: str | None = Field(default=None,description="For an organ component: earlier same-model cell component ID; core validates the actual state handoff.")
+    acceptance: dict[str, Any] = Field(default_factory=dict,description="Optional explicit acceptance values. Core currently supports speed_abs_tolerance_m_per_s for conduction-velocity only.")
+
+
+class WorkflowPlan(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Annotated[int, Field(strict=True,ge=1,le=1)]
+    title: Annotated[str, Field(strict=True,min_length=1)]
+    components: Annotated[list[WorkflowComponent], Field(min_length=1,max_length=10,description="Every requested component in dependency order, before any execution.")]
+
+
+class WorkflowNarrative(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    summary: Annotated[str, Field(strict=True,min_length=1,max_length=20_000)] = Field(description="Your authored study summary; not a file path.")
+    methods: Annotated[list[Annotated[str, Field(strict=True,min_length=1,max_length=20_000)]], Field(min_length=1,max_length=50)] = Field(description="Your authored methods paragraphs.")
+    results: Annotated[list[Annotated[str, Field(strict=True,min_length=1,max_length=20_000)]], Field(min_length=1,max_length=50)] = Field(description="Your interpretation of the actual returned results.")
+    limitations: Annotated[list[Annotated[str, Field(strict=True,min_length=1,max_length=20_000)]], Field(min_length=1,max_length=50)] = Field(description="Your authored limitations paragraphs.")
+    conclusions: Annotated[list[Annotated[str, Field(strict=True,min_length=1,max_length=20_000)]], Field(min_length=1,max_length=50)] = Field(description="Your authored conclusions paragraphs.")
+
+
 class WorkflowInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     action: Literal['create','advance','poll','brief','run','analyze','replay','context','report','status','recover','export','deliver']
     workspace: str = Field(description="Absolute workspace. Simulation originals are sealed; analysis, figures, replay and reports use separate directories.")
-    plan: dict[str, Any] | None = Field(default=None,description="Create only: schema_version=1,title,components [{id,study_id,parameters,initial_state_from?,acceptance?}]. Include ALL requested components before any execution. id names original/<id>/. A state dependency names an earlier same-model cell. Do not append low-level simulations after sealing. Protocol choices belong to the agent.")
+    plan: WorkflowPlan | None = Field(default=None,description="Create only: schema_version=1,title,components [{id,study_id,parameters,initial_state_from?,acceptance?}]. Include ALL requested components before any execution. id names original/<id>/. A state dependency names an earlier same-model cell. Do not append low-level simulations after sealing. Protocol choices belong to the agent.")
     component: str | None = None
     spec_path: str | None = Field(default=None,description="Report only: agent-authored JSON directly in workspace; context returns the artifact registry and blank narrative template.")
     timeout_s: float = Field(default=900,gt=0,le=3600)
     narrative_path: str | None = Field(default=None,description="Report only: agent-written JSON with exactly summary, methods, results, limitations, conclusions. Core supplies the source registry and exact bindings. Use brief for actual facts and a small template.")
+    narrative: WorkflowNarrative | None = Field(default=None,description="Report only: inline five-field agent-authored narrative. Alternative to narrative_path/spec_path; stored as an exclusive versioned source, then existing report composition binds actual facts.")
     wait_s: float = Field(default=0,ge=0,le=30,description="Poll only: wait up to 30 seconds for progress since since_revision; avoids repeated short calls.")
     since_revision: int | None = Field(default=None,ge=0)
     budget_s: float = Field(default=3600,ge=1,le=14400,description="advance only: workflow execution budget, excluding agent narrative writing. Individual studies also obey timeout_s.")
@@ -836,10 +862,12 @@ class WorkflowInput(BaseModel):
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=False,openWorldHint=False))
 def manage_workflow(params: WorkflowInput) -> dict[str, Any]:
-    """Use FIRST for multiple components, paced-state handoff or a requested report document. Takes params: create with one plan containing ALL components, then advance to run/analyze/replay and poll(wait_s=30) while running. brief returns facts; report accepts your narrative_path. deliver_workflow finishes requested filenames, returning awaiting_narrative when a requested report is missing. Originals are sealed/snapshotted before replay: never append unregistered simulations or bypass integrity failures. status inspects interruptions; recover never kills or reruns an existing process. Scientific interpretation stays with the agent."""
+    """Use FIRST for multiple components, paced-state handoff or a requested report document. Takes params: create with one plan containing ALL components, then advance to run/analyze/replay and poll(wait_s=30) while running. brief returns facts; report accepts your five-field narrative object or existing narrative_path. deliver_workflow finishes requested filenames, returning awaiting_narrative when a requested report is missing. Originals are sealed/snapshotted before replay: never append unregistered simulations or bypass integrity failures. status inspects interruptions; recover never kills or reruns an existing process. Scientific interpretation stays with the agent."""
     from autocarp.workflows import manage_workflow as manage
     try:
-        result=manage(params.action,params.workspace,params.plan,params.component,params.spec_path,params.timeout_s,params.retry,params.narrative_path,params.wait_s,params.since_revision,params.budget_s,params.export_options,params.delivery_options)
+        plan = WorkflowPlan.model_validate(params.plan).model_dump(exclude_unset=True) if params.plan is not None else None
+        narrative = WorkflowNarrative.model_validate(params.narrative).model_dump() if params.narrative is not None else None
+        result=manage(params.action,params.workspace,plan,params.component,params.spec_path,params.timeout_s,params.retry,params.narrative_path,params.wait_s,params.since_revision,params.budget_s,params.export_options,params.delivery_options,narrative=narrative)
         ok=result.get('state') not in ('failed','interrupted') and result.get('status') not in ('failed','needs_revision') and all(c.get('status')!='failed' for c in result.get('components',[]))
         return {"ok":ok,**result}
     except Exception as error:

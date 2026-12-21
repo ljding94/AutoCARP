@@ -49,6 +49,8 @@ def tree_hashes(root):
 def run_study(study_id, output_dir, parameters=None, timeout_s=300):
     if study_id not in CATALOG:
         raise ScienceError(f'Unsupported study {study_id!r}; choose one of {list(CATALOG)}. No substitute was run.')
+    from autocarp.study_contract import guard_managed_output
+    guard_managed_output(output_dir,study_id)
     if study_id=='organ-pacing':
         from autocarp.organ import run_organ
         return run_organ(output_dir,parameters or {},timeout_s)

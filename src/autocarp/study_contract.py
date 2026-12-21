@@ -57,3 +57,49 @@ def parameter_schema(study_id):
         fields[key]=f
     if study_id=='organ-pacing':fields['initial_state']={'type':'string','description':'Optional compatible paced state .sv file'}
     return {'type':'object','additionalProperties':False,'properties':fields,'required':['mesh_prefix'] if study_id=='organ-pacing' else []}
+
+
+def guard_managed_output(output_dir, study_id):
+    """Refuse accidental unregistered writes in recognizable managed raw trees.
+
+    This is bookkeeping protection, not an authorization boundary or OS sandbox.
+    The coordinator saves its pending exact path before invoking run_study.
+    """
+    import os
+    from autocarp.workflow_export import load_json
+    target = Path(os.path.abspath(os.path.expanduser(os.fspath(output_dir))))
+    for root in target.parents:
+        relative = target.relative_to(root)
+        if relative.parts[0] not in ('original','attempts','replay'):continue
+        marker = root/'workflow.json'
+        context = any((root/name).exists() for name in ('.workflow.lock','workflow-job.json','.autocarp-completion.json'))
+        if not marker.exists() and not marker.is_symlink():continue
+        if marker.is_symlink():
+            if context:raise ScienceError('Managed workflow state cannot be a symlink')
+            continue
+        try:data = load_json(marker)
+        except ScienceError:
+            if context:raise ScienceError('Managed workflow state is unreadable; inspect it before execution')
+            continue
+        if not isinstance(data,dict) or 'plan_sha256' not in data:
+            if context:raise ScienceError('Malformed managed workflow state; no execution started')
+            continue
+        digest = data.get('plan_sha256')
+        if (type(data.get('schema_version')) is not int or data['schema_version'] != 1
+                or not isinstance(data.get('components'),list) or not isinstance(digest,str)
+                or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest)):
+            raise ScienceError('Malformed managed workflow state; no execution started')
+        if root.is_symlink() or any(p.is_symlink() for p in (target,*target.parents) if p != root and p.is_relative_to(root)):
+            raise ScienceError('Managed output paths cannot traverse symlinks')
+        registered = False
+        for component in data['components']:
+            if not isinstance(component,dict):raise ScienceError('Malformed managed component')
+            records = component.get('replays' if relative.parts[0] == 'replay' else 'attempts')
+            if not isinstance(records,list):raise ScienceError('Malformed managed execution records')
+            pending = records[-1] if records else None
+            if (len(relative.parts) > 1 and component.get('id') == relative.parts[1]
+                    and component.get('study_id') == study_id and isinstance(pending,dict)
+                    and pending.get('status') == 'running' and pending.get('path') == relative.as_posix()):
+                registered = True
+        if not registered:
+            raise ScienceError('Unregistered managed output path; use manage_workflow run/replay for original, attempts and replay trees')

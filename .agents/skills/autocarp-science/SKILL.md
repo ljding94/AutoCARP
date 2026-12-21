@@ -84,9 +84,11 @@ For prepared organ execution without a supplied compatible paced state, include
 an earlier same-model cell component and set the organ's `initial_state_from`
 to that cell's id. Use the actual mesh prefix, explicit `um` coordinates and the
 supported DrouhardRoberge model. An uninitialized organ run does not perform
-state preparation. Do not append manual or low-level simulations to `original/`
-after the workflow has sealed/snapshotted it. On failure, inspect returned
-status/errors and preserve evidence; do not bypass the failed integrity check.
+state preparation. Use managed run/replay for the registered paths under
+`original/`, `attempts/` and `replay/`. Low-level study execution refuses unregistered writes there;
+standalone studies can use fresh directories outside those managed trees. Do
+not append manual simulations after the workflow has sealed/snapshotted
+originals. On failure, inspect returned status/errors and preserve evidence; do not bypass the failed integrity check.
 
 A completed execution job means simulation, analysis and replay completed.
 It does not mean a requested report document exists.
@@ -108,10 +110,15 @@ metric. CLI: `autocarp workflow deliver "$PWD" --delivery-options 'JSON_OPTIONS'
 
 If delivery returns `awaiting_narrative`, inspect its actual facts, write your
 own JSON with exactly `summary`, `methods`, `results`, `limitations` and
-`conclusions`, then run its returned report action. The managed report supplies
-the exact artifact bindings and valid artifact roles. Repeat delivery with the
-same options. Use the returned report action to retain the existing artifact paths and roles.
-CLI: `autocarp workflow report "$PWD" --narrative agent-narrative.json --json`.
+`conclusions`, then run its returned report action. Alternatively pass the five
+fields as the typed `narrative` object directly to
+`manage_workflow(action="report")`; no narrative file is needed. The core stores
+your words in a new versioned source before using the same report composer.
+The managed report supplies the exact artifact bindings and valid artifact
+roles. Repeat delivery with the same options. Use the returned report action to retain the existing artifact paths and roles.
+CLI: `autocarp workflow report "$PWD" --narrative agent-narrative.json --json`,
+or `--narrative-json 'JSON_WITH_YOUR_FIVE_FIELDS'` for inline JSON. Never supply
+plain text where a five-field JSON narrative is required.
 
 When requested artifacts are complete, send a normal assistant text reply with
 links, key quantities and the stated `validation_scope`. Do not call a shell to

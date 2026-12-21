@@ -370,11 +370,16 @@ def _context(root, data):
             'scientific_verification': 'not_performed'}
 
 
-def manage_workflow(action, workspace, plan=None, component=None, spec_path=None, timeout_s=900, retry=False, narrative_path=None, wait_s=0, since_revision=None, budget_s=3600, export_options=None, delivery_options=None):
+def manage_workflow(action, workspace, plan=None, component=None, spec_path=None, timeout_s=900, retry=False, narrative_path=None, wait_s=0, since_revision=None, budget_s=3600, export_options=None, delivery_options=None, narrative=None):
     if not isinstance(timeout_s,(int,float)) or isinstance(timeout_s,bool) or not math.isfinite(timeout_s) or not 0 < timeout_s <= 3600:
         raise ScienceError('Timeout must be in (0,3600] seconds')
     if action not in ACTIONS:
         raise ScienceError('Unknown workflow action')
+    if narrative is not None:
+        if action != 'report' or narrative_path is not None or spec_path is not None:
+            raise ScienceError('Inline narrative is report-only; supply narrative, narrative_path or spec_path, not more than one')
+        from autocarp.workflow_reports import validate_inline_narrative
+        narrative = validate_inline_narrative(narrative)  # Before locks or filesystem writes.
     root = Path(workspace).expanduser()
     if not root.is_absolute() or root.is_symlink():
         raise ScienceError('Workflow requires an absolute non-symlink workspace')
@@ -415,10 +420,14 @@ def manage_workflow(action, workspace, plan=None, component=None, spec_path=None
             if any(not c['analysis'] or c['analysis'][-1]['status'] != 'completed' or not c['replays'] or c['replays'][-1]['status'] != 'completed' for c in data['components']):
                 raise ScienceError('Complete all analyses and replays before report assembly')
             composition=None
+            template = _context(root,data)['report_template'] if narrative is not None or narrative_path is not None else None
+            if narrative is not None:
+                from autocarp.workflow_reports import write_inline_narrative
+                narrative_path = write_inline_narrative(root,narrative)
             if narrative_path is not None:
                 if spec_path is not None:raise ScienceError('Supply narrative_path or spec_path, not both')
                 from autocarp.workflow_reports import compose_narrative
-                composition=compose_narrative(root,_context(root,data)['report_template'],narrative_path)
+                composition=compose_narrative(root,template,narrative_path)
                 spec_path=composition['spec_path']
             spec = Path(spec_path).resolve() if spec_path else root / 'report-spec.json'
             if spec.parent != root:

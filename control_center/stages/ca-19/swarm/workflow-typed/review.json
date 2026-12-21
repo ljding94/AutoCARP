@@ -1,0 +1,121 @@
+{
+  "work_item": "CA-19",
+  "branch": "ca-19/swarm-workflow-typed",
+  "base_commit": "e1f58f8",
+  "status": "optional_preparation_only_not_registered_or_agent_accepted",
+  "closed_trace_evidence": {
+    "source": "/home/ldq/Work/AutoCARP/runs/ca19-swarm-loop.1/candidates/01/diagnostic/gemma31b/workflow-cell/cohort/pi/workflow-cell/trial-1/revised_plugin/tool-calls.json",
+    "sha256": "60e92771ebbf9086fbf2b2f6b53ae20f06126f58ab585aee37d97a936d034e1f",
+    "observed_zero_based_calls": [
+      {
+        "index": 10,
+        "tool": "manage_workflow(create)",
+        "plan_shape": "empty object"
+      },
+      {
+        "index": 11,
+        "tool": "manage_workflow(create)",
+        "plan_shape": "list instead of plan object"
+      },
+      {
+        "index": 12,
+        "tool": "manage_workflow(create)",
+        "plan_shape": "component names as top-level keys"
+      },
+      {
+        "index": 13,
+        "tool": "manage_workflow(create)",
+        "plan_shape": "components value not a list"
+      },
+      {
+        "index": 51,
+        "tool": "replay_study",
+        "output_dir": "replay/pacing"
+      },
+      {
+        "index": 54,
+        "tool": "write",
+        "path": "narrative.txt",
+        "valid_json": false
+      },
+      {
+        "index": 55,
+        "tool": "manage_workflow(report)",
+        "narrative_path": "narrative.txt"
+      },
+      {
+        "index": 56,
+        "tool": "manage_workflow(replay)"
+      },
+      {
+        "index": 57,
+        "tool": "manage_workflow(report)",
+        "narrative_path": "narrative.txt"
+      }
+    ],
+    "scope": "Closed C1 case only. No active B actor traces or hidden numerical answers used. These observed shape/path mistakes motivate optional product fixes; no new acceptance claim."
+  },
+  "implementation": {
+    "typed_workflow": "WorkflowPlan/WorkflowComponent expose complete plan structure. extra=forbid, strict schema_version=1, components1..10; scientific parameters stay opaque values passed with exclude_unset=True, preserving omitted/null/int/float inputs. Existing shared-core validation remains authoritative.",
+    "inline_narrative": "Optional five-field typed narrative on MCP and --narrative-json CLI; shared manage_workflow validates exact persisted UTF-8 bytes before locks/writes and writes an exclusive versioned authored source before existing compose/report logic. Existing narrative_path/spec_path APIs preserved. No prose generated.",
+    "write_guard": "Read-only run_study frontend guard before organ dispatch. Recognizable managed original/attempts/replay trees accept only exact current matching-study registered running paths. Parent/sibling/nested/completed/failed/wrong-study/symlink paths refuse before environment setup or simulator launch. Standalone outputs elsewhere remain supported; not an authorization boundary or OS sandbox.",
+    "unchanged": "Scientific parameter resolution, managed plan/science/replay/context functions, narrative parser/composer and numerical definitions unchanged. No task/grader/prompt/input/budget/model-setting edits; frozen B/E untouched."
+  },
+  "ast_unchanged": {
+    "study_contract.py:resolve_parameters": true,
+    "workflows.py:_create": true,
+    "workflows.py:_run": true,
+    "workflows.py:_replay": true,
+    "workflows.py:_context": true,
+    "workflow_reports.py:_validate_narrative": true,
+    "workflow_reports.py:compose_narrative": true
+  },
+  "focused_tests": {
+    "count": 13,
+    "passed": 13,
+    "coverage": [
+      "Actual stdio typed plan schema, invalid plan rejection before partial state, valid create and exact requested scientific values",
+      "MCP and CLI inline authored narrative round trips through existing versioned composition (renderer preflight controlled in isolated tests)",
+      "Invalid/ambiguous/wrong-action narrative rejects before writes; exact serialized size boundary prevents orphan source",
+      "Original text, claims and prior source bytes preserved across versioned writes",
+      "Registered pending initial/retry/replay paths and organ dispatch accepted by actual frontend",
+      "Actual managed run/retry/replay order registers before run_study entry",
+      "Unregistered replay parent/sibling/nested, completed/failed/wrong study/symlink paths reject without mutation or simulator setup",
+      "Standalone replay/output and unrelated workflow.json control remain available"
+    ]
+  },
+  "independent_scientific_review": {
+    "agent": "scientific_diagnosis",
+    "disposition": "clear_no_blocking_issues",
+    "independent_focused_tests": 13,
+    "finding_fixed": "Compact narrative validation could accept a value whose formatted persisted source exceeded200KiB. Reviewer reproduced it; exact persisted byte validation now occurs before locks/source writing, with a near-boundary regression.",
+    "edits_or_inference_by_reviewer": false
+  },
+  "full_verification": {
+    "command": "uv run --locked python -m unittest discover -s tests -v",
+    "environment": "Pinned openCARP/carputils, real renderer, AUTOCARP_INTEGRATION=1 and AUTOCARP_MCP_INTEGRATION=1",
+    "ran": 353,
+    "passed": 351,
+    "skipped": 2,
+    "elapsed_s": 26.094,
+    "skips": [
+      "Linux Landlock integration",
+      "Linux /proc scoped cleanup integration"
+    ],
+    "log_sha256": "025b83a64118e108c9dbb3b5ac3bfb4fbe7dd6c4f3a08adf7016030978299e95",
+    "diff_check": "git diff --check passed"
+  },
+  "limitations": [
+    "No registration, push, timed actor test or success-rate claim for optional C3.",
+    "B remains frozen; C3 decision requires B closure and manager review.",
+    "Manager real multi-component report/replay and Spark regression gate still required.",
+    "Guard prevents accidental AutoCARP writes; direct external scripts are outside its scope.",
+    "Core validation still rejects unsupported scientific requests; typing neither substitutes protocols nor chooses numerical parameters."
+  ],
+  "model_inference": {
+    "launched": false,
+    "running": false,
+    "monetary_cost": null
+  },
+  "tracker": "Manager will update roadmap and product documentation after reviewing the optional interface and actual qualification evidence."
+}
