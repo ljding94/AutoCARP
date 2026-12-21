@@ -801,6 +801,19 @@ def check_report(params: ReportCheckInput) -> dict[str, Any]:
         return _error("check_report",error)
 
 
+class DeliveryOptions(BaseModel):
+    """Requested destination values; all execution and path rules stay in the core."""
+    model_config = ConfigDict(extra="forbid")
+    answers: str | None = Field(default=None, description="Fresh relative filename for flat exact measured answers, e.g. answers.json.")
+    plot_png: str | None = Field(default=None, description="Fresh relative destination filename for the existing PNG plot, e.g. figure.png.")
+    plot_csv: str | None = Field(default=None, description="Fresh relative destination filename for the existing plotted CSV, e.g. figure.csv.")
+    report_directory: str | None = Field(default=None, description="Fresh relative directory for an explicitly requested existing report bundle.")
+    report_spec: str | None = Field(default=None, description="Fresh relative destination filename for an explicitly requested existing report specification.")
+    measurements: list[str] | None = Field(default=None, description="Actual returned measurement keys to deliver; omitted selects all available quantities.")
+    primary_component: str | None = Field(default=None, description="Actual managed component ID selecting the primary plot; supplied-recording analysis uses recording.")
+    receipt: str | None = Field(default=None, description="Optional fresh relative delivery receipt filename; omitted uses a versioned receipt.")
+
+
 class WorkflowInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     action: Literal['create','advance','poll','brief','run','analyze','replay','context','report','status','recover','export','deliver']
@@ -831,10 +844,12 @@ def manage_workflow(params: WorkflowInput) -> dict[str, Any]:
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,idempotentHint=True,openWorldHint=False))
-def deliver_workflow(workspace: str, options: dict[str, Any]) -> dict[str, Any]:
+def deliver_workflow(workspace: str, options: DeliveryOptions) -> dict[str, Any]:
     """Finish requested file delivery after complete_study or manage_workflow. options is an ordinary key-value object, not a JSON Schema wrapper. options: answers,plot_png,plot_csv,report_directory,report_spec (fresh relative user-requested paths),measurements (actual keys),primary_component. Copies exact measured facts and existing plot/report bytes; no manual JSON transcription,raw copying or metric recalculation. A requested missing report returns awaiting_narrative with facts/template/next report action. Write your own narrative,run that action,then repeat this call. Completed means requested files exist; finish with their links. Repeated identical completed calls verify and reuse outputs."""
     from autocarp.workflows import manage_workflow as manage
-    try:return {'ok':True,**manage('deliver',workspace,delivery_options=options)}
+    try:
+        values = DeliveryOptions.model_validate(options).model_dump(exclude_none=True)
+        return {'ok':True,**manage('deliver',workspace,delivery_options=values)}
     except Exception as error:return _error('deliver_workflow',error)
 
 

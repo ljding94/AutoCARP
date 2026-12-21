@@ -1,0 +1,81 @@
+{
+  "work_item": "CA-19",
+  "branch": "ca-19/swarm-typed",
+  "base_commit": "dd31dbe",
+  "status": "prepared_optional_candidate_not_accepted",
+  "scope": "Typed deliver_workflow MCP options only; shared core, CLI, scientific algorithms and frozen evaluation unchanged.",
+  "prior_trace_evidence": {
+    "source": "/home/ldq/Work/AutoCARP/runs/ca19-original.3/gemma31b/pi/slab-dt10/trial-1/revised_plugin/tool-calls.json",
+    "source_sha256": "130a736ef75187ba6e6d7214b6725fe5f91bcd4432804e7bee3a31a103d606d9",
+    "zero_based_call_index": 11,
+    "tool": "mcp__autocarp__deliver_workflow",
+    "observed_options": {
+      "additionalProperties": {
+        "answers": "answer.json",
+        "plot_csv": "figure.csv",
+        "plot_png": "figure.png"
+      }
+    },
+    "interpretation": "Agent passed a JSON Schema keyword as a value wrapper. This establishes an observed schema-use mistake, not a predicted outcome improvement."
+  },
+  "implementation": {
+    "model": "DeliveryOptions(BaseModel), extra=forbid",
+    "fields": [
+      "answers",
+      "plot_png",
+      "plot_csv",
+      "report_directory",
+      "report_spec",
+      "measurements",
+      "primary_component",
+      "receipt"
+    ],
+    "wire_compatibility": "Existing valid workspace/options JSON remains unchanged. Python dictionaries are explicitly validated by the same model. model_dump(exclude_none=True) passes a plain dictionary to the existing core. Invalid unknown options now fail MCP validation before workflow filesystem operations.",
+    "unchanged_surfaces": [
+      "CLI",
+      "shared execution/delivery/science core",
+      "manage_workflow delivery_options field",
+      "scientific acceptance and benchmark inputs/prompts/budgets"
+    ]
+  },
+  "regressions": {
+    "red_before_change": [
+      "Actual options schema had no named properties (KeyError properties).",
+      "Real stdio schema-wrapper call did not return MCP isError; regression failed before change."
+    ],
+    "green_after_change": [
+      "Live MCP input schema exposes exactly all supported option names and forbids extra properties.",
+      "Real stdio wrapper call isError and leaves all prepared workspace files unchanged.",
+      "Real stdio valid delivery preserves integer/null/string facts and exact PNG/CSV bytes from actual source references, selected keys and source input bytes.",
+      "Repeated identical stdio delivery reuses files without mutation.",
+      "Direct Python dictionary delivery works; null optional report_spec is omitted at the MCP boundary."
+    ],
+    "mock_scope": "Only the fixture plot renderer is replaced during initial provided-recording bundle preparation. IGB parsing, field measurement, completion cache validation, real stdio transport and shared delivery run without mocks."
+  },
+  "verification": {
+    "command": "uv run --locked python -m unittest discover -s tests -v",
+    "environment": "Pinned openCARP/carputils and both AUTOCARP_INTEGRATION/AUTOCARP_MCP_INTEGRATION enabled; optional report/analysis test dependencies installed in the isolated worktree venv.",
+    "ran": 332,
+    "passed": 330,
+    "skipped": 2,
+    "elapsed_s": 24.812,
+    "skips": [
+      "Linux Landlock integration",
+      "Linux /proc scoped-cleanup integration"
+    ],
+    "log_sha256": "5959586e441f6137e7fc844d17782db09ed6e63abce98d0f51e0a7a56450a500",
+    "diff_check": "git diff --check passed"
+  },
+  "review_limitations": [
+    "No new agent success/effectiveness result; candidate remains optional until C1 closes and receives reflection.",
+    "No Spark-specific suite run for this optional candidate yet.",
+    "Only the dedicated deliver_workflow options surface is typed; other advanced dictionaries remain supported."
+  ],
+  "local_model_inference": {
+    "started": false,
+    "running": false,
+    "reported_tokens": null,
+    "monetary_cost": null
+  },
+  "tracker": "Manager records roadmap integration/acceptance after C1 evidence; this preparation record does not mark CA-19 verified."
+}
