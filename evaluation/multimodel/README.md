@@ -1,5 +1,9 @@
 # Bounded original-task iteration
 
+The user accepted frozen C3 at 6/8 after the strict development gate failed.
+The [separate accepted-comparison pilot](ACCEPTED_COMPARISON.md) measures native
+and revised arms on both models without rewriting that gate or its old clock.
+
 The [final-candidate continuation](CONTINUATION.md) can verify completed
 qualification, run the final eight cases, and conditionally launch a separately
 frozen 24-attempt native/revised comparison. It needs an exact manager-reviewed
