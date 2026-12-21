@@ -86,7 +86,7 @@ report a measured quantity does not request a separate PDF document.
 
 | Tool | Purpose | Side effects |
 | --- | --- | --- |
-| `complete_study` | Preferred single-study or supplied-recording task: explicit simulation parameters, or recording_path for analysis only. Returns measured facts, plots and an exact index; supports bounded polling and checked reuse. | Creates requested artifacts and a read-only index; supplied-data mode never simulates |
+| `complete_study` | Single-study or supplied-recording task with explicit parameters. Optional typed `delivery_options` publishes named answers/plots before completion; supports bounded polling and checked reuse. | Creates measured artifacts and a read-only index; supplied-data mode never simulates |
 | `analyze_recording` | Preferred supplied Vm/IGB analysis: workspace and recording_path only. Publishes final completion.json. Measures the true clock/field and writes the node-0 plot/index without simulation. | Derived artifacts and read-only generated index |
 | `list_studies` | Supported protocols, models and parameter schemas. | None |
 | `manage_workflow` | Coupled plans, individual stages, detached jobs, agent-authored narrative reports and exact exports. | Versioned workflow artifacts |
@@ -107,8 +107,8 @@ error with `ok: false`, `error.type`, and `error.message`.
 
 ### Call shape
 
-`complete_study` and `analyze_recording` use flat arguments. For supplied data call
-`analyze_recording`:
+`complete_study`, `analyze_recording` and `deliver_workflow` use flat arguments.
+For supplied data call `analyze_recording`:
 
 ```json
 {"workspace":"/absolute/study","recording_path":"inputs/vm.igb"}
@@ -237,7 +237,16 @@ The [CA-09 benchmark](../../evaluation/ca09/README.md) records agent comparisons
 
 ### Checked file delivery
 
-`deliver_workflow` uses flat `workspace` and `options` fields. Options name the
+For a single study, `complete_study` accepts optional `delivery_options` with the
+same named destination fields as `deliver_workflow`. The index `output` remains
+separate from the flat `answers` destination. Follow its returned `next_action`
+while running: it retains delivery options and the existing execution bounds
+(`timeout_s=900`, maximum 3600; `budget_s=3600`, maximum 14400). These fields are
+accepted by the MCP signature as well as the shared core. The calling agent's
+own time and tool limits still apply. A missing requested report returns
+`awaiting_narrative` and a `completion_action` for resuming after report creation.
+
+`deliver_workflow` uses flat `workspace` and typed `options` fields. Options name the
 requested `answers`, `plot_png`, `plot_csv`, `report_directory`, `report_spec`,
 optional `measurements`, `primary_component` and `receipt`. It shares the CLI
 `workflow deliver --delivery-options JSON` core action.

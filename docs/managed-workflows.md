@@ -20,6 +20,23 @@ Use the researcher's requested index filename; the default is `completion.json`.
 The tool generates no narrative or independent acceptance verdict. Coupled plans
 and requested scientific reports use the managed stages below.
 
+To request named answer and plot files in that same operation, add
+`--delivery-options` (MCP: `delivery_options`):
+
+```sh
+autocarp complete "$PWD" --study-id cell-pacing --component-id pacing \
+  --parameters '{"model":"tenTusscherPanfilov","bcl_ms":500,"duration_ms":2000}' \
+  --delivery-options '{"answers":"measurements.json","plot_png":"trace.png","plot_csv":"trace.csv"}' --json
+```
+
+The index filename and delivered answer filename are separate. Delivery resolves
+the measured references and copies the saved plots; it does not rerun science.
+The returned polling action retains these options. Repeating the completed call
+checks source and receipt hashes and reuses the delivered files. The same option
+works with `--recording` for analysis without simulation. A requested missing
+report returns `awaiting_narrative`; follow its report action with your own five
+narrative fields, then repeat its `completion_action`.
+
 The completed response lists `checks_performed` and their `validation_scope`.
 Independent reference or physiological validation is separate work, rather than
 an unfinished artifact-assembly step. Return the requested quantities and links
