@@ -517,7 +517,7 @@ globalThis.autocarpRoadmap = {
       "title": "Improve AutoCARP on the original benchmark and retain hard-task stress results",
       "status": "in_progress",
       "area": "Shared-core evidence export, provided-recording analysis, matched model comparison and resource accounting",
-      "summary": "First trace-reflection candidate dd31dbe running8 fixed Ergo/Gemma diagnostic attempts on Spark; same-panel prior candidate2/8. Integrated344tests341pass/3Linuxskips; all13Linuxdriver regressions and329candidate tests passed on Spark, actual CLI/MCP/report gates passed. Previous six-family5/12 and all historical scores unchanged; no new performance claim yet.",
+      "summary": "C1 dd31dbe fixed diagnostic: Ergo completed4/4 accepted vs prior1/4 on same four tasks; Gemma4 running. All independent original checks retained, one trial each; no final pooled efficacy claim. Actual accepted agent report and trace at swarm/candidate-01/ergo-workflow/. Integrated344tests341pass/3Linuxskips; Linux13driver andSpark329candidate tests passed.",
       "depends_on": [
         "CA-17"
       ],
