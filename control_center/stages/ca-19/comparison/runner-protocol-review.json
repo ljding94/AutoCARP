@@ -1,0 +1,87 @@
+{
+  "work_item": "CA-19",
+  "state": "implemented_pending_manager_release_and_real_experiment",
+  "scope": "First frozen two-model comparative pilot on six known post-selection variants with preconfigured openCARP; not installation/setup, final all-model evaluation, an unseen test, old strict-gate success or replacement of original54.",
+  "implementation_sha256": {
+    "evaluation/multimodel/accepted_comparison.py": "0963df52c5d079ebc8c7231e6b22235cec53553dac0880379dd5db8280786ba0",
+    "tests/test_accepted_comparison.py": "c17770725848eade7f9358f2104267868faeafbe54784f58330e1c27a1f74ac3"
+  },
+  "frozen_product_commit": "45d6cdf9928664b4da7f63a12a9ce4c730b68af4",
+  "frozen_wheel_sha256": "9818782ffaff6799f4e276c255756bdc04ab976e32eb1a999fda50a5cf08ab05",
+  "evaluator_commit": "51bc6b050d473a1d9a78fe4aa55443f4360f8a37",
+  "old_parent_gate_passed": false,
+  "parent_result": "6/8; required Ergo workflow sentinel failed; user separately accepted product",
+  "new_clock": "Manager-bounded six hours beginning first --run; sealed in new root; old parent remains byte-for-byte unchanged",
+  "attempts": 24,
+  "models": [
+    "ergo",
+    "gemma31b"
+  ],
+  "arms": [
+    "native",
+    "revised_plugin"
+  ],
+  "known_tasks": [
+    "cell-550",
+    "restitution-650",
+    "slab-dx400",
+    "organ-250",
+    "trace-real-window",
+    "workflow-tissue"
+  ],
+  "budgets": {
+    "tools": 120,
+    "repeated_calls": 8,
+    "trials": 1,
+    "automatic_retries": false,
+    "automatic_successor": false,
+    "whole_pair_admission_only": true
+  },
+  "checks": {
+    "focused_command": "uv run --locked --with numpy --with matplotlib --with reportlab python tests/test_accepted_comparison.py",
+    "focused_result": "11 passed in0.906s; no model or simulator calls",
+    "full_suite": "Manager owns required full-suite integration check; not duplicated in implementation worktree",
+    "simulation_and_agent_checks": "Not launched; manager release and frozen Spark runtime required"
+  },
+  "review": {
+    "engineering": "Independent final clearance of exact runner0963df52;11tests passed0.934s plus6extra negative synthetic smokes; no remaining blockers or actor calls",
+    "science": "Independent clearance of exact runner0963df52/testc1777072;11tests passed1.026s; no model/simulator/deploy calls"
+  },
+  "manager_release_contract": {
+    "command_style": "Absolute standalone Python script invocation, never -m (immutable E import-path assertion).",
+    "required_fields": [
+      "helper_inference_finished=true",
+      "candidate_frozen=true",
+      "user_accepts_six_of_eight=true",
+      "old_strict_gate_failed_acknowledged=true",
+      "new_six_hour_experiment_authorized=true",
+      "known_variants_not_unseen_acknowledged=true",
+      "historical_baseline_not_new_control_acknowledged=true",
+      "experiment_root",
+      "parent_loop",
+      "candidate_commit",
+      "wheel_sha256",
+      "spec_sha256",
+      "parent_outcomes_sha256",
+      "code_sha256",
+      "accepted_result={passed:6,total:8,old_strict_gate_passed:false,failed_required_sentinel:ergo/workflow-cell}",
+      "user_acceptance={path,sha256}",
+      "qualification_gates={core,original_delivery,completion,macro}; each {path,sha256}"
+    ],
+    "freeze": "python /ABS/accepted_comparison.py --freeze --root /NEW/ROOT --loop /OLD/LOOP --candidate 03 --release /PRIVATE/release.json --release-sha256 REVIEWED_SHA",
+    "run_after_manager_release": "python /ABS/accepted_comparison.py --run --root /NEW/ROOT",
+    "outputs": [
+      "plan.json",
+      "plan-seal.json",
+      "started.json",
+      "clock-seal.json",
+      "status.json",
+      "aggregate.json",
+      "report.pdf or report-error.json",
+      "pairs/*/result.json",
+      "private per-arm raw evidence"
+    ],
+    "old_parent_writes": false,
+    "duplicate_prevention": "Release exact root binding plus atomic adjacent accepted-claim sidecar; one-use worker claims and sealed summary receipts; no retries after partial worker."
+  }
+}
