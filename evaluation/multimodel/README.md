@@ -1,3 +1,11 @@
+# Bounded original-task iteration
+
+The [CA-19 trace/reflection driver](ITERATION.md) adds an explicit eight-attempt
+diagnostic panel, at most three immutable candidates, one reserved known-variant
+confirmation panel and a six-hour ceiling. It preserves the original runner and
+graders. Manager release after helper inference ends is required before actors;
+there is no automatic patch application, case retry or mass-run expansion.
+
 # Requested broader original-task diagnostic
 
 The user requested a larger test set after the failed four-attempt diagnostics.
