@@ -45,7 +45,7 @@ def _finished(root,state,index,metrics,units):
     return result
 
 
-def complete_study(workspace,study_id=None,parameters=None,component_id=None,recording_path=None,output='completion.json',wait_s=20,timeout_s=900,budget_s=3600):
+def _complete_study(workspace,study_id=None,parameters=None,component_id=None,recording_path=None,output='completion.json',wait_s=20,timeout_s=900,budget_s=3600):
     """Resume the same immutable request, or complete supplied data without simulation."""
     root=workspace_path(workspace)
     from autocarp.study_contract import ensure_writable
@@ -115,3 +115,64 @@ def complete_study(workspace,study_id=None,parameters=None,component_id=None,rec
         except Exception as error:
             state.update(state='failed',error_type=type(error).__name__);write_json(marker,state)
             raise
+
+
+def _delivery_request(root, options, output, component, recording):
+    """Reject invalid destinations before new science; completed deliveries verify reuse."""
+    from autocarp.workflow_delivery import _ALLOWED, _OUTPUTS, _fresh
+    if not isinstance(options, dict) or set(options) - (_ALLOWED | {'primary_component'}):
+        raise ScienceError('Unknown completion delivery option')
+    if not _OUTPUTS.intersection(options):raise ScienceError('Request at least one answer, plot or report output')
+    names = _OUTPUTS | {'receipt'}
+    for key in names.intersection(options):relative(options[key])
+    if 'measurements' in options:
+        selected = options['measurements']
+        if not isinstance(selected,list) or not selected or any(not isinstance(k,str) or not k for k in selected) or len(set(selected)) != len(selected):
+            raise ScienceError('Choose unique actual measurement names')
+    if 'primary_component' in options and (not isinstance(options['primary_component'],str) or not options['primary_component'] or options['primary_component'] != component):
+        raise ScienceError('primary_component must name this completion component')
+    if recording and {'report_directory','report_spec'}.intersection(options):
+        raise ScienceError('Provided-recording delivery does not create narrative reports; use create_report')
+    try:options = json.loads(json.dumps(options,sort_keys=True,allow_nan=False))
+    except (TypeError,ValueError) as error:raise ScienceError('Completion delivery options must be finite JSON') from error
+    marker = root/'.autocarp-completion.json'
+    if marker.is_symlink():raise ScienceError('Completion state must not be a symlink')
+    saved = load_json(marker) if marker.exists() else None
+    completed = isinstance(saved,dict) and saved.get('state') == 'completed'
+    targets = [root/options[key] for key in names.intersection(options)]
+    if not completed and 'receipt' not in options:targets.append(output_path(root,prefix='delivery'))
+    index = root/relative(output)
+    for i,left in enumerate(targets):
+        if left.is_relative_to(index) or index.is_relative_to(left):raise ScienceError('Delivery paths cannot overlap the artifact index')
+        if any(left.is_relative_to(right) or right.is_relative_to(left) for right in targets[i+1:]):
+            raise ScienceError('Delivery destinations cannot overlap')
+    if not completed:
+        for key in names.intersection(options):_fresh(root,options[key])
+    return options
+
+
+def complete_study(workspace,study_id=None,parameters=None,component_id=None,recording_path=None,output='completion.json',wait_s=20,timeout_s=900,budget_s=3600,delivery_options=None):
+    """Complete science, then optionally publish named files using existing delivery."""
+    if delivery_options is None:
+        return _complete_study(workspace,study_id,parameters,component_id,recording_path,output,wait_s,timeout_s,budget_s)
+    root = workspace_path(workspace)
+    options = _delivery_request(root,delivery_options,output,
+                               'recording' if recording_path is not None else component_id or COMPONENTS.get(study_id),
+                               recording_path is not None)
+    # This call owns/releases the completion lock. Delivery of a recording
+    # revalidates completion recursively and must run only after it returns.
+    result = _complete_study(workspace,study_id,parameters,component_id,recording_path,output,wait_s,timeout_s,budget_s)
+    if result['state'] == 'running':
+        result['next_action']['arguments']['delivery_options'] = options
+        return result
+    if result['state'] != 'completed':return result
+    from autocarp.workflows import manage_workflow
+    delivery = manage_workflow('deliver',str(root),delivery_options=options)
+    result = {**result,'state':delivery['state'],'delivery':delivery,
+              'next_action':delivery['next_action'],'instructions':delivery['instructions']}
+    if delivery['state'] != 'completed':
+        result['completion_action'] = {'tool':'complete_study','arguments':{
+            'workspace':str(root),'study_id':study_id,'parameters':parameters,'component_id':component_id,
+            'recording_path':recording_path,'output':output,'wait_s':wait_s,'timeout_s':timeout_s,
+            'budget_s':budget_s,'delivery_options':options}}
+    return result

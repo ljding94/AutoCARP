@@ -28,8 +28,9 @@ substitute. The separate `autocarp-researcher` skill covers only the pinned
 - `output` in `complete_study` is a **JSON artifact-index filename**, such as
   `completion.json`. It is not a component name, raw-output directory, or the
   flat measured-answer file. Keep it outside `original/`.
-- For named answers, plots or report files, call `deliver_workflow` after science
-  completes. It writes exact measured values and copies existing plot/report
+- For named answers and plots in a single study, include `delivery_options` in
+  `complete_study` so it publishes those paths before returning completed. Use
+  `deliver_workflow` for managed plans or additional delivery after science completes. It writes exact measured values and copies existing plot/report
   bytes to the requested paths. Keep its `options` an ordinary key-value object.
 
 Generated indexes and originals stay unchanged. Do not relocate raw output,
@@ -43,17 +44,21 @@ Use `complete_study`, including for restitution, CV and slab studies. Replace
 this example's model, parameters and component name with the user's request:
 
 ```json
-{"workspace":"/absolute/task","study_id":"cell-pacing","parameters":{"model":"tenTusscherPanfilov","bcl_ms":500,"duration_ms":2000},"component_id":"pacing","output":"completion.json"}
+{"workspace":"/absolute/task","study_id":"cell-pacing","parameters":{"model":"tenTusscherPanfilov","bcl_ms":500,"duration_ms":2000},"component_id":"pacing","output":"completion.json","delivery_options":{"answers":"answer.json","plot_png":"figure.png","plot_csv":"figure.csv"}}
 ```
 
 If `state` is `running`, call the returned `next_action` with the same frozen
 request. When `completed`, inspect the measured facts and figures. Simulation,
-analysis and replay are assembled; named file delivery may still be needed.
+analysis and replay are assembled, and any supplied `delivery_options` have
+finished. If a requested report is missing, `awaiting_narrative` returns its
+report action and a `completion_action` to resume after you write your interpretation.
 Do not start a second `complete_study` component in this workspace. Multiple
 components belong in one managed plan from the outset.
 
 Equivalent CLI: `autocarp complete "$PWD" --study-id STUDY --component-id ID
---parameters 'JSON_PARAMETERS' --output completion.json --json`.
+--parameters 'JSON_PARAMETERS' --output completion.json
+--delivery-options 'JSON_REQUESTED_PATHS' --json`. Omit delivery options when no
+additional named files were requested.
 
 ## Multiple components, state preparation or a report
 
