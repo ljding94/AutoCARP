@@ -1,6 +1,6 @@
 # AutoCARP account-switch handoff
 
-Updated 2026-12-21 20:51 UTC. Read root AGENTS.md and CONTRIBUTING.md first.
+Updated 2026-12-21 21:23 UTC. Read root AGENTS.md and CONTRIBUTING.md first.
 
 ## Immediate priorities
 
@@ -14,7 +14,7 @@ experiment is unnecessary and would duplicate work.
    source simulation artifacts and a well-organized PDF.
 3. The latest user request is a **separate follow-up with 50% longer wall-time
    limits for BOTH native and AutoCARP arms**, same tool limits and scientific
-   checks. That follow-up is **not implemented or launched**. Finish/preserve
+   checks. That follow-up is **implemented and tested, pending baseline completion**. Finish/preserve
    the current baseline unchanged, then design the fair time-budget sensitivity
    experiment. Do not silently extend active cases or regrade old timeouts.
 
@@ -48,21 +48,13 @@ services. All heavy testing stays on Spark with local Ergo/Gemma.
 
 ## Latest measured results: preliminary
 
-At 20:51 UTC: **18/24 attempts, nine complete pairs**. Gemma organ-250 was active.
+At 21:18 UTC, 22/24 attempts had closed. Gemma workflow-tissue was active.
+Ergo finished with native 3/6 and plugin 5/6. Gemma stood at native 0/5
+and plugin 4/5. Overall native 3/11 and plugin 9/11. All attempts used
+546 versus 358 tools and 3918.0 versus 2630.3 agent seconds. Token counts
+are complete for 5/11 versus 10/11. No exact token savings claim.
 
-| Model | Native | AutoCARP |
-| --- | --- | --- |
-| Ergo, all six tasks complete | 3/6 | 5/6 |
-| Gemma, three tasks complete | 0/3 | 3/3 |
-| Recorded matched pairs | 3/9 | 8/9 |
-
-All recorded attempts including failures: native 484 tools / 2777.814 seconds;
-AutoCARP 296 tools / 1579.722 seconds. These are actor wall seconds, not simulator
-or GPU time. Native token usage is complete for 5/9 attempts, AutoCARP 9/9;
-missing final-response usage is unknown, not zero. No exact incomplete-token
-reduction or dollar/GPU cost claim.
-
-The AutoCARP failure was Ergo workflow-tissue: numerical/array/answer/CSV checks
+One AutoCARP failure was Ergo workflow-tissue: numerical/array/answer/CSV checks
 passed, but report animation frame-count/clock validation failed. Native failures
 include wrong output roots/missing deliverables, answer/raw inconsistency,
 duplicate recordings and time/tool limits. Gemma restitution passed all science
@@ -130,7 +122,7 @@ Private directory: `/Users/ldq/Work/AutoCARP/runs/ca19-manager/comparison/`.
 
 Read/apply the PDF and scientific-figure-making skills for final report review.
 Poppler `pdftoppm`/`pdfinfo` and an existing Python environment with reportlab,
-matplotlib/numpy/pypdf are available at `.worktrees/ca-19-quick-loop/.venv/bin/python`.
+matplotlib/numpy/pypdf are available at `.worktrees/ca-19-swarm-workflow-typed/.venv/bin/python`.
 
 ## Completion checklist
 
@@ -147,6 +139,8 @@ matplotlib/numpy/pypdf are available at `.worktrees/ca-19-quick-loop/.venv/bin/p
 - Update roadmap + sync_roadmap.py, tracker and root stage links; commit/push
   directly to main, then fast-forward root main/live checkout and verify HTTP.
   No PR needed; preserve unrelated edits. User prefers Safari/WebKit checks.
-- Latest core full suite:402 run,399 passed,3 Linux-only skips,30.075 s; product
-  and scored runner unchanged since. Run appropriate required checks for new code.
-- Then address separate +50% time sensitivity on BOTH arms; do not alter baseline.
+- Full suite including the new runner ran 416 tests in 35.407 seconds.
+  413 passed, 3 Linux-specific checks skipped on macOS.
+- Use evaluation/multimodel/TIME_BUDGET.md and the time-budget runner review.
+  Release only once the baseline job terminates successfully and all evidence
+  is preserved. Use a fresh root on Spark and leave the original clock intact.
