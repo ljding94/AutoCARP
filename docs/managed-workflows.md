@@ -18,7 +18,7 @@ request checks cached artifacts without restarting science. Changed requests,
 modified artifacts and failed requests require inspection and a fresh workspace.
 Use the researcher's requested index filename; the default is `completion.json`.
 The tool generates no narrative or independent acceptance verdict. Coupled plans
-and requested scientific reports use the managed stages below.
+and requested scientific reports can use `complete_workflow` below.
 
 To request named answer and plot files in that same operation, add
 `--delivery-options` (MCP: `delivery_options`):
@@ -45,6 +45,46 @@ accidental extension; an owner can bypass permissions, and cached reuse still
 checks content hashes. This is an integrity convention, not an OS security boundary.
 Additional notes and optional documents belong in separate files.
 
+## Complete an explicit workflow
+
+Use MCP `complete_workflow(workspace, plan, ...)` or CLI
+`autocarp complete-workflow /absolute/my-study --plan plan.json --json` for a
+whole plan. The plan uses the same schema as `workflow create`: an integer
+`schema_version`, a title, and ordered components with explicit study IDs,
+parameters and optional saved-state dependencies. MCP advertises these fields
+as typed objects. Ask `list_studies` for the supported scientific parameters.
+
+For named files and a report, supply `delivery_options` with the requested
+`answers`, `plot_png`, `plot_csv`, `report_directory` and `report_spec` paths.
+Multi-component delivery also needs an explicit `primary_component`. Omit the
+report paths when no report is requested; omitting delivery entirely returns
+all component facts and artifact links without implicitly creating a report
+or evidence index.
+
+```sh
+autocarp complete-workflow /absolute/my-study --plan plan.json \
+  --delivery-options '{"answers":"answer.json","plot_png":"figure.png","plot_csv":"figure.csv","report_directory":"report","report_spec":"report-spec.json","primary_component":"pacing"}' \
+  --wait 0 --json
+```
+
+While `state` is `running`, repeat the returned same-tool `next_action`
+arguments. At `awaiting_narrative`, inspect the actual facts and figures, write
+your own `summary`, `methods`, `results`, `limitations` and `conclusions`, add
+that five-field `narrative` object to the returned arguments and resume. The CLI
+accepts the object as `--narrative-json`. `summary` is a string; the other four
+fields are nonempty arrays of paragraph strings, matching the returned template
+and typed schema. AutoCARP binds measured claims and
+assembles the report; it does not write the interpretation. `completed` means
+the explicitly requested files exist and their source bindings were checked.
+Reply with the results and links at that point.
+
+The complete plan, delivery request and execution limits remain fixed across
+resumes. Polling wait may change. Completed repeats verify the original files,
+reports and delivery receipt without rerunning simulations or repairing deleted
+outputs. Failed or interrupted work stops for inspection. Within a managed
+workspace, lower-level execution cannot add an unregistered original or replay
+run beside a coordinator-owned attempt; use the managed operations there.
+
 The agent chooses the scientific protocol and writes its interpretation. The
 shared Python core handles paths, frozen parameters, checkpoints, measurements,
 figures, original-file integrity and portable report assembly. CLI and MCP call
@@ -58,7 +98,7 @@ the same implementation. This adds no autonomous agent or second model.
 4. Read `brief`: compact measured quantities, units, real source paths, warnings,
    resolved inputs and a five-field narrative template. Inspect the figures.
 5. Write your own summary/methods/results/limitations/conclusions JSON. `report`
-   with `narrative_path` supplies the artifact registry and exact claim bindings,
+   with `narrative_path` (or a typed inline `narrative` object) supplies the artifact registry and exact claim bindings,
    validates them, and creates a new HTML/PDF version. It generates no prose.
 
 ```sh

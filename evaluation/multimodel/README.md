@@ -1,5 +1,11 @@
 # Bounded original-task iteration
 
+The [final-candidate continuation](CONTINUATION.md) can verify completed
+qualification, run the final eight cases, and conditionally launch a separately
+frozen 24-attempt native/revised comparison. It needs an exact manager-reviewed
+policy; all phases share the original six-hour clock. It never changes the
+plugin or chooses another candidate automatically.
+
 The [CA-19 trace/reflection driver](ITERATION.md) adds an explicit eight-attempt
 diagnostic panel, at most three immutable candidates, one reserved known-variant
 confirmation panel and a six-hour ceiling. It preserves the original runner and

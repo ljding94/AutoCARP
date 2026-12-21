@@ -79,7 +79,7 @@ or verification failures. Use `execution_status` for the run lifecycle and
 
 For scientific utilities, `ok` means the operation was accepted or completed,
 not independent numerical or physiological acceptance. In particular,
-`complete_study` can return `ok: true` with `state: running`: follow its same-tool
+`complete_study` and `complete_workflow` can return `ok: true` with `state: running`: follow the same-tool
 `next_action` until completed or failed. Completed responses list actual checks
 and their validation scope; finish with the requested artifacts. A request to
 report a measured quantity does not request a separate PDF document.
@@ -87,9 +87,11 @@ report a measured quantity does not request a separate PDF document.
 | Tool | Purpose | Side effects |
 | --- | --- | --- |
 | `complete_study` | Single-study or supplied-recording task with explicit parameters. Optional typed `delivery_options` publishes named answers/plots before completion; supports bounded polling and checked reuse. | Creates measured artifacts and a read-only index; supplied-data mode never simulates |
+| `complete_workflow` | Whole explicit typed plan through existing managed stages. Optional typed delivery and five-field agent-authored narrative; same-tool polling and verified cached reuse. | Creates versioned scientific artifacts and explicitly requested reports/deliveries |
 | `analyze_recording` | Preferred supplied Vm/IGB analysis: workspace and recording_path only. Publishes final completion.json. Measures the true clock/field and writes the node-0 plot/index without simulation. | Derived artifacts and read-only generated index |
 | `list_studies` | Supported protocols, models and parameter schemas. | None |
 | `manage_workflow` | Coupled plans, individual stages, detached jobs, agent-authored narrative reports and exact exports. | Versioned workflow artifacts |
+| `deliver_workflow` | Publish requested filenames from existing measured references, plots and reports using typed options. Missing requested reports return `awaiting_narrative`. | Byte-identical copies, flat answers and an integrity receipt |
 | `run_study` / `replay_study` | Lower-level simulation or replay; final index assembly is separate. | Fresh run/replay outputs |
 | `analyze_output` | Shared numerical parsers and source-bound plots/animations. | Requested derived artifacts |
 | `create_report` / `check_report` | Assemble or preflight an explicitly requested report document with agent-written interpretation. | Assembly writes artifacts; preflight is read-only |
@@ -107,7 +109,7 @@ error with `ok: false`, `error.type`, and `error.message`.
 
 ### Call shape
 
-`complete_study`, `analyze_recording` and `deliver_workflow` use flat arguments.
+`complete_study`, `complete_workflow`, `analyze_recording` and `deliver_workflow` use flat arguments.
 For supplied data call `analyze_recording`:
 
 ```json
@@ -124,6 +126,16 @@ tools use one top-level `params` object, for example:
 
 Follow the advertised tool schema. `check_environment` reports setup problems in
 `errors` and, when not ready, an `error` object of type `EnvironmentNotReady`.
+
+`complete_workflow` takes a typed `plan` with ordered scientific components;
+`manage_workflow` accepts the same typed plan under its `params` object. Inline
+report narratives contain a `summary` string and four nonempty arrays of
+paragraph strings: `methods`, `results`, `limitations`, `conclusions`.
+At `awaiting_narrative`, write those fields from
+the returned actual facts and resume the same request with `narrative` added.
+Keep the plan, requested paths and execution limits unchanged. See
+[managed workflows](../managed-workflows.md#complete-an-explicit-workflow) for
+the CLI equivalent, request ownership and read-only completed reuse.
 
 ### Result fields
 
