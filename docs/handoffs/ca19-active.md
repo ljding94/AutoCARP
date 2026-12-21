@@ -1,71 +1,25 @@
-# AutoCARP account-switch handoff
+# CA-19 · Longer-time study running on Spark
 
-Updated 2026-12-21 21:23 UTC. Read root AGENTS.md and CONTRIBUTING.md first.
+Updated December 21 at 21:31 UTC. The original comparison completed all 24 attempts. Read the [final report](../../control_center/stages/ca-19/comparison/results/final-report.pdf) and [paired gallery](../../control_center/stages/ca-19/comparison/results/index.html). Independent review verified the primary and orchestration verdicts, time and tool costs, incomplete token usage, charts and source hashes.
 
-## Immediate priorities
+| Model | Native Pi | Pi + AutoCARP |
+|---|---:|---:|
+| Ergo | 3/6 | 5/6 |
+| Gemma 4 31B | 0/6 | 4/6 |
+| Both | 3/12 | 9/12 |
 
-The user is switching Codex accounts because of token limits. Use the SAME
-`/Users/ldq/Work/AutoCARP` folder. The detached Spark job continues independently
-of this chat/account. Local monitoring agents stopped safely; restarting the
-experiment is unnecessary and would duplicate work.
+## Monitor the new condition
 
-1. Check the **new accepted comparison**, not the old stopped development loop.
-2. Wait for its terminal state; publish final results, scientific figures,
-   source simulation artifacts and a well-organized PDF.
-3. The latest user request is a **separate follow-up with 50% longer wall-time
-   limits for BOTH native and AutoCARP arms**, same tool limits and scientific
-   checks. That follow-up is **implemented and tested, pending baseline completion**. Finish/preserve
-   the current baseline unchanged, then design the fair time-budget sensitivity
-   experiment. Do not silently extend active cases or regrade old timeouts.
-
-## Running experiment
-
-- SSH: `ssh Spark` (existing passwordless access; no new credentials needed).
-- Spark base: `/home/ldq/Work/AutoCARP`.
-- Root: `runs/ca19-accepted-comparison.1`.
-- Supervisor: `runs/ca19-accepted-comparison-job.1`.
-- tmux: `autocarp-ca19-accepted-comparison1`.
-- New six-hour deadline: **2026-12-22 01:17:20 UTC**. Outer 120 seconds extra
-  is cleanup grace only. No retries or automatic next experiment.
-- Product frozen: `45d6cdf9928664b4da7f63a12a9ce4c730b68af4`.
-- Wheel SHA: `9818782ffaff6799f4e276c255756bdc04ab976e32eb1a999fda50a5cf08ab05`.
-- Immutable evaluator: `51bc6b050d473a1d9a78fe4aa55443f4360f8a37`.
-- Runner SHA: `0963df52c5d079ebc8c7231e6b22235cec53553dac0880379dd5db8280786ba0`.
-- Plan SHA: `b52d8f99b13cfd25d8d7c35e7665d7b33964fdb23f91171149b039564b163585`.
-
-Safe status command (prints only status, closed aggregate metrics and safe clock fields):
+This is a new 24-attempt study on the same known variants. Only agent wall time increases by 50% in both arms. See [protocol](../../evaluation/multimodel/TIME_BUDGET.md). The original comparison and product are frozen.
 
 ```sh
-ssh Spark /home/ldq/Work/AutoCARP/runtime/carputils-python/bin/python \
-  /home/ldq/Work/AutoCARP/runs/ca19-accepted-comparison-payload.1/snapshot.py
+ssh Spark /home/ldq/Work/AutoCARP/runtime/ca19-plugin-swarm3/bin/python /home/ldq/Work/AutoCARP/runs/ca19-time-budget-payload.1/snapshot.py
 ```
 
-Inspect only CLOSED pair results. Never read/assist active actor traces, change
-product/evaluator/model services, or run local-model helper inference during
-these timed actors. Raw simulator logs/buildinfo can contain credential-bearing
-CI URLs: **do not print or publish raw logs/configs**. Do not stop vLLM or shared
-services. All heavy testing stays on Spark with local Ergo/Gemma.
-
-## Latest measured results: preliminary
-
-At 21:18 UTC, 22/24 attempts had closed. Gemma workflow-tissue was active.
-Ergo finished with native 3/6 and plugin 5/6. Gemma stood at native 0/5
-and plugin 4/5. Overall native 3/11 and plugin 9/11. All attempts used
-546 versus 358 tools and 3918.0 versus 2630.3 agent seconds. Token counts
-are complete for 5/11 versus 10/11. No exact token savings claim.
-
-One AutoCARP failure was Ergo workflow-tissue: numerical/array/answer/CSV checks
-passed, but report animation frame-count/clock validation failed. Native failures
-include wrong output roots/missing deliverables, answer/raw inconsistency,
-duplicate recordings and time/tool limits. Gemma restitution passed all science
-and artifact checks but missed its final reply before timeout. Preserve all
-primary failures; do not call every failure a numerical/simulator defect.
-
-There is one trial per task/model/arm on six KNOWN variants, not unseen data or
-an independent-problem significance test. This is configured-host workflow
-completion, not installation/setup evaluation. Final all-model experiments remain
-separate. Actual plugin use is distinct from assignment to the plugin arm;
-recognized-use flags are not execution attestations.
+- Spark root under /home/ldq/Work/AutoCARP/runs is ca19-time-budget.1. Supervisor ca19-time-budget-job.1 runs in tmux autocarp-ca19-time-budget1. Started 21:29:25 UTC. Eight-hour deadline December 22 at 05:29:25 UTC. Cleanup grace adds 120 seconds.
+- Verified plan SHA 2706246d121394edf214487167273f02d8840faae0f382b80cce2e1ece1e824b. Never relaunch or assist a running case. Avoid competing helper inference and changes to shared services. Keep raw logs, model credentials and build details private.
+- After terminal supervisor success, verify all 12 pairs, retain all failed attempts and compare transitions, resources and usage completeness by arm and model. Adapt the local publisher under runs/ca19-manager/comparison to the new runner identity and time budgets. Preserve the original results. The manager worktree is .worktrees/ca-19-accepted-comparison.
+- The completed baseline root is runs/ca19-accepted-comparison.1. The initial export includes 82 exact source files. Two additional original GIFs are separately bound in additional-movies.json.
 
 ## User decisions and historical context
 
@@ -78,69 +32,8 @@ retroactive gate pass or reset of that old clock.
 Historical original Ergo benchmark: AutoCARP 36/54 (66.7%), native 17/54 (31.5%).
 Different panels/model mix mean 66.7% and 75% are NOT a direct improvement estimate.
 
-## Local files, branches and tracker
+## Publication
 
-- Main/root/live last synchronized to `f748dac2823dcd220b2203bcc62c7d53f01fe924`
-  before this handoff commit; check current Git HEAD after account switch.
-- Manager worktree: `.worktrees/ca-19-accepted-comparison`, branch
-  `ca-19/accepted-comparison`. Use it for results integration; keep product frozen.
-- Live server checkout: `.worktrees/ca-07-integration`, branch `ca-07/integration`.
-- Tracker: http://127.0.0.1:8765/stages/ca-19/comparison/index.html
-- Latest public interim: `control_center/stages/ca-19/comparison/interim-review.json`.
-- Full private notes: `runs/ca19-manager/comparison/HANDOFF.md`.
-- Closed-only summaries/audits: `closed-pair-latest.json`, `closed-failure-audit.json`,
-  `account-handoff-watcher.json` under that same private directory.
+Use the manager branch ca-19/accepted-comparison and synchronize main, origin/main and the live .worktrees/ca-07-integration checkout. Review the tracker at http://127.0.0.1:8765/stages/ca-19/comparison/index.html.
 
-The `runs/` helpers and previews below are intentionally ignored by Git and
-remain on THIS Mac across an account switch. Do not git-clean/delete them.
-
-## Final publication helpers: ready or checkpointed
-
-Private directory: `/Users/ldq/Work/AutoCARP/runs/ca19-manager/comparison/`.
-
-- `publish.py`, SHA `45086269e5db7a94897e9d9eabc2ece0f874cfb8f83df85a632ec876910b09d4`.
-  Eleven synthetic tests passed; manager independently reran them (2.126 s).
-  See `PUBLISHER.md`. Requires terminal controller, closed sealed pair receipts,
-  verified source hashes, safe small artifact copies and explicit new destination.
-  It never launches actors or commits/pushes.
-- Final destination should be `control_center/stages/ca-19/comparison/results/`
-  in the manager worktree. Use `--mode full` only if all24/12 pairs complete and
-  controller succeeded; explicit `--mode stopped` for a stopped incomplete run.
-  Source root/job-status are the paths above. Original runner `report.pdf` stays
-  byte-identical. Publisher creates all24 flat cases in `results.json`, exact
-  selected source artifacts, provenance and side-by-side HTML.
-- `render-report.py`, SHA
-  `398237b97802f29a030e84267eb92ae8802832afa76ba61a4f92f6e6f738e888`.
-  Produces separate `final-report.pdf`, scientific charts/vector exports,
-  report-data and hashes from published results. `test_render_report.py` exists.
-  **Not final-validated:** three tests passed before a final excerpt-size fix;
-  rerun tests and inspect rendered PNGs before using actual results.
-- Synthetic full/stopped eight-page previews are at
-  `report-layout-smoke.1/{full,stopped}/`, including page-1.png through page-8.png.
-  They are watermarked **SYNTHETIC / NOT BENCHMARK**, private and NOT visually
-  reviewed. Never publish these fixtures as results.
-
-Read/apply the PDF and scientific-figure-making skills for final report review.
-Poppler `pdftoppm`/`pdfinfo` and an existing Python environment with reportlab,
-matplotlib/numpy/pypdf are available at `.worktrees/ca-19-swarm-workflow-typed/.venv/bin/python`.
-
-## Completion checklist
-
-- Pull fresh terminal status, aggregate.json and report.pdf from NEW root.
-- Independently recompute all24 slot counts, per-model primary outcomes,
-  orchestration integrity, paired/all-attempt/success-only resource costs and
-  token coverage. Keep incomplete and unattempted distinct if it stopped early.
-- Publish every safe real saved plot/CSV/PDF/GIF available; absent outputs stay
-  explicit. No fabricated scientific replacements or post-hoc regrading.
-- Render/inspect final PDF and plots, audit every headline number and source SHA.
-  Report paired slowdowns too; not every AutoCARP task was faster.
-- Keep CSV CRLF/source bytes intact with .gitattributes for the results subtree;
-  verify COMMITTED Git blob hashes against publication provenance.
-- Update roadmap + sync_roadmap.py, tracker and root stage links; commit/push
-  directly to main, then fast-forward root main/live checkout and verify HTTP.
-  No PR needed; preserve unrelated edits. User prefers Safari/WebKit checks.
-- Full suite including the new runner ran 416 tests in 35.407 seconds.
-  413 passed, 3 Linux-specific checks skipped on macOS.
-- Use evaluation/multimodel/TIME_BUDGET.md and the time-budget runner review.
-  Release only once the baseline job terminates successfully and all evidence
-  is preserved. Use a fresh root on Spark and leave the original clock intact.
+The baseline publisher and renderer passed 14 local tests. Use .worktrees/ca-19-swarm-workflow-typed/.venv/bin/python for plotting and PDF creation. Verify the separate sensitivity report against its own source hashes. Preserve original artifact bytes including CSV line endings. Recheck the PDF visually and the gallery in WebKit.

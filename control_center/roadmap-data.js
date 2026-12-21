@@ -517,7 +517,7 @@ globalThis.autocarpRoadmap = {
       "title": "Improve AutoCARP on the original benchmark and retain hard-task stress results",
       "status": "in_progress",
       "area": "Shared-core evidence export, provided-recording analysis, matched model comparison and resource accounting",
-      "summary": "Preliminary results from 11 completed pairs on Spark put AutoCARP at 9/11 and native Pi at 3/11. Gemma\u2019s tissue workflow remains. All attempts used 358 versus 546 tool calls and 43.8 versus 65.3 agent minutes. A separate study will give both arms 50% longer on every task.",
+      "summary": "AutoCARP passed 9/12 and native Pi passed 3/12 on six known tasks across two models. Ergo finished 5/6 vs 3/6 and Gemma 4/6 vs 0/6. Including failures, AutoCARP used 371 vs 612 calls and 44.8 vs 85.3 agent minutes. A fresh study on Spark gives both arms 50% more time.",
       "depends_on": [
         "CA-17"
       ],
@@ -529,7 +529,8 @@ globalThis.autocarpRoadmap = {
         "Report full-cohort and success-only time/tools/input/output/cache tokens, missing usage and failure-resource cost. Monetary cost remains unknown without explicit sourced prices. No model/task selection to advertise favorable outcomes."
       ],
       "evidence": [
-        "The separate 1.5\u00d7 time study is implemented and awaits the final baseline pair. Independent review and 14 focused tests passed. Full suite ran 416 tests with 413 passes and 3 Linux-only skips. See stages/ca-19/time-budget/runner-review.json.",
+        "CA-19 comparison complete. Open stages/ca-19/comparison/results/final-report.pdf and the adjacent index.html for all 24 attempts. Verified 12 complete pairs, 82 source files, two supplemental GIFs and 13 derived output hashes. The preset 1.5\u00d7 time study launched on Spark at 21:29 UTC on December 21. See stages/ca-19/time-budget/index.html.",
+        "Before launch, the separate 1.5\u00d7 study passed its implementation checks. Independent review and 14 focused tests passed. Full suite ran 416 tests with 413 passes and 3 Linux-only skips. See stages/ca-19/time-budget/runner-review.json.",
         "Branch ca-19/multimodel-reliability; worktree .worktrees/ca-19-multimodel.",
         "287-test full core suite passed (285 pass/two Linux-only skips) in 25.636 s with real simulator/MCP before later isolated audit tests. Product source still undergoing real-artifact verification.",
         "Local fleet structured tool probes passed for Ergo, Gemma 4 31B NVFP4, GPT-OSS 120B and Nemotron 3.5 Super 120B. Development testing limited to Ergo/Gemma as requested; no public/cloud fallback.",

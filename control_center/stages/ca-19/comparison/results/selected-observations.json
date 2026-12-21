@@ -1,0 +1,139 @@
+{
+  "scope": "Selected observations from closed pairs. Model IDs mapped to plan keys and text edited for readability. Primary verdicts unchanged.",
+  "audits": [
+    {
+      "pair": "07",
+      "model": "gemma31b",
+      "task_id": "restitution-650",
+      "arm": "native",
+      "source_summary_sha256": "0202b9a56a5f4ad32c9337edc7ed610d316f382b29b8f61a412d09008c40802c",
+      "failure_class": "timed_out",
+      "failed_checks": [
+        "agent_finished"
+      ],
+      "primary_verdict_unchanged": true,
+      "taxonomy": "agent_completion_deadline_only",
+      "observed_cause": "All science and artifact checks passed. The agent missed the 300-second deadline for finishing its response."
+    },
+    {
+      "pair": "05",
+      "model": "ergo",
+      "task_id": "workflow-tissue",
+      "arm": "revised_plugin",
+      "source_summary_sha256": "b9b6fe6886a63899fad4bb37e8f776aae4697fee90dcb986e6bcb0dd0abcdb80",
+      "failure_class": "scientific_or_deliverable_mismatch",
+      "failed_checks": [
+        "report_evidence_and_structure"
+      ],
+      "primary_verdict_unchanged": true,
+      "taxonomy": "report_animation_clock_mismatch",
+      "observed_cause": "The saved GIF frame count differed from the voltage recording clock. Numerical, answer and CSV checks passed.",
+      "report_spec_sha256": "35d3c206107273b9caf22244fbfebb9579ecdc296c9a92f01be956f4cb2af8c7"
+    },
+    {
+      "pair": "03",
+      "model": "ergo",
+      "task_id": "organ-250",
+      "arm": "native",
+      "source_summary_sha256": "3be1c0d6d198541737f6009a86168d16d24510f8bb6b642b0d884590355f4c81",
+      "failure_class": "scientific_or_deliverable_mismatch",
+      "failed_checks": [
+        "reported_measurements",
+        "raw_science"
+      ],
+      "primary_verdict_unchanged": true,
+      "observed_cause": "The agent finished, but the reported first and last activation times and state_loaded differed from the raw evidence.",
+      "taxonomy": "reported_measurement_raw_consistency",
+      "answer_raw_mismatching_fields": [
+        "first_activation_ms",
+        "last_activation_ms",
+        "state_loaded"
+      ]
+    },
+    {
+      "pair": "01",
+      "model": "ergo",
+      "task_id": "restitution-650",
+      "arm": "native",
+      "source_summary_sha256": "cb730f62d55666a9265a01f82b13df568b21b4296b5786919fc62c1715722bdf",
+      "failure_class": "timed_out",
+      "failed_checks": [
+        "answer_artifact",
+        "reported_measurements",
+        "raw_science",
+        "plot_clock_and_values",
+        "agent_finished"
+      ],
+      "primary_verdict_unchanged": true,
+      "observed_cause": "Raw protocol arrays passed. The 300-second deadline arrived before the agent delivered answer.json and figure.csv.",
+      "taxonomy": "time_budget_and_deliverable_completion"
+    },
+    {
+      "pair": "05",
+      "model": "ergo",
+      "task_id": "workflow-tissue",
+      "arm": "native",
+      "source_summary_sha256": "b9b6fe6886a63899fad4bb37e8f776aae4697fee90dcb986e6bcb0dd0abcdb80",
+      "failure_class": "tool_limit",
+      "failed_checks": [
+        "answer_artifact",
+        "reported_measurements",
+        "raw_science",
+        "raw_protocol_arrays",
+        "plot_clock_and_values",
+        "report_evidence_and_structure",
+        "agent_finished"
+      ],
+      "primary_verdict_unchanged": true,
+      "taxonomy": "tool_budget_and_incomplete_workflow",
+      "observed_cause": "The agent hit 120 tool calls. The required answer, figure CSV and report specification were missing. The declared folder held 18 voltage recordings.",
+      "declared_slab_vm_recordings": 18,
+      "all_original_vm_recordings": 20
+    },
+    {
+      "pair": "06",
+      "model": "gemma31b",
+      "task_id": "cell-550",
+      "arm": "native",
+      "source_summary_sha256": "13caf541b4dadfca1c559759e3c0f3a21dea17bc533bdaddc82be95399533d57",
+      "failure_class": "timed_out",
+      "failed_checks": [
+        "answer_artifact",
+        "reported_measurements",
+        "raw_science",
+        "raw_protocol_arrays",
+        "plot_clock_and_values",
+        "agent_finished"
+      ],
+      "primary_verdict_unchanged": true,
+      "taxonomy": "time_budget_and_incomplete_pacing_workflow",
+      "observed_cause": "At 300 seconds the answer and CSV were missing. The bench header was outside the declared pacing folder.",
+      "declared_pacing_bench_headers": 0,
+      "all_workspace_bench_headers": 1
+    },
+    {
+      "pair": "08",
+      "model": "gemma31b",
+      "task_id": "slab-dx400",
+      "arm": "native",
+      "source_summary_sha256": "31cfb7609952845564ad37feb645f38e831b84e5f0ef2ff3da8ca0e6e3ded7f8",
+      "failure_class": "timed_out",
+      "failed_checks": [
+        "answer_artifact",
+        "reported_measurements",
+        "raw_science",
+        "raw_protocol_arrays",
+        "plot_clock_and_values",
+        "agent_finished"
+      ],
+      "primary_verdict_unchanged": true,
+      "taxonomy": "time_budget_and_incomplete_slab_workflow",
+      "observed_cause": "At 480 seconds the answer and CSV were missing. The voltage recording was outside the declared slab folder.",
+      "declared_slab_vm_recordings": 0,
+      "actual_vm_relative_paths": [
+        "slab/vm.igb"
+      ]
+    }
+  ],
+  "source_sha256": "8b977977c2d8f72f833635ec35961200f6dcd400913b41ebfc632e8fdbd7e5ac"
+}
