@@ -1,14 +1,10 @@
-# CA-19 · Full Ergo comparison queued
+# CA-19 · Full GPT-OSS 120B comparison
 
-December 22, 17:33 UTC. Keep C3 unchanged until the full evaluation is reviewed. The local Ergo service refused connections. The detached queue checks every 120 seconds for 48 hours and submits once. No fallback. Inspect only queue-status.json and cohort/run-status.json during scoring. Never relaunch an active or partially completed run.
+On December 22 at 17:40 UTC the detached Spark supervisor launched the 108-attempt campaign. The previous Ergo queue was cancelled before scoring. Keep the plugin frozen. Avoid concurrent model probes and active trace inspection.
 
-Spark paths relative to /home/ldq/Work/AutoCARP/runs
+Under /home/ldq/Work/AutoCARP/runs on Spark, use ca19-fleet-full.1/cohort/run-status.json and ca19-fleet-full-job.1/status.json for progress. The supervisor has a 24-hour limit. The runner in ca19-fleet-full-payload.1 matches evaluation/multimodel/full_fleet.py. Keep profiles and logs private. Plan SHA a9410d7bde87faf64c80efb0afb46cdd07a983ced4529b5d124d36e8693bc0ac.
 
-- ca19-full-ergo.1 holds plan, queue status, cohort and final completion receipt.
-- ca19-full-ergo-queue.1 supervises the wait. ca19-full-ergo-job.1 supervises the 24-hour evaluation once submitted.
-- ca19-full-ergo-payload.2/full_ergo.py matches evaluation/multimodel/full_ergo.py. The initial payload stopped before freezing when Ergo was offline.
-- Frozen plan b4129368ff4286d658aa0279a907ee88e42fe254f55579f78a229802bc96d098. Use the original CA-16 task order, three trials per arm, alternating starters. No time extension.
-- After terminal review, verify every slot and integrity receipt, publish model usage coverage, costs, failures, submitted artifacts and PDF. Keep auth, simulator logs and raw traces private.
+After terminal status verify complete.json, source summary and all 108 slots. Publish paired outcomes, resource coverage, failures, real simulation artifacts and report. Preserve incomplete evidence if interrupted. Do not combine results with other models.
 
 ## Previous pilot studies
 
