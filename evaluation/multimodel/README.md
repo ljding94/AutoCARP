@@ -1,3 +1,7 @@
+# Local evaluation models
+
+See the [model catalog](../../control_center/stages/ca-19/models/catalog.json) and [control center](../../control_center/stages/ca-19/models/index.html). The lab replaced Ergo with `mistral-5-flash` and added `glimmer-1.5-30b`. Keep endpoint addresses in private profiles. Check the exact ID against the local model listing before each new campaign. Historical Ergo configurations require a separately scheduled Ergo service. Neither new model has passed a Pi tool screen yet.
+
 # Bounded original-task iteration
 
 The user accepted frozen C3 at 6/8 after the strict development gate failed.

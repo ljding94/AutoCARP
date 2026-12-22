@@ -529,6 +529,7 @@ globalThis.autocarpRoadmap = {
         "Report full-cohort and success-only time/tools/input/output/cache tokens, missing usage and failure-resource cost. Monetary cost remains unknown without explicit sourced prices. No model/task selection to advertise favorable outcomes."
       ],
       "evidence": [
+        "December 22 model inventory at stages/ca-19/models/index.html includes Mistral 5 Flash and Muse Glimmer 1.5. The local listings confirmed both IDs. Ergo is available by arrangement. GPT-OSS remains the sole model in the active comparison.",
         "See stages/ca-19/fleet-full/index.html for the five-model screen, Pi tool check and verified Spark launch at 17:40 UTC. The schedule, candidate and scientific inputs match the unstarted Ergo plan.",
         "Full Ergo evaluation queued December 22 at 17:33 UTC. See stages/ca-19/full-ergo/index.html for the frozen 108-attempt plan and waiting checkpoint. No scored attempt started at launch.",
         "Extended limits completed on Spark. All 24 outcomes match the paired transitions. See stages/ca-19/time-budget/index.html for five animations, the comparison gallery, costs and the eight-page report.",
