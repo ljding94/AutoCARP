@@ -1,31 +1,14 @@
-# CA-19 · Longer-time study running on Spark
+# CA-19 · Both studies complete
 
-Updated December 21 at 21:31 UTC. The original comparison completed all 24 attempts. Read the [final report](../../control_center/stages/ca-19/comparison/results/final-report.pdf) and [paired gallery](../../control_center/stages/ca-19/comparison/results/index.html). Independent review verified the primary and orchestration verdicts, time and tool costs, incomplete token usage, charts and source hashes.
+Spark finished both 24-attempt comparisons. No successor is scheduled. Review the [time study](../../control_center/stages/ca-19/time-budget/index.html) and [original pilot](../../control_center/stages/ca-19/comparison/index.html).
 
-| Model | Native Pi | Pi + AutoCARP |
-|---|---:|---:|
-| Ergo | 3/6 | 5/6 |
-| Gemma 4 31B | 0/6 | 4/6 |
-| Both | 3/12 | 9/12 |
-
-## Monitor the new condition
-
-This is a new 24-attempt study on the same known variants. Only agent wall time increases by 50% in both arms. See [protocol](../../evaluation/multimodel/TIME_BUDGET.md). The original comparison and product are frozen.
-
-```sh
-ssh Spark /home/ldq/Work/AutoCARP/runtime/ca19-plugin-swarm3/bin/python /home/ldq/Work/AutoCARP/runs/ca19-time-budget-payload.1/snapshot.py
-```
-
-- Spark root under /home/ldq/Work/AutoCARP/runs is ca19-time-budget.1. Supervisor ca19-time-budget-job.1 runs in tmux autocarp-ca19-time-budget1. Started 21:29:25 UTC. Eight-hour deadline December 22 at 05:29:25 UTC. Cleanup grace adds 120 seconds.
-- Verified plan SHA 2706246d121394edf214487167273f02d8840faae0f382b80cce2e1ece1e824b. Never relaunch or assist a running case. Avoid competing helper inference and changes to shared services. Keep raw logs, model credentials and build details private.
-- After terminal supervisor success, verify all 12 pairs, retain all failed attempts and compare transitions, resources and usage completeness by arm and model. Adapt the local publisher under runs/ca19-manager/comparison to the new runner identity and time budgets. Preserve the original results. The manager worktree is .worktrees/ca-19-accepted-comparison.
-- The completed baseline root is runs/ca19-accepted-comparison.1. The initial export includes 82 exact source files. Two additional original GIFs are separately bound in additional-movies.json.
+With 50% longer limits, native Pi rose from 3/12 to 4/12 and AutoCARP fell from 9/12 to 6/12. Inspect the two Ergo tool-limit failures and its trace analysis-only failure before further evaluation. Keep both studies frozen. Use the development gate for new revisions.
 
 ## User decisions and historical context
 
 The user accepted current development performance at **6/8 (75%)** as good enough
 and asked to freeze/move forward. The old rule of 7/8 plus both sentinels FAILED;
-its loop `runs/ca19-swarm-loop.1` and controller remain unchanged. This running
+its loop `runs/ca19-swarm-loop.1` and controller remain unchanged. This completed
 comparison is a NEW, explicitly documented post-selection experiment, not a
 retroactive gate pass or reset of that old clock.
 
