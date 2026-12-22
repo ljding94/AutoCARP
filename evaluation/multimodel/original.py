@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 
 from evaluation.expanded.run import sha,write
+from evaluation.multimodel.models import development_profiles
 from evaluation.multimodel.run import run
 
 FROZEN_SUMMARY='53cc0947a9b135e76e43e463bf35300fe3b8d6efc3a6011fab5a3e26dc7dde56'
@@ -63,7 +64,7 @@ def main():
         summary,tasks=original_tasks(Path(args.source_summary).read_bytes(),args.coverage);grader_hashes=frozen_grader_files(source)
         if subprocess.check_output(['git','status','--porcelain'],cwd=source,text=True).strip():raise ValueError('Clean committed evaluator required')
         private=json.loads(Path(args.spec).read_text());profiles=private['model_profiles'];candidate=private['variants']['revised_plugin']
-        if len(profiles)!=2 or {m['key'] for m in profiles}!={'ergo','gemma31b'}:raise ValueError('Both development models required')
+        profiles=development_profiles(profiles)
         gate=json.loads(Path(args.core_gate).read_text())
         if gate.get('passed') is not True or gate.get('candidate_commit')!=candidate['source_commit'] or gate.get('wheel_sha256')!=sha(candidate['wheel']):raise ValueError('Real product gate must bind the exact installed candidate')
         if args.coverage=='breadth':

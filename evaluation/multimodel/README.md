@@ -1,5 +1,9 @@
 # Local evaluation models
 
+Use **Mistral 5 Flash** for new large-model tests and benchmarks. The development, breadth, original and campaign runners take profiles keyed `mistral5flash` and `gemma31b`, with exact IDs `mistral-5-flash` and `gemma-4-31b-it-nvfp4`. The full fleet runner expects `mistral-local/mistral-5-flash` and writes to a separate Mistral directory. Keep the same model on both arms.
+
+Before scoring, verify Pi tool use, run the four-attempt gate, and check the scientific and helper-use results. Never relabel prior model evidence. Frozen Ergo experiments and the GPT-OSS campaign retain their original scripts and plans. For the GPT-OSS runner use revision `3d2f170`. Historical continuation scripts are specific to their original models.
+
 See the [model catalog](../../control_center/stages/ca-19/models/catalog.json) and [control center](../../control_center/stages/ca-19/models/index.html). The lab replaced Ergo with `mistral-5-flash` and added `glimmer-1.5-30b`. Keep endpoint addresses in private profiles. Check the exact ID against the local model listing before each new campaign. Historical Ergo configurations require a separately scheduled Ergo service. Neither new model has passed a Pi tool screen yet.
 
 # Bounded original-task iteration
@@ -24,7 +28,7 @@ there is no automatic patch application, case retry or mass-run expansion.
 
 The user requested a larger test set after the failed four-attempt diagnostics.
 For this revision, use `--coverage breadth --delivery-gate VERIFIED_JSON` with
-`evaluation.multimodel.original`: six predeclared first variants × Ergo/Gemma =12
+`evaluation.multimodel.original`: six predeclared first variants × Mistral/Gemma =12
 attempts. The tasks are cell-450,restitution-550,slab-dt10,organ-150,
 replay-cell-700 and workflow-cell. This is a user-requested diagnostic expansion,
 not a claim that the previous four-case agent gate passed.
@@ -45,7 +49,7 @@ AutoCARP versus17/54 native Pi, both using Ergo. Preserve that exact108-case
 archive and its original grading contract; do not pool it with CA-18 or call a
 dataset change a plugin improvement.
 
-The first fixed pair is replay-cell-700 and workflow-cell on Ergo and Gemma4 31B,
+The first fixed pair is replay-cell-700 and workflow-cell on Mistral and Gemma4 31B,
 one fresh attempt per task/model, revised plugin only:four attempts. It checks
 replay preservation and scientific-report orchestration before expanding. This
 is a known-task development probe, not a new native comparison or multiscale
@@ -80,7 +84,7 @@ The previous harder-task loop is **two fixed tasks × two models × revised plug
 attempts**. Use `cell-475` (a fresh cell simulation and exact evidence export) and
 `trace-real-window` (analysis of supplied data with its actual clock). These expose
 the current adoption/index-assembly failures without repeating an entire cohort.
-Ergo and Gemma 4 31B both run, even when one produces a failed attempt. A model
+Mistral and Gemma 4 31B both run, even when one produces a failed attempt. A model
 outage is an infrastructure block, not a switch to a different model.
 
 ```sh
@@ -119,7 +123,7 @@ first. Whether agents follow them must be measured by this small gate.
 
 Before that comparison, advance through breadth **one family pair at a time**:
 restitution-575 → slab-dx450 → organ-175 → workflow-cell. Each step runs one
-unchanged task on Ergo and Gemma, revised plugin only. These are the first declared
+unchanged task on Mistral and Gemma, revised plugin only. These are the first declared
 variants in the frozen family ordering, selected before seeing candidate outcomes.
 `evaluation.multimodel.breadth` requires the complete passing preceding gate for
 the **same candidate**, including both models, scientific checks, input integrity
@@ -140,7 +144,7 @@ Per-attempt task/tool limits remain frozen. Two-model case budgets total at most
 Every pair writes checks, figures, source bindings and full resource accounting.
 It never starts the next family or a mass comparison automatically.
 
-The CA-19 development experiment uses **Ergo and Gemma 4 31B**, reported
+The CA-19 development experiment uses **Mistral 5 Flash and Gemma 4 31B**, reported
 separately. For each model, the native agent, CA-16 plugin (`ccfb4b0`) and revised
 plugin receive the same 18 CA-18 hard tasks, raw inputs, prompts, scientific
 grader, artifact contract and per-task limits. One attempt per model/task/arm
@@ -149,8 +153,7 @@ passes are needed to exceed the 80% target. No winning result is guaranteed.
 
 These tasks have been inspected during product development, so this is not a
 held-out generalization test. Each model uses one identical configuration across
-all three arms. Ergo keeps its frozen Responses API configuration; Gemma uses its
-advertised Chat Completions endpoint and context limit. Cross-model latency/token
+all three arms. Use local Chat Completions profiles for Mistral and Gemma with each model’s advertised context limit. Cross-model latency/token
 differences are not controlled hardware or API-efficiency claims.
 
 The primary `evaluation.reliability.verify`, registry, public contract and task

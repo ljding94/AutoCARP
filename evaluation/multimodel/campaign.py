@@ -1,4 +1,4 @@
-"""Unattended, sequential Ergo/Gemma matched development. No task/score changes."""
+"""Unattended, sequential Mistral/Gemma matched development. No task/score changes."""
 import argparse
 import hashlib
 import json
@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 from evaluation.expanded.run import write,sha
-from evaluation.multimodel.models import selection
+from evaluation.multimodel.models import development_profiles, selection
 from evaluation.multimodel.run import run,ARMS
 from evaluation.reliability.audit_metadata import allow_extra_metadata
 from evaluation.reliability.verify import grade
@@ -41,7 +41,7 @@ def main():
             if len(recorded)!=1 or sha(source/rel)!=recorded[0]:raise ValueError('Primary grader/registry/contract differs from frozen CA-18: '+rel)
         if subprocess.check_output(['git','status','--porcelain'],cwd=source,text=True).strip():raise ValueError('Use a clean committed evaluator checkout')
         profiles=private['model_profiles']
-        if len(profiles)!=2 or {x['key'] for x in profiles}!={'ergo','gemma31b'}:raise ValueError('Development is fixed to Ergo and Gemma4 31B')
+        profiles=development_profiles(profiles)
         gate=json.loads(Path(args.gate).read_text());candidate=private['variants']['revised_plugin']
         if gate.get('passed') is not True or gate.get('candidate_commit')!=candidate['source_commit'] or gate.get('wheel_sha256')!=sha(candidate['wheel']):raise ValueError('Real artifact gate does not bind the revised candidate')
         write(root/'real-artifact-gate.json',gate)

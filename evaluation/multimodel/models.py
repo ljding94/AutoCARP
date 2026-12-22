@@ -58,3 +58,22 @@ def host_command(spec,case,task,arm):
     chosen=selection(spec)
     workspace,command,env=command_for(spec,case,task,'pi','native' if arm=='native' else 'autocarp')
     return workspace,replace_model_argument(command,chosen['qualified_id']),env
+
+
+PRIMARY_KEY = 'mistral5flash'
+PRIMARY_ID = 'mistral-5-flash'
+DEVELOPMENT_IDS = {PRIMARY_KEY: PRIMARY_ID, 'gemma31b': 'gemma-4-31b-it-nvfp4'}
+
+
+def development_profiles(profiles):
+    """Validate both actual local model IDs before starting a new study."""
+    by_key = {p['key']: p for p in profiles}
+    if len(profiles) != len(DEVELOPMENT_IDS) or by_key.keys() != DEVELOPMENT_IDS.keys():
+        raise ValueError('New studies require Mistral 5 Flash and Gemma 4 31B')
+    for key, expected in DEVELOPMENT_IDS.items():
+        profile = by_key[key]
+        actual = selection({'pi': {'models': profile['config']},
+                            'model_selection': profile['selection']})
+        if actual['id'] != expected:
+            raise ValueError(f'Expected {expected} for {key}')
+    return [by_key[key] for key in DEVELOPMENT_IDS]

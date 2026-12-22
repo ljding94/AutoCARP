@@ -22,3 +22,24 @@ class LocalModelTests(unittest.TestCase):
         c=['sandbox','pi','--model','ergo-local/ergo','--print','read task.md'];v=replace_model_argument(c,'local/gemma')
         self.assertEqual(c[3],'ergo-local/ergo');self.assertEqual(v[3],'local/gemma');self.assertEqual(v[-1],c[-1])
         with self.assertRaises(ValueError):replace_model_argument(['pi'],'local/ergo')
+
+    def test_primary_and_comparison_profiles(self):
+        from evaluation.multimodel.models import development_profiles
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / 'models.json'
+            endpoint = 'http://localhost:8000/v1'
+            ids = ['gemma-4-31b-it-nvfp4', 'mistral-5-flash', 'ergo']
+            config.write_text(json.dumps({'providers': {'test': {
+                'baseUrl': endpoint, 'models': [{'id': m} for m in ids]}}}))
+            profiles = [dict(key=k, config=str(config),
+                             selection=dict(provider='test', id=m, endpoint=endpoint))
+                        for k, m in zip(('gemma31b', 'mistral5flash'), ids)]
+            self.assertEqual(development_profiles(profiles), profiles[::-1])
+            with self.assertRaises(ValueError):
+                development_profiles([profiles[0], profiles[0]])
+            profiles[1]['selection']['id'] = 'ergo'
+            with self.assertRaises(ValueError):
+                development_profiles(profiles)
+            profiles[1]['key'] = 'ergo'
+            with self.assertRaises(ValueError):
+                development_profiles(profiles)

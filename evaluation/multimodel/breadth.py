@@ -9,6 +9,7 @@ import subprocess
 from evaluation.expanded.run import write,sha
 from evaluation.multimodel.campaign import FROZEN_CA18
 from evaluation.multimodel.development import TASK_IDS
+from evaluation.multimodel.models import DEVELOPMENT_IDS, development_profiles
 from evaluation.multimodel.run import run
 
 FAMILIES={'restitution':'restitution-575','tissue':'slab-dx450','organ':'organ-175','report':'workflow-cell'}
@@ -20,7 +21,7 @@ def predecessor_tasks(family):
 
 
 def require_predecessor(results,plan,candidate,family):
-    expected={(model,task) for model in ('ergo','gemma31b') for task in predecessor_tasks(family)}
+    expected={(model,task) for model in DEVELOPMENT_IDS for task in predecessor_tasks(family)}
     records=results.get('records',[])
     required={'completion_contract','resolved_parameters','reported_measurements','independent_raw_science','plot_clock_and_values','project_isolation_selftest','agent_finished','no_live_case_processes','valid_timing','inputs_unchanged'}
     if plan.get('candidate_commit')!=candidate:raise ValueError('Predecessor must use the same immutable product candidate')
@@ -49,7 +50,7 @@ def main():
             if len(expected)!=1 or sha(source/rel)!=expected[0]:raise ValueError('Frozen primary scientific/contract checks changed')
         if subprocess.check_output(['git','status','--porcelain'],cwd=source,text=True).strip():raise ValueError('Use a clean committed evaluator')
         profiles=private['model_profiles']
-        if len(profiles)!=2 or {x['key'] for x in profiles}!={'ergo','gemma31b'}:raise ValueError('Both development models are required')
+        profiles=development_profiles(profiles)
         gate=json.loads(Path(a.core_gate).read_text())
         if gate.get('passed') is not True or gate.get('candidate_commit')!=v['source_commit'] or gate.get('wheel_sha256')!=sha(v['wheel']):raise ValueError('Real core gate must bind the candidate')
         write(root/'plan.json',{'scope':'Known-task development breadth pair; not comparative efficacy/generalization','family':a.family,'tasks':[FAMILIES[a.family]],'models':[x['key'] for x in profiles],'planned_attempts':2,'candidate_commit':v['source_commit'],'evaluator_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip(),'source_ca18_summary_sha256':digest,'predecessor_results_sha256':sha(prev/'development-results.json'),'predecessor_plan_sha256':sha(prev/'plan.json'),'task_budget_s':matches[0]['seconds'],'max_tools':120,'manual_help':False,'automatic_case_retries':False,'automatic_expansion':False,'selection':'First declared variant of each required family, in fixed restitution/tissue/organ/report order. No outcome-based selection.','monetary_cost':'Unknown without sourced prices.'})

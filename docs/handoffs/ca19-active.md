@@ -6,6 +6,10 @@ Under /home/ldq/Work/AutoCARP/runs on Spark, use ca19-fleet-full.1/cohort/run-st
 
 After terminal status verify complete.json, source summary and all 108 slots. Publish paired outcomes, resource coverage, failures, real simulation artifacts and report. Preserve incomplete evidence if interrupted. Do not combine results with other models.
 
+## Future model selection
+
+Use Mistral 5 Flash for new large-model testing and benchmarking. The separate private text profile under runs/ca19-mistral-profile.1 on Spark passed offline selection checks. Wait for GPT-OSS scoring to finish before live Pi tool checks. Use the Mistral/Gemma development gate before expansion. No new study is queued.
+
 ## Previous pilot studies
 
 Spark finished both 24-attempt comparisons.  Review the [time study](../../control_center/stages/ca-19/time-budget/index.html) and [original pilot](../../control_center/stages/ca-19/comparison/index.html).

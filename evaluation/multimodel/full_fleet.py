@@ -9,7 +9,7 @@ import sys
 BASE = Path('/home/ldq/Work/AutoCARP')
 SOURCE = BASE / 'campaigns/ca19-swarm-evaluator1'
 PARENT = BASE / 'runs/ca19-swarm-loop.1'
-ROOT = BASE / 'runs/ca19-fleet-full.1'
+ROOT = BASE / 'runs/ca19-mistral-full.1'
 ARMS = ('native', 'revised_plugin')
 
 
@@ -43,6 +43,7 @@ def main():
     if (BASE / 'runs/ca19-full-ergo.1/queue-status.json').exists():
         if load(BASE / 'runs/ca19-full-ergo.1/queue-status.json')['state'] != 'cancelled':
             raise RuntimeError('Waiting Ergo job must be withdrawn first')
+    # Frozen GPT-OSS payloads stay in their original campaign directories.
     folder = Path(__file__).resolve().parent
     profile = dict(config=str(folder / 'models.json'), selection=load(folder / 'selection.json'))
     common = deepcopy(spec['common'])
@@ -51,8 +52,8 @@ def main():
     common['mcp_server']['command'] = candidate['command']
     common['pi']['models'] = profile['config']
     model = selection(common)
-    if model['qualified_id'] != 'gptoss-local/gpt-oss-120b-mxfp4':
-        raise ValueError('Unexpected local fleet selection')
+    if model['qualified_id'] != 'mistral-local/mistral-5-flash':
+        raise ValueError('Expected the local Mistral 5 Flash profile')
     slots = [(t['id'], trial, arm) for t, trial, arm in schedule(tasks, 3, ARMS)]
     if len(slots) != 108 or len(set(slots)) != 108:
         raise ValueError('Expected 18 unique tasks with three matched trials')

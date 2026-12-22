@@ -9,6 +9,7 @@ import subprocess
 
 from evaluation.expanded.run import sha,write
 from evaluation.multimodel.campaign import FROZEN_CA18
+from evaluation.multimodel.models import development_profiles
 from evaluation.multimodel.run import run
 
 TASK_IDS=('cell-475','trace-real-window')
@@ -63,7 +64,7 @@ def main():
             if len(expected)!=1 or sha(source/rel)!=expected[0]:raise ValueError('Frozen primary grader/contract changed: '+rel)
         if subprocess.check_output(['git','status','--porcelain'],cwd=source,text=True).strip():raise ValueError('Use a clean committed source checkout')
         private=json.loads(Path(args.spec).read_text());profiles=private['model_profiles'];candidate=private['variants']['revised_plugin']
-        if len(profiles)!=2 or {p['key'] for p in profiles}!={'ergo','gemma31b'}:raise ValueError('This gate requires Ergo and Gemma 4 31B')
+        profiles=development_profiles(profiles)
         gate=json.loads(Path(args.core_gate).read_text())
         if gate.get('passed') is not True or gate.get('wheel_sha256')!=sha(candidate['wheel']):raise ValueError('Core wheel must match the real artifact gate')
         # runtime_identity in run additionally checks every installed core file
