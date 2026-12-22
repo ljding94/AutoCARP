@@ -1,6 +1,18 @@
-# CA-19 · Both studies complete
+# CA-19 · Full Ergo comparison queued
 
-Spark finished both 24-attempt comparisons. No successor is scheduled. Review the [time study](../../control_center/stages/ca-19/time-budget/index.html) and [original pilot](../../control_center/stages/ca-19/comparison/index.html).
+December 22, 17:33 UTC. Keep C3 unchanged until the full evaluation is reviewed. The local Ergo service refused connections. The detached queue checks every 120 seconds for 48 hours and submits once. No fallback. Inspect only queue-status.json and cohort/run-status.json during scoring. Never relaunch an active or partially completed run.
+
+Spark paths relative to /home/ldq/Work/AutoCARP/runs
+
+- ca19-full-ergo.1 holds plan, queue status, cohort and final completion receipt.
+- ca19-full-ergo-queue.1 supervises the wait. ca19-full-ergo-job.1 supervises the 24-hour evaluation once submitted.
+- ca19-full-ergo-payload.2/full_ergo.py matches evaluation/multimodel/full_ergo.py. The initial payload stopped before freezing when Ergo was offline.
+- Frozen plan b4129368ff4286d658aa0279a907ee88e42fe254f55579f78a229802bc96d098. Use the original CA-16 task order, three trials per arm, alternating starters. No time extension.
+- After terminal review, verify every slot and integrity receipt, publish model usage coverage, costs, failures, submitted artifacts and PDF. Keep auth, simulator logs and raw traces private.
+
+## Previous pilot studies
+
+Spark finished both 24-attempt comparisons.  Review the [time study](../../control_center/stages/ca-19/time-budget/index.html) and [original pilot](../../control_center/stages/ca-19/comparison/index.html).
 
 With 50% longer limits, native Pi rose from 3/12 to 4/12 and AutoCARP fell from 9/12 to 6/12. Inspect the two Ergo tool-limit failures and its trace analysis-only failure before further evaluation. Keep both studies frozen. Use the development gate for new revisions.
 

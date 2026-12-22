@@ -517,7 +517,7 @@ globalThis.autocarpRoadmap = {
       "title": "Improve AutoCARP on the original benchmark and retain hard-task stress results",
       "status": "in_progress",
       "area": "Shared-core evidence export, provided-recording analysis, matched model comparison and resource accounting",
-      "summary": "Across six known tasks and two models, AutoCARP led native Pi 9/12 to 3/12 at original limits and 6/12 to 4/12 with 50% more time. Three Ergo plugin passes regressed. The longer run used 631 vs 542 calls and 81.2 vs 98.6 agent minutes.",
+      "summary": "Full Ergo comparison queued on Spark pending local Ergo availability. Across six known tasks and two models, AutoCARP led native Pi 9/12 to 3/12 at original limits and 6/12 to 4/12 with 50% more time. Three Ergo plugin passes regressed. The longer run used 631 vs 542 calls and 81.2 vs 98.6 agent minutes.",
       "depends_on": [
         "CA-17"
       ],
@@ -529,6 +529,7 @@ globalThis.autocarpRoadmap = {
         "Report full-cohort and success-only time/tools/input/output/cache tokens, missing usage and failure-resource cost. Monetary cost remains unknown without explicit sourced prices. No model/task selection to advertise favorable outcomes."
       ],
       "evidence": [
+        "Full Ergo evaluation queued December 22 at 17:33 UTC. See stages/ca-19/full-ergo/index.html for the frozen 108-attempt plan and waiting checkpoint. No scored attempt started at launch.",
         "Extended limits completed on Spark. All 24 outcomes match the paired transitions. See stages/ca-19/time-budget/index.html for five animations, the comparison gallery, costs and the eight-page report.",
         "CA-19 comparison complete. Open stages/ca-19/comparison/results/final-report.pdf and the adjacent index.html for all 24 attempts. Verified 12 complete pairs, 82 source files, two supplemental GIFs and 13 derived output hashes. The preset 1.5\u00d7 time study launched on Spark at 21:29 UTC on December 21. See stages/ca-19/time-budget/index.html.",
         "Before launch, the separate 1.5\u00d7 study passed its implementation checks. Independent review and 14 focused tests passed. Full suite ran 416 tests with 413 passes and 3 Linux-only skips. See stages/ca-19/time-budget/runner-review.json.",
