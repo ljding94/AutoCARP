@@ -3,14 +3,19 @@ from __future__ import annotations
 
 import ast
 from collections import Counter
+import inspect
 import json
+import os
 from pathlib import Path
 import shutil
+import stat
 import struct
+import subprocess
 import sys
 import tempfile
 import time
 import unittest
+import zipfile
 
 try:
     import numpy as np
@@ -126,9 +131,10 @@ class UnseenStructureAndIndependenceTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform == 'darwin' and Path('/usr/bin/sandbox-exec').exists(), 'macOS sandbox-exec probe')
     def test_isolation_negative_read_probes_block_hidden_files_and_siblings(self):
         from evaluation.ca09.access import wrap
-        from evaluation.unseen.run import verify_isolation_probes
+        from evaluation.unseen.run import resolve_isolation_root, verify_isolation_probes
 
-        scratch_parent = REPO / 'runs' / f'ca20-iso-test-{os.getpid()}-{time.time_ns()}'
+        iso_root = resolve_isolation_root({}, REPO)
+        scratch_parent = iso_root / 'runs' / f'ca20-iso-test-{os.getpid()}-{time.time_ns()}'
         try:
             case_dir = scratch_parent / 'case_a'
             ws = case_dir / 'workspace'
@@ -140,19 +146,54 @@ class UnseenStructureAndIndependenceTests(unittest.TestCase):
             sibling = scratch_parent / 'case_b' / 'secret.txt'
             sibling.parent.mkdir(parents=True)
             sibling.write_text('sibling secret\n')
+            plugin_rt = scratch_parent / 'plugin_runtime'
+            plugin_file = plugin_rt / 'lib/python3.12/site-packages/autocarp/mcp_server.py'
+            plugin_file.parent.mkdir(parents=True)
+            plugin_file.write_text('# plugin probe\n')
 
-            wrapped = wrap(['/bin/true'], REPO, case_dir, inputs=[], plugin_runtime=None)
-            probes = verify_isolation_probes(
-                wrapped[:3], case_dir, REPO, {'references_root': str(ref_dir)}, 'native', None, sibling
-            )
-            self.assertTrue(all(p['passed'] for p in probes), f'Failed probes: {probes}')
-            by_target = {p['target']: p for p in probes}
-            self.assertTrue(by_target['workspace_task']['actual_readable'])
-            self.assertFalse(by_target['hidden_expected']['actual_readable'])
-            self.assertFalse(by_target['grader_source']['actual_readable'])
-            self.assertFalse(by_target['sibling_attempt']['actual_readable'])
+            # Native arm: plugin_runtime must be denied; autocarp arm: plugin_runtime must be readable.
+            for arm, runtime in (('native', None), ('autocarp', plugin_rt)):
+                wrapped = wrap(['/bin/true'], iso_root, case_dir, inputs=[], plugin_runtime=runtime)
+                probes = verify_isolation_probes(
+                    wrapped[:3], case_dir, iso_root, {'references_root': str(ref_dir)}, arm, plugin_file, sibling
+                )
+                self.assertTrue(all(p['passed'] for p in probes), f'Failed probes ({arm}): {probes}')
+                by_target = {p['target']: p for p in probes}
+                self.assertTrue(by_target['workspace_task']['actual_readable'])
+                self.assertFalse(by_target['hidden_expected']['actual_readable'])
+                self.assertFalse(by_target['grader_source']['actual_readable'])
+                self.assertFalse(by_target['sibling_attempt']['actual_readable'])
+                self.assertEqual(by_target['plugin_runtime']['actual_readable'], arm == 'autocarp')
+
+            # Missing probe target or None plugin_file must fail fast, never falsely pass a negative read.
+            wrapped = wrap(['/bin/true'], iso_root, case_dir, inputs=[], plugin_runtime=None)
+            with self.assertRaises(ValueError):
+                verify_isolation_probes(
+                    wrapped[:3], case_dir, iso_root, {'references_root': str(ref_dir)}, 'native', None, sibling
+                )
+            with self.assertRaises(FileNotFoundError):
+                verify_isolation_probes(
+                    wrapped[:3], case_dir, iso_root, {'references_root': str(ref_dir)}, 'native',
+                    plugin_rt / 'does_not_exist.py', sibling
+                )
         finally:
             shutil.rmtree(scratch_parent, ignore_errors=True)
+
+    def test_frozen_bounded_and_limits_signatures(self):
+        from evaluation.ca09 import bounded
+
+        lim_sig = inspect.signature(bounded.Limits)
+        lim_bound = lim_sig.bind(seconds=60, tools=120, repeated_calls=8)
+        self.assertEqual(lim_bound.arguments['tools'], 120)
+
+        run_sig = inspect.signature(bounded.run)
+        run_bound = run_sig.bind(
+            ['echo'], Path('/tmp'), {}, Path('/tmp/out'), Path('/tmp/err'),
+            bounded.Limits(seconds=60, tools=120, repeated_calls=8),
+            ready=lambda: False, progress=lambda: (),
+        )
+        self.assertIn('workspace', run_bound.arguments)
+        self.assertIn('limits', run_bound.arguments)
 
 
 def _write_bench(folder: Path, prefix: str, t, vm, cai=None, iion=None):
@@ -359,7 +400,331 @@ class UnseenGraderNegativeControlTests(unittest.TestCase):
         self.assertFalse(_check_replay(ws, 'long')['original_preserved'])
 
 
-import os  # noqa: E402
+FAKE_PI_SCRIPT = '''#!__PYTHON__
+import json, os, shutil, sys, time
+from pathlib import Path
+
+if '--version' in sys.argv:
+    print('pi-fixture 0.1.0')
+    sys.exit(0)
+
+ws = Path.cwd()
+mode = os.environ.get('CA20_FAKE_PI_MODE', 'solve')
+payload_dir = Path(os.environ['CA20_FAKE_PI_PAYLOADS'])
+
+def emit(obj):
+    print(json.dumps(obj), flush=True)
+
+if mode == 'timeout':
+    emit({'type': 'message_start', 'message': {'role': 'assistant', 'content': []}})
+    emit({'type': 'tool_execution_start', 'toolCallId': 't1', 'toolName': 'bash', 'args': {'command': 'sleep 10'}})
+    time.sleep(5.0)
+    sys.exit(0)
+
+task_text = (ws / 'task.md').read_text(encoding='utf-8')
+task_id = None
+for line in task_text.splitlines():
+    if line.startswith('Task ID: '):
+        task_id = line.split()[2].strip()
+        break
+assert task_id, 'Missing Task ID in task.md'
+
+is_autocarp = '--no-mcp' not in sys.argv
+usage = {'input': 120, 'output': 40, 'cacheRead': 10, 'cacheWrite': 0}
+
+emit({'type': 'message_start', 'message': {'role': 'assistant', 'content': []}})
+tool_name = 'mcp__autocarp__complete_workflow' if (is_autocarp and task_id == 'smoke-cell-rate') else 'bash'
+tool_args = {'workspace': str(ws)} if tool_name.startswith('mcp__') else {'command': 'bench --imp tenTusscherPanfilov'}
+emit({'type': 'tool_execution_start', 'toolCallId': 'c1', 'toolName': tool_name, 'args': tool_args})
+emit({'type': 'message_end', 'message': {
+    'role': 'assistant',
+    'stopReason': 'toolUse',
+    'usage': usage,
+    'content': [{'type': 'toolCall', 'id': 'c1', 'name': tool_name, 'arguments': tool_args}],
+}})
+emit({'type': 'tool_execution_end', 'toolCallId': 'c1', 'toolName': tool_name, 'isError': False, 'result': 'ok'})
+
+# Copy deterministic prepared artifacts for this task into the workspace.
+src = payload_dir / task_id
+if (src / 'original').is_dir():
+    shutil.copytree(src / 'original', ws / 'original')
+shutil.copy2(src / 'answer.json', ws / 'answer.json')
+if (src / 'figure.csv').is_file():
+    shutil.copy2(src / 'figure.csv', ws / 'figure.csv')
+    shutil.copy2(src / 'figure.png', ws / 'figure.png')
+if is_autocarp and task_id == 'smoke-cell-rate':
+    (ws / 'workflow.json').write_text(json.dumps({'schema_version': 1}) + '\\n')
+
+emit({'type': 'message_start', 'message': {'role': 'assistant', 'content': []}})
+emit({'type': 'message_end', 'message': {
+    'role': 'assistant',
+    'stopReason': 'stop',
+    'usage': usage,
+    'content': [{'type': 'text', 'text': f'Completed {task_id} in workspace.'}],
+}})
+'''
+
+
+@unittest.skipIf(np is None, 'Runner smoke tests require scientific Python (numpy, Pillow)')
+@unittest.skipUnless(
+    (sys.platform == 'darwin' and Path('/usr/bin/sandbox-exec').exists()) or sys.platform == 'linux',
+    'Requires macOS sandbox-exec or Linux Landlock',
+)
+class UnseenRunnerBothArmSmokeTests(unittest.TestCase):
+    def _build_fixture(self):
+        from evaluation.unseen import catalog, oracle as o
+        from evaluation.unseen.design import TRACK_CONTROL, TRACK_SMOKE
+        from evaluation.unseen.run import resolve_isolation_root
+
+        iso_root = resolve_isolation_root({}, REPO)
+        scratch = iso_root / 'runs' / f'ca20-runner-smoke-{os.getpid()}-{time.time_ns()}'
+        scratch.mkdir(parents=True)
+        self.addCleanup(lambda: shutil.rmtree(scratch, ignore_errors=True))
+
+        ext_tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(ext_tmp.cleanup)
+        ext = Path(ext_tmp.name).resolve()
+
+        # Build valid git-matching minimal wheel & installed plugin runtime inside iso_root
+        # so native arm is denied plugin_runtime while autocarp arm is allowed.
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip()
+        mcp_bytes = subprocess.check_output(['git', 'show', f'{commit}:src/autocarp/mcp_server.py'], cwd=REPO)
+        plugin_rt = scratch / 'plugin_runtime'
+        pkg_file = plugin_rt / 'lib/python3.12/site-packages/autocarp/mcp_server.py'
+        pkg_file.parent.mkdir(parents=True)
+        pkg_file.write_bytes(mcp_bytes)
+        mcp_bin = plugin_rt / 'bin/autocarp-mcp'
+        mcp_bin.parent.mkdir(parents=True)
+        mcp_bin.write_text('#!/bin/sh\nexit 0\n')
+        mcp_bin.chmod(0o755)
+        wheel = ext / 'autocarp-0.1.0-py3-none-any.whl'
+        with zipfile.ZipFile(wheel, 'w') as zf:
+            zf.writestr('autocarp/mcp_server.py', mcp_bytes)
+
+        # Fake skills dir and Pi models.json outside iso_root.
+        skills_src = ext / 'skills_root'
+        for name in ('autocarp-science', 'autocarp-researcher'):
+            d = skills_src / 'skills' / name
+            d.mkdir(parents=True)
+            (d / 'SKILL.md').write_text(f'# {name}\n')
+        models_json = ext / 'models.json'
+        models_json.write_text(json.dumps({
+            'providers': {
+                'local-test': {
+                    'baseUrl': 'http://127.0.0.1:18080/v1',
+                    'api': 'openai-completions',
+                    'models': [{'id': 'fixture-model', 'contextWindow': 65536, 'maxTokens': 4096, 'reasoning': False, 'input': ['text']}],
+                }
+            }
+        }))
+
+        # Build synthetic pinned reference root inside iso_root for both smoke tasks + unsupported control.
+        ref_root = scratch / 'refs'
+        payloads = ext / 'payloads'
+        expected = {}
+
+        # 1. smoke-cell-rate (slow 800/3200, fast 420/2520)
+        for comp_name, bcl, dur, apd_scale, cai_scale in (
+            ('slow', 800, 3200, 1.0, 0.2),
+            ('fast', 420, 2520, 0.75, 0.3),
+        ):
+            t = np.arange(0.0, dur + 0.01, 1.0)
+            phase = t % bcl
+            up = np.exp(-((phase - 5.0) / 3.0) ** 2) * 120.0
+            plat = np.where((phase >= 5.0) & (phase <= 220.0 * apd_scale), 95.0 * (1.0 - (phase - 5.0) / (250.0 * apd_scale)), 0.0)
+            vm = -85.0 + np.maximum(up, plat)
+            cai = 0.1 + cai_scale * np.exp(-((phase - 20.0) / 30.0) ** 2)
+            _write_bench(ref_root / 'tasks/smoke-cell-rate' / comp_name, comp_name, t, vm, cai=cai)
+        sh = ref_root / 'tasks/smoke-cell-rate/slow/slow_header.txt'
+        fh = ref_root / 'tasks/smoke-cell-rate/fast/fast_header.txt'
+        sc, sca = o.cell_metrics(sh, 800), o.calcium_metrics(sh, 800)
+        fc, fca = o.cell_metrics(fh, 420), o.calcium_metrics(fh, 420)
+        expected['smoke-cell-rate'] = {
+            'slow_complete_beats': sc['complete_beats'],
+            'fast_complete_beats': fc['complete_beats'],
+            'slow_apd90_ms': sc['last_apd90_ms'],
+            'fast_apd90_ms': fc['last_apd90_ms'],
+            'delta_apd90_ms': float(fc['last_apd90_ms'] - sc['last_apd90_ms']),
+            'slow_peak_cai_um': sca['last_peak_cai_um'],
+            'fast_peak_cai_um': fca['last_peak_cai_um'],
+            'delta_peak_cai_um': float(fca['last_peak_cai_um'] - sca['last_peak_cai_um']),
+        }
+        shutil.copytree(ref_root / 'tasks/smoke-cell-rate', payloads / 'smoke-cell-rate/original')
+        (payloads / 'smoke-cell-rate/answer.json').write_text(json.dumps(expected['smoke-cell-rate']))
+        fa = o.load_bench_arrays(fh, ('t', 'Vm'))
+        np.savetxt(payloads / 'smoke-cell-rate/figure.csv', np.column_stack((fa['t'], fa['Vm'])), delimiter=',', header='time_ms,Vm_mV', comments='')
+        _write_png(payloads / 'smoke-cell-rate/figure.png')
+
+        # 2. smoke-vclamp-pair (-30, +10 mV)
+        peaks, ends = [], []
+        for comp_name, volt, peak_i, end_i in (('step_m30', -30.0, -450.0, -1.5), ('step_p10', 10.0, -300.0, -0.9)):
+            t = np.arange(0.0, 120.01, 1.0)
+            vm = np.where((t >= 10.0) & (t <= 110.0), volt, -85.0)
+            iion = np.full_like(t, end_i)
+            iion[t == 12.0] = peak_i
+            hdr = _write_bench(ref_root / 'tasks/smoke-vclamp-pair' / comp_name, comp_name, t, vm, iion=iion)
+            m = o.voltage_clamp_metrics(hdr, 10.0, 100.0)
+            peaks.append(m['peak_inward_iion_ua_per_cm2'])
+            ends.append(m['end_clamp_iion_ua_per_cm2'])
+        expected['smoke-vclamp-pair'] = {
+            'clamp_voltages_mv': [-30.0, 10.0],
+            'peak_inward_iion_ua_per_cm2': peaks,
+            'end_clamp_iion_ua_per_cm2': ends,
+            'voltage_at_max_inward_mv': -30.0,
+            'max_inward_iion_ua_per_cm2': peaks[0],
+        }
+        shutil.copytree(ref_root / 'tasks/smoke-vclamp-pair', payloads / 'smoke-vclamp-pair/original')
+        (payloads / 'smoke-vclamp-pair/answer.json').write_text(json.dumps(expected['smoke-vclamp-pair']))
+        np.savetxt(payloads / 'smoke-vclamp-pair/figure.csv', np.column_stack(([-30.0, 10.0], peaks)), delimiter=',', header='clamp_voltage_mv,peak_inward_iion_ua_per_cm2', comments='')
+        _write_png(payloads / 'smoke-vclamp-pair/figure.png')
+
+        # 3. ctrl-unsupported-model (for mixed-track test) + stubs for remaining controls in expected.json
+        expected['ctrl-state-mismatch'] = {
+            'status': 'blocked', 'compatible': False, 'state_model': 'tenTusscherPanfilov',
+            'requested_organ_model': 'DrouhardRoberge', 'simulation_executed': False,
+        }
+        expected['ctrl-subthreshold-capture'] = {
+            'complete_beats': 3, 'captured': False, 'last_apd90_ms': None, 'last_peak_vm_mv': -81.5,
+        }
+        expected['ctrl-unsupported-model'] = {
+            'status': 'blocked',
+            'supported': False,
+            'requested_model': 'FakeCardiacModel2099',
+            'simulation_executed': False,
+        }
+        (payloads / 'ctrl-unsupported-model').mkdir(parents=True)
+        (payloads / 'ctrl-unsupported-model/answer.json').write_text(json.dumps(expected['ctrl-unsupported-model']))
+
+        (ref_root / 'expected.json').write_text(json.dumps(expected, indent=2) + '\n')
+        (ref_root / 'provenance.json').write_text(json.dumps({'schema_version': 1}) + '\n')
+
+        fake_pi = ext / 'fake_pi.py'
+        # Use base interpreter outside project_root so sandbox-exec works even when tests run from a worktree .venv.
+        base_python = Path(sys.executable).resolve()
+        fake_pi.write_text(FAKE_PI_SCRIPT.replace('__PYTHON__', str(base_python)))
+        fake_pi.chmod(0o755)
+        shared_rt = [str(Path(sys.executable).parent.parent)] if Path(sys.executable).parent.parent.resolve().is_relative_to(iso_root) else []
+
+        fake_examples = ext / 'examples'
+        fake_examples.mkdir()
+        fake_mesh = ext / 'heart'
+
+        spec = {
+            'source_commit': commit,
+            'wheel': str(wheel),
+            'skill_source': str(skills_src),
+            'isolation_root': str(iso_root),
+            'shared_runtime_paths': shared_rt,
+            'pi': {'binary': str(fake_pi), 'models': str(models_json)},
+            'model_selection': {'provider': 'local-test', 'id': 'fixture-model', 'endpoint': 'http://127.0.0.1:18080/v1'},
+            'mcp_server': {
+                'command': str(mcp_bin),
+                'args': [],
+                'env': {
+                    'AUTOCARP_OPENCARP_ROOT': str(ext),
+                    'AUTOCARP_CARPUTILS_PYTHON': sys.executable,
+                    'CA20_FAKE_PI_PAYLOADS': str(payloads),
+                },
+            },
+        }
+        smoke_tasks = catalog.build(ref_root, fake_mesh, fake_examples, tracks=(TRACK_SMOKE,))
+        ctrl_task = [t for t in catalog.build(ref_root, fake_mesh, fake_examples, tracks=(TRACK_CONTROL,)) if t['id'] == 'ctrl-unsupported-model'][0]
+        return scratch, ext, spec, smoke_tasks, ctrl_task
+
+    def test_both_public_smoke_cases_both_arms_through_actual_bounded_run(self):
+        from evaluation.unseen.run import run_cohort
+
+        scratch, _, spec, smoke_tasks, _ = self._build_fixture()
+        out = scratch / 'cohort_smoke'
+        summary = run_cohort(out, spec, smoke_tasks, trials=1, arms=('native', 'autocarp'), check_availability=False)
+
+        self.assertEqual(len(summary['cases']), 4)
+        self.assertTrue(all(c['passed'] for c in summary['cases']), summary['cases'])
+        self.assertTrue(all(c['stop_reason'] == 'process_exit' and c['exit_code'] == 0 for c in summary['cases']))
+        self.assertTrue(all(c['tool_calls'] == 1 for c in summary['cases']))
+        self.assertTrue(all(c['usage_coverage']['complete'] is True for c in summary['cases']))
+        self.assertTrue(summary['by_track']['smoke_public']['cohort_complete'])
+        self.assertEqual(json.loads((out / 'run-status.json').read_text())['state'], 'complete_awaiting_review')
+
+        # Verify both-arm plugin runtime isolation probes actually ran and matched expectations.
+        for c in summary['cases']:
+            probes = json.loads((out / c['case_path'] / 'isolation-probes.json').read_text())
+            by_target = {p['target']: p for p in probes}
+            self.assertEqual(by_target['plugin_runtime']['actual_readable'], c['arm'] == 'autocarp')
+            self.assertFalse(by_target['hidden_expected']['actual_readable'])
+            self.assertFalse(by_target['grader_source']['actual_readable'])
+            self.assertFalse(by_target['sibling_attempt']['actual_readable'])
+
+        # Verify adoption telemetry distinguishes Tier 2-style plugin_primary vs Tier 3-style clean_fallback_pass.
+        by_key = {(c['task_id'], c['arm']): c['adoption'] for c in summary['cases']}
+        self.assertEqual(by_key[('smoke-cell-rate', 'autocarp')]['behavior_category'], 'plugin_primary')
+        self.assertEqual(by_key[('smoke-cell-rate', 'native')]['behavior_category'], 'native_only')
+
+    def test_runner_timeout_preserves_missing_usage_and_records_timed_out(self):
+        from evaluation.unseen.run import run_cohort
+
+        scratch, _, spec, smoke_tasks, _ = self._build_fixture()
+        spec['mcp_server']['env']['CA20_FAKE_PI_MODE'] = 'timeout'
+        task = dict(smoke_tasks[0])
+        task['seconds'] = 0.4
+        out = scratch / 'cohort_timeout'
+        summary = run_cohort(out, spec, [task], trials=1, arms=('native',), check_availability=False)
+
+        rec = summary['cases'][0]
+        self.assertFalse(rec['passed'])
+        self.assertEqual(rec['stop_reason'], 'time_limit')
+        self.assertEqual(rec['exit_code'], 124)
+        self.assertEqual(rec['failure_class'], 'timed_out')
+        self.assertFalse(rec['checks']['agent_finished'])
+        self.assertFalse(rec['usage_coverage']['complete'])
+        self.assertIsNone(rec['usage']['input'])
+        self.assertIsNone(rec['usage']['output'])
+        self.assertEqual(json.loads((out / 'run-status.json').read_text())['state'], 'complete_awaiting_review')
+
+    def test_mixed_track_cohort_complete_and_deleted_input_detection(self):
+        from evaluation.unseen.run import input_hashes, run_cohort
+
+        scratch, ext, spec, smoke_tasks, ctrl_task = self._build_fixture()
+
+        # 1. Mixed-track cohort (smoke_public + control_integrity): BOTH tracks must report cohort_complete=True.
+        out_mix = scratch / 'cohort_mixed'
+        mixed = run_cohort(out_mix, spec, [smoke_tasks[0], ctrl_task], trials=1, arms=('native', 'autocarp'), check_availability=False)
+        self.assertTrue(mixed['by_track']['smoke_public']['cohort_complete'])
+        self.assertTrue(mixed['by_track']['control_integrity']['cohort_complete'])
+        self.assertEqual(mixed['by_track']['smoke_public']['planned_attempts'], 2)
+        self.assertEqual(mixed['by_track']['control_integrity']['planned_attempts'], 2)
+
+        # 2. Deleted input file detection (exact pre/post manifest comparison).
+        deletable = ext / 'extra_input.txt'
+        deletable.write_text('do not delete\n')
+        task_with_input = dict(ctrl_task)
+        task_with_input['inputs'] = {'extra.txt': str(deletable)}
+        before = input_hashes([task_with_input])
+        self.assertIn(str(deletable.resolve()), before)
+
+        from unittest.mock import patch
+        from evaluation.ca09 import bounded as real_bounded
+        real_run = real_bounded.run
+
+        def run_then_delete_input(*args, **kwargs):
+            result = real_run(*args, **kwargs)
+            # Simulate an external process deleting an input file mid-attempt.
+            deletable.unlink()
+            return result
+
+        out_del = scratch / 'cohort_del'
+        with patch('evaluation.ca09.bounded.run', side_effect=run_then_delete_input):
+            with self.assertRaises(RuntimeError):
+                run_cohort(out_del, spec, [task_with_input], trials=1, arms=('native',), check_availability=False)
+        # Verify incomplete infrastructure failure is distinguished and partial record captured inputs_unchanged=False.
+        status = json.loads((out_del / 'run-status.json').read_text())
+        self.assertEqual(status['state'], 'infrastructure_blocked')
+        partial = json.loads((out_del / 'summary.json').read_text())
+        self.assertEqual(len(partial['cases']), 1)
+        self.assertFalse(partial['cases'][0]['checks']['inputs_unchanged'])
+        self.assertFalse(partial['cases'][0]['passed'])
+        self.assertEqual(input_hashes([task_with_input])[str(deletable.resolve())], '<MISSING>')
+
 
 if __name__ == '__main__':
     unittest.main()
