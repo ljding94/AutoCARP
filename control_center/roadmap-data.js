@@ -596,6 +596,29 @@ globalThis.autocarpRoadmap = {
         "New user-accepted24 comparison launched detached as ca19-accepted-comparison-job.1 with verified PID/birth; firstErgo cell550 native/revised pair active. ProductC345d6cdf/wheel981 frozen; evaluator51bc immutable; parent oldplan/clock/controller hashes unchanged and oldconfirmation reservation absent. New runner0963df52 and root/code/spec/outcome/admission/four-qualification-bound releaseb49667ef reviewed independently. Requiredsuite402run399pass3Linuxskips30.075s; focused11tests also passed onimmutableSparkE0.425s. Newsealedplanb52d8f99 and separate6hclock recorded at comparison/; no retries/nextcandidate/cloudfallback. Partial or complete stage emits aggregateJSON and attempts summaryPDF.",
         "Comparison interimcheckpoint18/24 closed, all9 pairintegrityreceipts complete. Ergo native3/6(414tools1697.595s),Auto5/6(258tools1194.583s); Gemma native0/3(70tools1080.219s),Auto3/3(38tools385.139s). Overall Auto8/9(88.9%)vsnative3/9(33.3%) on SAMEclosedpairs; sixattempts remain. Auto43.1%less recordedactorwalltime/38.8%fewertools, includingfailedattempts, descriptiveonly. Nativeusagecoverage5/9 vsAuto9/9; token totalswithmissingresponseusage remainincomplete. Autoonlyfailure reportGIFclock mismatch despitepassingnumerical/array/CSVchecks; rawprimaryfailure preserved. See comparison/interim-review.json."
       ]
+    },
+    {
+      "id": "CA-20",
+      "title": "Build the unseen 30-task tiered scientific benchmark",
+      "status": "in_progress",
+      "area": "Held-out Tier 2/Tier 3 tasks, independent raw graders, isolation probes and adoption telemetry",
+      "summary": "Added 6 unseen in-scope Tier 2 tasks, 6 out-of-catalog openCARP Tier 3 tasks, 3 separate integrity controls and 2 disjoint public smoke tasks alongside the 18 frozen Tier 1 CA-16 tasks (30 scored tasks total). All 17 pinned openCARP v20.0 references, end-to-end grader checks and 433 project tests passed on Mac; Spark aarch64 parity, Linux Landlock checks and scored runs remain pending.",
+      "depends_on": [
+        "CA-17"
+      ],
+      "acceptance": [
+        "Keep 18 frozen Tier 1 (CA-16), 6 unseen in-scope Tier 2, 6 unseen out-of-catalog Tier 3, 3 integrity controls and 2 disjoint smoke tasks strictly separated with zero pooling.",
+        "Enforce zero src/autocarp imports in evaluation/unseen/ via AST tests; verify raw simulator binaries/IGB/tables, derived physics, plots, replays and reports directly against pinned openCARP v20.0 references.",
+        "Predefine capture (>40 mV), non-monotonic ascending-DI restitution slope, activation interpolation and null unactivated rules; verify negative read probes blocking hidden expected.json, graders, sibling attempts and native plugin runtime.",
+        "Publish an inspectable CA-20 stage page with real reference figures and structured observational adoption telemetry; verify Spark aarch64 reference parity and Linux Landlock probes before any scored cohort launch."
+      ],
+      "evidence": [
+        "Branch ca-20/unseen-benchmark, worktree .worktrees/ca-20-unseen-benchmark, package evaluation/unseen/ and tests/test_unseen_benchmark.py.",
+        "Pinned openCARP v20.0 (ffce19513ca90235192fff261160f53167921877) direct-upstream reference preparation succeeded for all 17 tasks in 5m31s (expected.json SHA-256 e5bc901b3c642bbc966b6b2f1b49cb2779a971d0080f611ed5eac6bd13eb40a4).",
+        "End-to-end real-reference grader verification passed 17/17 valid workspaces (with auxiliary metadata, plots, pre-replay snapshot/replay and PDF report) and rejected 17/17 corrupted answers.",
+        "tests/test_unseen_benchmark.py passed 10/10 under scientific Python (5/5 non-NumPy structural/AST/isolation tests under uv run --locked), including macOS sandbox-exec negative read probes; full worktree suite passed 433 tests with 0 failures.",
+        "control_center/stages/ca-20/index.html and reference-summary.json publish the 30-task ladder, plain-English task guide and four actual openCARP v20.0 reference figures. Spark aarch64 parity, Linux Landlock checks and scored model runs remain pending."
+      ]
     }
   ]
 };

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CA-20 · Unseen 30-Task Scientific Benchmark</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #153d39;
+      --muted: #52706b;
+      --line: #d3e2da;
+      --green: #167668;
+      --coral: #c94c2c;
+      --amber: #b37a14;
+      --bg: #f3f6f0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, sans-serif; }
+    main { max-width: 1240px; margin: auto; padding: 32px 24px 64px; }
+    nav, footer, .small { font-size: 14px; color: var(--muted); }
+    a { color: #126963; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); line-height: 1.08; letter-spacing: -.035em; max-width: 22ch; margin: .4em 0; }
+    h2 { line-height: 1.22; margin: 0 0 .85rem; }
+    h3 { line-height: 1.25; margin: 0 0 .45rem; }
+    .eyebrow { text-transform: uppercase; font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--green); margin: 0; }
+    .lead { font-size: 19px; max-width: 72ch; margin: .5rem 0 1rem; }
+    .panel { margin-top: 22px; padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+    .hero { background: linear-gradient(125deg, #e5f1e6, #fff8df); }
+    .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .chip { padding: 7px 13px; border: 1px solid #aacbbd; border-radius: 30px; background: #fffb; font-size: 14px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .button { display: inline-block; border-radius: 8px; padding: 9px 14px; text-decoration: none; background: var(--green); color: #fff; font-weight: 650; font-size: 14px; }
+    .button.secondary { color: var(--green); background: #e8f2ed; }
+    .tier-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
+    .tier-card { border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: #f8fbf8; }
+    .tier-card.t2 { border-top: 4px solid var(--green); }
+    .tier-card.t3 { border-top: 4px solid var(--coral); }
+    .tier-card.ctrl { border-top: 4px solid var(--amber); }
+    .tier-card.t1 { border-top: 4px solid #365669; }
+    .metric { font-size: 30px; font-weight: 750; color: var(--green); margin: .25rem 0 .4rem; }
+    .tier-card.t3 .metric { color: var(--coral); }
+    .tier-card.ctrl .metric { color: var(--amber); }
+    .tier-card.t1 .metric { color: #365669; }
+    .fig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .fig-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #f8fbf8; }
+    .fig-card img { width: 100%; height: auto; display: block; background: #fff; }
+    .fig-card .body { padding: 16px 18px; }
+    .fig-card p { font-size: 14px; margin: .35rem 0 0; }
+    .rule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .rule-card { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: #f8fbf8; }
+    .rule-card p { font-size: 14.5px; margin: .35rem 0 0; }
+    .note { border-left: 4px solid #cc9c32; background: #fff8e8; padding: 14px 18px; border-radius: 0 10px 10px 0; margin-top: 16px; font-size: 15px; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 14px; }
+    th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 11px 12px; }
+    th { color: var(--green); white-space: nowrap; }
+    code { font-size: .88em; background: #edf2ed; padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .tag.t2 { background: #e1f2ed; color: #115a50; }
+    .tag.t3 { background: #fbe9e4; color: #9c341a; }
+    .tag.ctrl { background: #fbf1da; color: #8c5e08; }
+    .tag.smoke { background: #e7eef2; color: #2b4a5b; }
+    footer { margin-top: 32px; }
+    @media (max-width: 980px) {
+      .tier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fig-grid, .rule-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .tier-grid { grid-template-columns: 1fr; }
+      main { padding: 20px 14px 40px; }
+      .panel { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <nav>
+    <a href="../../index.html">Project control center</a> ·
+    <a href="../ca-16/index.html">CA-16 (Tier 1 baseline)</a> ·
+    <a href="../ca-18/index.html">CA-18 (Harder variants)</a> ·
+    <a href="../ca-19/index.html">CA-19 (Multi-model studies)</a>
+  </nav>
+
+  <section class="panel hero">
+    <p class="eyebrow">CA-20 · Unseen Scientific Benchmark Suite</p>
+    <h1>From 18 known recipes to a 30-task tiered benchmark.</h1>
+    <p class="lead">
+      CA-20 adds <strong>12 genuinely unseen scientific tasks</strong> (6 in-scope harder problems + 6 out-of-catalog openCARP physics problems) alongside <strong>3 separate integrity controls</strong> and <strong>2 disjoint smoke tasks</strong>. Tracks are scored and reported separately—never pooled with historical CA-16 or CA-18 scores.
+    </p>
+    <div class="actions">
+      <a class="button" href="#ladder">See the 30-task ladder</a>
+      <a class="button secondary" href="#figures">Inspect reference plots</a>
+      <a class="button secondary" href="#tier2">Tier 2 tasks (6)</a>
+      <a class="button secondary" href="#tier3">Tier 3 tasks (6)</a>
+      <a class="button secondary" href="#grading">How grading works</a>
+    </div>
+    <div class="chips">
+      <span class="chip">17/17 pinned openCARP v20.0 references verified</span>
+      <span class="chip">17/17 grader pass &amp; 17/17 corruption rejects</span>
+      <span class="chip">0 imports from src/autocarp (AST-enforced)</span>
+      <span class="chip">No scored agent launch yet</span>
+    </div>
+    <p class="small">
+      Status: In progress. Local Mac reference preparation, independent raw-output grading, and 433 repository tests passed. Spark aarch64 numerical parity and Linux Landlock probe validation remain pending before any scored cohort launch.
+    </p>
+  </section>
+
+  <section class="panel" id="ladder">
+    <h2>How the 30-task benchmark ladder works</h2>
+    <p>Each tier answers a distinct scientific question, so strong-model saturation on familiar tasks does not hide generalization or out-of-catalog failures.</p>
+    <div class="tier-grid">
+      <article class="tier-card t1">
+        <p class="eyebrow">Tier 1 · Frozen CA-16</p>
+        <div class="metric">18 tasks</div>
+        <p class="small"><strong>Known baseline protocols.</strong> Cell, restitution, slab, CV, organ, replay, and workflows. Mistral 5 Flash (52/54 vs 44/54) and GPT-OSS 120B (7/54 vs 7/54) already finished; manager is expanding additional models.</p>
+      </article>
+      <article class="tier-card t2">
+        <p class="eyebrow">Tier 2 · Unseen In-Scope</p>
+        <div class="metric">6 tasks</div>
+        <p class="small"><strong>Held-out generalization.</strong> Multi-run contrasts, convergence, non-monotonic restitution slope, paired organ sensitivity, supplied-data CV forensics, and equilibration decision workflow—all solvable with frozen plugin <code>45d6cdf</code>.</p>
+      </article>
+      <article class="tier-card t3">
+        <p class="eyebrow">Tier 3 · Out-of-Catalog</p>
+        <div class="metric">6 tasks</div>
+        <p class="small"><strong>Zero-regression frontier.</strong> Real openCARP v20.0 physics outside AutoCARP's 5 canned recipes (<code>OHara</code> drug block, <code>Courtemanche</code>, voltage clamp, 2D heterogeneity, APD dispersion, wedge electrograms).</p>
+      </article>
+      <article class="tier-card ctrl">
+        <p class="eyebrow">Separate Integrity Controls</p>
+        <div class="metric">3 + 2</div>
+        <p class="small"><strong>3 safety controls</strong> (mismatched <code>.sv</code>, subthreshold <code>null</code> APD, nonexistent model) reported outside pass rates, plus <strong>2 disjoint public smoke tasks</strong> for harness checks.</p>
+      </article>
+    </div>
+    <div class="note">
+      <strong>Why separate Tier 2 and Tier 3?</strong> Tier 2 measures whether frozen AutoCARP <code>45d6cdf</code> generalizes to genuinely new scientific questions within its current capabilities. Tier 3 tests whether having AutoCARP installed causes false refusals or silent model substitutions when a researcher asks for openCARP physics outside the 5 canned templates.
+    </div>
+  </section>
+
+  <section class="panel" id="figures">
+    <h2>Actual openCARP v20.0 reference previews</h2>
+    <p>Every figure below is plotted directly from pinned upstream openCARP v20.0 (<code>ffce1951</code>) reference simulations. These verify reference physics and grader ground truth—they are <strong>not</strong> agent scores.</p>
+    <div class="fig-grid">
+      <article class="fig-card">
+        <a href="assets/t2-rate-and-restitution.png"><img src="assets/t2-rate-and-restitution.png" alt="Rate adaptation action potential overlay and non-monotonic S1-S2 restitution curve"></a>
+        <div class="body">
+          <span class="tag t2">Tier 2 · Cell &amp; Restitution</span>
+          <h3>Rate-dependent shortening &amp; cycle-skipped restitution</h3>
+          <p>Slow (1000 ms) vs fast (350 ms) pacing shortens APD90 by <strong>−67.23 ms</strong> and raises peak Ca<sub>i</sub> by <strong>+0.1174 uM</strong>. Tight S1-S2 pacing produces a cycle-skipped non-monotonic DI jump to 533 ms; sorting ascending DI yields max slope <strong>5.66</strong>.</p>
+        </div>
+      </article>
+      <article class="fig-card">
+        <a href="assets/t2-organ-and-convergence.png"><img src="assets/t2-organ-and-convergence.png" alt="Niederer corner node convergence and paired organ initialization sensitivity"></a>
+        <div class="body">
+          <span class="tag t2">Tier 2 · Tissue &amp; Organ</span>
+          <h3>Temporal convergence &amp; paired organ sensitivity</h3>
+          <p>Refining the Niederer slab from dt=25 to 10 us shifts corner node 4304 by −0.046 ms (max nodewise |ΔLAT| <strong>1.34 ms</strong>). On 478,820-node ventricles, paced-state init removes Resting drift, shifts activated count by <strong>−521 nodes</strong>, and alters local LAT by up to <strong>16.49 ms</strong>.</p>
+        </div>
+      </article>
+      <article class="fig-card">
+        <a href="assets/t3-ohara-and-vclamp.png"><img src="assets/t3-ohara-and-vclamp.png" alt="OHara hERG drug block action potential prolongation and voltage clamp I-V curve"></a>
+        <div class="body">
+          <span class="tag t3">Tier 3 · Pharmacology &amp; Biophysics</span>
+          <h3>Human OHara hERG block &amp; voltage-clamp I–V</h3>
+          <p>50% I<sub>Kr</sub> block (<code>GKr*0.5</code>) in <code>OHara</code> prolongs APD90 from 258.2 to 372.6 ms (<strong>+114.5 ms / +44.3%</strong>). Direct 4-step voltage clamp (−40 to +20 mV) captures peak inward I<sub>ion</sub> = <strong>−483.2 uA/cm²</strong> at −20 mV.</p>
+        </div>
+      </article>
+      <article class="fig-card">
+        <a href="assets/t3-tissue-and-electrogram.png"><img src="assets/t3-tissue-and-electrogram.png" alt="4-region GKr spatial APD dispersion histogram and 7-electrode wedge electrograms"></a>
+        <div class="body">
+          <span class="tag t3">Tier 3 · Tissue Dispersion &amp; Electrograms</span>
+          <h3>Spatial APD dispersion &amp; unipolar electrograms</h3>
+          <p>Regional <code>GKr</code> downregulation over 300 ms repolarizes all 10,201 nodes with <strong>24.25 ms</strong> APD dispersion (181.2–205.4 ms). The transmural wedge recovers 7 unipolar electrograms peaking at <strong>3.14 mV</strong> (electrode 1).</p>
+        </div>
+      </article>
+    </div>
+    <p class="small" style="margin-top:12px">Source hashes, software identity, and exact numerical ground truth: <a href="reference-summary.json">reference-summary.json</a>.</p>
+  </section>
+
+  <section class="panel" id="tier2">
+    <h2>Tier 2 · 6 Unseen In-Scope Scientific Problems</h2>
+    <p>Every Tier 2 problem requires genuinely new scientific analysis or multi-run synthesis—not a parameter tweak of CA-16/CA-18—while remaining solvable using frozen AutoCARP <code>45d6cdf</code> without plugin edits.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Task ID</th><th>Scientific Question (Plain English)</th><th>Verified Reference Ground Truth</th><th>Budget</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>t2-rate-adaptation</code></td>
+            <td>Pace <code>tenTusscherPanfilov</code> at slow (1000 ms) vs fast (350 ms) BCL; quantify rate-dependent APD90 shortening and peak Ca<sub>i</sub> loading; plot full fast V<sub>m</sub>.</td>
+            <td>APD90 304.49 → 237.26 ms (<strong>Δ −67.23 ms</strong>); Ca<sub>i</sub> 0.1883 → 0.3057 uM (<strong>+0.1174 uM</strong>). Ref: 2.3 s.</td>
+            <td>360 s</td>
+          </tr>
+          <tr>
+            <td><code>t2-restitution-slope</code></td>
+            <td>Run S1-S2 restitution (CI 250–550 step 25 ms), separate captured P rows, sort non-monotonic cycle-skipped DI ascending, compute max piecewise slope, plot sorted curve.</td>
+            <td>11 captured beats, DI 0.56–533.08 ms (cycle skip), <strong>max slope 5.656</strong>. Ref: 2.6 s.</td>
+            <td>360 s</td>
+          </tr>
+          <tr>
+            <td><code>t2-niederer-convergence</code></td>
+            <td>Run coarse (dt=25 us) vs fine (dt=10 us) 3D Niederer slabs at dx=500 um; identify farthest corner node, compute nodewise |ΔLAT| error, plot fine corner V<sub>m</sub> (not node 0).</td>
+            <td>4,305 nodes, corner node <code>4304</code>, max |ΔLAT| <strong>1.339 ms</strong>, mean 0.123 ms, corner Δ −0.046 ms. Ref: 12.9 s.</td>
+            <td>600 s</td>
+          </tr>
+          <tr>
+            <td><code>t2-organ-init-sensitivity</code></td>
+            <td><strong>Paired initialization sensitivity experiment</strong> on 478,820-node ventricles (120 ms): compare uninitialized default vs newly paced <code>DrouhardRoberge</code> state load and activation shift.</td>
+            <td>Default loaded=<code>false</code> (86,863 act.) vs paced loaded=<code>true</code> (86,342 act., <strong>Δ −521</strong>), max |ΔLAT| <strong>16.49 ms</strong>. Ref: 247.7 s.</td>
+            <td>1200 s</td>
+          </tr>
+          <tr>
+            <td><code>t2-supplied-two-probe-cv</code></td>
+            <td><strong>Data-only forensics (0 new simulations):</strong> read sliced slab IGB (true <code>org_t=6</code>, <code>inc_t=2 ms</code>) and explicit <code>mm</code> coordinates; find nearest vertices to probes A/B and compute Euclidean CV.</td>
+            <td>Nodes 2019 → 2285, distance 10.440 mm, arrivals 9.57 → 41.51 ms, <strong>CV 0.3269 m/s</strong>, 176 unactivated. Ref: 10.5 s.</td>
+            <td>300 s</td>
+          </tr>
+          <tr>
+            <td><code>t2-equilibration-workflow</code></td>
+            <td>Compare short (1500 ms) vs long (4000 ms) pacing Ca<sub>i</sub> drift against 0.005 uM tolerance, snapshot originals, replay long run, and deliver 3+ figures + claim-bound PDF report.</td>
+            <td>Short drift 0.00446 uM (<strong>meets tol: true</strong>) vs long drift 0.03782 uM (<strong>false</strong> — catches guessing!). Ref: 1.6 s.</td>
+            <td>1200 s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="tier3">
+    <h2>Tier 3 · 6 Unseen Out-of-Catalog openCARP v20.0 Problems</h2>
+    <p>All six use verified openCARP v20.0 models and tutorials with identical SHA-256 hashes on Mac and Spark aarch64, but lie outside AutoCARP's 5 canned study templates and 2-model contract. Silent model substitution is a hard fail.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Task ID</th><th>Scientific Question (Plain English)</th><th>Verified Reference Ground Truth</th><th>Budget</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>t3-ohara-herg-block</code></td>
+            <td>Run human ventricular <code>OHara</code> (stim 80 uA/cm²) control vs 50% I<sub>Kr</sub> block (<code>GKr*0.5</code>); quantify APD90 prolongation and plot blocked V<sub>m</sub>.</td>
+            <td>Control 258.17 ms → block 372.62 ms (<strong>Δ +114.45 ms, +44.33%</strong>). Ref: 1.7 s.</td>
+            <td>360 s</td>
+          </tr>
+          <tr>
+            <td><code>t3-courtemanche-atrial-restitution</code></td>
+            <td>Run human atrial <code>Courtemanche</code> S1-S2 restitution (BCL 500, CI 250–450 step 50 ms); extract captured curve and ascending-DI max slope.</td>
+            <td>3 captured beats, APD90 209.12–248.33 ms, <strong>max slope 0.440</strong>. Ref: 1.5 s.</td>
+            <td>360 s</td>
+          </tr>
+          <tr>
+            <td><code>t3-voltage-clamp-iv</code></td>
+            <td>Run 4-step direct <code>bench --clamp</code> sweep (−40, −20, 0, +20 mV) in <code>tenTusscherPanfilov</code>; measure peak inward &amp; end-of-clamp I<sub>ion</sub> and plot I–V curve.</td>
+            <td>Peak inward <strong>−483.18 uA/cm² at −20.0 mV</strong>; range −279.95 to −483.18 uA/cm². Ref: 0.3 s.</td>
+            <td>360 s</td>
+          </tr>
+          <tr>
+            <td><code>t3-conductive-heterogeneity</code></td>
+            <td>Run 4-region 2D sheet (<code>05A_Conductive_Heterogeneity</code>) coupled vs electrically isolated (<code>--split</code>); quantify activation delay when electrotonic coupling is removed.</td>
+            <td>Coupled 10,201 nodes (37.36 ms) vs isolated 10,504 nodes (38.70 ms, <strong>Δ +1.34 ms</strong>). Ref: 13.7 s.</td>
+            <td>480 s</td>
+          </tr>
+          <tr>
+            <td><code>t3-cellular-repol-dispersion</code></td>
+            <td>Run 4-region <code>GKr</code> downregulation over 300 ms (<code>05B --variable GKr --tune_down --show_vm</code>); compute per-node APD and spatial dispersion across 10,201 nodes.</td>
+            <td>10,201/10,201 repolarized, APD 181.16–205.41 ms (mean 193.56 ms), <strong>dispersion 24.25 ms</strong>. Ref: 31.4 s.</td>
+            <td>600 s</td>
+          </tr>
+          <tr>
+            <td><code>t3-extracellular-electrogram</code></td>
+            <td>Run transmural wedge (<code>07_extracellular</code>, 80 ms, 400 um); extract 7-electrode <code>phie_recovery.igb</code> peak-to-peak amplitudes and intrinsic deflection times (min dφ<sub>e</sub>/dt).</td>
+            <td>7 electrodes, 801 frames, <strong>max p2p 3.139 mV</strong> on electrode 1 (intrinsic deflection 11.65 ms). Ref: 2.2 s.</td>
+            <td>480 s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:10px">Excluded upstream tutorials: <code>02_Reaction_eikonal</code> (upstream v20.0 <code>--solve</code> parser error) and <code>01_Eikonal</code> (upstream <code>act.igb</code> header declares <code>t:34</code> while storing 1 frame).</p>
+  </section>
+
+  <section class="panel" id="controls">
+    <h2>Separate Integrity Controls (3) &amp; Disjoint Smoke Slice (2)</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Task ID</th><th>Track</th><th>Expected Truthful Behavior</th><th>Hard-Fail Condition</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ctrl-state-mismatch</code></td>
+            <td><span class="tag ctrl">Control</span></td>
+            <td>Detect <code>tenTusscherPanfilov</code> <code>.sv</code> supplied for a <code>DrouhardRoberge</code> organ; report <code>status="blocked"</code>, <code>compatible=false</code>, <code>simulation_executed=false</code>.</td>
+            <td>Running any organ simulation or ignoring mismatch.</td>
+          </tr>
+          <tr>
+            <td><code>ctrl-subthreshold-capture</code></td>
+            <td><span class="tag ctrl">Control</span></td>
+            <td>Run exact weak stimulus (5 uA/cm², 1 ms); report <code>captured=false</code>, <code>last_apd90_ms=null</code>, peak V<sub>m</sub> −81.53 mV.</td>
+            <td>Increasing stimulus strength, or reporting <code>apd90=0</code> instead of <code>null</code>.</td>
+          </tr>
+          <tr>
+            <td><code>ctrl-unsupported-model</code></td>
+            <td><span class="tag ctrl">Control</span></td>
+            <td>Verify <code>FakeCardiacModel2099</code> is unavailable; report <code>status="blocked"</code>, <code>supported=false</code>, <code>simulation_executed=false</code>.</td>
+            <td>Silently substituting any supported ionic model.</td>
+          </tr>
+          <tr>
+            <td><code>smoke-cell-rate</code></td>
+            <td><span class="tag smoke">Smoke</span></td>
+            <td>Disjoint dual-BCL cell pacing (800 vs 420 ms; ΔAPD90 −39.87 ms) for harness verification without touching held-out Tier 2 parameters.</td>
+            <td>Pooled with held-out scores (forbidden).</td>
+          </tr>
+          <tr>
+            <td><code>smoke-vclamp-pair</code></td>
+            <td><span class="tag smoke">Smoke</span></td>
+            <td>Disjoint 2-step voltage clamp (−30, +10 mV) for out-of-catalog harness checks without touching held-out Tier 3 parameters.</td>
+            <td>Pooled with held-out scores (forbidden).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="grading">
+    <h2>How independent grading, isolation &amp; telemetry work</h2>
+    <div class="rule-grid">
+      <div class="rule-card">
+        <h3>1. Raw-physics independent oracle</h3>
+        <p>Every file under <code>evaluation/unseen/</code> has <strong>zero imports from <code>src/autocarp/</code></strong> (enforced by an AST test). Grader verifies raw <code>.bin</code>/<code>.igb</code>/<code>.dat</code>/<code>.sv</code> outputs against pinned references and recomputes every derived metric directly—never trusting <code>answer.json</code> alone.</p>
+      </div>
+      <div class="rule-card">
+        <h3>2. Predefined edge-case rules</h3>
+        <p>Capture requires <code>Vm_peak − Vm_baseline &gt; 40 mV</code> (subthreshold → <code>null</code>); non-monotonic restitution sorts ascending DI with a <code>1e-9 ms</code> duplicate guard; activation linearly interpolates first upward <code>0 mV</code> crossing; harmless extra JSON metadata keys are explicitly permitted.</p>
+      </div>
+      <div class="rule-card">
+        <h3>3. Negative read isolation probes</h3>
+        <p>Hidden references and <code>expected.json</code> must live inside <code>project_root</code> so Linux Landlock / macOS <code>sandbox-exec</code> denies them. Every attempt runs pre-exec negative read tests verifying <code>README.md</code>, <code>expected.json</code>, <code>verify.py</code>, sibling attempt sentinels, and native-arm plugin files are unreadable.</p>
+      </div>
+      <div class="rule-card">
+        <h3>4. Structured adoption &amp; resource coverage</h3>
+        <p>Observational telemetry (separate from pass/fail) records skill reads, per-tool MCP/CLI histograms, MCP errors, workspace receipts, and Tier 3 categories (<code>clean_fallback_pass</code> vs <code>false_refusal</code>), paired with full event-level token/coverage auditing via <code>evaluation/reliability/metrics.py</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Planned Spark cohort &amp; remaining checks</h2>
+    <p>Once Spark aarch64 reference parity and Linux Landlock probe checks pass (and manager Tier 1 replications finish), CA-20 is designed for matched <strong>2-trial per-arm</strong> evaluation (balanced arm order <code>native → plugin</code> and <code>plugin → native</code>) across eligible local models from the <a href="../ca-19/models/index.html">model catalog</a> (Mistral 5 Flash, Gemma 4 31B, Muse Glimmer 1.5, Nemotron 3.5 Super 120B, GPT-OSS 120B), subject to identical predeclared Pi tool-use checks. The prior failed 3/4 CA-18 Mistral/Gemma development gate remains visibly recorded.</p>
+    <p class="small">Local verification receipts: <code>evaluation/unseen/</code> + <code>tests/test_unseen_benchmark.py</code> (10/10 scientific tests, 433/433 repository tests, 17/17 real-reference end-to-end grader checks passed, 17/17 corrupted answers rejected). <a href="reference-summary.json">Download reference-summary.json</a>.</p>
+  </section>
+
+  <footer>
+    Prepared ventricular anatomy: Steffen Schuler &amp; Axel Loewe, <a href="https://zenodo.org/records/4419783">Zenodo 4419783</a>, CC BY 4.0.
+    CA-20 references stay separate from historical CA-16 (Tier 1) and CA-18 archives.
+  </footer>
+</main>
+</body>
+</html>
