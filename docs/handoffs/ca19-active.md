@@ -1,18 +1,10 @@
-# CA-19 · Full GPT-OSS 120B comparison
+# CA-19 · Both full campaigns completed December 23
 
-On December 22 at 17:40 UTC the detached Spark supervisor launched the 108-attempt campaign. The previous Ergo queue was cancelled before scoring. Keep the plugin frozen. Avoid concurrent model probes and active trace inspection.
+No active job or pending successor. Read the [gallery](../../control_center/stages/ca-19/fleet-full/results/index.html) and [report](../../control_center/stages/ca-19/fleet-full/results/report.pdf). Raw sources stay on Spark under runs/ca19-fleet-full.1 and runs/ca19-mistral-full.1. The two complete.json receipts bind 108 attempts each. Keep the original runs pinned.
 
-Under /home/ldq/Work/AutoCARP/runs on Spark, use ca19-fleet-full.1/cohort/run-status.json and ca19-fleet-full-job.1/status.json for progress. The supervisor has a 24-hour limit. The runner in ca19-fleet-full-payload.1 matches evaluation/multimodel/full_fleet.py at revision 3d2f170. Keep profiles and logs private. Plan SHA a9410d7bde87faf64c80efb0afb46cdd07a983ced4529b5d124d36e8693bc0ac.
+Mistral gained eight passes overall. Investigate organ-150 and workflow-tissue trial 3. GPT-OSS tied at seven passes per arm and had low recognized plugin adoption. The separate development gate failed on Gemma trace evidence. The historical queue dispatched the same-panel replication despite that failure. Do not reuse this one-use launcher for further expansion. Recheck the gate before a new breadth study.
 
-After terminal status verify complete.json, source summary and all 108 slots. Publish paired outcomes, resource coverage, failures, real simulation artifacts and report. Preserve incomplete evidence if interrupted. Do not combine results with other models.
-
-## Queued Mistral 5 Flash comparison
-
-The detached Spark queue started December 22 at 20:50 UTC. Under /home/ldq/Work/AutoCARP/runs the handoff supervisor is ca19-mistral-next-job.1 and its phase is in ca19-mistral-next.1/status.json. The private payload is ca19-mistral-next-payload.1. The queue waits for final GPT-OSS integrity before any Pi inference. The separate four CA-18 checks are recorded in diagnostics.json with resource and helper evidence. No new development breadth is authorized. The user requested a same-panel CA-16 repetition independent of development scores. The frozen plan field development_gate_passed reflects the original C3 gate. Consult diagnostics.json for the new gate.
-
-For Mistral use ca19-mistral-full-job.1/status.json and ca19-mistral-full.1/cohort/run-status.json. Never restart these jobs. Check complete.json against plan.json and cohort/summary.json, then verify schedule and outcomes. The only permitted changes from the GPT-OSS plan are model, model_sha256 and runner_sha256. Keep all private logs and profiles out of reports. Report both models separately. Include successful and unsuccessful time, tool calls and token completeness. Use Mistral as the main large model for subsequent development.
-
-The local Orca automation AutoCARP Spark results checks the SSH supervisor states. The original cloud watch could not reach the lab and is paused. Its replacement requires Orca and lab connectivity for delivery. The queue and scoring run independently on Spark.
+The local completion watcher skipped every check and was disabled after both terminal statuses were verified manually. No further notifications are scheduled.
 
 ## Previous pilot studies
 

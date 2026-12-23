@@ -4,7 +4,7 @@ Use **Mistral 5 Flash** for new large-model tests and benchmarks. The developmen
 
 Before scoring, verify Pi tool use, run the four-attempt gate, and check the scientific and helper-use results. Never relabel prior model evidence. Frozen Ergo experiments and the GPT-OSS campaign retain their original scripts and plans. For the GPT-OSS runner use revision `3d2f170`. Historical continuation scripts are specific to their original models.
 
-See the [model catalog](../../control_center/stages/ca-19/models/catalog.json) and [control center](../../control_center/stages/ca-19/models/index.html). The lab replaced Ergo with `mistral-5-flash` and added `glimmer-1.5-30b`. Keep endpoint addresses in private profiles. Check the exact ID against the local model listing before each new campaign. Historical Ergo configurations require a separately scheduled Ergo service. Neither new model has passed a Pi tool screen yet.
+See the [model catalog](../../control_center/stages/ca-19/models/catalog.json) and [control center](../../control_center/stages/ca-19/models/index.html). The lab replaced Ergo with `mistral-5-flash` and added `glimmer-1.5-30b`. Keep endpoint addresses in private profiles. Check the exact ID against the local model listing before each new campaign. Historical Ergo configurations require a separately scheduled Ergo service. Mistral passed the Pi read check and completed the [matched study](../../control_center/stages/ca-19/fleet-full/results/index.html). Glimmer remains untested.
 
 # Bounded original-task iteration
 

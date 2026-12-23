@@ -517,7 +517,7 @@ globalThis.autocarpRoadmap = {
       "title": "Improve AutoCARP on the original benchmark and retain hard-task stress results",
       "status": "in_progress",
       "area": "Shared-core evidence export, provided-recording analysis, matched model comparison and resource accounting",
-      "summary": "GPT-OSS completed 36/108 attempts at the December 22 checkpoint. Mistral 5 Flash is queued on Spark for the same 108 attempts after verification. Across six known tasks and two models, AutoCARP led native Pi 9/12 to 3/12 at original limits and 6/12 to 4/12 with 50% more time. Three Ergo plugin passes regressed. The longer run used 631 vs 542 calls and 81.2 vs 98.6 agent minutes.",
+      "summary": "Mistral passed 52/54 with AutoCARP versus 44/54 native. GPT-OSS tied at 7/54. Both studies finished. Investigate the two Mistral failures and the separate Gemma gate failure before any new expansion.",
       "depends_on": [
         "CA-17"
       ],
@@ -529,6 +529,7 @@ globalThis.autocarpRoadmap = {
         "Report full-cohort and success-only time/tools/input/output/cache tokens, missing usage and failure-resource cost. Monetary cost remains unknown without explicit sourced prices. No model/task selection to advertise favorable outcomes."
       ],
       "evidence": [
+        "December 23. Verified two terminal supervisors, 216 unique scheduled attempts, original verdicts and summary digests. See stages/ca-19/fleet-full/results/index.html and report.pdf. The separate development gate failed 3/4. The queue nevertheless dispatched the Mistral replication. Local suite passed 420 of 423 with three Linux-only skips.",
         "See stages/ca-19/fleet-full/index.html#mistral for the verified queue receipt. The suite ran 423 tests with 420 passes and 3 Linux-only skips, including five handoff checks. Mistral inference awaits GPT-OSS completion.",
         "Future large-model tests and benchmarks use Mistral 5 Flash. Local and Spark profile checks passed. Project tests passed 415 with 3 Linux-only skips. Pi tool use pending. See stages/ca-19/models/index.html.",
         "December 22 model inventory at stages/ca-19/models/index.html includes Mistral 5 Flash and Muse Glimmer 1.5. The local listings confirmed both IDs. Ergo is available by arrangement. GPT-OSS remains the sole model in the active comparison.",
