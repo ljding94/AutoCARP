@@ -1,6 +1,12 @@
-# CA-19 · Both full campaigns completed December 23
+# CA-19 · Tier 1 continuation on Spark
 
-No active job or pending successor. Read the [gallery](../../control_center/stages/ca-19/fleet-full/results/index.html) and [report](../../control_center/stages/ca-19/fleet-full/results/report.pdf). Raw sources stay on Spark under runs/ca19-fleet-full.1 and runs/ca19-mistral-full.1. The two complete.json receipts bind 108 attempts each. Keep the original runs pinned.
+December 23, 16:33 UTC. [Launch checkpoint and plans](../../control_center/stages/ca-19/tier1/index.html). The user requested replication on the existing 18 tasks only. No changes to the plugin, evaluator or separate 3/4 development gate. CA-20 owns the 12 unseen tasks.
+
+Under Spark runs/, check ca19-tier1-queue-job.1/status.json and ca19-tier1-{gemma,glimmer,nemotron}.1/cohort/run-status.json. The detached queue uses ca19-tier1-payload.1/tier1.py and private profiles. Do not relaunch. A STOP file in ca19-tier1-queue.1 prevents dispatch of the next model. Verify each complete.json against its plan and summary, then the queue receipt. Audit all 108 slots per model, resource coverage, helper adoption and scientific evidence before publishing paired results.
+
+## First two comparisons
+
+Read the [gallery](../../control_center/stages/ca-19/fleet-full/results/index.html) and [report](../../control_center/stages/ca-19/fleet-full/results/report.pdf). Raw sources stay on Spark under runs/ca19-fleet-full.1 and runs/ca19-mistral-full.1. The two complete.json receipts bind 108 attempts each. Keep the original runs pinned.
 
 Mistral gained eight passes overall. Investigate organ-150 and workflow-tissue trial 3. GPT-OSS tied at seven passes per arm and had low recognized plugin adoption. The separate development gate failed on Gemma trace evidence. The historical queue dispatched the same-panel replication despite that failure. Do not reuse this one-use launcher for further expansion. Recheck the gate before a new breadth study.
 
