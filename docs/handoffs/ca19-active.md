@@ -1,4 +1,12 @@
-# CA-19 · Tier 1 continuation on Spark
+# CA-19 · December 24 · Spark hosting pilot
+
+The original queue stopped during Nemotron at 35/108. Preserve its evidence. Both leftover processes were removed. Gemma and Glimmer finished. The [Tier 1 table](../../control_center/stages/ca-19/tier1/index.html) reports four complete models, plus a separate interrupted comparison.
+
+Spark runs/ca19-spark-local contains the detached model fetch, switch.sh and verified ARM64 image reference. Interactive sudo is required to schedule the change. Check systemctl status autocarp-nemotron-switch and verify the local model before reporting readiness. Restore Lightning after a successful switch if needed with `sudo docker stop -t 90 autocarp-nemotron-super && sudo docker start 480a9cc1893c` on Spark.
+
+Spark runs/ca19-spark-checks contains private endpoint checks, lab baseline, and a one-use four-attempt pilot using the pinned evaluator and plugin. Detached checks wait up to 24 hours from staging for port 18031. The pilot requires three successful Pi reads and three completed synthetic prompts. Check checks.log, pilot/run-status.json and pilot-receipt.json. Keep results separate from the original run. Review before further testing.
+
+## CA-19 · Tier 1 continuation on Spark
 
 December 23, 16:33 UTC. [Launch checkpoint and plans](../../control_center/stages/ca-19/tier1/index.html). The user requested replication on the existing 18 tasks only. No changes to the plugin, evaluator or separate 3/4 development gate. CA-20 owns the 12 unseen tasks.
 

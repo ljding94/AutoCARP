@@ -6,27 +6,28 @@
 h1{font-size:clamp(36px,6vw,66px);letter-spacing:-.045em;line-height:1.05;margin:28px 0 16px}
 section{padding:clamp(16px,3vw,30px);background:white;border:1px solid #d6e4dc;border-radius:18px;margin:18px 0}
 h2,p{margin:0 0 12px}section>:last-child{margin-bottom:0}
-small{font-weight:700;color:#49685d}table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px 2px;border-bottom:1px solid #dae5db}th:first-child{text-align:left}
+small{font-weight:700;color:#49685d}table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px 2px;border-bottom:1px solid #dae5db}th:first-child{text-align:left}td small{display:block}td{overflow-wrap:anywhere}
 td:last-child{font-weight:bold;color:#12675c}ol{padding-left:22px}li{padding:5px}
 @media(max-width:520px){table{font-size:14px}}
 </style></head><body><main>
 <a href="../index.html">← CA-19</a>
 <h1>18 tasks, five local models</h1>
 <p>How often does Pi deliver a verified cardiac simulation or analysis with and without AutoCARP?</p>
-<section><small>SPARK · LAUNCH SNAPSHOT · 23 DEC 2026, 16:33 UTC</small>
-<h2>Three more comparisons</h2>
-<p>Gemma started the first native cell-pacing trial. Spark runs one model at a time. Each link opens its frozen plan.</p>
-<ol>
-<li><a href="gemma.json">Gemma 4 31B</a> · Started</li>
-<li><a href="glimmer.json">Muse Glimmer 1.5 30B</a> · Queued</li>
-<li><a href="nemotron.json">Nemotron 3.5 Super VL 120B</a> · Queued</li>
-</ol>
-<p><a href="checkpoint.json">Launch checkpoint</a> · <a href="probes.jsonl">Unscored Pi tool checks</a></p></section>
-<section id="figures"><h2>Completed comparisons</h2>
-<table><thead><tr><th>Model</th><th>Native Pi</th><th>Pi + AutoCARP</th></tr></thead>
-<tbody><tr><th>Mistral 5 Flash</th><td>44/54</td><td>52/54</td></tr>
-<tr><th>GPT-OSS 120B</th><td>7/54</td><td>7/54</td></tr></tbody></table>
-<p>Inspect the paired attempts, simulation plots, time, tool calls and token coverage in the <a href="../fleet-full/results/index.html">results gallery</a> or <a href="../fleet-full/results/report.pdf">PDF report</a>.</p></section>
+<section id="figures"><small>24 DEC 2026 · FOUR COMPLETED MODELS</small>
+<h2>Tier 1 results</h2>
+<p>Each completed comparison includes 54 matched pairs. Gains are percentage points (pp) calculated before rounding.</p>
+<table><thead><tr><th>Model</th><th>Native</th><th>Plugin</th><th>Gain</th></tr></thead><tbody><tr><th>Muse Glimmer 1.5 · 30B</th><td>28/54<small>51.9%</small></td><td>51/54<small>94.4%</small></td><td>+42.6 pp</td></tr><tr><th>Gemma 4 · 31B</th><td>3/54<small>5.6%</small></td><td>37/54<small>68.5%</small></td><td>+63.0 pp</td></tr><tr><th>GPT-OSS · 120B</th><td>7/54<small>13.0%</small></td><td>7/54<small>13.0%</small></td><td>0.0 pp</td></tr><tr><th>Nemotron 3.5 Super VL · 120B</th><td colspan="3">Interrupted · 17 pairs</td></tr><tr><th>Mistral 5 Flash · 422B</th><td>44/54<small>81.5%</small></td><td>52/54<small>96.3%</small></td><td>+14.8 pp</td></tr></tbody></table>
+<p>Sizes follow model labels and lab specifications. They do not measure active parameters or isolate a size effect.</p>
+<a href="../fleet-full/results/index.html">Mistral and GPT-OSS gallery</a> · <a href="comparison.json">All paired verdicts and usage totals</a></section>
+<section><h2>Resource use</h2>
+<p>Native Pi → Pi with AutoCARP. Totals include failures. Coverage counts attempts with complete token reports out of 54.</p>
+<div style="overflow:auto"><table style="min-width:645px"><thead><tr><th>Model</th><th>Minutes</th><th>Tool calls</th><th>Timeouts</th><th>Coverage</th></tr></thead><tbody><tr><th>Muse Glimmer 1.5 · 30B</th><td>387.1 → 282.4</td><td>1553 → 1228</td><td>16 → 3</td><td>39 → 52</td></tr><tr><th>Gemma 4 · 31B</th><td>508.9 → 323.4</td><td>1403 → 1269</td><td>48 → 11</td><td>7 → 43</td></tr><tr><th>GPT-OSS · 120B</th><td>286.7 → 262.4</td><td>1421 → 1359</td><td>12 → 11</td><td>42 → 43</td></tr><tr><th>Mistral 5 Flash · 422B</th><td>273.0 → 211.1</td><td>2022 → 1999</td><td>1 → 0</td><td>54 → 54</td></tr></tbody></table></div>
+<p>Incomplete usage can understate costs. Compare token totals only when both arms have full coverage.</p></section>
+<section><h2>Nemotron · interrupted</h2>
+<p>The lab endpoint yielded 17 matched pairs. Native Pi passed 0 and AutoCARP passed 4. A 35th attempt timed out on the organ workflow. Two processes were still active when Pi exited. Cleanup removed both and the queue stopped. The unmatched timeout is preserved outside the paired totals.</p>
+<p>The lab server passed three unscored Pi file reads with a median of 3.98 s. Three synthetic prompts of 23,533 tokens took a median of 11.29 s to the first token. These probes alone cannot explain the timeouts.</p>
+<p>After the dedicated Spark endpoint passes the same checks, a separate pilot pairs native Pi with AutoCARP on cell-450 and slab-dt10. Those four attempts stay outside the paper scores. <a href="../../ca-20/index.html">See the new tasks</a>.</p>
+<p>Frozen plans · <a href="gemma.json">Gemma</a> · <a href="glimmer.json">Glimmer</a> · <a href="nemotron.json">Nemotron</a> · <a href="checkpoint.json">Initial checkpoint</a> · <a href="probes.jsonl">Tool probes</a></p></section>
 <section><h2>What stays fixed</h2>
 <p>Each task gets three trials per arm. The same plugin revision (45d6cdf), grader, input data, task limits and arm order apply across models. Each model contributes 108 attempts, with 540 planned overall.</p>
 <p>No automatic retries. A failed attempt stays in the results. An incomplete cohort stops the queue for review.</p></section>
