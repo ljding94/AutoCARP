@@ -47,3 +47,16 @@ Prepare direct-upstream references (outside timed agent sessions):
 ```sh
 python -m evaluation.unseen.prepare --output runs/ca20-references --mesh data/local/ca-09-heart/heart
 ```
+
+## Reproduce the December 25 public and control check
+
+With the pinned openCARP environment loaded, set MESH to the local prepared heart prefix and OUT to a fresh path under runs/.
+The state mismatch fixture needs the mesh even though it blocks organ execution.
+
+```sh
+"$AUTOCARP_CARPUTILS_PYTHON" -m evaluation.unseen.prepare --tracks smoke_public control_integrity --output "$OUT" --mesh "$MESH"
+python3 -m evaluation.unseen.compare_reference "$OUT" --tracks smoke_public control_integrity
+"$AUTOCARP_CARPUTILS_PYTHON" -m unittest discover -s tests -p test_unseen_benchmark.py -v
+```
+
+The comparison defaults to all 17 tasks. It checks the recorded build, tutorial revision, file digest, task inventory and exact JSON values against the published summary. It does not grade raw artifacts or agent behavior. See [the Mac and Spark evidence](../../docs/handoffs/ca20-replay.json). The Linux tests used a Git snapshot with the evaluator and plugin fixture source. Initial fixture setup lacked Git metadata and then the plugin source. Both were restored before the passing run.
