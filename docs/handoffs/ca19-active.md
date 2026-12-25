@@ -46,3 +46,7 @@ The baseline publisher and renderer passed 14 local tests. Use .worktrees/ca-19-
 ## Dedicated Spark comparison launched December 24, 22:53 EST
 
 The pilot finished and is archived at control_center/stages/ca-19/tier1/pilot/. One accepted slab submission had no detected plugin use. The full 108 new attempts exclude all four pilot and 35 interrupted shared-host attempts. On Spark check runs/ca19-tier1-spark-job.1/status.json and runs/ca19-tier1-spark-nemotron.1/cohort/run-status.json. The frozen launcher in runs/ca19-tier1-spark-payload.1 changes only the run directory prefix from tier1.py. Compare complete.json with the published spark-plan.json and cohort/summary.json before scoring. Do not relaunch or mix hosts.
+
+## CA-19 December 25 continuation
+
+Spark .1 stopped after the final trial 1 case. Two remaining native processes were terminated and none remained. All 36 stored verdicts and event hashes, inputs, runtime and schedule were verified before launching .2. Check runs/ca19-tier1-spark-job.2 and ca19-tier1-spark-nemotron.2. The one-use continuation at runs/ca19-tier1-spark-payload.1/continue_spark.py selects only slots 37–108 of the original schedule in memory. Preserve both segments and report the interruption. Verify the two summary hashes against .2/complete.json and check all keys against the original schedule before reporting totals. The first segment is immutable and no attempts were retried.
