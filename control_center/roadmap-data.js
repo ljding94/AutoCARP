@@ -603,7 +603,7 @@ globalThis.autocarpRoadmap = {
       "title": "Evaluate 30 cardiac simulation tasks across three tiers",
       "status": "in_progress",
       "area": "Held-out Tier 2/Tier 3 tasks, independent raw graders, isolation probes and adoption telemetry",
-      "summary": "Added 6 unseen in-scope Tier 2 tasks, 6 out-of-catalog openCARP Tier 3 tasks, 3 separate integrity controls and 2 disjoint public smoke tasks alongside the 18 frozen Tier 1 CA-16 tasks (30 scored tasks total). All 17 openCARP references passed local grader checks. Both public tasks passed in both arms with simulated Pi. Spark parity, Linux isolation and live Pi checks remain pending.",
+      "summary": "Added 6 unseen in-scope Tier 2 tasks, 6 out-of-catalog openCARP Tier 3 tasks, 3 separate integrity controls and 2 disjoint public smoke tasks alongside the 18 frozen Tier 1 CA-16 tasks (30 scored tasks total). All 17 openCARP references passed local grader checks. Both public tasks passed in both arms with simulated Pi. Linux isolation passed. Spark parity for the 12 held-out tasks, eligible profiles and live Pi checks remain pending.",
       "depends_on": [
         "CA-17"
       ],
@@ -620,7 +620,7 @@ globalThis.autocarpRoadmap = {
         "Pinned openCARP v20.0 (ffce19513ca90235192fff261160f53167921877) direct-upstream reference preparation succeeded for all 17 tasks in 5m31s (expected.json SHA-256 e5bc901b3c642bbc966b6b2f1b49cb2779a971d0080f611ed5eac6bd13eb40a4).",
         "End-to-end real-reference grader verification passed 17/17 valid workspaces (with auxiliary metadata, plots, pre-replay snapshot/replay and PDF report) and rejected 17/17 corrupted answers.",
         "tests/test_unseen_benchmark.py passed 10/10 under scientific Python (5/5 non-NumPy structural/AST/isolation tests under uv run --locked), including macOS sandbox-exec negative read probes; initial worktree suite ran 433 tests with 409 passes and 24 skips.",
-        "control_center/stages/ca-20/index.html and reference-summary.json publish the 30-task ladder, plain-English task guide and four actual openCARP v20.0 reference figures. Spark aarch64 parity, Linux Landlock checks and scored model runs remain pending."
+        "control_center/stages/ca-20/index.html and reference-summary.json publish the 30-task ladder, plain-English task guide and four actual openCARP v20.0 reference figures. See docs/handoffs/ca20-replay.json for 14 passing Spark tests and five exact smoke/control matches. Slot 37 of CA-19 overlapped these checks and its timing may be affected."
       ]
     }
   ]

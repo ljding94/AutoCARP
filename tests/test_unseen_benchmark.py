@@ -128,7 +128,10 @@ class UnseenStructureAndIndependenceTests(unittest.TestCase):
             nat = inspect_adoption(ev, ws, arm='native', track='tier2_in_scope', passed=True, answer={})
             self.assertEqual(nat['behavior_category'], 'native_only')
 
-    @unittest.skipUnless(sys.platform == 'darwin' and Path('/usr/bin/sandbox-exec').exists(), 'macOS sandbox-exec probe')
+    @unittest.skipUnless(
+        (sys.platform == 'darwin' and Path('/usr/bin/sandbox-exec').exists()) or sys.platform == 'linux',
+        'Requires macOS sandbox-exec or Linux Landlock',
+    )
     def test_isolation_negative_read_probes_block_hidden_files_and_siblings(self):
         from evaluation.ca09.access import wrap
         from evaluation.unseen.run import resolve_isolation_root, verify_isolation_probes
