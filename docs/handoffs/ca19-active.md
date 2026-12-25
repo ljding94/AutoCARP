@@ -42,3 +42,7 @@ Different panels/model mix mean 66.7% and 75% are NOT a direct improvement estim
 Use the manager branch ca-19/accepted-comparison and synchronize main, origin/main and the live .worktrees/ca-07-integration checkout. Review the tracker at http://127.0.0.1:8765/stages/ca-19/comparison/index.html.
 
 The baseline publisher and renderer passed 14 local tests. Use .worktrees/ca-19-swarm-workflow-typed/.venv/bin/python for plotting and PDF creation. Verify the separate sensitivity report against its own source hashes. Preserve original artifact bytes including CSV line endings. Recheck the PDF visually and the gallery in WebKit.
+
+## Dedicated Spark comparison launched December 24, 22:53 EST
+
+The pilot finished and is archived at control_center/stages/ca-19/tier1/pilot/. One accepted slab submission had no detected plugin use. The full 108 new attempts exclude all four pilot and 35 interrupted shared-host attempts. On Spark check runs/ca19-tier1-spark-job.1/status.json and runs/ca19-tier1-spark-nemotron.1/cohort/run-status.json. The frozen launcher in runs/ca19-tier1-spark-payload.1 changes only the run directory prefix from tier1.py. Compare complete.json with the published spark-plan.json and cohort/summary.json before scoring. Do not relaunch or mix hosts.
