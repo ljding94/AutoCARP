@@ -19,6 +19,7 @@ Open [the notebook](index.html) locally or from the [control center](http://127.
 - **2026-12-26** · Independent [reference checks](../stages/ca-20/spark-parity.json) passed on all 12 new tasks under the original tolerances. Some raw arrays differed between hosts. Keep the Spark references pinned. Namespace restrictions blocked live evaluation. Record unrun tasks as pending.
 - **2026-12-26, 11:02 EST** · Spark again denied sandbox setup. Before scoring, the owner authorized a MacBook fallback for Tier 2 and Tier 3. The [host decision](evidence.md#planned-host-change) leaves the design unchanged. macOS preflight is pending.
 - **2026-12-26, 11:05 EST** · Independent [Mac reference review](evidence.md#mac-reference-review) passed. All 17 expected records matched the published references exactly. Execution preflight remains separate. Neither tier has scored attempts.
+- **2026-12-26, 11:29 EST** · The smoke supervisor launched after independent [Mac preflight review](evidence.md#mac-preflight-and-smoke-launch) and the manager’s configuration freeze. Only smoke testing began. Controls and both scored tiers remained pending.
 
 ## Research handoff
 
