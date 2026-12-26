@@ -9,9 +9,22 @@ import stat
 HERE = Path(__file__).resolve().parent
 BWRAP = Path("/usr/bin/bwrap")
 SYSTEM = (
-    "/usr/bin",
-    "/usr/lib",
-    "/usr/share",
+    # Spark ARM64. Bind the required tools and libraries individually.
+    *(
+        f"/usr/bin/{tool}"
+        for tool in (
+            "bash sh env python3 python3.12 cat head tail wc ls stat find grep sed awk "
+            "sort uniq cut tr xargs printf dirname basename realpath readlink which "
+            "mkdir cp mv rm touch chmod ln diff cmp sha256sum du df date sleep "
+            "timeout uname id pwd tee tar gzip gunzip mktemp od file ps nproc"
+        ).split()
+    ),
+    "/usr/lib/ld-linux-aarch64.so.1",
+    "/usr/lib/aarch64-linux-gnu",
+    "/usr/lib/python3.12",
+    "/usr/share/fonts",
+    "/usr/share/zoneinfo",
+    "/usr/share/file",
     "/etc/ld.so.cache",
     "/etc/fonts",
     "/etc/passwd",
@@ -28,9 +41,27 @@ def runtime_paths(spec, arm):
         if Path(p).name != "openCARP-src"
     ]
     if arm == "autocarp":
-        paths.append(
-            Path(spec["mcp_server"]["command"]).resolve(strict=True).parent.parent
-        )
+        # A venv interpreter can be a symlink to /usr/bin/python3. The
+        # installation belongs to the venv, not the interpreter's parent.
+        command = Path(spec["mcp_server"]["command"])
+        if (
+            not command.is_absolute()
+            or not command.is_file()
+            or command.parent.name != "bin"
+        ):
+            raise ValueError("Expected an absolute installed MCP executable")
+        venv = command.parent.parent.resolve(strict=True)
+        if command.parent.resolve(strict=True) != venv / "bin":
+            raise ValueError("Unexpected MCP bin directory alias")
+        if "isolation_root" in spec:
+            runtime = (Path(spec["isolation_root"]) / "runtime").resolve(strict=True)
+            if venv.parent != runtime or not (venv / "pyvenv.cfg").is_file():
+                raise ValueError("MCP environment outside runtime")
+            if command.resolve(strict=True) not in {
+                Path(p).resolve(strict=True) for p in SYSTEM if Path(p).is_file()
+            } and not command.resolve(strict=True).is_relative_to(venv):
+                raise ValueError("Unapproved interpreter target")
+        paths.append(venv)
     return paths
 
 
