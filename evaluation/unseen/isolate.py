@@ -10,15 +10,64 @@ import json
 import os
 from pathlib import Path
 import socketserver
+import socket
+import struct
 import subprocess
 import tempfile
 import threading
 from urllib.parse import urlsplit
 
 from evaluation.unseen.probes import verify
+from evaluation.unseen.mounts import SYSTEM, ALIASES, runtime_paths
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+
+
+def observe_actor(peer, expected_pi):
+    """Sample the real relay owner and visible descendants from the supervisor."""
+    pid, uid, _ = struct.unpack(
+        "3i", peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+    )
+    if uid != os.getuid() or pid <= 1:
+        raise RuntimeError("Unrecognized namespace relay")
+    host = os.stat("/proc/self/ns/net").st_ino
+    network = os.stat(f"/proc/{pid}/ns/net").st_ino
+    if host == network:
+        raise RuntimeError("Actor relay shares host network")
+    observed = []
+    pending = [pid]
+    seen = set()
+    while pending:
+        current = pending.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        proc = Path("/proc") / str(current)
+        try:
+            inode = (proc / "ns/net").stat().st_ino
+            args = (proc / "cmdline").read_bytes().split(b"\x00")
+            if inode != network:
+                raise RuntimeError("Actor descendant left network namespace")
+            if current != pid:
+                names = {os.path.basename(os.fsdecode(arg)) for arg in args[:4]}
+                kind = (
+                    "pi"
+                    if os.fsencode(expected_pi) in args[:4]
+                    else "mcp"
+                    if "autocarp-mcp" in names or b"autocarp.mcp_server" in args
+                    else "shell"
+                    if names & {"sh", "bash", "zsh"}
+                    else "other"
+                )
+                observed.append(dict(pid=current, kind=kind, network=inode))
+            for thread in (proc / "task").iterdir():
+                pending.extend(map(int, (thread / "children").read_text().split()))
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+    if not any(p["kind"] == "pi" for p in observed):
+        raise RuntimeError("No live Pi process observed beneath relay")
+    return dict(host_network=host, network=network, relay_pid=pid, processes=observed)
 
 
 class Transport(http.server.BaseHTTPRequestHandler):
@@ -61,6 +110,10 @@ class Transport(http.server.BaseHTTPRequestHandler):
         ):
             self.send_error(403)
             return
+        if hasattr(self.server, "actor_log"):
+            evidence = observe_actor(self.connection, self.server.pi_binary)
+            with self.server.actor_log.open("a") as log:
+                print(json.dumps(evidence), file=log)
         body = json.dumps(request, allow_nan=False).encode()
         with contextlib.closing(
             http.client.HTTPConnection(*self.server.destination, timeout=180)
@@ -167,11 +220,8 @@ def copies(paths, source, project):
     return files
 
 
-@contextlib.contextmanager
-def isolated(spec, case, task, arm, plugin, sibling, model, command, env):
+def protected_paths(spec, references, arm, plugin):
     root = Path(spec["isolation_root"]).resolve()
-    ws = case / "workspace"
-    config = case / "config"
     stage = REPO / "control_center/stages/ca-20"
     protected = [
         REPO / "README.md",
@@ -181,9 +231,7 @@ def isolated(spec, case, task, arm, plugin, sibling, model, command, env):
         HERE / "verify.py",
         HERE / "prepare.py",
         REPO / "tests/test_unseen_benchmark.py",
-        case.parents[3] / "protocol.json",
-        Path(task["references_root"]) / "expected.json",
-        sibling,
+        Path(references) / "expected.json",
         *copies(spec["protected_copies"], stage / "reference-summary.json", root),
     ]
     if (
@@ -197,12 +245,20 @@ def isolated(spec, case, task, arm, plugin, sibling, model, command, env):
         protected.append(plugin)
     if not all(p.resolve(strict=True).is_relative_to("/home") for p in protected):
         raise ValueError("Protected fixtures must be existing home files")
-    inputs = [Path(p).resolve(strict=True) for p in task["inputs"].values()]
-    runtime = [
-        Path(p).resolve(strict=True)
-        for p in spec["shared_runtime_paths"]
-        if Path(p).name != "openCARP-src"
+    return protected
+
+
+@contextlib.contextmanager
+def isolated(spec, case, task, arm, plugin, sibling, model, command, env):
+    root = Path(spec["isolation_root"]).resolve()
+    ws = case / "workspace"
+    config = case / "config"
+    protected = protected_paths(spec, task["references_root"], arm, plugin) + [
+        case.parents[3] / "protocol.json",
+        sibling,
     ]
+    inputs = [Path(p).resolve(strict=True) for p in task["inputs"].values()]
+    runtime = runtime_paths(spec, "native")
     allowed = {
         "opencarp-image/root/usr/local/lib/opencarp",
         "carputils-python",
@@ -215,8 +271,7 @@ def isolated(spec, case, task, arm, plugin, sibling, model, command, env):
     }
     if any(str(p.relative_to(root / "runtime")) not in allowed for p in runtime):
         raise ValueError("Unreviewed shared path")
-    if arm == "autocarp":
-        runtime.append(Path(spec["mcp_server"]["command"]).resolve().parent.parent)
+    runtime = runtime_paths(spec, arm)
     validate_mounts(runtime, protected, root / "runtime")
     for p in inputs:
         if not p.is_file() or not p.is_relative_to(root) or p in protected:
@@ -292,19 +347,10 @@ def isolated(spec, case, task, arm, plugin, sibling, model, command, env):
                     "--dir",
                     "/run",
                 ]
-                for name in [
-                    "/usr/bin",
-                    "/usr/lib",
-                    "/usr/share",
-                    "/etc/ld.so.cache",
-                    "/etc/fonts",
-                    "/etc/passwd",
-                    "/etc/group",
-                    "/etc/localtime",
-                ]:
+                for name in SYSTEM:
                     if Path(name).exists():
                         base += ["--ro-bind", name, name]
-                for name in ["bin", "lib", "lib64", "sbin"]:
+                for name in ALIASES:
                     if Path("/" + name).is_symlink():
                         base += ["--symlink", os.readlink("/" + name), "/" + name]
                 for path in runtime + inputs:
@@ -350,6 +396,8 @@ def isolated(spec, case, task, arm, plugin, sibling, model, command, env):
                 probes.append(network_proof(base + suffix, minimal, server))
                 server.destination = (url.hostname, url.port)
                 server.token = token
+                server.actor_log = case / "actor-network.jsonl"
+                server.pi_binary = spec["pi"]["binary"]
                 if command[1].split("/")[-1] != "linux_access.py":
                     raise ValueError("Unrecognized Pi wrapper")
                 yield [*base, *suffix, *command[3:]], minimal, probes

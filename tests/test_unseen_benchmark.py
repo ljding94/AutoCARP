@@ -630,6 +630,24 @@ class UnseenRunnerBothArmSmokeTests(unittest.TestCase):
                 },
             },
         }
+        # Fixture-only sandbox adapter. Production has no non-strict branch.
+        from contextlib import nullcontext
+        from unittest.mock import patch
+        from evaluation.unseen.run import verify_isolation_probes
+
+        def fixture_boundary(spec, case, task, arm, plugin, sibling, model, command, env):
+            self.assertEqual(Path(spec['pi']['binary']), fake_pi)
+            self.assertEqual(fake_pi.read_text(), FAKE_PI_SCRIPT.replace('__PYTHON__', str(base_python)))
+            self.assertEqual(model['id'], 'fixture-model')
+            probes = verify_isolation_probes(command[:3], case, iso_root, task, arm, plugin, sibling)
+            return nullcontext((command, env, probes))
+
+        spec['strict_isolation'] = True
+        for mock in (patch('evaluation.unseen.isolate.isolated', fixture_boundary),
+                     patch('evaluation.reliability.cleanup.cleanup', return_value={
+                         'passed': True, 'case_processes_alive_at_agent_exit': False, 'remaining': []})):
+            mock.start()
+            self.addCleanup(mock.stop)
         smoke_tasks = catalog.build(ref_root, fake_mesh, fake_examples, tracks=(TRACK_SMOKE,))
         ctrl_task = [t for t in catalog.build(ref_root, fake_mesh, fake_examples, tracks=(TRACK_CONTROL,)) if t['id'] == 'ctrl-unsupported-model'][0]
         return scratch, ext, spec, smoke_tasks, ctrl_task

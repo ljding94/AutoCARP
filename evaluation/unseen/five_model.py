@@ -8,7 +8,9 @@ import os
 from pathlib import Path
 import sys
 
-from evaluation.unseen import catalog
+from evaluation.unseen import catalog, mounts
+from evaluation.unseen.isolate import protected_paths
+from evaluation.unseen.run import resolve_plugin_probe_file
 from evaluation.unseen.design import (
     designs,
     TRACK_TIER2,
@@ -109,7 +111,7 @@ def freeze(config, phase):
     )
     require(set(config["specs"]) == set(PROFILES), "five profiles")
     runtimes = {m: profile(config["specs"][m], m) for m in PROFILES}
-    refs = Path(config["references"])
+    refs = Path(config["references"]).resolve()
     repo = Path(__file__).resolve().parents[2]
     source = {
         str(p.relative_to(repo)): sha(p) for p in (repo / "evaluation").rglob("*.py")
@@ -139,6 +141,26 @@ def freeze(config, phase):
         profiles=PROFILES,
         config_digest=digest(config),
         runtime=runtimes,
+        inventory=mounts.measure(config),
+        task_hashes={t["id"]: digest([t]) for t in tasks},
+        task_inputs={t["id"]: input_hashes([t]) for t in tasks},
+        reference_hashes={
+            str(refs / k): sha(refs / k) for k in ("expected.json", "provenance.json")
+        },
+        protected={
+            m: {
+                arm: list(
+                    map(
+                        str,
+                        protected_paths(
+                            spec, refs, arm, resolve_plugin_probe_file(spec)
+                        ),
+                    )
+                )
+                for arm in ("native", "autocarp")
+            }
+            for m, spec in config["specs"].items()
+        },
         source=source,
         inputs=inputs,
         skills=skills,
@@ -150,21 +172,81 @@ def freeze(config, phase):
     ), tasks
 
 
-def verify_slot(folder, slot):
-    receipt = load(folder / "receipt.json")
-    cohort = folder / "cohort"
+def binding(root, plan, release_sha):
     require(
-        receipt["slot"] == slot and receipt["summary"] == sha(cohort / "summary.json"),
-        "checkpoint mismatch",
+        not (root / "plan.json").is_symlink()
+        and not (root / "release.json").is_symlink(),
+        "aliased release",
     )
+    require(
+        plan == load(root / "plan.json") and sha(root / "release.json") == release_sha,
+        "plan or release changed",
+    )
+    authorize(root, plan, load(root / "release.json"))
+    return dict(
+        plan=sha(root / "plan.json"),
+        release=release_sha,
+        inventory=digest(plan["inventory"]),
+    )
+
+
+def start_record(identity, index, slot, done):
+    return dict(**identity, index=index, slot=slot, previous=done[-1] if done else None)
+
+
+def inspect_slot(folder, start, plan):
+    slot = start["slot"]
+    require(load(folder / "started.json") == start, "start mismatch")
+    cohort = folder / "cohort"
     summary = load(cohort / "summary.json")
+    protocol = load(cohort / "protocol.json")
+    model = slot["model"]
+    task_id = slot["task_id"]
+    expected = dict(
+        model=model,
+        model_id=model.split("/", 1)[1],
+        profile_sha256=plan["profiles"][model],
+        runtime_identity=plan["runtime"][model],
+        slot_trial=slot["trial"],
+        arms=[slot["arm"]],
+        tracks=[slot["track"]],
+        trials=1,
+        planned_attempts=1,
+        track_planned_attempts={slot["track"]: 1},
+        per_task_seconds={task_id: slot["seconds"]},
+        max_tools_per_attempt=slot["tools"],
+        repeated_calls_limit=slot["repeated_calls"],
+        manual_help=False,
+        automatic_retries=False,
+        input_hashes=plan["task_inputs"][task_id],
+        reference_hashes=plan["reference_hashes"],
+        evaluator_hashes={
+            k: v
+            for k, v in plan["source"].items()
+            if Path(k).parent == Path("evaluation/unseen")
+        },
+    )
+    require(
+        protocol == summary["protocol"]
+        and all(protocol[k] == v for k, v in expected.items()),
+        "protocol mismatch",
+    )
+    require(digest(protocol["tasks"]) == plan["task_hashes"][task_id], "task drift")
+    require(
+        sha(cohort / "config/models.json") == plan["profiles"][model], "model config"
+    )
     (row,) = summary["cases"]
     require(
-        summary["protocol"]["model"] == slot["model"]
-        and all(row[k] == slot[k] for k in ("track", "task_id", "trial", "arm")),
+        all(row[k] == slot[k] for k in ("track", "task_id", "trial", "arm")),
         "wrong slot",
     )
-    d = cohort / "pi" / slot["task_id"] / f"trial-{slot['trial']}" / slot["arm"]
+    d = cohort / "pi" / task_id / f"trial-{slot['trial']}" / slot["arm"]
+    require(
+        d.resolve() == d
+        and row["case_path"] == str(d.relative_to(cohort))
+        and list((cohort / "pi").glob("*/*/*")) == [d],
+        "unexpected case",
+    )
     require(
         load(d / "verdict.json") == row
         and sha(d / "events.jsonl") == row["events_sha256"],
@@ -177,15 +259,105 @@ def verify_slot(folder, slot):
         and not clean["case_processes_alive_at_agent_exit"],
         "cleanup",
     )
+    status = load(cohort / "run-status.json")
+    integrity = load(cohort / "input-integrity.json")
     require(
-        load(cohort / "input-integrity.json")["passed"]
-        and load(cohort / "run-status.json")["state"] == "complete_awaiting_review",
+        integrity["passed"]
+        and integrity["before"] == integrity["after"] == protocol["input_hashes"]
+        and status["state"] == "complete_awaiting_review"
+        and status["completed"] == status["planned"] == 1
+        and status["model"] == expected["model_id"],
         "incomplete",
     )
-    return sha(folder / "receipt.json")
+    probes = load(d / "isolation-probes.json")
+    require(
+        probes
+        and row["checks"]["isolation_probes"]
+        and all(p["passed"] is True for p in probes),
+        "failed probes",
+    )
+    net = probes[-1]
+    require(
+        net["target"] == "network_namespace"
+        and net["network"] != net["host_network"]
+        and net["interfaces"] == ["lo"]
+        and net["statuses"] == [403, 403, 200]
+        and net["listener_errno"] in (1, 13, 111)
+        and net["external_errno"] in (1, 13, 101, 113),
+        "network proof",
+    )
+    actual = [
+        json.loads(line)
+        for line in (d / "actor-network.jsonl").read_text().splitlines()
+    ]
+    require(
+        actual
+        and all(
+            sample["network"] != sample["host_network"] == net["host_network"]
+            and any(proc["kind"] == "pi" for proc in sample["processes"])
+            and all(
+                proc["network"] == sample["network"] for proc in sample["processes"]
+            )
+            for sample in actual
+        ),
+        "missing live Pi network evidence",
+    )
+    files = probes[:-1]
+    positives = {
+        "workspace_task",
+        *(f"input_{i}" for i in range(len(protocol["tasks"][0]["inputs"]))),
+    }
+    if slot["arm"] == "autocarp":
+        positives.add("plugin_runtime")
+    require(
+        {p["target"] for p in files if p["expected_readable"]} == positives,
+        "positive controls",
+    )
+    for p in files:
+        require(
+            p["actual_readable"] is p["expected_readable"]
+            and (
+                p["evidence"] == "matching_bytes"
+                if p["expected_readable"]
+                else p["evidence"] in ("EPERM", "EACCES")
+            ),
+            "probe result",
+        )
+    denied = [p["source_path"] for p in files if not p["expected_readable"]]
+    require(
+        denied
+        == plan["protected"][model][slot["arm"]][:]
+        + [str(cohort / "protocol.json"), str(cohort / "_sibling_sentinel/secret.txt")],
+        "protected targets",
+    )
+    seals = {}
+    for p in [
+        folder / "started.json",
+        cohort / "summary.json",
+        cohort / "protocol.json",
+        cohort / "input-integrity.json",
+        cohort / "run-status.json",
+        d / "isolation-probes.json",
+        d / "actor-network.jsonl",
+        d / "events.jsonl",
+        d / "verdict.json",
+        d / "cleanup.json",
+    ]:
+        require(p.resolve() == p and p.is_file(), "aliased evidence")
+        seals[str(p.relative_to(folder))] = sha(p)
+    return dict(**start, evidence=seals)
 
 
-def prefix(root, slots):
+def verify_slot(folder, start, plan):
+    receipt = folder / "receipt.json"
+    require(
+        not receipt.is_symlink() and load(receipt) == inspect_slot(folder, start, plan),
+        "checkpoint mismatch",
+    )
+    return sha(receipt)
+
+
+def prefix(root, slots, release_sha=None):
     completed = []
     files = sorted(root.glob("slot-*"))
     require(len(files) <= len(slots), "extra slot")
@@ -194,7 +366,14 @@ def prefix(root, slots):
             folder.name == f"slot-{index:03d}" and not folder.is_symlink(),
             "gap or alias",
         )
-        completed.append(verify_slot(folder, slots[index]))
+        if index == 0:
+            plan = load(root / "plan.json")
+            require(
+                slots == plan["slots"] == inventory(plan["phase"]), "manifest mismatch"
+            )
+            identity = binding(root, plan, release_sha)
+        start = start_record(identity, index, slots[index], completed)
+        completed.append(verify_slot(folder, start, plan))
     return completed
 
 
@@ -212,6 +391,11 @@ def authorize(root, plan, release):
     for key, pin in release["evidence"].items():
         p = root / "evidence" / f"{key}.json"
         require(sha(p) == pin and load(p)["passed"] is True, key)
+    require(
+        load(root / "evidence/runtime.json")["inventory_sha256"]
+        == digest(plan["inventory"]),
+        "unreviewed mounts",
+    )
     require(
         load(root / "evidence/tier1_verified.json")["unique_slots"] == 108, "Tier 1"
     )
@@ -252,16 +436,20 @@ def main():
             "changed or complete",
         )
         require(sha(root / "release.json") == args.release_sha256, "release")
-        authorize(root, plan, load(root / "release.json"))
+        identity = binding(root, plan, args.release_sha256)
         slots = plan["slots"]
-        done = prefix(root, slots)
+        done = prefix(root, slots, args.release_sha256)
         for index, slot in enumerate(slots[len(done) :], len(done)):
             if (root / "STOP").exists():
                 return
             require(freeze(config, args.phase)[0] == plan, "runtime drift")
             folder = root / f"slot-{index:03d}"
             folder.mkdir()
-            save(folder / "started.json", slot)
+            require(
+                binding(root, plan, args.release_sha256) == identity, "release drift"
+            )
+            start = start_record(identity, index, slot, done)
+            save(folder / "started.json", start)
             (task,) = [t for t in tasks if t["id"] == slot["task_id"]]
             spec = config["specs"][slot["model"]]
             run_cohort(
@@ -273,19 +461,19 @@ def main():
                 slot_trial=slot["trial"],
             )
             require(freeze(config, args.phase)[0] == plan, "post-run drift")
-            save(
-                folder / "receipt.json",
-                dict(slot=slot, summary=sha(folder / "cohort/summary.json")),
+            require(
+                binding(root, plan, args.release_sha256) == identity, "release drift"
             )
-            done.append(verify_slot(folder, slot))
-        require(prefix(root, slots) == done, "final integrity")
+            save(folder / "receipt.json", inspect_slot(folder, start, plan))
+            done.append(verify_slot(folder, start, plan))
+        require(prefix(root, slots, args.release_sha256) == done, "final integrity")
         save(
             root / "complete.json",
             dict(
                 phase=args.phase,
                 slots=len(done),
                 receipts=done,
-                plan=sha(root / "plan.json"),
+                **identity,
             ),
         )
 

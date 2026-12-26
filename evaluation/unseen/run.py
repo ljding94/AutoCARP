@@ -6,7 +6,6 @@ read-only. Never edits frozen evaluators or pools distinct tracks/models.
 """
 from __future__ import annotations
 
-from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -164,7 +163,7 @@ def run_cohort(
     from evaluation.remote.campaign import runtime_identity
     from evaluation.unseen.verify import grade
 
-    if check_availability and spec.get('strict_isolation') is not True:
+    if spec.get('strict_isolation') is not True:
         raise ValueError('Live Pi requires the strict Linux execution boundary')
     out_root = Path(root).resolve()
     out_root.mkdir(parents=True, exist_ok=False)
@@ -243,6 +242,8 @@ def run_cohort(
         'automatic_retries': False,
         'manual_help': False,
         'runtime_identity': identity,
+        'slot_trial': slot_trial,
+        'profile_sha256': sha(config_dir / 'models.json'),
         'input_hashes': inputs_before,
         'reference_hashes': ref_hashes,
         'evaluator_hashes': eval_hashes,
@@ -292,16 +293,9 @@ def run_cohort(
             (ws / 'deliverable-contract.md').write_text(DELIVERABLE_CONTRACT)
             write_json(ws / 'response-schema.json', task['response_schema'])
 
-            strict = frozen_spec.get('strict_isolation', False)
-            if strict:
-                from evaluation.unseen.isolate import isolated
-                boundary = isolated(frozen_spec, case_dir, task, arm, plugin_file,
-                                    sibling_sentinel, chosen, command, env)
-            else:
-                probes = verify_isolation_probes(
-                    command[:3], case_dir, isolation_root, task, arm, plugin_file, sibling_sentinel
-                )
-                boundary = nullcontext((command, env, probes))
+            from evaluation.unseen.isolate import isolated
+            boundary = isolated(frozen_spec, case_dir, task, arm, plugin_file,
+                                sibling_sentinel, chosen, command, env)
             with boundary as (command, env, probes):
                 write_json(case_dir / 'isolation-probes.json', probes)
                 if not all(p['passed'] for p in probes):
@@ -324,12 +318,11 @@ def run_cohort(
                 )
                 elapsed_wall = time.time() - case_wall0
                 elapsed_mono = time.monotonic() - case_mono0
-            if strict:
-                from evaluation.reliability.cleanup import cleanup
-                clean = cleanup(case_dir)
-                write_json(case_dir / 'cleanup.json', clean)
-                if not clean['passed'] or clean['remaining']:
-                    raise RuntimeError('Case processes still running')
+            from evaluation.reliability.cleanup import cleanup
+            clean = cleanup(case_dir)
+            write_json(case_dir / 'cleanup.json', clean)
+            if not clean['passed'] or clean['remaining']:
+                raise RuntimeError('Case processes still running')
             stop_reason = term['stop_reason']
             exit_code = 124 if stop_reason == 'time_limit' else term['exit_code']
             clock_gap = stop_reason == 'clock_gap' or abs(elapsed_wall - elapsed_mono) > 5.0
@@ -409,7 +402,7 @@ def run_cohort(
             write_json(out_root / 'summary.json', {
                 'schema_version': 1, 'protocol': protocol, 'cases': cases, 'by_track': build_by_track(),
             })
-            if strict and (clean['case_processes_alive_at_agent_exit'] or not inputs_unchanged
+            if (clean['case_processes_alive_at_agent_exit'] or not inputs_unchanged
                            or not usage_cov.get('started_model_messages')):
                 raise RuntimeError('Review case cleanup, input integrity or missing model traffic')
             if clock_gap:
@@ -435,7 +428,7 @@ def run_cohort(
         write_status('complete_awaiting_review')
         return summary
     except Exception as err:
-        if frozen_spec.get('strict_isolation') and 'case_dir' in locals():
+        if 'case_dir' in locals():
             from evaluation.reliability.cleanup import cleanup
             write_json(case_dir / 'blocked.json', {
                 'type': type(err).__name__, 'error': str(err)[:500],
