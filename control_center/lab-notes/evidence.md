@@ -10,6 +10,7 @@
 | CA-19 Tier 1 | 270 matched comparisons on familiar tasks, frozen at `129fa79` | [Verdicts and summary digests](../stages/ca-19/tier1/comparison.json). Describe acceptance under the frozen grader for these models and tasks. |
 | CA-20 Spark reference checks | 12 scientific tasks checked at `833c925` | [Tolerance and exact comparisons](../stages/ca-20/spark-parity.json) and [reference summary](../stages/ca-20/reference-summary.json). These checks concern reference reproducibility only. |
 | CA-20 Mac reference checks | 17 expected records, 15 fully recomputed | [Independent review](#mac-reference-review) of the Mac source tree only. No agent scores. |
+| CA-20 Mac preflight | Technical review passed, smoke supervisor launched | [Setup diagnostics](#mac-preflight-and-smoke-launch). Exclude both probe rounds from all attempt counts. |
 | CA-20 Tier 2 | 0 scored, 120 planned | [In-scope tasks](../stages/ca-20/index.html). Acceptance pending. |
 | CA-20 Tier 3 | 0 scored, 120 planned | [Out-of-catalog tasks](../stages/ca-20/index.html). Acceptance pending. |
 
@@ -40,7 +41,7 @@ For [parity](../stages/ca-20/spark-parity.json), count only the scientific task 
 
 ### Planned host change
 
-On 26 December at 11:02 EST, Spark again denied sandbox setup. The manager recorded owner approval for MacBook execution before any Tier 2 or Tier 3 scoring. macOS preflight is in preparation. Spark remains the Nemotron inference host. Retain the same five models, arms, repeats, controls and pinned references.
+On 26 December at 11:02 EST, Spark again denied sandbox setup. The manager recorded owner approval for MacBook execution before any Tier 2 or Tier 3 scoring. At that point macOS preflight was in preparation. Spark remains the Nemotron inference host. Retain the same five models, arms, repeats, controls and pinned references.
 
 Record execution and inference hosts separately for each arm, alongside the preflight revision and reference checks. Compare durations within matched pairs on the same execution host. Differences in execution speed and inference latency can affect elapsed time and timeouts across hosts. Keep cross-host timing summaries separate from within-host comparisons.
 
@@ -51,6 +52,23 @@ Record execution and inference hosts separately for each arm, alongside the pref
 Reviewers independently recomputed the measurements for all 12 scientific tasks, both smoke tasks and the subthreshold control exactly. The state-mismatch and unsupported-model controls include fields outside that numerical check. One fresh workflow replay reproduced the numerical results and preserved the originals.
 
 Private review receipt SHA-256 `d461e1682b24a155d9abcdbb029cf3bfd3fa3ae13baf380417b087dc212ae93b`. This finding applies only to the reviewed Mac runs. The Spark comparison above remains unchanged. Neither tier has scored attempts.
+
+### Mac preflight and smoke launch
+
+**26 December, 11:29 EST.** After independent technical review and the manager’s configuration freeze, the smoke supervisor launched on the Mac. The launch establishes no smoke outcomes. Controls and scoring had not started.
+
+- **Initial checks.** All ten model–arm shell probes passed independent review. The first simulator checks failed to resolve parameter snapshots and carputils settings.
+- **Reviewed configuration.** The staged MPICH 5.0.0 runtime used one rank without TCP. The simulator executables, frozen inputs, grader and tolerances stayed unchanged. All ten refreshed technical probes passed across five models and two arms.
+- **Scientific checks.** All 17 protocols matched. All 111 scientific fields across the 12 tier tasks matched exactly, as did all six supplied input hashes. The workflow replay reproduced the numerical results and preserved the originals.
+- **Raw files.** Of 53 selected comparisons, 51 matched byte for byte. The two auxiliary restitution state files differed only at timestamp offsets 24–26. Both graded restitution tables were byte-identical. Neither state file was a supplied input or a graded field.
+
+Private review receipt digests (SHA-256)
+
+| Check | Digest |
+|---|---|
+| Preliminary probes | `0f3b96b363972f21c60e42b15e77ef49a4a0f649e041580635ec32aa5a441f53` |
+| Refreshed probes | `92d41738b54bf435a2a2c5769840850389f6aa9a4199feb9bc7256bf6150cef0` |
+| Staged reference comparison | `98a73b1c8a2026feee80c384db9c5d656fc963550bc441d9c37a4d9ff274d5e5` |
 
 ## Open reporting questions
 
