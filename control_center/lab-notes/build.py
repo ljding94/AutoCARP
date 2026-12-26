@@ -41,6 +41,14 @@ def generate():
 
     raw = json.loads(evidence(TIER + "comparison.json"))
     plan = json.loads(evidence(TIER + "pilot/spark-plan.json"))
+    # Both sources determine the exported Tier 1 rows at 129fa79.
+    frozen = {
+        "comparison.json": "7a72aeba55a5174e259c7ce26f7810608d6b84de7cdcfd2f27715479a2cec8e4",
+        "pilot/spark-plan.json": "fff3aca6e618d55586f36a7615d92d5dee4b0287c8288c6f1e91dbe568380af5",
+    }
+    for name, digest in frozen.items():
+        if sources[TIER + name] != digest:
+            raise ValueError(f"{name} differs from 129fa79. Record corrections separately.")
     tasks = list(plan["task_sha256"])
     expected = {(task, trial) for task in tasks for trial in range(1, 4)}
     if len(expected) != 54 or {k for k, v in raw.items() if v["state"] == "complete"} != set(MODELS):

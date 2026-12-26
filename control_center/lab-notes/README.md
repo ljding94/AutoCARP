@@ -4,6 +4,7 @@ Open [the notebook](index.html) locally or from the [control center](http://127.
 
 | File | Unit of observation |
 |---|---|
+| [Paper evidence index](evidence.md) | Reporting scope, source revisions, exclusions and open questions for each study |
 | [Study history](history.csv) | One prior experiment or related series, including exclusions and links relative to control_center |
 | [Tier 1 comparisons](tier1-pairs.csv) | One matched model, task and trial. A 1 denotes acceptance under the frozen grader and a 0 denotes failure. |
 | [Tier 1 resources](tier1-arms.csv) | One model and arm. Minutes and calls include failures. Token counts include only complete cases. |
@@ -16,6 +17,7 @@ Open [the notebook](index.html) locally or from the [control center](http://127.
 - **2026-12-25** · The owner approved the separate Tier 2 and Tier 3 protocol. The prior failed development gate remains 3/4. Keep the frozen plugin and separate denominators.
 - **2026-12-26** · The last dedicated trial completed. Four audited segments preserved all 108 unique attempts. Store the [published comparison at 129fa79](https://github.com/ljding94/AutoCARP/blob/129fa79/control_center/stages/ca-19/tier1/comparison.json) as the Tier 1 baseline. The descriptive benefit varies substantially by model.
 - **2026-12-26** · Independent [reference checks](../stages/ca-20/spark-parity.json) passed on all 12 new tasks under the original tolerances. Some raw arrays differed between hosts. Keep the Spark references pinned. Namespace restrictions blocked live evaluation. Record unrun tasks as pending.
+- **2026-12-26, 11:02 EST** · Spark again denied sandbox setup. Before scoring, the owner authorized a MacBook fallback for Tier 2 and Tier 3. The [host decision](evidence.md#planned-host-change) leaves the design unchanged. macOS preflight is pending.
 
 ## Research handoff
 
@@ -25,5 +27,5 @@ The manager sends the manuscript writer each experiment result and summary, incl
 
 1. Before launch record date, question, tier, model and host, plugin and evaluator revisions, task and input hashes, budgets, planned arms, order, repetitions, controls and exclusions. Link the approved plan.
 2. After execution record attempted and accepted counts, paired outcomes, timeouts, elapsed time, tools, helper use and token coverage. Preserve stopped attempts, failures and any changes to the plan. Include links to figures, source summaries and independent checks. Keep credentials, private transcripts and machine-specific configurations out of Git.
-3. Append the dated interpretation, limitations and next decision here. Add historical records to `history.json` with a public evidence path. For new scored tiers use distinct source tables and exports. Keep Tier 1 frozen. Update `template.html` and the roadmap alongside the evidence. If a result is corrected, keep the previous revision and explain the change.
+3. Update the [paper evidence index](evidence.md) with the dated source revision, verification status and remaining gaps. Append the dated interpretation, limitations and next decision here. Add historical records to `history.json` with a public evidence path. For new scored tiers use distinct source tables and exports. Keep Tier 1 frozen. Update `template.html` and the roadmap alongside the evidence. If a result is corrected, keep the previous revision and explain the change.
 4. From the repository root run `python3 control_center/lab-notes/build.py` and then `python3 control_center/lab-notes/build.py --check`. Review the source manifest diff and commit the generated files alongside the evidence. The builder uses only local files and never launches an agent.

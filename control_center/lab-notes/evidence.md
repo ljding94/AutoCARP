@@ -1,0 +1,54 @@
+# Paper evidence index
+
+**CA-20 · 26 December 2026** · [Notebook](index.html) · [Source digests](sources.json) · [Recording procedure](README.md)
+
+## Which records belong together?
+
+| Evidence | Unit and status | Source and permitted use |
+|---|---|---|
+| CA-08 through CA-19 history | 44 independently checked entries at `b2a57eb` | [Study register](history.csv) from [history.json](history.json). Use each row’s result, caveat, source and supplement together. Some entries revisit the same attempts. Never sum across studies. |
+| CA-19 Tier 1 | 270 matched comparisons on familiar tasks, frozen at `129fa79` | [Verdicts and summary digests](../stages/ca-19/tier1/comparison.json). Describe acceptance under the frozen grader for these models and tasks. |
+| CA-20 reference checks | 12 scientific tasks checked at `833c925` | [Tolerance and exact comparisons](../stages/ca-20/spark-parity.json) and [reference summary](../stages/ca-20/reference-summary.json). These checks concern reference reproducibility only. |
+| CA-20 Tier 2 | 0 scored, 120 planned | [In-scope tasks](../stages/ca-20/index.html). Acceptance pending. |
+| CA-20 Tier 3 | 0 scored, 120 planned | [Out-of-catalog tasks](../stages/ca-20/index.html). Acceptance pending. |
+
+## Tier 1 reconstruction
+
+Join [pairs](tier1-pairs.csv) to [arm summaries](tier1-arms.csv) by `source_key` only after aggregating pairs by model. Each pair identifies one model, task and trial. Compare native Pi with Pi plus AutoCARP `45d6cdf` (`revised_plugin`). Five models each repeated 18 tasks three times per arm. Treat the repeats descriptively. The 270 pairs share tasks and models.
+
+| Accepted out of 54 per arm | Native | AutoCARP |
+|---|---:|---:|
+| Mistral 5 Flash | 44 | 52 |
+| Gemma 4 31B | 3 | 37 |
+| Muse Glimmer 1.5 | 28 | 51 |
+| GPT-OSS 120B | 7 | 7 |
+| Nemotron 3.5 Super VL, dedicated run | 8 | 9 |
+| **Total out of 270** | **90** | **156** |
+
+Both passed in 76 pairs, neither in 100, native alone in 14 and AutoCARP alone in 80. The difference is 66/270 or 24.4 percentage points. The [task breakdown](index.html#tasks) retains losses and ties.
+
+- **Interruptions.** Exclude the interrupted 35-attempt Nemotron cohort and [four pilots](../stages/ca-19/tier1/pilot/pilot.json). Keep all 108 dedicated attempts across four audited segments (36 + 59 + 12 + 1), including timeouts at slots 36, 95 and 107. Concurrent reference work may affect slot 37 timing.
+- **Resources.** Native and plugin arms respectively recorded 116 and 67 timeouts, 8,147 and 7,697 tool calls and approximately 1,953.5 and 1,576.7 summed attempt minutes. These include failures and use rounded model times. Gemma and Glimmer resource checks rely on summaries. Reviewers checked individual attempts for the other three models.
+- **Usage.** Complete reports cover 158/270 and 204/270 attempts respectively. The remaining 112 and 66 are unknown. Complete cases can include timeouts. The subsets differ, precluding a total token or cost comparison.
+
+## CA-20 boundaries
+
+The [development gate](../stages/ca-19/fleet-full/results/results.json) remains failed at 3/4 (`gate.records`). The owner approved a [separate protocol](../../evaluation/unseen/README.md) on 25 December. Each tier plans six tasks × five models × two arms × two trials. Track 20 smoke attempts and 30 integrity controls separately. Leave pass rates blank until scoring.
+
+For [parity](../stages/ca-20/spark-parity.json), count only the scientific task keys in `within_frozen_tolerance`. All 12 passed. Under `exact_matches`, Tier 2 matched exactly on 5/6 and Tier 3 on 4/6. The three differences were `t2-equilibration-workflow`, `t3-ohara-herg-block` and `t3-voltage-clamp-iv`. Exclude smoke and control keys. Public references predated scoring, so prior exposure cannot be ruled out.
+
+### Planned host change
+
+On 26 December at 11:02 EST, Spark again denied sandbox setup. The manager recorded owner approval for MacBook execution before any Tier 2 or Tier 3 scoring. macOS preflight is in preparation. Spark remains the Nemotron inference host. Retain the same five models, arms, repeats, controls and pinned references.
+
+Record execution and inference hosts separately for each arm, alongside the preflight revision and reference checks. Compare durations within matched pairs on the same execution host. Differences in execution speed and inference latency can affect elapsed time and timeouts across hosts. Keep cross-host timing summaries separate from within-host comparisons.
+
+## Open reporting questions
+
+| Before reporting | Evidence still needed |
+|---|---|
+| Reproducing individual Tier 1 cohorts | The [dedicated Nemotron plan](../stages/ca-19/tier1/pilot/spark-plan.json) supplies the plugin revision used in the arm export. Map each other source key to its own verified model, evaluator, task, budget and execution-order record. The comparison’s summary hashes alone do not establish those settings. |
+| Explaining why acceptance changed | The pair export contains verdicts only. Obtain reviewed helper-use and failure categories by attempt before attributing changes to a mechanism. Arm totals cannot identify which pairs timed out. |
+| Reporting new scientific outcomes | Record the frozen task and input hashes, simulator and carputils versions, resolved configurations, reference revision, tolerances and independent checks. Link the isolation, live Pi, smoke and control reviews before adding scored results. |
+
+Append dated changes with a source revision and review status. Preserve prior versions and denominators when correcting a record. Link only shareable summaries here.
