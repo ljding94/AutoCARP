@@ -125,8 +125,24 @@ def generate():
         raise ValueError("Unmatched supplemental citations")
     for source in ("stages/ca-20/spark-parity.json", "stages/ca-20/reference-summary.json"):
         evidence(source)
+    smoke_rows = list(csv.DictReader(io.StringIO(evidence("lab-notes/ca20-smoke.csv").decode())))
+    if [r["slot"] for r in smoke_rows] != [f"{i:03}" for i in range(20)]:
+        raise ValueError("Incomplete CA-20 public smoke record")
+    smoke = []
+    for arm, label in (("native", "Native Pi"), ("autocarp", "Pi with AutoCARP")):
+        cases = [r for r in smoke_rows if r["arm"] == arm]
+        if len(cases) != 10 or len({(r["model"], r["task"]) for r in cases}) != 10:
+            raise ValueError(f"Review smoke assignments for {arm}")
+        outcomes = ("accepted", "timed_out", "scientific_or_deliverable_mismatch")
+        passed, timeout, mismatch = (sum(r["outcome"] == k for r in cases) for k in outcomes)
+        seconds = sum(float(r["actor_seconds"]) for r in cases)
+        tools, calls, coverage = (sum(int(r[k]) for r in cases)
+                                  for k in ("tool_calls", "model_calls", "usage_complete"))
+        smoke.append(f"<tr><th>{label}</th><td>{passed}/10</td><td>{timeout}</td>"
+                     f"<td>{mismatch}</td><td>{seconds:,.2f}</td><td>{tools}</td>"
+                     f"<td>{calls}</td><td>{coverage}/10</td></tr>")
     page = Template((HERE / "template.html").read_text()).substitute(
-        results="".join(comparisons), resources="".join(resources),
+        smoke="".join(smoke), results="".join(comparisons), resources="".join(resources),
         matrix="".join(matrix), history="\n".join(records))
     return {"index.html": page, "tier1-pairs.csv": csv_text(pairs),
             "tier1-arms.csv": csv_text(arms), "history.csv": csv_text(entries),
