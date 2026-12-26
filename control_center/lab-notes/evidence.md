@@ -8,7 +8,8 @@
 |---|---|---|
 | CA-08 through CA-19 history | 44 independently checked entries at `b2a57eb` | [Study register](history.csv) from [history.json](history.json). Use each row’s result, caveat, source and supplement together. Some entries revisit the same attempts. Never sum across studies. |
 | CA-19 Tier 1 | 270 matched comparisons on familiar tasks, frozen at `129fa79` | [Verdicts and summary digests](../stages/ca-19/tier1/comparison.json). Describe acceptance under the frozen grader for these models and tasks. |
-| CA-20 reference checks | 12 scientific tasks checked at `833c925` | [Tolerance and exact comparisons](../stages/ca-20/spark-parity.json) and [reference summary](../stages/ca-20/reference-summary.json). These checks concern reference reproducibility only. |
+| CA-20 Spark reference checks | 12 scientific tasks checked at `833c925` | [Tolerance and exact comparisons](../stages/ca-20/spark-parity.json) and [reference summary](../stages/ca-20/reference-summary.json). These checks concern reference reproducibility only. |
+| CA-20 Mac reference checks | 17 expected records, 15 fully recomputed | [Independent review](#mac-reference-review) of the Mac source tree only. No agent scores. |
 | CA-20 Tier 2 | 0 scored, 120 planned | [In-scope tasks](../stages/ca-20/index.html). Acceptance pending. |
 | CA-20 Tier 3 | 0 scored, 120 planned | [Out-of-catalog tasks](../stages/ca-20/index.html). Acceptance pending. |
 
@@ -42,6 +43,14 @@ For [parity](../stages/ca-20/spark-parity.json), count only the scientific task 
 On 26 December at 11:02 EST, Spark again denied sandbox setup. The manager recorded owner approval for MacBook execution before any Tier 2 or Tier 3 scoring. macOS preflight is in preparation. Spark remains the Nemotron inference host. Retain the same five models, arms, repeats, controls and pinned references.
 
 Record execution and inference hosts separately for each arm, alongside the preflight revision and reference checks. Compare durations within matched pairs on the same execution host. Differences in execution speed and inference latency can affect elapsed time and timeouts across hosts. Keep cross-host timing summaries separate from within-host comparisons.
+
+### Mac reference review
+
+**26 December, 11:05 EST.** Independent review covered 814 files in the Mac source tree. All 17 expected records matched exactly, including six tasks per scientific tier, two smoke tasks and three controls. The expected-file digest matches the [published reference summary](../stages/ca-20/reference-summary.json).
+
+Reviewers independently recomputed the measurements for all 12 scientific tasks, both smoke tasks and the subthreshold control exactly. The state-mismatch and unsupported-model controls include fields outside that numerical check. One fresh workflow replay reproduced the numerical results and preserved the originals.
+
+Private review receipt SHA-256 `d461e1682b24a155d9abcdbb029cf3bfd3fa3ae13baf380417b087dc212ae93b`. This finding applies only to the reviewed Mac runs. The Spark comparison above remains unchanged. Neither tier has scored attempts.
 
 ## Open reporting questions
 
