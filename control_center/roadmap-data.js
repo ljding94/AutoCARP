@@ -517,7 +517,7 @@ globalThis.autocarpRoadmap = {
       "title": "Improve AutoCARP on the original benchmark and retain hard-task stress results",
       "status": "in_progress",
       "area": "Shared-core evidence export, provided-recording analysis, matched model comparison and resource accounting",
-      "summary": "Tier 1 on Spark. Mistral passed 52/54 with AutoCARP versus 44/54 native. GPT-OSS tied at 7/54. Gemma passed 37 vs 3 and Glimmer 51 vs 28. Nemotron stopped after 35 attempts. Dedicated Spark hosting passed endpoint checks. One of four unscored pilot attempts passed. Dedicated trial 1 recorded 1/18 native and 3/18 plugin. After a cleanup stop, the remaining 72 attempts resumed on December 25 without retries. Five models selected. Scout is paused. The builder is reviewing Nemotron timeouts and process cleanup. See stages/ca-19/tier1/pilot/index.html.",
+      "summary": "Tier 1 on Spark. Mistral passed 52/54 with AutoCARP versus 44/54 native. GPT-OSS tied at 7/54. Gemma passed 37 vs 3 and Glimmer 51 vs 28. Dedicated Nemotron passed 9 vs 8. All 540 Tier 1 attempts are complete. The interrupted lab run and pilot are excluded.",
       "depends_on": [
         "CA-17"
       ],
@@ -529,6 +529,7 @@ globalThis.autocarpRoadmap = {
         "Report full-cohort and success-only time/tools/input/output/cache tokens, missing usage and failure-resource cost. Monetary cost remains unknown without explicit sourced prices. No model/task selection to advertise favorable outcomes."
       ],
       "evidence": [
+        "December 26. Independent review verified 108 unique dedicated Nemotron attempts across four segments (36 + 59 + 12 + 1). Cleanup stops and failures retained. Attempt 37 overlapped reference checks. See stages/ca-19/tier1/comparison.json under tier1-spark-nemotron.",
         "December 24. Four 108-attempt comparison receipts verified. See stages/ca-19/tier1/comparison.json for matched verdicts and coverage. Nemotron stopped on workflow-organ cleanup after 17 pairs and one unmatched timeout. Retain the interrupted trial separately.",
         "Tier 1 launch on December 23. See stages/ca-19/tier1/index.html for three verified Pi tool checks, frozen plans and the detached Spark checkpoint. The CA-18 gate remains 3/4. Local regression suite passed 422 tests with three Linux-only skips.",
         "December 23. Verified two terminal supervisors, 216 unique scheduled attempts, original verdicts and summary digests. See stages/ca-19/fleet-full/results/index.html and report.pdf. The separate development gate failed 3/4. The queue nevertheless dispatched the Mistral replication. Local suite passed 420 of 423 with three Linux-only skips.",
@@ -603,7 +604,7 @@ globalThis.autocarpRoadmap = {
       "title": "Evaluate 30 cardiac simulation tasks across three tiers",
       "status": "in_progress",
       "area": "Held-out Tier 2/Tier 3 tasks, independent raw graders, isolation probes and adoption telemetry",
-      "summary": "Offline review passed for 240 planned attempts across five models and 12 new tasks. The 20 smoke attempts and 30 controls stay separate. The separate protocol was approved on December 25, 2026. Scoring awaits verified Nemotron Tier 1 completion, Spark and model checks, and independent review of smoke and control runs.",
+      "summary": "Offline review passed for 240 planned attempts across five models and 12 new tasks. The 20 smoke attempts and 30 controls stay separate. The separate protocol was approved on December 25, 2026. Tier 1 verification passed. Scoring awaits Spark isolation, reference and model checks and independent review of smoke and control runs.",
       "depends_on": [
         "CA-17"
       ],
