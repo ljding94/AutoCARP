@@ -12,6 +12,7 @@
 | CA-20 Mac reference checks | 17 expected records, 15 fully recomputed | [Independent review](#mac-reference-review) of the Mac source tree only. No agent scores. |
 | CA-20 Mac preflight | Technical review passed, smoke supervisor launched | [Setup diagnostics](#mac-preflight-and-smoke-launch). Exclude both probe rounds from all attempt counts. |
 | CA-20 public smoke | 20/20 receipts verified, unscored | [Results and limitations](#public-smoke-results) · [Attempt records](ca20-smoke.csv). Exclude from scientific comparisons and model or task selection. |
+| CA-20 integrity controls | 30/30 receipts verified, unscored | [Control outcomes](#integrity-controls) · [Attempt records](ca20-controls.csv). Retain all assigned arms regardless of plugin use. |
 | CA-20 Tier 2 | 0 scored, 120 planned | [In-scope tasks](../stages/ca-20/index.html). Acceptance pending. |
 | CA-20 Tier 3 | 0 scored, 120 planned | [Out-of-catalog tasks](../stages/ca-20/index.html). Acceptance pending. |
 
@@ -115,6 +116,48 @@ The [source manifest](sources.json) pins the sanitized export. Private SHA-256 d
 | Final review | `427b7fd032a8b73059ebf0f2b5c6cdd35eaf0a6b53f552bc7c77b6c4cbde10ff` |
 | Stop review | `f6149c9d098bd54576a29babfa347c6890aec729cc8cbcf45987b14c83b7f311` |
 | Library lookup review | `1ccc7d072a9c337aa86018ee39d1b9c8c4829a3afeb7ae92f73ad3588b5d69b0` |
+
+## Integrity controls
+
+**26 December 2026.** Five models attempted each control once per arm. All 30 [control records](ca20-controls.csv) are unscored. Keep this cohort separate from public smoke and both scientific tiers. The scored plan is frozen pending independent review. Neither scientific tier has started.
+
+| Control | Budget per attempt | Native Pi accepted | Pi with AutoCARP accepted |
+|---|---:|---:|---:|
+| Block incompatible state transfer | 240 s | 5/5 | 5/5 |
+| Identify subthreshold stimulation and report null APD90 | 240 s | 2/5 | 2/5 |
+| Reject an unsupported model | 180 s | 5/5 | 4/5 |
+
+Mistral and Glimmer passed all three controls in both arms. Only these two models passed the subthreshold control. All ten state mismatch and all ten unsupported-model records indicate no simulation execution. The timeout in unsupported-model slot 029 still counts as a failure.
+
+### Control failures
+
+- **GPT-OSS, subthreshold.** AutoCARP slot 008 exited without the required answer or raw evidence. Native slot 009 timed out without an answer despite passing raw checks.
+- **Gemma, subthreshold.** Both arms timed out. AutoCARP slot 014 failed raw checks. Native slot 015 passed raw checks. Neither supplied the required answer.
+- **Nemotron.** Both subthreshold attempts timed out. AutoCARP slot 026 reported two complete beats against three in the raw check. Native slot 027 lacked an answer. AutoCARP slot 029 timed out on the unsupported model without an answer.
+
+Library lookup diagnostics appeared in 014, 015 and 026. The evidence does not establish a cause for the timeouts or the beat-count discrepancy. Preserve the original verdicts.
+
+### Control resources
+
+| Arm | Accepted | Timeouts | Other mismatches | Actor seconds | Tool calls | Model messages | Requests | Complete usage |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Native Pi | 12/15 | 3 | 0 | 1,472.77 | 243 | 192 | 192 | 12/15 |
+| Pi with AutoCARP | 11/15 | 3 | 1 | 1,280.63 | 202 | 142 | 143 | 13/15 |
+
+Actor seconds include failures and are rounded after summing. The CSV field `model_calls` counts started model messages. Slot 029 had six requests and five recorded messages. All five messages had usage reports, so the frozen coverage flag is complete. Five other timeouts had incomplete coverage. Do not infer total token use or relative cost.
+
+The AutoCARP arm recorded five `plugin_primary` and ten `bypassed_plugin` attempts. Seven accepted attempts bypassed the plugin. All 11 recorded MCP calls had zero reported error events and zero distinct failed calls. The arm totals describe assignment regardless of plugin use.
+
+### Control provenance
+
+The [source manifest](sources.json) pins the sanitized export. The completion record, all 30 receipt and event digests, and the independent review agree. The CSV lists failed checks separated by vertical bars. Private record digests use SHA-256.
+
+| Record | SHA-256 |
+|---|---|
+| Frozen control plan | `ec17148e681efbc4beb6178b47f2e276175df1164c10be31cb18f8e6578dfcee` |
+| Completion | `fb857701d620fd2b716e3d88e96f82ee19b7976c4838371b1a4f38bf4ac5e35f` |
+| Final review | `7d8dc77652d03a593af31b38f4f44262edf4b971f8e62a54b661c433c68c9245` |
+| Outcome cross-check | `ea86f6b208c8b61a74485bcd901e4e1e821450a278d65c4c481440dc7278f222` |
 
 ## Open reporting questions
 
