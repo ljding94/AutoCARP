@@ -8,6 +8,7 @@ import http.server
 import ipaddress
 import json
 import os
+import sys
 from pathlib import Path
 import socketserver
 import socket
@@ -111,7 +112,11 @@ class Transport(http.server.BaseHTTPRequestHandler):
             self.send_error(403)
             return
         if hasattr(self.server, "actor_log"):
-            evidence = observe_actor(self.connection, self.server.pi_binary)
+            evidence = (
+                self.server.observer(self.server, self.connection)
+                if hasattr(self.server, "observer")
+                else observe_actor(self.connection, self.server.pi_binary)
+            )
             with self.server.actor_log.open("a") as log:
                 print(json.dumps(evidence), file=log)
         body = json.dumps(request, allow_nan=False).encode()
@@ -243,7 +248,19 @@ def protected_paths(spec, references, arm, plugin):
         raise ValueError("Unknown arm")
     if arm == "native":
         protected.append(plugin)
-    if not all(p.resolve(strict=True).is_relative_to("/home") for p in protected):
+    if sys.platform == "darwin":
+        protected.extend(
+            [
+                root / "runs/coordination/ca20-mac-review/receipt.json",
+                root / "runs/coordination/ca20-mac-review/mac-tree.json",
+                root / "control_center/stages/ca-20/reference-summary.json",
+                stage / "spark-parity.json",
+                stage / "runner-checks.json",
+            ]
+        )
+        if not all(p.is_file() for p in protected):
+            raise ValueError("Missing Mac denial target")
+    elif not all(p.resolve(strict=True).is_relative_to("/home") for p in protected):
         raise ValueError("Protected fixtures must be existing home files")
     return protected
 

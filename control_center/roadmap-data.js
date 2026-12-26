@@ -604,7 +604,7 @@ globalThis.autocarpRoadmap = {
       "title": "Evaluate 30 cardiac simulation tasks across three tiers",
       "status": "in_progress",
       "area": "Held-out Tier 2/Tier 3 tasks, independent raw graders, isolation probes and adoption telemetry",
-      "summary": "Offline review passed for 240 planned attempts across five models and 12 new tasks. The 20 smoke attempts and 30 controls stay separate. The separate protocol was approved on December 25, 2026. Tier 1 verification passed. All 12 Spark reference checks passed. The integrated runtime inventory passed both scans. Spark denied sandbox setup. MacBook preflight is underway with the same five model profiles. Live Pi checks, isolation and independent review of smoke and control runs remain pending.",
+      "summary": "Offline review passed for 240 planned attempts across five models and 12 new tasks. The 20 smoke attempts and 30 controls stay separate. The separate protocol was approved on December 25, 2026. Tier 1 verification passed. All 12 Spark reference checks passed. The integrated runtime inventory passed both scans. Spark denied sandbox setup. MacBook preflight is underway with the same five model profiles. All ten live Mac checks passed. Public smoke tests began on December 26 at 11:29 EST. Controls and scoring await review.",
       "depends_on": [
         "CA-17"
       ],
@@ -615,6 +615,7 @@ globalThis.autocarpRoadmap = {
         "Publish an inspectable CA-20 stage page with real reference figures and structured observational adoption telemetry; verify Spark aarch64 reference parity and Linux Landlock probes before any scored cohort launch."
       ],
       "evidence": [
+        "December 26. Mac candidate 2020c29 uses an isolated single-rank MPICH 5.0.0 build. Both arms reproduced the initial cell and tissue outputs. The 20-slot smoke plan is separate from the 30 controls and 240 scored attempts. See docs/handoffs/ca20-five-model.md.",
         "December 26. After the Spark retry failed, the owner selected MacBook execution for both arms. All five profile hashes and model listings matched. The Mac reference review verified 814 files and all 17 expected records. A fresh workflow replay preserved the originals. See control_center/lab-notes/evidence.md for host differences and reporting limits.",
         "December 26. The paper lab notebook in control_center/lab-notes/ indexes historical studies, exclusions and reference checks. Independent review reconciled all 44 historical entries with their cited evidence. The frozen Tier 1 exports include 270 matched pairs and ten model-arm resource summaries.",
         "December 26. Integrated build 7ee9090 passed 22 Spark tests and ten model/arm path checks. Two inventories matched across 78 mount roots. These checks precede live isolation. The unprivileged Bubblewrap retry failed at loopback setup with EPERM.",
