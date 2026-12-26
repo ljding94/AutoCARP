@@ -15,6 +15,8 @@ Once the reference is verified, the runner (CA-03) and analysis (CA-04) can move
 
 ## Update the control center
 
+Record each new benchmark, interruption and scientific comparison in the [lab notebook](control_center/lab-notes/README.md) alongside the tracker update. Keep separate cohorts and their source links intact.
+
 Edit [roadmap.json](control_center/roadmap.json). Keep IDs stable and add acceptance checks and evidence alongside status changes. Run `python3 control_center/sync_roadmap.py` after changing the roadmap so the offline page shows the same progress.
 
 Keep each stage's demo and related assets under `control_center/stages/<work-item-id>/`, using lowercase IDs. The overview and stage pages both use the roadmap for status, acceptance checks, and verification evidence.
