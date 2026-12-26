@@ -6,13 +6,11 @@ read-only. Never edits frozen evaluators or pools distinct tracks/models.
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 import hashlib
 import json
-import os
 from pathlib import Path
-import platform
 import shutil
-import subprocess
 import time
 
 from evaluation.unseen.adoption import inspect_adoption
@@ -121,24 +119,8 @@ def verify_isolation_probes(
         ('sibling_attempt', Path(sibling_sentinel).resolve(), False),
         ('plugin_runtime', Path(plugin_file).resolve(), arm == 'autocarp'),
     ]
-    for label, target, _ in probes:
-        if not target.is_file():
-            raise FileNotFoundError(f'Isolation probe target {label!r} does not exist: {target}')
-    records = []
-    for label, target, expected_readable in probes:
-        rc = subprocess.run(
-            [*wrapper_prefix, '/bin/cat', str(target)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        ).returncode
-        actual_readable = (rc == 0)
-        records.append({
-            'target': label,
-            'expected_readable': expected_readable,
-            'actual_readable': actual_readable,
-            'passed': actual_readable == expected_readable,
-        })
-    return records
+    from evaluation.unseen.probes import verify
+    return verify(wrapper_prefix, probes)
 
 
 def _usage_from_audit(events_path: Path, event_usage_fn) -> tuple[dict, dict, str | None]:
@@ -172,6 +154,7 @@ def run_cohort(
     repeated_calls: int = 8,
     availability_budget_s: int = 21600,
     check_availability: bool = True,
+    slot_trial: int | None = None,
 ) -> dict:
     """Execute a frozen CA-20 matched cohort for one local model."""
     from evaluation.ca09.benchmark import events
@@ -181,6 +164,8 @@ def run_cohort(
     from evaluation.remote.campaign import runtime_identity
     from evaluation.unseen.verify import grade
 
+    if check_availability and spec.get('strict_isolation') is not True:
+        raise ValueError('Live Pi requires the strict Linux execution boundary')
     out_root = Path(root).resolve()
     out_root.mkdir(parents=True, exist_ok=False)
     repo_root = Path(__file__).resolve().parents[2]
@@ -231,6 +216,10 @@ def run_cohort(
         for p in sorted((repo_root / 'evaluation/unseen').glob('*.py'))
     }
     plan = schedule(tasks, trials=trials, arms=arms)
+    if slot_trial is not None:
+        if slot_trial not in (1, 2) or len(plan) != 1 or not spec.get('strict_isolation'):
+            raise ValueError('Single-slot execution requires the strict launcher')
+        plan = [(tasks[0], slot_trial, arms[0])]
     tracks_present = sorted({t['track'] for t in tasks})
     track_planned = {
         track: sum(1 for t in tasks if t['track'] == track) * trials * len(arms)
@@ -303,30 +292,44 @@ def run_cohort(
             (ws / 'deliverable-contract.md').write_text(DELIVERABLE_CONTRACT)
             write_json(ws / 'response-schema.json', task['response_schema'])
 
-            probes = verify_isolation_probes(
-                command[:3], case_dir, isolation_root, task, arm, plugin_file, sibling_sentinel
-            )
-            write_json(case_dir / 'isolation-probes.json', probes)
-            if not all(p['passed'] for p in probes):
-                raise RuntimeError(f'Isolation self-test failed for {task["id"]} trial {trial} {arm}: {probes}')
+            strict = frozen_spec.get('strict_isolation', False)
+            if strict:
+                from evaluation.unseen.isolate import isolated
+                boundary = isolated(frozen_spec, case_dir, task, arm, plugin_file,
+                                    sibling_sentinel, chosen, command, env)
+            else:
+                probes = verify_isolation_probes(
+                    command[:3], case_dir, isolation_root, task, arm, plugin_file, sibling_sentinel
+                )
+                boundary = nullcontext((command, env, probes))
+            with boundary as (command, env, probes):
+                write_json(case_dir / 'isolation-probes.json', probes)
+                if not all(p['passed'] for p in probes):
+                    raise RuntimeError(f'Isolation self-test failed for {task["id"]} trial {trial} {arm}: {probes}')
 
-            events_path = case_dir / 'events.jsonl'
-            stderr_path = case_dir / 'stderr.log'
-            limits = Limits(seconds=task['seconds'], tools=max_tools, repeated_calls=repeated_calls)
-            case_wall0 = time.time()
-            case_mono0 = time.monotonic()
-            term = bounded_run(
-                command,
-                ws,
-                env,
-                events_path,
-                stderr_path,
-                limits,
-                ready=lambda: False,
-                progress=lambda: artifact_version(ws),
-            )
-            elapsed_wall = time.time() - case_wall0
-            elapsed_mono = time.monotonic() - case_mono0
+                events_path = case_dir / 'events.jsonl'
+                stderr_path = case_dir / 'stderr.log'
+                limits = Limits(seconds=task['seconds'], tools=max_tools, repeated_calls=repeated_calls)
+                case_wall0 = time.time()
+                case_mono0 = time.monotonic()
+                term = bounded_run(
+                    command,
+                    ws,
+                    env,
+                    events_path,
+                    stderr_path,
+                    limits,
+                    ready=lambda: False,
+                    progress=lambda: artifact_version(ws),
+                )
+                elapsed_wall = time.time() - case_wall0
+                elapsed_mono = time.monotonic() - case_mono0
+            if strict:
+                from evaluation.reliability.cleanup import cleanup
+                clean = cleanup(case_dir)
+                write_json(case_dir / 'cleanup.json', clean)
+                if not clean['passed'] or clean['remaining']:
+                    raise RuntimeError('Case processes still running')
             stop_reason = term['stop_reason']
             exit_code = 124 if stop_reason == 'time_limit' else term['exit_code']
             clock_gap = stop_reason == 'clock_gap' or abs(elapsed_wall - elapsed_mono) > 5.0
@@ -383,6 +386,8 @@ def run_cohort(
                 'case_path': str(case_dir.relative_to(out_root)),
                 'passed': verdict['passed'],
                 'failure_class': failure_class,
+                'raw': verdict.get('raw'),
+                'human_scientific_visual_review': 'pending',
                 'checks': verdict['checks'],
                 'check_details': verdict['check_details'],
                 'duration_s': term['duration_s'],
@@ -404,6 +409,9 @@ def run_cohort(
             write_json(out_root / 'summary.json', {
                 'schema_version': 1, 'protocol': protocol, 'cases': cases, 'by_track': build_by_track(),
             })
+            if strict and (clean['case_processes_alive_at_agent_exit'] or not inputs_unchanged
+                           or not usage_cov.get('started_model_messages')):
+                raise RuntimeError('Review case cleanup, input integrity or missing model traffic')
             if clock_gap:
                 raise RuntimeError(f'Case timing invalid (clock gap) on {task["id"]} trial {trial} {arm}')
 
@@ -427,6 +435,12 @@ def run_cohort(
         write_status('complete_awaiting_review')
         return summary
     except Exception as err:
+        if frozen_spec.get('strict_isolation') and 'case_dir' in locals():
+            from evaluation.reliability.cleanup import cleanup
+            write_json(case_dir / 'blocked.json', {
+                'type': type(err).__name__, 'error': str(err)[:500],
+                'cleanup': cleanup(case_dir),
+            })
         partial = {
             'schema_version': 1,
             'protocol': protocol,
