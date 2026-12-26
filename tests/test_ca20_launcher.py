@@ -157,9 +157,10 @@ class LauncherTests(unittest.TestCase):
                             )
                             response = http.client.HTTPResponse(sock)
                             response.begin()
+                            data = response.read()
                             self.assertEqual(response.status, status)
                             if status == 200:
-                                self.assertEqual(response.read(), b"positive")
+                                self.assertEqual(data, b"positive")
                             response.close()
                 finally:
                     relay.shutdown()
