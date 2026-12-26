@@ -604,7 +604,7 @@ globalThis.autocarpRoadmap = {
       "title": "Evaluate 30 cardiac simulation tasks across three tiers",
       "status": "in_progress",
       "area": "Held-out Tier 2/Tier 3 tasks, independent raw graders, isolation probes and adoption telemetry",
-      "summary": "Offline review passed for 240 planned attempts across five models and 12 new tasks. The 20 smoke attempts and 30 controls stay separate. The separate protocol was approved on December 25, 2026. Tier 1 verification passed. All 12 Spark reference checks passed. The revised runtime inventory passed initial checks. Spark denied sandbox setup. Scoring awaits integrated inventory checks, isolation, live Pi checks and independent review of smoke and control runs.",
+      "summary": "Offline review passed for 240 planned attempts across five models and 12 new tasks. The 20 smoke attempts and 30 controls stay separate. The separate protocol was approved on December 25, 2026. Tier 1 verification passed. All 12 Spark reference checks passed. The integrated runtime inventory passed both scans. Spark denied sandbox setup. Scoring awaits isolation, live Pi checks and independent review of smoke and control runs.",
       "depends_on": [
         "CA-17"
       ],
@@ -615,7 +615,7 @@ globalThis.autocarpRoadmap = {
         "Publish an inspectable CA-20 stage page with real reference figures and structured observational adoption telemetry; verify Spark aarch64 reference parity and Linux Landlock probes before any scored cohort launch."
       ],
       "evidence": [
-        "December 26. Candidate 149a825 passed 22 Spark tests and ten model/arm path checks. Two inventories matched across 78 mount roots. These checks precede live isolation. The unprivileged Bubblewrap retry failed at loopback setup with EPERM.",
+        "December 26. Integrated build 7ee9090 passed 22 Spark tests and ten model/arm path checks. Two inventories matched across 78 mount roots. These checks precede live isolation. The unprivileged Bubblewrap retry failed at loopback setup with EPERM.",
         "December 26. Independent recomputation from 814 verified Spark files confirmed 12/12 within frozen tolerances, 9 exact. Keep Spark raw references pinned. See stages/ca-20/spark-parity.json for per-task comparisons.",
         "Independent review of c79d45f passed all 20 focused tests twice. A 24-slot synthetic run resumed after restoration and rejected five types of workspace changes. Test cleanup a68d2e5 passed 462 tests with three Linux skips. Real Pi, shell and MCP containment, relay, cleanup, overhead and 12 numerical reference checks remain open. See docs/handoffs/ca20-five-model.md.",
         "Runner verification at 85f6bcd. All 14 scientific and runner tests passed, including four simulated Pi attempts under macOS sandbox-exec. The full integration suite passed 436 tests with three Linux-only skips. See stages/ca-20/runner-checks.json.",
