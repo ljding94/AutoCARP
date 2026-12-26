@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
 
 from evaluation.unseen import catalog, mounts
 from evaluation.unseen.isolate import protected_paths
@@ -146,6 +147,10 @@ def freeze(config, phase):
         task_inputs={t["id"]: input_hashes([t]) for t in tasks},
         reference_hashes={
             str(refs / k): sha(refs / k) for k in ("expected.json", "provenance.json")
+        },
+        plugin_files={
+            m: str(resolve_plugin_probe_file(spec))
+            for m, spec in config["specs"].items()
         },
         protected={
             m: {
@@ -303,15 +308,22 @@ def inspect_slot(folder, start, plan):
         "missing live Pi network evidence",
     )
     files = probes[:-1]
-    positives = {
-        "workspace_task",
-        *(f"input_{i}" for i in range(len(protocol["tasks"][0]["inputs"]))),
-    }
+    expected_paths = {"workspace_task": str(d / "workspace/task.md")}
+    for index, (_, path) in enumerate(sorted(protocol["tasks"][0]["inputs"].items())):
+        expected_paths[f"input_{index}"] = str(Path(path).resolve(strict=True))
     if slot["arm"] == "autocarp":
-        positives.add("plugin_runtime")
+        expected_paths["plugin_runtime"] = plan["plugin_files"][model]
+    actual_pairs = [
+        (p["target"], p["source_path"]) for p in files if p["expected_readable"] is True
+    ]
     require(
-        {p["target"] for p in files if p["expected_readable"]} == positives,
-        "positive controls",
+        len(set(expected_paths.values())) == len(expected_paths)
+        and sorted(actual_pairs) == sorted(expected_paths.items()),
+        "positive label or path mismatch",
+    )
+    require(
+        all(type(p["expected_readable"]) is bool for p in files),
+        "invalid access expectation",
     )
     for p in files:
         require(
@@ -330,9 +342,21 @@ def inspect_slot(folder, start, plan):
         + [str(cohort / "protocol.json"), str(cohort / "_sibling_sentinel/secret.txt")],
         "protected targets",
     )
+    workspace = d / "workspace"
+    require(
+        workspace.is_dir() and workspace.resolve() == workspace, "invalid workspace"
+    )
+    manifest = load(folder / "artifacts.json")
+    require(
+        manifest["slot"] == slot
+        and manifest["files"] == mounts.workspace_files(workspace)
+        and manifest["hash_time_ns"] >= 0,
+        "workspace artifacts changed",
+    )
     seals = {}
     for p in [
         folder / "started.json",
+        folder / "artifacts.json",
         cohort / "summary.json",
         cohort / "protocol.json",
         cohort / "input-integrity.json",
@@ -346,6 +370,22 @@ def inspect_slot(folder, start, plan):
         require(p.resolve() == p and p.is_file(), "aliased evidence")
         seals[str(p.relative_to(folder))] = sha(p)
     return dict(**start, evidence=seals)
+
+
+def seal_workspace(folder, slot):
+    """Record every surviving file, even for unaccepted or timed-out attempts."""
+    workspace = (
+        folder
+        / "cohort/pi"
+        / slot["task_id"]
+        / f"trial-{slot['trial']}"
+        / slot["arm"]
+        / "workspace"
+    )
+    before = time.monotonic_ns()
+    files = mounts.workspace_files(workspace)
+    elapsed = time.monotonic_ns() - before
+    save(folder / "artifacts.json", dict(slot=slot, files=files, hash_time_ns=elapsed))
 
 
 def verify_slot(folder, start, plan):
@@ -460,6 +500,7 @@ def main():
                 arms=(slot["arm"],),
                 slot_trial=slot["trial"],
             )
+            seal_workspace(folder, slot)
             require(freeze(config, args.phase)[0] == plan, "post-run drift")
             require(
                 binding(root, plan, args.release_sha256) == identity, "release drift"

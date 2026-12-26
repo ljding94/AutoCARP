@@ -24,8 +24,12 @@ class LedgerTests(TestCase):
             profiles={self.model: f.digest({})},
             source={},
             reference_hashes={},
-            task_inputs={self.task["id"]: {}},
-            task_hashes={self.task["id"]: f.digest([self.task])},
+            task_inputs={s["task_id"]: {} for s in self.slots},
+            task_hashes={
+                s["task_id"]: f.digest([dict(id=s["task_id"], inputs={})])
+                for s in self.slots
+            },
+            plugin_files={self.model: "/fixture/plugin.py"},
             protected={self.model: {a: ["/hidden"] for a in ["native", "autocarp"]}},
         )
         f.save(self.root / "plan.json", self.plan)
@@ -72,15 +76,21 @@ class LedgerTests(TestCase):
         f.save(p, self.release)
         return f.sha(p)
 
-    def add_slot(self):
+    def add_slot(self, timeout=False):
         i = len(self.done)
         s = self.slots[i]
         start = f.start_record(self.identity, i, s, self.done)
         folder = self.root / f"slot-{i:03d}"
         c = folder / "cohort"
-        d = c / "pi" / s["task_id"] / "trial-1" / s["arm"]
+        d = c / "pi" / s["task_id"] / f"trial-{s['trial']}" / s["arm"]
         d.mkdir(parents=True)
         self.d = d
+        ws = d / "workspace"
+        ws.mkdir()
+        (ws / "task.md").write_text("task")
+        (ws / "partial.igb" if timeout else ws / "figure.csv").write_bytes(b"original")
+        if not timeout:
+            (ws / "answer.json").write_text("{}")
         (c / "config").mkdir()
         (c / "config/models.json").write_text("{}")
         f.save(folder / "started.json", start)
@@ -89,7 +99,7 @@ class LedgerTests(TestCase):
             model_id=self.model.split("/")[1],
             profile_sha256=f.digest({}),
             runtime_identity="reviewed-runtime",
-            slot_trial=1,
+            slot_trial=s["trial"],
             arms=[s["arm"]],
             tracks=[s["track"]],
             trials=1,
@@ -103,13 +113,16 @@ class LedgerTests(TestCase):
             input_hashes={},
             reference_hashes={},
             evaluator_hashes={},
-            tasks=[self.task],
+            tasks=[dict(id=s["task_id"], inputs={})],
         )
         f.save(c / "protocol.json", protocol)
         (d / "events.jsonl").write_text("fixture")
         row = dict(
             **s,
             case_path=str(d.relative_to(c)),
+            passed=not timeout,
+            failure_class="timed_out" if timeout else "accepted",
+            duration_s=300 if timeout else 1,
             events_sha256=f.sha(d / "events.jsonl"),
             checks={"isolation_probes": True},
         )
@@ -135,6 +148,9 @@ class LedgerTests(TestCase):
         probes = [
             dict(
                 target=k,
+                source_path=str(ws / "task.md")
+                if k == "workspace_task"
+                else self.plan["plugin_files"][self.model],
                 actual_readable=True,
                 expected_readable=True,
                 evidence="matching_bytes",
@@ -173,6 +189,7 @@ class LedgerTests(TestCase):
         (d / "actor-network.jsonl").write_text(
             '{"host_network":1,"network":3,"processes":[{"kind":"pi","network":3}]}\n'
         )
+        f.seal_workspace(folder, s)
         f.save(folder / "receipt.json", f.inspect_slot(folder, start, self.plan))
         self.done.append(f.sha(folder / "receipt.json"))
 
@@ -183,6 +200,69 @@ class LedgerTests(TestCase):
         self.assertEqual(
             f.load(self.root / "slot-001/started.json")["previous"], self.done[0]
         )
+
+    def test_full_model_tier_resume(self):
+        for _ in range(23):
+            self.add_slot()
+        self.assertEqual(f.prefix(self.root, self.slots, self.pin), self.done)
+        (self.d / "workspace/answer.json").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "workspace artifacts"):
+            f.prefix(self.root, self.slots, self.pin)
+
+    def test_positive_substitution_and_duplicates(self):
+        self.add_slot()
+        folder = self.root / "slot-001"
+        start = f.load(folder / "started.json")
+        path = self.d / "isolation-probes.json"
+        original = f.load(path)
+        for kind in ["wrong", "duplicate_path", "duplicate_label", "duplicate_record"]:
+            with self.subTest(kind=kind):
+                from copy import deepcopy
+
+                rows = deepcopy(original)
+                if kind == "wrong":
+                    rows[0]["source_path"] = "/wrong"
+                elif kind == "duplicate_path":
+                    rows[1]["source_path"] = rows[0]["source_path"]
+                elif kind == "duplicate_label":
+                    rows[1]["target"] = rows[0]["target"]
+                else:
+                    rows.insert(0, rows[0])
+                path.unlink()
+                f.save(path, rows)
+                with self.assertRaisesRegex(ValueError, "positive label"):
+                    f.inspect_slot(folder, start, self.plan)
+
+    def test_workspace_artifact_drift(self):
+        ws = self.d / "workspace"
+        for name in ["answer.json", "figure.csv", "new-file"]:
+            path = ws / name
+            old = path.read_bytes() if path.exists() else None
+            path.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "workspace artifacts"):
+                f.prefix(self.root, self.slots, self.pin)
+            path.unlink()
+            if old is not None:
+                with self.assertRaisesRegex(ValueError, "workspace artifacts"):
+                    f.prefix(self.root, self.slots, self.pin)
+                path.write_bytes(old)
+        self.assertEqual(f.prefix(self.root, self.slots, self.pin), self.done)
+
+    def test_partial_timeout_is_sealed_without_regrading(self):
+        self.add_slot(timeout=True)
+        label = self.d / "verdict.json"
+        before = label.read_bytes()
+        self.assertEqual(f.prefix(self.root, self.slots, self.pin), self.done)
+        manifest = f.load(self.root / "slot-001/artifacts.json")
+        self.assertIn("partial.igb", manifest["files"])
+        self.assertNotIn("answer.json", manifest["files"])
+        self.assertGreater(manifest["hash_time_ns"], 0)
+        self.assertEqual(f.load(label)["duration_s"], 300)
+        self.assertFalse(f.load(label)["passed"])
+        (self.d / "workspace/partial.igb").unlink()
+        with self.assertRaisesRegex(ValueError, "workspace artifacts"):
+            f.prefix(self.root, self.slots, self.pin)
+        self.assertEqual(before, label.read_bytes())
 
     def test_missing_or_changed_evidence(self):
         for p in [

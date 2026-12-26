@@ -34,7 +34,15 @@ def runtime_paths(spec, arm):
     return paths
 
 
-def tree(path):
+def workspace_files(path):
+    if path.resolve(strict=True) != path or not path.is_dir():
+        raise ValueError("Expected an unaliased workspace")
+    files = {}
+    tree(path, manifest=files)
+    return files
+
+
+def tree(path, *, manifest=None):
     # lstat every entry. Bind contents, names, link targets and modes. Do not
     # follow interior links out of the mounted trees into the host filesystem.
     entries = 0
@@ -58,6 +66,15 @@ def tree(path):
             p.lstat().st_size,
         ) != (meta.st_mtime_ns, meta.st_ino, meta.st_size):
             raise ValueError(f"Mount changed while reading: {p}")
+        if manifest is not None:
+            entry = dict(mode=meta.st_mode)
+            if stat.S_ISREG(meta.st_mode):
+                entry.update(kind="file", size=meta.st_size, sha256=identity)
+            elif stat.S_ISLNK(meta.st_mode):
+                entry.update(kind="link", target=identity)
+            else:
+                entry.update(kind="directory")
+            manifest[str(p.relative_to(path))] = entry
         h.update(
             json.dumps([str(p.relative_to(path)), meta.st_mode, identity]).encode()
             + b"\n"

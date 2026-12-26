@@ -257,7 +257,7 @@ def isolated(spec, case, task, arm, plugin, sibling, model, command, env):
         case.parents[3] / "protocol.json",
         sibling,
     ]
-    inputs = [Path(p).resolve(strict=True) for p in task["inputs"].values()]
+    inputs = [Path(p).resolve(strict=True) for _, p in sorted(task["inputs"].items())]
     runtime = runtime_paths(spec, "native")
     allowed = {
         "opencarp-image/root/usr/local/lib/opencarp",
