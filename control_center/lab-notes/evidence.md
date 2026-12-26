@@ -11,6 +11,7 @@
 | CA-20 Spark reference checks | 12 scientific tasks checked at `833c925` | [Tolerance and exact comparisons](../stages/ca-20/spark-parity.json) and [reference summary](../stages/ca-20/reference-summary.json). These checks concern reference reproducibility only. |
 | CA-20 Mac reference checks | 17 expected records, 15 fully recomputed | [Independent review](#mac-reference-review) of the Mac source tree only. No agent scores. |
 | CA-20 Mac preflight | Technical review passed, smoke supervisor launched | [Setup diagnostics](#mac-preflight-and-smoke-launch). Exclude both probe rounds from all attempt counts. |
+| CA-20 public smoke | 20/20 receipts verified, unscored | [Results and limitations](#public-smoke-results) · [Attempt records](ca20-smoke.csv). Exclude from scientific comparisons and model or task selection. |
 | CA-20 Tier 2 | 0 scored, 120 planned | [In-scope tasks](../stages/ca-20/index.html). Acceptance pending. |
 | CA-20 Tier 3 | 0 scored, 120 planned | [Out-of-catalog tasks](../stages/ca-20/index.html). Acceptance pending. |
 
@@ -69,6 +70,51 @@ Private review receipt digests (SHA-256)
 | Preliminary probes | `0f3b96b363972f21c60e42b15e77ef49a4a0f649e041580635ec32aa5a441f53` |
 | Refreshed probes | `92d41738b54bf435a2a2c5769840850389f6aa9a4199feb9bc7256bf6150cef0` |
 | Staged reference comparison | `98a73b1c8a2026feee80c384db9c5d656fc963550bc441d9c37a4d9ff274d5e5` |
+
+## Public smoke results
+
+**26 December 2026.** All 20 [attempts](ca20-smoke.csv) have verified receipts. Each model attempted each public task once per arm with a 300-second budget. These are setup diagnostics. Keep every observation, including plugin bypasses, in its assigned arm. Do not select models or tasks from these outcomes or pool them with controls or scientific tiers. The 30-control plan was frozen pending independent review. Both scientific tiers had zero attempts.
+
+| Model | Cell rate, native | Cell rate, AutoCARP | Voltage clamp, native | Voltage clamp, AutoCARP |
+|---|---|---|---|---|
+| Mistral | Mismatch | Pass | Pass | Pass |
+| GPT-OSS | Mismatch | Mismatch | Timeout | Timeout |
+| Gemma | Timeout | Timeout | Timeout | Timeout |
+| Glimmer | Timeout | Pass | Pass | Pass |
+| Nemotron | Timeout | Timeout | Pass | Pass |
+
+| Arm | Accepted | Timeouts | Other mismatches | Actor seconds | Tool calls | Model calls | Complete usage |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Native Pi | 3/10 | 5 | 2 | 2,380.60 | 227 | 178 | 5/10 |
+| Pi with AutoCARP | 5/10 | 4 | 1 | 2,163.69 | 263 | 210 | 6/10 |
+
+Actor seconds sum individual attempt durations including failures, rounded after summing. All nine timeouts lack complete usage. Keep missing values unknown and avoid total token or cost comparisons. The plugin arm recorded four `plugin_primary`, one `plugin_error_then_fallback` and five `bypassed_plugin` cases. Two accepted clamp attempts (014 and 018) bypassed the plugin.
+
+### Interpretation before scoring
+
+- **000, Mistral native.** Only the reported measurements failed. The [shared rule](../../evaluation/unseen/catalog.py) defines complete pacing windows without specifying the origin. The agent used stimulus onset at 1 ms and counted 3 and 5 beats. The [frozen oracle](../../evaluation/unseen/oracle.py) used the first timestamp at 0 ms and counted 4 and 6. Retain the verdict and flag this ambiguity for held-out tasks sharing the rule.
+- **004 and 005, GPT-OSS.** Native Pi counted beats correctly but failed measurement and plot checks. The plugin arm exited normally after nine tool calls. An apparent MCP call appeared as plain text. No MCP invocation, simulation or answer followed. Retain `bypassed_plugin`. A formatting issue is a possible explanation only.
+- **012, Glimmer native.** Only `agent_finished` failed. Preserve the timeout.
+
+### Execution and telemetry
+
+The supervisor stopped after 16 verified receipts, before creating slot 016. The Nemotron connection was unavailable for an unknown reason. At 12:39 EST the supervisor continued from 016 after restoration of the same connection. No attempt was repeated. Both Nemotron cell attempts timed out and both clamp attempts passed.
+
+Seven broken pipes coincided with timeouts in 006–012. Slot 006 had a late reply and successful cleanup. Library lookup errors affected eight processes across six calls in 001, 004, 006, 007, 010 and 011. Later loads succeeded in five cases. Recovery in 010 was unobserved. Two tutorial calls reported success despite child failures. Child environments were not captured directly. No defect was confirmed with the documented paths effective at the executable. These observations do not establish timeout causes.
+
+Across 36 MCP calls, 18 raw error events corresponded to six distinct failed calls. Count distinct `toolCallId` values within each case for MCP `tool_execution_end` events with `isError=true`. Slot 009 recorded 15 error events across 14 calls with five unique failures. Slot 010 recorded three events across three calls with one unique failure. Preserve `mcp_error_total` as an event count.
+
+### Smoke provenance
+
+The [source manifest](sources.json) pins the sanitized export. Private SHA-256 digests allow authorized reviewers to reconcile the plan, completion chain and independent review.
+
+| Record | SHA-256 |
+|---|---|
+| Frozen plan | `805cc193fb5572884cbf6e9d20eb0a9ad7e77fbbc5645bdd38b0c0d3f7d45042` |
+| Completion | `39e35a03ee7ee77d3018e2dfb7f4ea31d23e867ea42cefd2814be58427fbfd06` |
+| Final review | `427b7fd032a8b73059ebf0f2b5c6cdd35eaf0a6b53f552bc7c77b6c4cbde10ff` |
+| Stop review | `f6149c9d098bd54576a29babfa347c6890aec729cc8cbcf45987b14c83b7f311` |
+| Library lookup review | `1ccc7d072a9c337aa86018ee39d1b9c8c4829a3afeb7ae92f73ad3588b5d69b0` |
 
 ## Open reporting questions
 

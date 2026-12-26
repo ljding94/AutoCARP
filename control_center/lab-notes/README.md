@@ -8,6 +8,7 @@ Open [the notebook](index.html) locally or from the [control center](http://127.
 | [Study history](history.csv) | One prior experiment or related series, including exclusions and links relative to control_center |
 | [Tier 1 comparisons](tier1-pairs.csv) | One matched model, task and trial. A 1 denotes acceptance under the frozen grader and a 0 denotes failure. |
 | [Tier 1 resources](tier1-arms.csv) | One model and arm. Minutes and calls include failures. Token counts include only complete cases. |
+| [CA-20 public smoke](ca20-smoke.csv) | One unscored attempt per model, task and arm. Includes failures, adoption, usage coverage and separate MCP event and call counts. |
 | [Source manifest](sources.json) | SHA-256 of each indexed source file, with paths relative to control_center |
 | [Frozen comparison](../stages/ca-19/tier1/comparison.json) | Published arm summaries, trial outcomes and source summary digests. Only the five completed cohorts enter the tables. |
 
@@ -20,6 +21,7 @@ Open [the notebook](index.html) locally or from the [control center](http://127.
 - **2026-12-26, 11:02 EST** · Spark again denied sandbox setup. Before scoring, the owner authorized a MacBook fallback for Tier 2 and Tier 3. The [host decision](evidence.md#planned-host-change) leaves the design unchanged. macOS preflight is pending.
 - **2026-12-26, 11:05 EST** · Independent [Mac reference review](evidence.md#mac-reference-review) passed. All 17 expected records matched the published references exactly. Execution preflight remains separate. Neither tier has scored attempts.
 - **2026-12-26, 11:29 EST** · The smoke supervisor launched after independent [Mac preflight review](evidence.md#mac-preflight-and-smoke-launch) and the manager’s configuration freeze. Only smoke testing began. Controls and both scored tiers remained pending.
+- **2026-12-26** · [Public smoke completed](evidence.md#public-smoke-results) after continuation at 12:39 EST without retries. Of 20 attempts, eight passed, nine timed out and three had other mismatches. Retain all models and tasks. The control plan is frozen pending independent review. Neither scientific tier has started.
 
 ## Research handoff
 
