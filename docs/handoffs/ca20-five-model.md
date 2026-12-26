@@ -1,6 +1,6 @@
 # CA-20 five-model readiness
 
-Scoring remains on hold. The historical Mistral/Gemma check has 3/4 accepted and 4/4 observed helpers. The earlier Ergo/Gemma gate also failed. No retry, breadth, score revision or plugin tuning is authorized. A separate held-out protocol decision and independent review are required before scoring. The published references limit any claim that tasks are unseen.
+Scoring remains on hold. The historical Mistral/Gemma check has 3/4 accepted and 4/4 observed helpers. The earlier Ergo/Gemma gate also failed. No retry, breadth, score revision or plugin tuning is authorized. On December 25, 2026 the owner approved the separate Tier 2 and 3 evaluation after verified Nemotron Tier 1 completion. The manager holds the original private approval. Preserve it unchanged. After checking the scored plan against its scope, issue a separate owner_protocol review receipt with passed=true binding the source digest, scope and scored plan digest. Target verification and independent phase review remain required. The published references limit any claim that tasks are unseen.
 
 ## Inventory and evidence
 

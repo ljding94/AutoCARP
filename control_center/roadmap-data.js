@@ -603,7 +603,7 @@ globalThis.autocarpRoadmap = {
       "title": "Evaluate 30 cardiac simulation tasks across three tiers",
       "status": "in_progress",
       "area": "Held-out Tier 2/Tier 3 tasks, independent raw graders, isolation probes and adoption telemetry",
-      "summary": "Offline review passed for 240 planned attempts across five models and 12 new tasks. The 20 smoke attempts and 30 controls stay separate. Scoring awaits Tier 1 completion, Spark verification, live model checks and separate protocol approval.",
+      "summary": "Offline review passed for 240 planned attempts across five models and 12 new tasks. The 20 smoke attempts and 30 controls stay separate. The separate protocol was approved on December 25, 2026. Scoring awaits verified Nemotron Tier 1 completion, Spark and model checks, and independent review of smoke and control runs.",
       "depends_on": [
         "CA-17"
       ],
