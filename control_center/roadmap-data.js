@@ -603,7 +603,7 @@ globalThis.autocarpRoadmap = {
       "title": "Evaluate 30 cardiac simulation tasks across three tiers",
       "status": "in_progress",
       "area": "Held-out Tier 2/Tier 3 tasks, independent raw graders, isolation probes and adoption telemetry",
-      "summary": "Added 6 unseen in-scope Tier 2 tasks, 6 out-of-catalog openCARP Tier 3 tasks, 3 separate integrity controls and 2 disjoint public smoke tasks alongside the 18 frozen Tier 1 CA-16 tasks (30 scored tasks total). All 17 openCARP references passed local grader checks. Both public tasks passed in both arms with simulated Pi. Linux isolation passed. Spark parity for the 12 held-out tasks, eligible profiles and live Pi checks remain pending.",
+      "summary": "Offline review passed for 240 planned attempts across five models and 12 new tasks. The 20 smoke attempts and 30 controls stay separate. Scoring awaits Tier 1 completion, Spark verification, live model checks and separate protocol approval.",
       "depends_on": [
         "CA-17"
       ],
@@ -614,6 +614,7 @@ globalThis.autocarpRoadmap = {
         "Publish an inspectable CA-20 stage page with real reference figures and structured observational adoption telemetry; verify Spark aarch64 reference parity and Linux Landlock probes before any scored cohort launch."
       ],
       "evidence": [
+        "Independent review of c79d45f passed all 20 focused tests twice. A 24-slot synthetic run resumed after restoration and rejected five types of workspace changes. Test cleanup a68d2e5 passed 462 tests with three Linux skips. Real Pi, shell and MCP containment, relay, cleanup, overhead and 12 numerical reference checks remain open. See docs/handoffs/ca20-five-model.md.",
         "Runner verification at 85f6bcd. All 14 scientific and runner tests passed, including four simulated Pi attempts under macOS sandbox-exec. The full integration suite passed 436 tests with three Linux-only skips. See stages/ca-20/runner-checks.json.",
         "Integration review ran 435 tests with 432 passes and three Linux-only skips. All ten scientific benchmark tests passed. The published values match all 17 local reference records. The subsequent runner verification resolves the original API mismatch.",
         "Branch ca-20/unseen-benchmark, worktree .worktrees/ca-20-unseen-benchmark, package evaluation/unseen/ and tests/test_unseen_benchmark.py.",
