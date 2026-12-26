@@ -23,7 +23,8 @@ Open [the notebook](index.html) locally or from the [control center](http://127.
 - **2026-12-26, 11:05 EST** · Independent [Mac reference review](evidence.md#mac-reference-review) passed. All 17 expected records matched the published references exactly. Execution preflight remains separate. Neither tier has scored attempts.
 - **2026-12-26, 11:29 EST** · The smoke supervisor launched after independent [Mac preflight review](evidence.md#mac-preflight-and-smoke-launch) and the manager’s configuration freeze. Only smoke testing began. Controls and both scored tiers remained pending.
 - **2026-12-26** · [Public smoke completed](evidence.md#public-smoke-results) after continuation at 12:39 EST without retries. Of 20 attempts, eight passed, nine timed out and three had other mismatches. Retain all models and tasks. The control plan is frozen pending independent review. Neither scientific tier has started.
-- **2026-12-26** · [Integrity controls completed](evidence.md#integrity-controls). Native Pi passed 12/15 and Pi with AutoCARP passed 11/15. All 30 receipts were verified. Keep these results separate from smoke and scientific outcomes. The scored plan is frozen pending independent review.
+- **2026-12-26** · [Integrity controls completed](evidence.md#integrity-controls). Native Pi passed 12/15 and Pi with AutoCARP passed 11/15. All 30 receipts were verified. Keep these results separate from smoke and scientific outcomes. At control completion the scored plan awaited independent review.
+- **2026-12-26, 14:07 EST** · The [scored supervisor launched](evidence.md#scored-supervisor-launch) with 120 planned attempts per tier. No scored outcomes are reported here.
 
 ## Research handoff
 

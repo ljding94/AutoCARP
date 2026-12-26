@@ -13,8 +13,8 @@
 | CA-20 Mac preflight | Technical review passed, smoke supervisor launched | [Setup diagnostics](#mac-preflight-and-smoke-launch). Exclude both probe rounds from all attempt counts. |
 | CA-20 public smoke | 20/20 receipts verified, unscored | [Results and limitations](#public-smoke-results) · [Attempt records](ca20-smoke.csv). Exclude from scientific comparisons and model or task selection. |
 | CA-20 integrity controls | 30/30 receipts verified, unscored | [Control outcomes](#integrity-controls) · [Attempt records](ca20-controls.csv). Retain all assigned arms regardless of plugin use. |
-| CA-20 Tier 2 | 0 scored, 120 planned | [In-scope tasks](../stages/ca-20/index.html). Acceptance pending. |
-| CA-20 Tier 3 | 0 scored, 120 planned | [Out-of-catalog tasks](../stages/ca-20/index.html). Acceptance pending. |
+| CA-20 Tier 2 | 120 planned, [supervisor launched](#scored-supervisor-launch) | [In-scope tasks](../stages/ca-20/index.html). Acceptance pending. |
+| CA-20 Tier 3 | 120 planned, [supervisor launched](#scored-supervisor-launch) | [Out-of-catalog tasks](../stages/ca-20/index.html). Acceptance pending. |
 
 ## Tier 1 reconstruction
 
@@ -53,7 +53,7 @@ Record execution and inference hosts separately for each arm, alongside the pref
 
 Reviewers independently recomputed the measurements for all 12 scientific tasks, both smoke tasks and the subthreshold control exactly. The state-mismatch and unsupported-model controls include fields outside that numerical check. One fresh workflow replay reproduced the numerical results and preserved the originals.
 
-Private review receipt SHA-256 `d461e1682b24a155d9abcdbb029cf3bfd3fa3ae13baf380417b087dc212ae93b`. This finding applies only to the reviewed Mac runs. The Spark comparison above remains unchanged. Neither tier has scored attempts.
+Private review receipt SHA-256 `d461e1682b24a155d9abcdbb029cf3bfd3fa3ae13baf380417b087dc212ae93b`. This finding applies only to the reviewed Mac runs. The Spark comparison above remains unchanged. At the time of this review neither tier had scored attempts.
 
 ### Mac preflight and smoke launch
 
@@ -119,7 +119,7 @@ The [source manifest](sources.json) pins the sanitized export. Private SHA-256 d
 
 ## Integrity controls
 
-**26 December 2026.** Five models attempted each control once per arm. All 30 [control records](ca20-controls.csv) are unscored. Keep this cohort separate from public smoke and both scientific tiers. The scored plan is frozen pending independent review. Neither scientific tier has started.
+**26 December 2026.** Five models attempted each control once per arm. All 30 [control records](ca20-controls.csv) are unscored. Keep this cohort separate from public smoke and both scientific tiers. At control completion the scored plan awaited independent review.
 
 | Control | Budget per attempt | Native Pi accepted | Pi with AutoCARP accepted |
 |---|---:|---:|---:|
@@ -158,6 +158,15 @@ The [source manifest](sources.json) pins the sanitized export. The completion re
 | Completion | `fb857701d620fd2b716e3d88e96f82ee19b7976c4838371b1a4f38bf4ac5e35f` |
 | Final review | `7d8dc77652d03a593af31b38f4f44262edf4b971f8e62a54b661c433c68c9245` |
 | Outcome cross-check | `ea86f6b208c8b61a74485bcd901e4e1e821450a278d65c4c481440dc7278f222` |
+
+## Scored supervisor launch
+
+**26 December 2026, 14:07 EST.** The manager reported launching the scored supervisor. Tier 2 and Tier 3 each have 120 planned attempts across six tasks, five models, two arms and two trials. Report each tier separately. This entry records launch only. No live scored outputs were inspected.
+
+| Manager-supplied record | SHA-256 |
+|---|---|
+| Scored plan | `a4dd1231cc3c075ec33f7c183eef9a20faf6e01cfe8f799cce9d78e8537b31cb` |
+| Scored release | `bfa1cd741c8a336bd05308c4ebaddbc4f6b76bae6a4418a0b3a6cbaace27055a` |
 
 ## Open reporting questions
 
