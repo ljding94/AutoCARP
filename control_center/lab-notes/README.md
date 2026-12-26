@@ -17,6 +17,10 @@ Open [the notebook](index.html) locally or from the [control center](http://127.
 - **2026-12-26** · The last dedicated trial completed. Four audited segments preserved all 108 unique attempts. Store the [published comparison at 129fa79](https://github.com/ljding94/AutoCARP/blob/129fa79/control_center/stages/ca-19/tier1/comparison.json) as the Tier 1 baseline. The descriptive benefit varies substantially by model.
 - **2026-12-26** · Independent [reference checks](../stages/ca-20/spark-parity.json) passed on all 12 new tasks under the original tolerances. Some raw arrays differed between hosts. Keep the Spark references pinned. Namespace restrictions blocked live evaluation. Record unrun tasks as pending.
 
+## Research handoff
+
+The manager sends the manuscript writer each experiment result and summary, including negative results, interruptions and corrections. Include the source revision, evidence links, denominators, exclusions, verification status and limitations. Label preliminary observations until independent review is complete. The writer organizes the notebook and maintains the evidence for the future manuscript. The manager coordinates experiments, integration and tracker updates. Keep private logs and access details out of manuscript materials.
+
 ## Recording the next experiment
 
 1. Before launch record date, question, tier, model and host, plugin and evaluator revisions, task and input hashes, budgets, planned arms, order, repetitions, controls and exclusions. Link the approved plan.

@@ -89,6 +89,12 @@ def generate():
         matrix.append(f'<tr><th>{escape(task)}</th>{"".join(cells)}</tr>')
 
     entries = json.loads(evidence("lab-notes/history.json"))
+    supplements = {
+        "Initial multiscale evaluation": "stages/ca-09/interrupted-cohort.json",
+        "Review of CA-16 AutoCARP failures": "stages/ca-18/failure-inventory.json",
+        "Mistral and Gemma development check": "stages/ca-19/fleet-full/results/results.json",
+        "Nemotron cell and slab on Spark": "stages/ca-19/tier1/pilot/pilot.json",
+    }
     records = []
     for item in entries:
         if set(item) != {"stage", "study", "kind", "result", "caveat", "source"}:
@@ -96,11 +102,19 @@ def generate():
 
         source = item["source"]
         evidence(source)
+        extra = item["supplement"] = supplements.pop(item["study"], "")
+        link = ""
+        if extra:
+            evidence(extra)
+            label = "JSON · gate.records" if extra.endswith("/results.json") else "Source JSON"
+            link = f' · <a href="../{escape(extra)}">{label} ↗</a>'
         fields = [escape(item[k]) for k in ("stage", "study", "kind", "result", "caveat")]
         stage, study, kind, result, caveat = fields
         records.append(f'<article><small>{stage} · {kind}</small><h3>{study}</h3>'
                        f'<p>{result}</p><p class="muted">{caveat}</p>'
-                       f'<a href="../{escape(source)}">View evidence ↗</a></article>')
+                       f'<a href="../{escape(source)}">View evidence ↗</a>{link}</article>')
+    if supplements:
+        raise ValueError("Unmatched supplemental citations")
     for source in ("stages/ca-20/spark-parity.json", "stages/ca-20/reference-summary.json"):
         evidence(source)
     page = Template((HERE / "template.html").read_text()).substitute(
