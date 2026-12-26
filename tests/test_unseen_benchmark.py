@@ -643,7 +643,10 @@ class UnseenRunnerBothArmSmokeTests(unittest.TestCase):
             return nullcontext((command, env, probes))
 
         spec['strict_isolation'] = True
-        for mock in (patch('evaluation.unseen.isolate.isolated', fixture_boundary),
+        for mock in (patch('evaluation.unseen.mac.isolated', fixture_boundary),
+                     patch('evaluation.unseen.isolate.isolated', fixture_boundary),
+                     patch('evaluation.unseen.mac.cleanup', return_value={
+                         'passed': True, 'case_processes_alive_at_agent_exit': False, 'remaining': []}),
                      patch('evaluation.reliability.cleanup.cleanup', return_value={
                          'passed': True, 'case_processes_alive_at_agent_exit': False, 'remaining': []})):
             mock.start()

@@ -162,9 +162,15 @@ def run_cohort(
     from evaluation.reliability.metrics import event_usage, compare
     from evaluation.remote.campaign import runtime_identity
     from evaluation.unseen.verify import grade
+    import sys
+    if sys.platform=='darwin':
+        from evaluation.unseen.mac import isolated,cleanup
+    else:
+        from evaluation.unseen.isolate import isolated
+        from evaluation.reliability.cleanup import cleanup
 
     if spec.get('strict_isolation') is not True:
-        raise ValueError('Live Pi requires the strict Linux execution boundary')
+        raise ValueError('Live Pi requires the strict Linux or Mac execution boundary')
     out_root = Path(root).resolve()
     out_root.mkdir(parents=True, exist_ok=False)
     repo_root = Path(__file__).resolve().parents[2]
@@ -293,7 +299,6 @@ def run_cohort(
             (ws / 'deliverable-contract.md').write_text(DELIVERABLE_CONTRACT)
             write_json(ws / 'response-schema.json', task['response_schema'])
 
-            from evaluation.unseen.isolate import isolated
             boundary = isolated(frozen_spec, case_dir, task, arm, plugin_file,
                                 sibling_sentinel, chosen, command, env)
             with boundary as (command, env, probes):
@@ -318,7 +323,6 @@ def run_cohort(
                 )
                 elapsed_wall = time.time() - case_wall0
                 elapsed_mono = time.monotonic() - case_mono0
-            from evaluation.reliability.cleanup import cleanup
             clean = cleanup(case_dir)
             write_json(case_dir / 'cleanup.json', clean)
             if not clean['passed'] or clean['remaining']:
@@ -429,7 +433,6 @@ def run_cohort(
         return summary
     except Exception as err:
         if 'case_dir' in locals():
-            from evaluation.reliability.cleanup import cleanup
             write_json(case_dir / 'blocked.json', {
                 'type': type(err).__name__, 'error': str(err)[:500],
                 'cleanup': cleanup(case_dir),

@@ -100,13 +100,17 @@ def profile(spec, model):
         "profile",
     )
     require(
-        spec.get("strict_isolation") is True and sys.platform == "linux",
-        "Linux strict isolation required",
+        spec.get("strict_isolation") is True and sys.platform in ("linux", "darwin"),
+        "Strict Linux or Mac isolation required",
     )
     return runtime_identity(spec, Path(__file__).resolve().parents[2])
 
 
 def freeze(config, phase):
+    if sys.platform == "darwin":
+        from evaluation.unseen.mac import measure
+    else:
+        measure = mounts.measure
     tasks = catalog.build(
         config["references"], config["mesh"], config["examples"], tracks=PHASES[phase]
     )
@@ -142,7 +146,7 @@ def freeze(config, phase):
         profiles=PROFILES,
         config_digest=digest(config),
         runtime=runtimes,
-        inventory=mounts.measure(config),
+        inventory=measure(config),
         task_hashes={t["id"]: digest([t]) for t in tasks},
         task_inputs={t["id"]: input_hashes([t]) for t in tasks},
         reference_hashes={
@@ -282,31 +286,48 @@ def inspect_slot(folder, start, plan):
         "failed probes",
     )
     net = probes[-1]
-    require(
-        net["target"] == "network_namespace"
-        and net["network"] != net["host_network"]
-        and net["interfaces"] == ["lo"]
-        and net["statuses"] == [403, 403, 200]
-        and net["listener_errno"] in (1, 13, 111)
-        and net["external_errno"] in (1, 13, 101, 113),
-        "network proof",
-    )
-    actual = [
-        json.loads(line)
-        for line in (d / "actor-network.jsonl").read_text().splitlines()
-    ]
-    require(
-        actual
-        and all(
-            sample["network"] != sample["host_network"] == net["host_network"]
-            and any(proc["kind"] == "pi" for proc in sample["processes"])
+    mac_target = plan.get("inventory", {}).get("platform") == "darwin"
+    if mac_target:
+        from evaluation.unseen.mac import validate
+
+        validate(
+            d,
+            net,
+            [
+                json.loads(line)
+                for line in (d / "actor-network.jsonl").read_text().splitlines()
+            ],
+            probes[:-1],
+            slot,
+            plan,
+            protocol,
+        )
+    else:
+        require(
+            net["target"] == "network_namespace"
+            and net["network"] != net["host_network"]
+            and net["interfaces"] == ["lo"]
+            and net["statuses"] == [403, 403, 200]
+            and net["listener_errno"] in (1, 13, 111)
+            and net["external_errno"] in (1, 13, 101, 113),
+            "network proof",
+        )
+        actual = [
+            json.loads(line)
+            for line in (d / "actor-network.jsonl").read_text().splitlines()
+        ]
+        require(
+            actual
             and all(
-                proc["network"] == sample["network"] for proc in sample["processes"]
-            )
-            for sample in actual
-        ),
-        "missing live Pi network evidence",
-    )
+                sample["network"] != sample["host_network"] == net["host_network"]
+                and any(proc["kind"] == "pi" for proc in sample["processes"])
+                and all(
+                    proc["network"] == sample["network"] for proc in sample["processes"]
+                )
+                for sample in actual
+            ),
+            "missing live Pi network evidence",
+        )
     files = probes[:-1]
     expected_paths = {"workspace_task": str(d / "workspace/task.md")}
     for index, (_, path) in enumerate(sorted(protocol["tasks"][0]["inputs"].items())):
@@ -366,6 +387,7 @@ def inspect_slot(folder, start, plan):
         d / "events.jsonl",
         d / "verdict.json",
         d / "cleanup.json",
+        *([d / "actor.sb"] if mac_target else []),
     ]:
         require(p.resolve() == p and p.is_file(), "aliased evidence")
         seals[str(p.relative_to(folder))] = sha(p)
@@ -483,6 +505,10 @@ def main():
             if (root / "STOP").exists():
                 return
             require(freeze(config, args.phase)[0] == plan, "runtime drift")
+            if sys.platform == "darwin":
+                from evaluation.unseen.mac import readiness
+
+                readiness(config["specs"][slot["model"]])
             folder = root / f"slot-{index:03d}"
             folder.mkdir()
             require(
